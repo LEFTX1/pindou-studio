@@ -16,6 +16,16 @@ JSON_PATH = ROOT / "deliveries" / "data" / "deliveries.json"
 JS_PATH = ROOT / "deliveries" / "data" / "deliveries.js"
 
 
+def normalize_case_codes(records: list[dict]) -> list[dict]:
+    """Ensure every comparison and showcase item has a persistent short code."""
+    for rec in records:
+        for idx, comp in enumerate(rec.get("comparisons") or [], start=1):
+            comp.setdefault("code", f"{idx:02d}")
+        for idx, item in enumerate(rec.get("showcase") or [], start=1):
+            item.setdefault("code", f"S{idx:02d}")
+    return records
+
+
 def sync_js(records: list[dict]) -> None:
     JS_PATH.parent.mkdir(parents=True, exist_ok=True)
     payload = "window.PINDOU_DELIVERIES = " + json.dumps(records, ensure_ascii=False, indent=2) + ";\n"
@@ -37,6 +47,9 @@ def main() -> None:
         new_item.setdefault("date", datetime.now().strftime("%Y-%m-%d %H:%M"))
         records = [r for r in records if r.get("id") != new_item.get("id")]
         records.insert(0, new_item)
+
+    normalize_case_codes(records)
+    if args.add_json or JSON_PATH.is_file():
         JSON_PATH.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     sync_js(records)

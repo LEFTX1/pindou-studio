@@ -10,25 +10,27 @@ window.PINDOU_DELIVERIES = [
     "apkInfo": "4,427,745 bytes · SHA-256 6e679b22...b83a2f · Release Verified",
     "pdfUrl": "",
     "directions": [
-      "眼部解剖轮廓重构（图三痛点）：修正白色宠物判定以排除橘猫与深色斑猫，消除眼周漂白与平面褐块；基于局部前 26% 暗部保留上下眼皮阴影，并按横纵比例铺设椭圆杏仁瞳与顶部 H1 高光。",
-      "低像素比例成对规整（图二 & 图四痛点）：缩小眼区面积下限、放开高分图短边 360px 以下两倍上采样检测并加强四象限亮环防误判；新增正脸双眸对齐算法统一同行格宽并抹除溢出褐糊点。",
-      "极低清输入自适应锐化降糊（图四三花猫痛点）：当每格平均源像素不足 4.2px 时切换双边反锐化掩模并大幅减弱大核 Kuwahara 与 MRF 平滑，锁住五官、花斑与小眼虹膜轮廓。"
+      "眼部解剖轮廓重构（#03 大头橘白猫痛点）：修正白色宠物判定以排除橘猫与深色斑猫，消除眼周漂白与平面褐块；基于局部前 26% 暗部保留上下眼皮阴影，并按横纵比例铺设椭圆杏仁瞳与顶部 H1 高光。",
+      "低像素比例成对规整（#02 纸箱白猫 & #04 蓝床单白猫痛点）：缩小眼区面积下限、放开高分图短边 360px 以下两倍上采样检测并加强四象限亮环防误判；新增正脸双眸对齐算法统一同行格宽并抹除溢出褐糊点。",
+      "极低清输入自适应锐化降糊（#05 三花梗图猫痛点）：当每格平均源像素不足 4.2px 时切换双边反锐化掩模并大幅减弱大核 Kuwahara 与 MRF 平滑，锁住五官、花斑与小眼虹膜轮廓。"
     ],
     "comparisons": [
       {
-        "title": "图三：大头橘白猫实拍 · 52×51 格（椭圆杏仁眼 + 上下眼皮阴影）",
-        "tag": "椭圆眼型 & 眼睑阴影",
-        "refImg": "assets/v1.3.0/ref_orange_cat.png",
-        "beforeImg": "assets/v1.3.0/after_orange_cat_grid.png",
-        "beforeLabel": "更新前 (v1.3.0 · 纯圆黑球瞳 + 眼周漂白平褐)",
-        "afterImg": "assets/v1.3.1/after_orange_cat_grid.png",
-        "afterLabel": "更新后 (v1.3.1 色号图 · 椭圆瞳 + H5/H6 上下眼睑立体阴影)",
-        "altAfterImg": "assets/v1.3.1/after_orange_cat_baked.png",
-        "altAfterLabel": "更新后 (v1.3.1 · 热熨融豆成品预览)",
-        "note": "修正橘猫误走白猫漂白链路后，眼眶上方与下方真实还原 H5/H6 深棕与暖褐眼皮阴影，黑瞳呈椭圆杏仁形且自然衔接口角亮弧与眉额橘白条纹。"
+        "code": "01",
+        "title": "紧裁纸箱白猫 · 52×29 格（回归稳态校验）",
+        "tag": "回归稳态校验",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeImg": "assets/v1.3.0/after_crop_box_cat_fusion_grid.png",
+        "beforeLabel": "更新前 (v1.3.0 · 原图精修保背景 + H1 高光眼)",
+        "afterImg": "assets/v1.3.1/after_crop_box_cat_fusion_grid.png",
+        "afterLabel": "更新后 (v1.3.1 色号图 · 完整纸箱背景 + 干净双眼)",
+        "altAfterImg": "assets/v1.3.1/after_crop_purecat_grid.png",
+        "altAfterLabel": "更新后 (可选：异形抠图 + 深度去底纯猫贴纸)",
+        "note": "纸箱与瓷砖背景保留及异形纯猫贴纸模式保持同样利落干净，两套输出均无褐色泥污与断裂。"
       },
       {
-        "title": "图二：完整纸箱白猫 · 52×51 格（低像素分布小眼重塑）",
+        "code": "02",
+        "title": "完整纸箱白猫 · 52×51 格（低像素分布小眼重塑）",
         "tag": "低分双瞳稳定",
         "refImg": "assets/v1.3.0/ref_box_cat_full.png",
         "beforeImg": "assets/v1.3.0/after_full_box_cat_grid.png",
@@ -40,7 +42,21 @@ window.PINDOU_DELIVERIES = [
         "note": "全景构图中猫头占格极小，v1.3.1 避免在 2×2 小瞳孔里强抠白角造成缺角「L形」，并以中性 H5 深灰替代粘连红棕斑，神态完整利落。"
       },
       {
-        "title": "图四A：蓝床单白猫 · 52×42 格（左右双眸对称对齐）",
+        "code": "03",
+        "title": "大头橘白猫实拍 · 52×51 格（椭圆杏仁眼 + 上下眼皮阴影）",
+        "tag": "椭圆眼型 & 眼睑阴影",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeImg": "assets/v1.3.0/after_orange_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.0 · 纯圆黑球瞳 + 眼周漂白平褐)",
+        "afterImg": "assets/v1.3.1/after_orange_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.1 色号图 · 椭圆瞳 + H5/H6 上下眼睑立体阴影)",
+        "altAfterImg": "assets/v1.3.1/after_orange_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.1 · 热熨融豆成品预览)",
+        "note": "修正橘猫误走白猫漂白链路后，眼眶上方与下方真实还原 H5/H6 深棕与暖褐眼皮阴影，黑瞳呈椭圆杏仁形且自然衔接口角亮弧与眉额橘白条纹。"
+      },
+      {
+        "code": "04",
+        "title": "蓝床单白猫 · 52×42 格（左右双眸对称对齐）",
         "tag": "对称双瞳对齐",
         "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
         "beforeImg": "assets/v1.3.0/after_blue_bed_cat_grid.png",
@@ -52,7 +68,8 @@ window.PINDOU_DELIVERIES = [
         "note": "正脸成对规整模块将原本一灰一黑、一大一小的双眼拉平到第 14 行并统一成对称 2×1 纯黑瞳，同时腹部反光灰影减淡使纯白质感更好。"
       },
       {
-        "title": "图四B：三花梗图猫 · 52×44 格（130×110 低清防糊抗乱码）",
+        "code": "05",
+        "title": "三花梗图猫 · 52×44 格（130×110 低清防糊抗乱码）",
         "tag": "低清锐化防糊",
         "refImg": "assets/v1.3.0/ref_calico_cat.png",
         "beforeImg": "assets/v1.3.0/after_calico_cat_grid.png",
@@ -62,51 +79,44 @@ window.PINDOU_DELIVERIES = [
         "altAfterImg": "assets/v1.3.1/after_calico_cat_baked.png",
         "altAfterLabel": "更新后 (v1.3.1 · 热熨融豆成品预览)",
         "note": "针对 130×110 超低清源图启用双边反锐化后，鼻子三角、嘴角、胡须桥以及右眼黑色花斑内的棕褐眼睑弧与灰色虹膜轮廓清晰显现，不再糊成一团。"
-      },
-      {
-        "title": "图一：紧裁纸箱白猫 · 52×29 格（已有满意基准回归校验）",
-        "tag": "回归稳态校验",
-        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
-        "beforeImg": "assets/v1.3.0/after_crop_box_cat_fusion_grid.png",
-        "beforeLabel": "更新前 (v1.3.0 · 原图精修保背景 + H1 高光眼)",
-        "afterImg": "assets/v1.3.1/after_crop_box_cat_fusion_grid.png",
-        "afterLabel": "更新后 (v1.3.1 色号图 · 完整纸箱背景 + 干净双眼)",
-        "altAfterImg": "assets/v1.3.1/after_crop_purecat_grid.png",
-        "altAfterLabel": "更新后 (可选：异形抠图 + 深度去底纯猫贴纸)",
-        "note": "纸箱与瓷砖背景保留及异形纯猫贴纸模式保持同样利落干净，四只版本均无褐色泥污与断裂。"
       }
     ],
     "showcase": [
       {
-        "title": "橘白猫椭圆眼眶 · 融豆成品",
-        "img": "assets/v1.3.1/after_orange_cat_baked.png"
+        "code": "S01",
+        "title": "紧裁纸箱白猫 · 融豆成品",
+        "img": "assets/v1.3.1/after_crop_box_cat_fusion_baked.png"
       },
       {
+        "code": "S02",
         "title": "完整纸箱白猫 · 融豆成品",
         "img": "assets/v1.3.1/after_full_box_cat_baked.png"
       },
       {
+        "code": "S03",
+        "title": "橘白猫椭圆眼眶 · 融豆成品",
+        "img": "assets/v1.3.1/after_orange_cat_baked.png"
+      },
+      {
+        "code": "S04",
         "title": "蓝床单白猫对称眼 · 融豆成品",
         "img": "assets/v1.3.1/after_blue_bed_cat_baked.png"
       },
       {
+        "code": "S05",
         "title": "三花低清防糊 · 融豆成品",
         "img": "assets/v1.3.1/after_calico_cat_baked.png"
-      },
-      {
-        "title": "紧裁纸箱白猫 · 融豆成品",
-        "img": "assets/v1.3.1/after_crop_box_cat_fusion_baked.png"
       }
     ],
     "pros": [
-      "图三（大头橘白猫）立体感脱胎换骨：上下眼皮阴影、褐棕眼眶弧线与椭圆瞳孔层次分明，彻底告别平面圆球黑瞳与发白橘毛。",
-      "图二（完整纸箱白猫）与图四A（蓝床单白猫）小像素比例眼部终于稳住：不再出现 1×2 淡灰对 2×2 纯黑的严重大小眼，也不会硬抠白点把 2×2 小眼劈成缺角 L 形。",
-      "图四B（130×110 三花低清猫）防糊锐化效果极明显：花斑内的右眼眼眶、虹膜、粉棕鼻尖与口唇线全部立起来，且未触发任何花斑假眼误判。"
+      "案例 #03（大头橘白猫）立体感脱胎换骨：上下眼皮阴影、褐棕眼眶弧线与椭圆瞳孔层次分明，彻底告别平面圆球黑瞳与发白橘毛。",
+      "案例 #02（完整纸箱白猫）与案例 #04（蓝床单白猫）小像素比例眼部终于稳住：不再出现 1×2 淡灰对 2×2 纯黑的严重大小眼，也不会硬抠白点把 2×2 小眼劈成缺角 L 形。",
+      "案例 #05（130×110 三花低清猫）防糊锐化效果极明显：花斑内的右眼眼眶、虹膜、粉棕鼻尖与口唇线全部立起来，且未触发任何花斑假眼误判。"
     ],
     "cons": [
-      "极紧裁小图（图一 434×246 原图精修）近侧 2×2 瞳孔为优先避免 L 形缺角而保留实心黑瞳，未强行点缀单格 H1 高光白（仅异形放大区或高格径有高光）。",
-      "图四A 蓝床单白猫右眼第 15 行贴近脸颊暗部影线，融豆视觉上右眼下方仍比左眼厚重约半格，中远景小脸格数物理极限仍存在。",
-      "低清表情包（三花）头顶原始白色文字「干嘛……」会随低清防糊算法如实保留白色像素笔画，引擎不做无中生有的 AI 补全。"
+      "极紧裁小图（案例 #01 434×246 原图精修）近侧 2×2 瞳孔为优先避免 L 形缺角而保留实心黑瞳，未强行点缀单格 H1 高光白（仅异形放大区或高格径有高光）。",
+      "案例 #04（蓝床单白猫）右眼第 15 行贴近脸颊暗部影线，融豆视觉上右眼下方仍比左眼厚重约半格，中远景小脸格数物理极限仍存在。",
+      "低清表情包（案例 #05 三花）头顶原始白色文字「干嘛……」会随低清防糊算法如实保留白色像素笔画，引擎不做无中生有的 AI 补全。"
     ]
   },
   {
@@ -135,7 +145,8 @@ window.PINDOU_DELIVERIES = [
         "afterLabel": "更新后 (v1.3.0 默认原图精修 · 保背景 + H7/H1 高光眼)",
         "altAfterImg": "assets/v1.3.0/after_crop_purecat_grid.png",
         "altAfterLabel": "更新后 (可选：异形抠图 + 深度去底纯猫贴纸)",
-        "note": "对比极其直观：v1.2.7 将纸箱与磁砖全部挖空成透明格子，右眼退化成暗红棕方块；v1.3.0 默认完整还原纸箱与地面，且双眼点出干净的 H7+H1 眼神光。若用户就是想要悬浮贴纸，开启「深度去底」也能稳定只留净白猫。"
+        "note": "对比极其直观：v1.2.7 将纸箱与磁砖全部挖空成透明格子，右眼退化成暗红棕方块；v1.3.0 默认完整还原纸箱与地面，且双眼点出干净的 H7+H1 眼神光。若用户就是想要悬浮贴纸，开启「深度去底」也能稳定只留净白猫。",
+        "code": "01"
       },
       {
         "title": "完整纸箱白猫 · 52×51 格（全景构图）",
@@ -147,7 +158,8 @@ window.PINDOU_DELIVERIES = [
         "afterLabel": "更新后 (v1.3.0 · 白毛提亮 + 高光黑眸)",
         "altAfterImg": "assets/v1.2.7/before_full_box_cat_cutout.png",
         "altAfterLabel": "参考：v1.2.7 保留纸箱全图抠底旧版",
-        "note": "同框全景对比下，v1.3.0 猫咪头部的白毛更通透，双眼对比度与辨识度显著高于 v1.2.6 原图融合版本。"
+        "note": "同框全景对比下，v1.3.0 猫咪头部的白毛更通透，双眼对比度与辨识度显著高于 v1.2.6 原图融合版本。",
+        "code": "02"
       },
       {
         "title": "大头橘白猫实拍 · 52×51 格（新增实拍基准）",
@@ -159,7 +171,8 @@ window.PINDOU_DELIVERIES = [
         "afterLabel": "更新后 (v1.3.0 色号图 · 圆瞳 + 左上 H1 高光)",
         "altAfterImg": "assets/v1.3.0/after_orange_cat_baked.png",
         "altAfterLabel": "更新后 (v1.3.0 · 热熨融豆成品预览)",
-        "note": "大头近景下高分辨眼部检测非常稳定：两只圆瞳均准确呈黑丸形并在左上角自动点缀单格纯白 H1 高光，粉鼻头与橘白花纹过渡自然。"
+        "note": "大头近景下高分辨眼部检测非常稳定：两只圆瞳均准确呈黑丸形并在左上角自动点缀单格纯白 H1 高光，粉鼻头与橘白花纹过渡自然。",
+        "code": "03"
       },
       {
         "title": "蓝床单白猫 & 三花梗图猫（防偏绿 & 防误判压测）",
@@ -171,7 +184,8 @@ window.PINDOU_DELIVERIES = [
         "afterLabel": "蓝床单白猫 (52×42 · 白毛阴影中性零偏绿)",
         "altAfterImg": "assets/v1.3.0/after_calico_cat_grid.png",
         "altAfterLabel": "三花小猫 (52×44 · 零花斑假眼误点)",
-        "note": "蓝床单强烈反光下猫肚皮灰影落在 H1/H2/H3 纯中性灰白梯；三花脸颊深黑斑点与花纹没有触发任何误点黑瞳。"
+        "note": "蓝床单强烈反光下猫肚皮灰影落在 H1/H2/H3 纯中性灰白梯；三花脸颊深黑斑点与花纹没有触发任何误点黑瞳。",
+        "code": "04"
       },
       {
         "title": "360dp 窄屏 + 1.2× 系统大字体适配对比",
@@ -183,41 +197,50 @@ window.PINDOU_DELIVERIES = [
         "afterLabel": "更新后 (v1.3.0 · 工具条新增镜像/跟拼/体检仍不折行)",
         "altAfterImg": "",
         "altAfterLabel": "",
-        "note": "顶栏、工具条与底部色号按钮在新增多个操作胶囊后依然单行利落、无截断变形。"
+        "note": "顶栏、工具条与底部色号按钮在新增多个操作胶囊后依然单行利落、无截断变形。",
+        "code": "05"
       }
     ],
     "showcase": [
       {
         "title": "低火候 7% (未熨原豆孔洞)",
-        "img": "assets/v1.3.0/after_heat_low.png"
+        "img": "assets/v1.3.0/after_heat_low.png",
+        "code": "S01"
       },
       {
         "title": "高火候 88% (平融质感)",
-        "img": "assets/v1.3.0/after_heat_high.png"
+        "img": "assets/v1.3.0/after_heat_high.png",
+        "code": "S02"
       },
       {
         "title": "背面胶带镜像模式",
-        "img": "assets/v1.3.0/after_mirrored.png"
+        "img": "assets/v1.3.0/after_mirrored.png",
+        "code": "S03"
       },
       {
         "title": "沉浸式跟拼 RLE 行播报",
-        "img": "assets/v1.3.0/after_guided_rle.png"
+        "img": "assets/v1.3.0/after_guided_rle.png",
+        "code": "S04"
       },
       {
         "title": "单指连续滑涂",
-        "img": "assets/v1.3.0/after_continuous_draw.png"
+        "img": "assets/v1.3.0/after_continuous_draw.png",
+        "code": "S05"
       },
       {
         "title": "Tarjan 易断8处高亮",
-        "img": "assets/v1.3.0/after_integrity_highlighted.png"
+        "img": "assets/v1.3.0/after_integrity_highlighted.png",
+        "code": "S06"
       },
       {
         "title": "一键 H2 加固后 (8→4处)",
-        "img": "assets/v1.3.0/after_integrity_reinforced.png"
+        "img": "assets/v1.3.0/after_integrity_reinforced.png",
+        "code": "S07"
       },
       {
         "title": "CIEDE2000 缺豆平替",
-        "img": "assets/v1.3.0/after_substitute_dialog.png"
+        "img": "assets/v1.3.0/after_substitute_dialog.png",
+        "code": "S08"
       }
     ],
     "pros": [
@@ -257,7 +280,8 @@ window.PINDOU_DELIVERIES = [
         "afterLabel": "v1.2.7 转图效果（促成了 v1.3.0 重构：背景被挖空、眼成泥块）",
         "altAfterImg": "assets/v1.2.7/before_crop_box_cat_baked.png",
         "altAfterLabel": "v1.2.7 热熨成品预览",
-        "note": "该版本虽修好了真机排版挤压问题并能抠出白猫轮廓，但因默认走抠底且下采样后再识别眼部，用户实测反馈「背景都没了 而且眼睛也很丑」，直接驱动了 v1.3.0 全面重写。"
+        "note": "该版本虽修好了真机排版挤压问题并能抠出白猫轮廓，但因默认走抠底且下采样后再识别眼部，用户实测反馈「背景都没了 而且眼睛也很丑」，直接驱动了 v1.3.0 全面重写。",
+        "code": "01"
       }
     ],
     "showcase": [],

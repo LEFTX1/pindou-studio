@@ -297,6 +297,13 @@
       padding: 20px;
       box-shadow: var(--shadow-sm);
       margin-bottom: 22px;
+      scroll-margin-top: 18px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .compare-card.flash-focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(201, 90, 58, 0.16);
     }
 
     .compare-hdr {
@@ -308,9 +315,105 @@
       margin-bottom: 14px;
     }
 
+    .compare-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .case-num-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+      cursor: pointer;
+      border: none;
+    }
+
+    .case-num-pill:hover { background: var(--accent); }
+
+    .case-full-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .case-full-code:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     .compare-title {
       font-size: 16px;
       font-weight: 700;
+    }
+
+    .case-jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .case-jump-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .case-jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .case-jump-pill:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .case-jump-pill .jp-code {
+      font-family: var(--mono);
+      font-weight: 800;
+      color: var(--accent);
     }
 
     .compare-controls {
@@ -545,6 +648,48 @@
       font-weight: 600;
       text-align: center;
       color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .showcase-code {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .showcase-code:hover { background: var(--accent); }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 1200;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* 优缺点复盘双栏 */
@@ -675,6 +820,7 @@
     <img id="lbImg" src="" alt="" />
     <div id="lbCap" class="lightbox-cap"></div>
   </div>
+  <div id="copyToast" class="copy-toast"></div>
 
   <script src="data/deliveries.js"></script>
   <script>
@@ -682,6 +828,47 @@
     let currentId = allDeliveries[0]?.id || "";
     let galleryImages = [];
     let lbIndex = 0;
+    let toastTimer = null;
+
+    function copyCaseCode(text) {
+      const done = () => {
+        const el = document.getElementById("copyToast");
+        if (!el) return;
+        el.textContent = `已复制编号：${text}`;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, done) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (_) {}
+      done();
+    }
+
+    function scrollToCase(domId) {
+      const card = document.getElementById(domId);
+      if (!card) return;
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      card.classList.remove("flash-focus");
+      void card.offsetWidth;
+      card.classList.add("flash-focus");
+      setTimeout(() => card.classList.remove("flash-focus"), 1400);
+    }
 
     function esc(str) {
       return String(str || "")
@@ -798,14 +985,34 @@
       if (!item) return;
       galleryImages = [];
 
-      const compHtml = (item.comparisons || []).map((c, idx) => {
+      const comps = item.comparisons || [];
+      const jumpBarHtml = comps.length ? `
+        <nav class="case-jump-bar" aria-label="案例编号目录">
+          <span class="case-jump-label">案例编号直达：</span>
+          ${comps.map((c, idx) => {
+            const caseCode = c.code || String(idx + 1).padStart(2, "0");
+            const domId = `case-${item.id}-${caseCode}`;
+            const shortTitle = String(c.title || "").split("·")[0].trim();
+            return `<button class="case-jump-pill" onclick="scrollToCase('${esc(domId)}')"><span class="jp-code">#${esc(caseCode)}</span><span>${esc(shortTitle)}</span></button>`;
+          }).join("")}
+        </nav>
+      ` : "";
+
+      const compHtml = comps.map((c, idx) => {
+        const caseCode = c.code || String(idx + 1).padStart(2, "0");
+        const fullCode = `${item.id}-#${caseCode}`;
+        const domId = `case-${item.id}-${caseCode}`;
         const canSlide = Boolean(c.beforeImg && c.afterImg);
         const colCount = (c.refImg ? 1 : 0) + 1 + 1 + (c.altAfterImg ? 1 : 0);
         const gridClass = colCount >= 4 ? "cols-4" : (colCount === 2 ? "cols-2" : "cols-3");
         return `
-          <article class="compare-card">
+          <article id="${esc(domId)}" class="compare-card" data-case-id="${esc(fullCode)}">
             <div class="compare-hdr">
-              <div class="compare-title">${esc(c.title)}</div>
+              <div class="compare-title-row">
+                <button class="case-num-pill" title="点击复制短编号 #${esc(caseCode)}" onclick="copyCaseCode('#${esc(caseCode)}')">#${esc(caseCode)}</button>
+                <button class="case-full-code" title="点击复制跨版本编号 ${esc(fullCode)}" onclick="copyCaseCode('${esc(fullCode)}')">${esc(fullCode)}</button>
+                <div class="compare-title">${esc(c.title)}</div>
+              </div>
               <div class="compare-controls">
                 ${c.tag ? `<span class="tag-chip">${esc(c.tag)}</span>` : ""}
                 ${canSlide ? `
@@ -816,15 +1023,15 @@
             </div>
 
             <div id="grid-${idx}" class="compare-grid ${gridClass}">
-              ${c.refImg ? imgSlotHtml("ref", "参考图片", c.refImg) : ""}
-              ${imgSlotHtml("before", c.beforeLabel || "更新前", c.beforeImg, c.beforeLabel)}
-              ${imgSlotHtml("after", c.afterLabel || "更新后", c.afterImg)}
-              ${c.altAfterImg ? imgSlotHtml("after", c.altAfterLabel || "更新后 · 备选模式", c.altAfterImg) : ""}
+              ${c.refImg ? imgSlotHtml("ref", `[#${caseCode}] 参考图片`, c.refImg) : ""}
+              ${imgSlotHtml("before", `[#${caseCode}] ${c.beforeLabel || "更新前"}`, c.beforeImg, c.beforeLabel)}
+              ${imgSlotHtml("after", `[#${caseCode}] ${c.afterLabel || "更新后"}`, c.afterImg)}
+              ${c.altAfterImg ? imgSlotHtml("after", `[#${caseCode}] ${c.altAfterLabel || "更新后 · 备选模式"}`, c.altAfterImg) : ""}
             </div>
 
             ${canSlide ? `
               <div id="slider-${idx}" class="ab-slider-wrap">
-                ${c.refImg ? imgSlotHtml("ref", "参考图片", c.refImg) : `<div></div>`}
+                ${c.refImg ? imgSlotHtml("ref", `[#${caseCode}] 参考图片`, c.refImg) : `<div></div>`}
                 <div>
                   <div class="ab-stage">
                     <img src="${esc(c.beforeImg)}" alt="Before" />
@@ -851,15 +1058,21 @@
       const showcaseHtml = (item.showcase && item.showcase.length) ? `
         <div class="section-hdr">
           <h2>新特性真实手机截图留档</h2>
-          <span class="section-hint">点击缩略图可全屏查看</span>
+          <span class="section-hint">点击缩略图全屏查看，点击编号胶囊可复制如 #S01</span>
         </div>
         <section class="showcase-grid">
-          ${item.showcase.map(s => {
-            galleryImages.push({ src: s.img, cap: s.title });
+          ${item.showcase.map((s, idx) => {
+            const sCode = s.code || `S${String(idx + 1).padStart(2, "0")}`;
+            const fullSCode = `${item.id}-#${sCode}`;
+            const cap = `[#${sCode}] ${s.title}`;
+            galleryImages.push({ src: s.img, cap });
             return `
-              <div class="showcase-item" onclick="openLightbox('${esc(s.img)}', '${esc(s.title)}')">
-                <img src="${esc(s.img)}" alt="${esc(s.title)}" />
-                <div class="showcase-cap">${esc(s.title)}</div>
+              <div class="showcase-item" data-case-id="${esc(fullSCode)}" onclick="openLightbox('${esc(s.img)}', '${esc(cap)}')">
+                <img src="${esc(s.img)}" alt="${esc(cap)}" />
+                <div class="showcase-cap">
+                  <span class="showcase-code" title="点击复制附图编号 ${esc(fullSCode)}" onclick="event.stopPropagation(); copyCaseCode('${esc(fullSCode)}')">#${esc(sCode)}</span>
+                  <span>${esc(s.title)}</span>
+                </div>
               </div>
             `;
           }).join("")}
@@ -894,8 +1107,9 @@
 
         <div class="section-hdr">
           <h2>更新前后参考图 vs 拼豆效果对照</h2>
-          <span class="section-hint">点击任意图片放大细看；带旧版同尺寸图的卡片支持切换「A/B 滑杆叠放」对比</span>
+          <span class="section-hint">点击 #01 等编号可一键复制代号，点击任意图片放大细看</span>
         </div>
+        ${jumpBarHtml}
         ${compHtml}
 
         ${showcaseHtml}
