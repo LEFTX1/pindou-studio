@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -126,101 +128,160 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = CraftSurface),
                 title = {
-                    Column(modifier = Modifier.clickable { viewModel.openAboutUpdateDialog() }) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.clickable { viewModel.openAboutUpdateDialog() }
+                        ) {
                             Image(
                                 painter = painterResource(R.drawable.ic_brand_logo),
                                 contentDescription = "豆绘工坊 Logo",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .size(26.dp)
-                                    .clip(RoundedCornerShape(7.dp))
-                                    .border(1.dp, HairlineBorder, RoundedCornerShape(7.dp))
+                                    .size(24.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .border(1.dp, HairlineBorder, RoundedCornerShape(6.dp))
                             )
-                            Text("豆绘工坊", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = InkCharcoal)
+                            Text(
+                                "豆绘工坊",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 17.sp,
+                                color = InkCharcoal,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Surface(color = TerracottaSoft, shape = RoundedCornerShape(99.dp)) {
                                 Text(
-                                    "${state.diameter.shortLabel} · ${state.brand.label}",
+                                    "${state.diameter.shortLabel}·${state.brand.label}",
                                     color = TerracottaAccent,
-                                    fontSize = 11.sp,
+                                    fontSize = 10.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                                 )
                             }
+                            Text(
+                                "✎ ${state.pattern.name} · ${state.pattern.width}×${state.pattern.height}格",
+                                fontSize = 10.5.sp,
+                                color = InkMuted,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable { showRenameCurrentDialog = true }
+                            )
                         }
-                        Text(
-                            "✎ ${state.pattern.name} · ${state.pattern.width}×${state.pattern.height}格 · ${state.bom.totalBeads}颗 (${state.bom.physical.widthCm}×${state.bom.physical.heightCm}cm)",
-                            fontSize = 11.sp,
-                            color = InkMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.clickable { showRenameCurrentDialog = true }
-                        )
                     }
                 },
                 actions = {
-                    TextButton(
-                        onClick = viewModel::openAboutUpdateDialog,
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.padding(end = 6.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        Surface(
+                            onClick = viewModel::openAboutUpdateDialog,
+                            shape = RoundedCornerShape(7.dp),
+                            color = Color.Transparent
                         ) {
-                            Text("更新", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            if (state.hasAvailableUpdate) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .clip(CircleShape)
-                                        .background(TerracottaAccent)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    "更新",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 12.5.sp,
+                                    color = TerracottaAccent,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
+                                if (state.hasAvailableUpdate) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(TerracottaAccent)
+                                    )
+                                }
                             }
                         }
-                    }
-                    TextButton(
-                        onClick = { showSamplesDialog = true },
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
-                    ) {
-                        Text("作品库", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    }
-                    Box {
-                        TextButton(
-                            onClick = { showExportMenu = true },
-                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+                        Surface(
+                            onClick = { showSamplesDialog = true },
+                            shape = RoundedCornerShape(7.dp),
+                            color = Color.Transparent
                         ) {
-                            Text("导出", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TerracottaAccent)
+                            Text(
+                                "作品库",
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 12.5.sp,
+                                color = InkCharcoal,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+                            )
                         }
-                        DropdownMenu(expanded = showExportMenu, onDismissRequest = { showExportMenu = false }) {
-                            DropdownMenuItem(
-                                text = { Text("重命名当前作品", fontWeight = FontWeight.SemiBold, color = InkCharcoal) },
-                                onClick = { showExportMenu = false; showRenameCurrentDialog = true }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("收录到作品馆（存图纸/实物对照）", fontWeight = FontWeight.SemiBold, color = TerracottaAccent) },
-                                onClick = { showExportMenu = false; viewModel.saveCurrentWorkToPortfolio() }
-                            )
-                            HorizontalDivider(color = HairlineBorder)
-                            DropdownMenuItem(
-                                text = { Text("保存 ${state.brand.label} 施工图到相册 (PNG)") },
-                                onClick = { showExportMenu = false; viewModel.exportSheetPng() }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("保存 2.6mm 熨烫图到相册 (JPG)") },
-                                onClick = { showExportMenu = false; viewModel.exportBakedJpg() }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("保存五品牌清单到下载 (CSV)") },
-                                onClick = { showExportMenu = false; viewModel.exportCsv() }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("保存 .pindou.json 工程到下载") },
-                                onClick = { showExportMenu = false; viewModel.exportPindouJson() }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("分享施工图给其他应用…") },
-                                onClick = { showExportMenu = false; viewModel.shareSheetPng() }
-                            )
+                        Box {
+                            Surface(
+                                onClick = { showExportMenu = true },
+                                shape = RoundedCornerShape(7.dp),
+                                color = TerracottaSoft
+                            ) {
+                                Text(
+                                    "导出",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.5.sp,
+                                    color = TerracottaAccent,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                )
+                            }
+                            DropdownMenu(expanded = showExportMenu, onDismissRequest = { showExportMenu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("重命名当前作品", fontWeight = FontWeight.SemiBold, color = InkCharcoal) },
+                                    onClick = { showExportMenu = false; showRenameCurrentDialog = true }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("收录到作品馆（存图纸/实物对照）", fontWeight = FontWeight.SemiBold, color = TerracottaAccent) },
+                                    onClick = { showExportMenu = false; viewModel.saveCurrentWorkToPortfolio() }
+                                )
+                                HorizontalDivider(color = HairlineBorder)
+                                DropdownMenuItem(
+                                    text = { Text("保存 ${state.brand.label} 施工图到相册 (PNG)") },
+                                    onClick = { showExportMenu = false; viewModel.exportSheetPng() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("保存 2.6mm 熨烫图到相册 (JPG)") },
+                                    onClick = { showExportMenu = false; viewModel.exportBakedJpg() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("保存五品牌清单到下载 (CSV)") },
+                                    onClick = { showExportMenu = false; viewModel.exportCsv() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("保存 .pindou.json 工程到下载") },
+                                    onClick = { showExportMenu = false; viewModel.exportPindouJson() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("分享施工图给其他应用…") },
+                                    onClick = { showExportMenu = false; viewModel.shareSheetPng() }
+                                )
+                            }
                         }
                     }
                 }
@@ -683,15 +744,29 @@ private fun CanvasWorkspaceTab(
                             color = if (selected) CraftSurface else InkCharcoal,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box {
-                    TextButton(onClick = { showBrandMenu = true }, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                        Text("${state.brand.label} ▾", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TerracottaAccent)
+                    Surface(
+                        onClick = { showBrandMenu = true },
+                        shape = RoundedCornerShape(7.dp),
+                        color = Color.Transparent
+                    ) {
+                        Text(
+                            "${state.brand.label} ▾",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TerracottaAccent,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
+                        )
                     }
                     DropdownMenu(expanded = showBrandMenu, onDismissRequest = { showBrandMenu = false }) {
                         BeadBrand.entries.forEach { b ->
@@ -703,12 +778,34 @@ private fun CanvasWorkspaceTab(
                     }
                 }
                 if (state.viewMode == ViewMode.GRID) {
-                    TextButton(onClick = viewModel::toggleShowCodes, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                        Text(if (state.showCodes) "隐号" else "显号", fontSize = 12.sp)
+                    Surface(
+                        onClick = viewModel::toggleShowCodes,
+                        shape = RoundedCornerShape(7.dp),
+                        color = Color.Transparent
+                    ) {
+                        Text(
+                            if (state.showCodes) "隐号" else "显号",
+                            fontSize = 12.sp,
+                            color = InkCharcoal,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
+                        )
                     }
                 }
-                TextButton(onClick = onFitClick, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                    Text("居中", fontSize = 12.sp)
+                Surface(
+                    onClick = onFitClick,
+                    shape = RoundedCornerShape(7.dp),
+                    color = Color.Transparent
+                ) {
+                    Text(
+                        "居中",
+                        fontSize = 12.sp,
+                        color = InkCharcoal,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
+                    )
                 }
             }
         }
@@ -727,10 +824,25 @@ private fun CanvasWorkspaceTab(
                     "正在单独高亮：${state.brand.label} ${viewModel.paletteRepo.translateCode(state.highlightCode, state.brand)}",
                     color = TerracottaAccent,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = viewModel::clearHighlight, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                    Text("取消高亮", fontSize = 12.sp)
+                Surface(
+                    onClick = viewModel::clearHighlight,
+                    shape = RoundedCornerShape(6.dp),
+                    color = Color.Transparent
+                ) {
+                    Text(
+                        "取消高亮",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TerracottaAccent,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                    )
                 }
             }
         }
@@ -751,7 +863,7 @@ private fun CanvasWorkspaceTab(
                 .fillMaxWidth()
         )
 
-        // 底部绘制工具与当前画笔条（仅在色号图编辑模式显示）
+        // 底部绘制工具与当前画笔条（仅在色号图编辑模式显示；窄屏/大字号下工具条平滑横滑、右侧色号胶囊绝不折行）
         if (state.viewMode == ViewMode.GRID) {
             HorizontalDivider(color = HairlineBorder)
             Column(
@@ -761,13 +873,25 @@ private fun CanvasWorkspaceTab(
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                Text(state.lastTappedCoord, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = InkMuted)
+                Text(
+                    state.lastTappedCoord,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = InkMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         DrawTool.entries.forEach { tool ->
                             val active = state.drawTool == tool
                             Surface(
@@ -780,44 +904,72 @@ private fun CanvasWorkspaceTab(
                                     color = if (active) CraftSurface else InkCharcoal,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
                                 )
                             }
                         }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = viewModel::undo, enabled = state.canUndo, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                            Text("撤销", fontSize = 12.sp)
-                        }
-                        TextButton(onClick = viewModel::redo, enabled = state.canRedo, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                            Text("重做", fontSize = 12.sp)
-                        }
-                        val brushEntry = viewModel.paletteRepo.findByMardCode(state.brushCode)
                         Surface(
-                            onClick = onOpenPalette,
-                            shape = RoundedCornerShape(8.dp),
-                            color = ParchmentBg,
-                            border = BorderStroke(1.dp, HairlineBorder)
+                            onClick = { if (state.canUndo) viewModel.undo() },
+                            shape = RoundedCornerShape(7.dp),
+                            color = Color.Transparent
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(14.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(brushEntry?.argb ?: android.graphics.Color.WHITE))
-                                        .border(1.dp, HairlineBorder, CircleShape)
-                                )
-                                Text(
-                                    viewModel.paletteRepo.translateCode(state.brushCode, state.brand),
-                                    fontSize = 12.sp,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
+                            Text(
+                                "撤销",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (state.canUndo) InkCharcoal else InkMuted.copy(alpha = 0.45f),
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
+                            )
+                        }
+                        Surface(
+                            onClick = { if (state.canRedo) viewModel.redo() },
+                            shape = RoundedCornerShape(7.dp),
+                            color = Color.Transparent
+                        ) {
+                            Text(
+                                "重做",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (state.canRedo) InkCharcoal else InkMuted.copy(alpha = 0.45f),
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    val brushEntry = viewModel.paletteRepo.findByMardCode(state.brushCode)
+                    Surface(
+                        onClick = onOpenPalette,
+                        shape = RoundedCornerShape(8.dp),
+                        color = ParchmentBg,
+                        border = BorderStroke(1.dp, HairlineBorder),
+                        modifier = Modifier.widthIn(min = 56.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(13.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(brushEntry?.argb ?: android.graphics.Color.WHITE))
+                                    .border(1.dp, HairlineBorder, CircleShape)
+                            )
+                            Text(
+                                viewModel.paletteRepo.translateCode(state.brushCode, state.brand),
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                     }
                 }
@@ -866,13 +1018,60 @@ private fun BomChecklistTab(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("共 ${state.bom.colorCount} 色 · 点击色号定位", fontSize = 12.sp, color = InkMuted)
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "共 ${state.bom.colorCount} 色 · 点击定位",
+                    fontSize = 12.sp,
+                    color = InkMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (state.highlightCode != null) {
-                        TextButton(onClick = onClearHighlight, contentPadding = PaddingValues(horizontal = 6.dp)) { Text("取消高亮", fontSize = 12.sp) }
+                        Surface(
+                            onClick = onClearHighlight,
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color.Transparent
+                        ) {
+                            Text(
+                                "取消高亮",
+                                fontSize = 12.sp,
+                                color = InkCharcoal,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 4.dp)
+                            )
+                        }
                     }
-                    TextButton(onClick = onCopyBom, contentPadding = PaddingValues(horizontal = 6.dp)) { Text("复制清单", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TerracottaAccent) }
-                    TextButton(onClick = onOpenPalette, contentPadding = PaddingValues(horizontal = 6.dp)) { Text("全色卡", fontSize = 12.sp) }
+                    Surface(
+                        onClick = onCopyBom,
+                        shape = RoundedCornerShape(6.dp),
+                        color = TerracottaSoft
+                    ) {
+                        Text(
+                            "复制清单",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TerracottaAccent,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                        )
+                    }
+                    Surface(
+                        onClick = onOpenPalette,
+                        shape = RoundedCornerShape(6.dp),
+                        color = Color.Transparent
+                    ) {
+                        Text(
+                            "全色卡",
+                            fontSize = 12.sp,
+                            color = InkCharcoal,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 4.dp)
+                        )
+                    }
                 }
             }
         }

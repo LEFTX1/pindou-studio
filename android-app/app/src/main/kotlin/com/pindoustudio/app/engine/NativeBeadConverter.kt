@@ -8,6 +8,8 @@ import com.pindoustudio.app.model.BeadPattern
 import com.pindoustudio.app.model.ConvertMode
 import com.pindoustudio.app.model.PaletteColor
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -148,6 +150,17 @@ object NativeBeadConverter {
             }
         }
         reduceToColorCap(palIdx, mask, subPal, cap, protectedCodes, protection, palDe)
+
+        // 全局离散 K-Medoids 调色板重精炼（跳出贪心合并局部最优，在 MARD 221 中全局寻找更贴合的感知质心色）
+        refinePaletteKMedoids(
+            palIdx = palIdx,
+            mask = mask,
+            pal = subPal,
+            protectedCodes = protectedCodes,
+            protection = protection,
+            deAll = deAll,
+            iterations = 3
+        )
 
         // MRF-ICM 空间正则平滑（同步收敛大块杂色同时保护高梯度的五官/边缘细节）
         icmSmoothGrid(
@@ -709,7 +722,25 @@ object NativeBeadConverter {
         }
     }
 
-    private fun neutralizeGreenCastPixel(argb: Int): Int {
+    private fun detectWhiteSubject(px: IntArray, mask: BooleanArray? = null): Boolean {
+        var valid = 0
+        var whiteFur = 0
+        for (i in px.indices) {
+            if (mask != null && !mask[i]) continue
+            val argb = px[i]
+            if (Color.alpha(argb) < 128) continue
+            valid++
+            val r = Color.red(argb)
+            val g = Color.green(argb)
+            val b = Color.blue(argb)
+            val lum = 0.299 * r + 0.587 * g + 0.114 * b
+            val chroma = max(r, max(g, b)) - min(r, min(g, b))
+            if (lum >= 205.0 && chroma <= 38) whiteFur++
+        }
+        return valid > 0 && whiteFur.toFloat() / valid >= 0.22f
+    }
+
+    private fun neutralizeGreenCastPixel(argb: Int, liftWhiteShadow: Boolean = false): Int {
         val a = Color.alpha(argb)
         if (a < 128) return argb
         var r = Color.red(argb)
@@ -718,7 +749,8 @@ object NativeBeadConverter {
         val lum = 0.299 * r + 0.587 * g + 0.114 * b
         val maxC = max(r, max(g, b))
         val minC = min(r, min(g, b))
-        if (lum >= 186.0 && (maxC - minC) <= 42) {
+        val chroma = maxC - minC
+        if (lum >= 186.0 && chroma <= 42) {
             if (g >= r && g >= b) {
                 g = min(g, min(r, b) + 3)
             }
@@ -730,7 +762,87 @@ object NativeBeadConverter {
             b = (b * (1.0 - blendW) + targetW * blendW).roundToInt().coerceIn(0, 255)
             return Color.argb(a, r, g, b)
         }
+        // 当主体是纯白/浅毛宠物时，轻度净化室内暖黄背光阴影（lum 140..186），防止白猫脖颈变脏泥色
+        if (liftWhiteShadow && lum in 140.0..185.9 && chroma <= 46 && r >= g - 4 && g >= b - 4) {
+            val lift = min(238.0, lum + 16.0)
+            r = (r * 0.55 + lift * 0.45).roundToInt().coerceIn(0, 255)
+            g = (g * 0.55 + lift * 0.45).roundToInt().coerceIn(0, 255)
+            b = (b * 0.55 + lift * 0.45).roundToInt().coerceIn(0, 255)
+            return Color.argb(a, r, g, b)
+        }
         return argb
+    }
+
+    /**
+     * 轻量保边 Kuwahara 滤镜（4 象限最小方差，65% 融合原图），
+     * 在不糊掉五官与耳尖轮廓的前提下压平毛发/纸箱杂点，显著提升低格数拼豆的插画级整洁度。
+     */
+    private fun kuwaharaSmoothRgb(px: IntArray, w: Int, h: Int, radius: Int = 2): IntArray {
+        val n = w * h
+        val rArr = FloatArray(n)
+        val gArr = FloatArray(n)
+        val bArr = FloatArray(n)
+        val lum = FloatArray(n)
+        for (i in 0 until n) {
+            val col = px[i]
+            val rv = Color.red(col).toFloat()
+            val gv = Color.green(col).toFloat()
+            val bv = Color.blue(col).toFloat()
+            rArr[i] = rv; gArr[i] = gv; bArr[i] = bv
+            lum[i] = 0.299f * rv + 0.587f * gv + 0.114f * bv
+        }
+        val out = IntArray(n)
+        val sz = radius + 1
+        val invArea = 1f / (sz * sz)
+        val qOffsets = arrayOf(
+            intArrayOf(-radius, -radius),
+            intArrayOf(-radius, 0),
+            intArrayOf(0, -radius),
+            intArrayOf(0, 0)
+        )
+        for (r in 0 until h) {
+            for (c in 0 until w) {
+                val idx = r * w + c
+                val alpha = Color.alpha(px[idx])
+                if (alpha < 128) {
+                    out[idx] = px[idx]
+                    continue
+                }
+                var bestVar = Float.MAX_VALUE
+                var bestR = rArr[idx]
+                var bestG = gArr[idx]
+                var bestB = bArr[idx]
+                for (q in qOffsets) {
+                    var sr = 0f; var sg = 0f; var sb = 0f
+                    var sl = 0f; var sl2 = 0f
+                    val y0 = r + q[0]
+                    val x0 = c + q[1]
+                    for (dy in 0 until sz) {
+                        val yy = (y0 + dy).coerceIn(0, h - 1) * w
+                        for (dx in 0 until sz) {
+                            val xx = (x0 + dx).coerceIn(0, w - 1)
+                            val p = yy + xx
+                            sr += rArr[p]; sg += gArr[p]; sb += bArr[p]
+                            val lv = lum[p]
+                            sl += lv; sl2 += lv * lv
+                        }
+                    }
+                    val ml = sl * invArea
+                    val v = max(0f, sl2 * invArea - ml * ml)
+                    if (v < bestVar) {
+                        bestVar = v
+                        bestR = sr * invArea
+                        bestG = sg * invArea
+                        bestB = sb * invArea
+                    }
+                }
+                val fr = (bestR * 0.65f + rArr[idx] * 0.35f).roundToInt().coerceIn(0, 255)
+                val fg = (bestG * 0.65f + gArr[idx] * 0.35f).roundToInt().coerceIn(0, 255)
+                val fb = (bestB * 0.65f + bArr[idx] * 0.35f).roundToInt().coerceIn(0, 255)
+                out[idx] = Color.argb(alpha, fr, fg, fb)
+            }
+        }
+        return out
     }
 
     private fun cleanupIsolatedSpeckles(
@@ -828,6 +940,13 @@ object NativeBeadConverter {
         }
     }
 
+    private data class CutoutSegResult(
+        val fg: BooleanArray,
+        val domBgClusters: List<FloatArray>,
+        val sw: Int,
+        val sh: Int
+    )
+
     private fun sampleCoverPhoto(
         src: Bitmap,
         tw: Int,
@@ -851,9 +970,13 @@ object NativeBeadConverter {
         canvas.drawBitmap(srcScaled, left, top, null)
         if (srcScaled !== src) srcScaled.recycle()
 
-        val px = IntArray(cw * ch)
-        scaled.getPixels(px, 0, cw, 0, 0, cw, ch)
+        val rawPx = IntArray(cw * ch)
+        scaled.getPixels(rawPx, 0, cw, 0, 0, cw, ch)
         scaled.recycle()
+
+        // 轻度保边 Kuwahara 预处理 + 浅毛暖影净化
+        val px = kuwaharaSmoothRgb(rawPx, cw, ch, radius = 2)
+        val liftWhite = suppressGreen && detectWhiteSubject(px)
 
         for (r in 0 until th) {
             for (c in 0 until tw) {
@@ -861,7 +984,7 @@ object NativeBeadConverter {
                 for (sy in r * scale until (r + 1) * scale) {
                     for (sx in c * scale until (c + 1) * scale) {
                         var p = px[sy * cw + sx]
-                        if (suppressGreen) p = neutralizeGreenCastPixel(p)
+                        if (suppressGreen) p = neutralizeGreenCastPixel(p, liftWhiteShadow = liftWhite)
                         acc.add(p)
                     }
                 }
@@ -881,21 +1004,79 @@ object NativeBeadConverter {
         outRgb: IntArray,
         outMask: BooleanArray
     ) {
-        val maxDim = 200f
-        val sRatio = min(1f, maxDim / max(src.width, src.height))
+        // 1) 在 220px 工作分辨率执行边界富集测地线前景分割
+        val maxSegDim = 220f
+        val sRatio = min(1f, maxSegDim / max(src.width, src.height))
         val sw = (src.width * sRatio).roundToInt().coerceAtLeast(16)
         val sh = (src.height * sRatio).roundToInt().coerceAtLeast(16)
-        val work = Bitmap.createScaledBitmap(src, sw, sh, true)
-        val px = IntArray(sw * sh)
-        work.getPixels(px, 0, sw, 0, 0, sw, sh)
-        if (work !== src) work.recycle()
+        val segBmp = Bitmap.createScaledBitmap(src, sw, sh, true)
+        val segPx = IntArray(sw * sh)
+        segBmp.getPixels(segPx, 0, sw, 0, 0, sw, sh)
+        if (segBmp !== src) segBmp.recycle()
 
-        val fg = segmentCutoutForeground(px, sw, sh)
+        val seg = segmentCutoutForeground(segPx, sw, sh)
 
-        var minX = sw; var maxX = 0; var minY = sh; var maxY = 0
-        for (r in 0 until sh) {
-            for (c in 0 until sw) {
-                if (fg[r * sw + c]) {
+        // 2) 在高达 512px 的高清晰源图上做保边 Kuwahara 滤波并映射前景掩膜，彻底告别低分辨率发糊
+        val maxHiDim = 512f
+        val hiRatio = min(1f, maxHiDim / max(src.width, src.height))
+        val hw = max(tw * 2, (src.width * hiRatio).roundToInt().coerceAtLeast(sw))
+        val hh = max(th * 2, (src.height * hiRatio).roundToInt().coerceAtLeast(sh))
+        val hiBmp = Bitmap.createScaledBitmap(src, hw, hh, true)
+        val hiRawPx = IntArray(hw * hh)
+        hiBmp.getPixels(hiRawPx, 0, hw, 0, 0, hw, hh)
+        if (hiBmp !== src) hiBmp.recycle()
+
+        val hiPx = kuwaharaSmoothRgb(hiRawPx, hw, hh, radius = 2)
+        val fgHi = BooleanArray(hw * hh)
+        for (r in 0 until hh) {
+            val sr = ((r + 0.5f) * sh / hh - 0.5f).coerceIn(0f, (sh - 1).toFloat())
+            val r0 = floor(sr).toInt()
+            val r1 = min(sh - 1, r0 + 1)
+            val fy = sr - r0
+            for (c in 0 until hw) {
+                val sc = ((c + 0.5f) * sw / hw - 0.5f).coerceIn(0f, (sw - 1).toFloat())
+                val c0 = floor(sc).toInt()
+                val c1 = min(sw - 1, c0 + 1)
+                val fx = sc - c0
+                val v00 = if (seg.fg[r0 * sw + c0]) 1f else 0f
+                val v01 = if (seg.fg[r0 * sw + c1]) 1f else 0f
+                val v10 = if (seg.fg[r1 * sw + c0]) 1f else 0f
+                val v11 = if (seg.fg[r1 * sw + c1]) 1f else 0f
+                val v = (v00 * (1f - fx) + v01 * fx) * (1f - fy) + (v10 * (1f - fx) + v11 * fx) * fy
+                fgHi[r * hw + c] = v >= 0.5f
+            }
+        }
+
+        val liftWhite = suppressGreen && detectWhiteSubject(hiPx, fgHi)
+        val hiClean = IntArray(hw * hh) { i ->
+            val p = hiPx[i]
+            if (suppressGreen && fgHi[i]) neutralizeGreenCastPixel(p, liftWhiteShadow = liftWhite) else p
+        }
+
+        // 3) 边缘背景光晕去污染（剔除外沿 3px 紧贴被抠背景的残留棕色/蓝色杂边像素）
+        val cleanFgHi = fgHi.copyOf()
+        if (seg.domBgClusters.isNotEmpty()) {
+            val coreHi = morphErode8(fgHi, hw, hh, 3)
+            for (i in 0 until hw * hh) {
+                if (!fgHi[i] || coreHi[i]) continue
+                val col = hiClean[i]
+                val lab = PaletteRepository.rgbToLab(Color.red(col), Color.green(col), Color.blue(col))
+                var bestD = Float.MAX_VALUE
+                for (cl in seg.domBgClusters) {
+                    val dl = lab[0].toFloat() - cl[0]
+                    val da = (lab[1].toFloat() - cl[1]) * 1.35f
+                    val db = (lab[2].toFloat() - cl[2]) * 1.35f
+                    val d = sqrt(dl * dl + da * da + db * db)
+                    if (d < bestD) bestD = d
+                }
+                if (bestD <= 22.0f) cleanFgHi[i] = false
+            }
+        }
+
+        var minX = hw; var maxX = 0; var minY = hh; var maxY = 0
+        for (r in 0 until hh) {
+            for (c in 0 until hw) {
+                if (fgHi[r * hw + c]) {
                     if (c < minX) minX = c
                     if (c > maxX) maxX = c
                     if (r < minY) minY = r
@@ -918,29 +1099,55 @@ object NativeBeadConverter {
         val offX = (tw - drawW) / 2f
         val offY = (th - drawH) / 2f
 
-        for (r in 0 until th) {
-            for (c in 0 until tw) {
-                val srcX0 = ((c - offX) / fitScale + minX).roundToInt()
-                val srcX1 = ((c + 1f - offX) / fitScale + minX).roundToInt().coerceAtLeast(srcX0 + 1)
-                val srcY0 = ((r - offY) / fitScale + minY).roundToInt()
-                val srcY1 = ((r + 1f - offY) / fitScale + minY).roundToInt().coerceAtLeast(srcY0 + 1)
-                val acc = CellAccumulator()
+        val cellCov = FloatArray(tw * th)
+        // 严格预留外描边安全边界 margin，彻底杜绝耳尖或底部轮廓在边缘行被削平截断
+        for (r in margin until th - margin) {
+            for (c in margin until tw - margin) {
+                val srcX0 = floor(((c - offX) / fitScale + minX).toDouble()).toInt().coerceIn(0, hw - 1)
+                val srcX1 = ceil(((c + 1f - offX) / fitScale + minX).toDouble()).toInt().coerceIn(srcX0 + 1, hw)
+                val srcY0 = floor(((r - offY) / fitScale + minY).toDouble()).toInt().coerceIn(0, hh - 1)
+                val srcY1 = ceil(((r + 1f - offY) / fitScale + minY).toDouble()).toInt().coerceIn(srcY0 + 1, hh)
+                val accClean = CellAccumulator()
+                val accRaw = CellAccumulator()
                 var totalCnt = 0
-                for (sy in max(0, srcY0) until min(sh, srcY1)) {
-                    for (sx in max(0, srcX0) until min(sw, srcX1)) {
+                for (sy in srcY0 until srcY1) {
+                    val rowOff = sy * hw
+                    for (sx in srcX0 until srcX1) {
                         totalCnt++
-                        val idx = sy * sw + sx
-                        if (fg[idx]) {
-                            var p = px[idx]
-                            if (suppressGreen) p = neutralizeGreenCastPixel(p)
-                            acc.add(p)
+                        val idx = rowOff + sx
+                        if (fgHi[idx]) {
+                            val p = hiClean[idx]
+                            accRaw.add(p)
+                            if (cleanFgHi[idx]) accClean.add(p)
                         }
                     }
                 }
+                if (totalCnt <= 0) continue
+                val frac = accRaw.cnt.toFloat() / totalCnt
+                if (frac < 0.45f) continue
+                // 若边缘格内全部前景像素都被背景光晕污染且覆盖率不足 0.78，直接剔除该毛边格
+                if (accClean.cnt == 0 && frac < 0.78f) continue
+                val chosenAcc = if (accClean.cnt >= max(2, (accRaw.cnt * 0.25f).toInt())) accClean else accRaw
                 val cellIdx = r * tw + c
-                if (totalCnt > 0 && acc.cnt.toFloat() / totalCnt >= 0.42f) {
-                    outMask[cellIdx] = true
-                    outRgb[cellIdx] = acc.resolveRgb()
+                outMask[cellIdx] = true
+                outRgb[cellIdx] = chosenAcc.resolveRgb()
+                cellCov[cellIdx] = frac
+            }
+        }
+
+        // 清理下半轮廓低覆盖率的孤立单格凸起毛刺（顶部 25% 以上保留尖锐猫耳尖）
+        val safeTopRow = max(margin, (th * 0.25f).toInt())
+        for (r in safeTopRow until th - margin) {
+            for (c in margin until tw - margin) {
+                val idx = r * tw + c
+                if (!outMask[idx] || cellCov[idx] >= 0.62f) continue
+                var ortho = 0
+                if (r > 0 && outMask[idx - tw]) ortho++
+                if (r + 1 < th && outMask[idx + tw]) ortho++
+                if (c > 0 && outMask[idx - 1]) ortho++
+                if (c + 1 < tw && outMask[idx + 1]) ortho++
+                if (ortho <= 1) {
+                    outMask[idx] = false
                 }
             }
         }
@@ -950,10 +1157,10 @@ object NativeBeadConverter {
      * 三模态纯离线前景抠图：
      * 1) 透明底 PNG 直接走 Alpha 通道；
      * 2) 极纯色插画/贴纸背景走边缘统一色阈值漫水填充；
-     * 3) 实拍照片走边界色彩聚类的边沿梯度+纹理测地线扩散，并联合地砖细线开运算剥离
-     *    及多轴凹陷桥接（修复猫颈/耳根因阴影反光与背景相近而被斜向切割的问题）。
+     * 3) 实拍照片走「边界-中心富集度多背景簇建模 + 测地线扩散 + 比例自适应形态学 + 多轴凹陷桥接」，
+     *    既能干净剥离紧裁场景下的残余纸箱/桌面双背景，又稳固保护白猫阴影脖颈与尖耳轮廓。
      */
-    private fun segmentCutoutForeground(px: IntArray, sw: Int, sh: Int): BooleanArray {
+    private fun segmentCutoutForeground(px: IntArray, sw: Int, sh: Int): CutoutSegResult {
         val n = sw * sh
         var transparentCnt = 0
         for (i in 0 until n) {
@@ -961,7 +1168,7 @@ object NativeBeadConverter {
         }
         val fg = BooleanArray(n) { i -> Color.alpha(px[i]) >= 128 }
         if (transparentCnt.toFloat() / n >= 0.04f) {
-            return fg
+            return CutoutSegResult(fg, emptyList(), sw, sh)
         }
 
         // 计算原始与 5x5 高斯平滑 CIE Lab（抑制地板缝隙与高频噪点，避免毛发过糊）
@@ -1003,7 +1210,7 @@ object NativeBeadConverter {
         }
 
         // 边界环带采样
-        val bw = max(2, min(sw, sh) / 40)
+        val bw = max(2, min(sw, sh) / 36)
         val borderIdxList = IntArray(n)
         var bCount = 0
         for (r in 0 until sh) {
@@ -1067,24 +1274,44 @@ object NativeBeadConverter {
             val flatFg = BooleanArray(n) { !bg[it] }
             fillInteriorHoles(flatFg, sw, sh)
             keepMainComponents(flatFg, sw, sh, minAbs = 16, minFrac = 0.03f)
-            return flatFg
+            return CutoutSegResult(flatFg, listOf(floatArrayOf(medL, medA, medB)), sw, sh)
         }
 
-        // Mode 3: 边界多簇色彩建模（保留主簇与同色系受光照变化影响的背景簇）
-        val clusters = kmeansLabClusters(bL, bA, bB, maxK = 4, iters = 8)
-        val primary = clusters[0]
-        val domClusters = ArrayList<FloatArray>(3)
+        // Mode 3: 边界-中心富集度多簇背景建模
+        // 除了主背景色系外，若某色簇在边界占比 >=9% 且明显富集于边界而稀缺于中心（如紧裁猫图边角残留的纸箱/桌面），也自动纳入背景簇剥离
+        val cy0 = (sh * 0.22f).toInt()
+        val cy1 = (sh * 0.78f).toInt().coerceAtLeast(cy0 + 1)
+        val cx0 = (sw * 0.22f).toInt()
+        val cx1 = (sw * 0.78f).toInt().coerceAtLeast(cx0 + 1)
+        val centerArea = max(1, (cy1 - cy0) * (cx1 - cx0))
+
+        val clusters = kmeansLabClustersWithFrac(bL, bA, bB, maxK = 5, iters = 10)
+        val primary = clusters[0].first
+        val domClusters = ArrayList<FloatArray>(4)
         domClusters.add(primary)
         for (k in 1 until clusters.size) {
-            if (domClusters.size >= 3) break
-            val cl = clusters[k]
+            if (domClusters.size >= 4) break
+            val (cl, bfrac) = clusters[k]
             val chromaD = hypot(cl[1] - primary[1], cl[2] - primary[2])
             val fullD = sqrt(
                 (cl[0] - primary[0]) * (cl[0] - primary[0]) +
                     (cl[1] - primary[1]) * (cl[1] - primary[1]) +
                     (cl[2] - primary[2]) * (cl[2] - primary[2])
             )
-            if (chromaD <= 18.0f && fullD <= 32.0f) {
+            var cMatch = 0
+            for (r in cy0 until cy1) {
+                val rowOff = r * sw
+                for (c in cx0 until cx1) {
+                    val idx = rowOff + c
+                    val dl = labL[idx] - cl[0]
+                    val da = labA[idx] - cl[1]
+                    val db = labB[idx] - cl[2]
+                    if (dl * dl + da * da + db * db <= 256.0f) cMatch++
+                }
+            }
+            val cfrac = cMatch.toFloat() / centerArea
+            val enrichment = bfrac / (cfrac + 0.03f)
+            if ((chromaD <= 18.0f && fullD <= 32.0f) || (bfrac >= 0.09f && enrichment >= 1.65f && cfrac <= 0.16f)) {
                 domClusters.add(cl)
             }
         }
@@ -1110,25 +1337,19 @@ object NativeBeadConverter {
         val borderP70 = percentileFloat(borderDbg, 0.70f)
         val borderP85 = percentileFloat(borderDbg, 0.85f)
 
-        val y0 = (sh * 0.25f).toInt()
-        val y1 = (sh * 0.75f).toInt()
-        val x0 = (sw * 0.25f).toInt()
-        val x1 = (sw * 0.75f).toInt()
         val centerThresh = max(12.0f, borderP70 * 1.4f)
-        var centerTotal = 0
         var centerFg = 0
-        for (r in y0 until y1) {
-            for (c in x0 until x1) {
-                centerTotal++
-                if (dBg[r * sw + c] > centerThresh) centerFg++
+        for (r in cy0 until cy1) {
+            val rowOff = r * sw
+            for (c in cx0 until cx1) {
+                if (dBg[rowOff + c] > centerThresh) centerFg++
             }
         }
-        val centerFgRatio = if (centerTotal > 0) centerFg.toFloat() / centerTotal else 1f
+        val centerFgRatio = centerFg.toFloat() / centerArea
 
         // 满幅特写保护：若主体充满四边，保留整图避免撕裂面部
         if (borderP70 > 13.0f || centerFgRatio < 0.22f) {
-            val fullFg = BooleanArray(n) { true }
-            return fullFg
+            return CutoutSegResult(BooleanArray(n) { true }, emptyList(), sw, sh)
         }
 
         // 测地线最短路径开销场（梯度屏障 + 局部毛发纹理 + 中心保护）
@@ -1161,7 +1382,7 @@ object NativeBeadConverter {
                     excess * 1.45f +
                     max(0f, grad - 3.5f) * 1.30f +
                     max(0f, tex - 2.8f) * 0.80f +
-                    centerW * 0.50f
+                    centerW * 0.45f
             }
         }
 
@@ -1203,7 +1424,7 @@ object NativeBeadConverter {
             return top
         }
 
-        val seedTol = max(11.0f, borderP85 * 1.30f + 3.0f)
+        val seedTol = (borderP85 * 1.30f + 3.0f).coerceIn(11.0f, 26.0f)
         for (r in 0 until sh) {
             val leftIdx = r * sw
             if (dBg[leftIdx] <= seedTol && dist[leftIdx] > 0f) {
@@ -1256,33 +1477,31 @@ object NativeBeadConverter {
 
         var photoFg = BooleanArray(n) { dist[it] > 38.0f }
 
-        // 先做开运算去除地砖细缝毛刺（r=2 保护猫耳尖）
-        photoFg = morphErode8(photoFg, sw, sh, 2)
-        photoFg = morphDilate8(photoFg, sw, sh, 2)
-        // 先保留所有中小连通域（包含可能暂时分离的头部/耳朵），再执行凹陷桥接！
+        // 按短边比例自适应形态学半径，避免扁长方形裁剪图里大半径把猫耳尖/下巴抹钝
+        val minDim = min(sw, sh)
+        val rOpen = (minDim / 90).coerceIn(1, 2)
+        val rClose = (minDim / 55).coerceIn(1, 3)
+
+        photoFg = morphErode8(photoFg, sw, sh, rOpen)
+        photoFg = morphDilate8(photoFg, sw, sh, rOpen)
         keepMainComponents(photoFg, sw, sh, minAbs = 16, minFrac = 0.015f)
 
-        // 两轮多轴凹陷桥接（禁止吞并高置信纯背景区块，同时闭合阴影脖颈与耳窝）
-        val pureBgTol = min(13.0f, max(8.0f, borderP70 * 1.20f + 1.5f))
-        val pureBg = BooleanArray(n) { i ->
-            !photoFg[i] && dist[i] <= 24.0f && dBg[i] <= pureBgTol
-        }
-        photoFg = healConcaveBays(photoFg, sw, sh, maxSpanFrac = 0.22f, minAxes = 2, forbid = pureBg)
-        photoFg = healConcaveBays(photoFg, sw, sh, maxSpanFrac = 0.20f, minAxes = 2, forbid = pureBg)
+        // 两轮多轴凹陷桥接，稳固缝合阴影脖颈与耳窝（不再反向扣挖喉部凹陷）
+        photoFg = healConcaveBays(photoFg, sw, sh, maxSpanFrac = 0.22f, minAxes = 2)
+        photoFg = healConcaveBays(photoFg, sw, sh, maxSpanFrac = 0.20f, minAxes = 2)
 
-        // 闭运算平滑外轮廓 + 填洞 + 剔除纯背景残留 + 最终保留主连通轮廓
-        photoFg = morphDilate8(photoFg, sw, sh, 4)
-        photoFg = morphErode8(photoFg, sw, sh, 4)
-        for (i in 0 until n) if (pureBg[i]) photoFg[i] = false
+        photoFg = morphDilate8(photoFg, sw, sh, rClose)
+        photoFg = morphErode8(photoFg, sw, sh, rClose)
         fillInteriorHoles(photoFg, sw, sh)
-        keepMainComponents(photoFg, sw, sh, minAbs = 30, minFrac = 0.10f)
+        keepMainComponents(photoFg, sw, sh, minAbs = 30, minFrac = 0.12f)
 
         var fgSum = 0
         for (b in photoFg) if (b) fgSum++
         if (fgSum < (n * 0.12f).toInt()) {
             photoFg.fill(true)
+            return CutoutSegResult(photoFg, emptyList(), sw, sh)
         }
-        return photoFg
+        return CutoutSegResult(photoFg, domClusters, sw, sh)
     }
 
     private fun gaussianSmooth5(src: FloatArray, w: Int, h: Int): FloatArray {
@@ -1325,25 +1544,37 @@ object NativeBeadConverter {
         return copy[idx]
     }
 
-    private fun kmeansLabClusters(
+    private fun kmeansLabClustersWithFrac(
         ptsL: FloatArray,
         ptsA: FloatArray,
         ptsB: FloatArray,
         maxK: Int,
         iters: Int
-    ): List<FloatArray> {
+    ): List<Pair<FloatArray, Float>> {
         val n = ptsL.size
-        if (n == 0) return listOf(floatArrayOf(50f, 0f, 0f))
+        if (n == 0) return listOf(floatArrayOf(50f, 0f, 0f) to 1f)
         val k = min(maxK, n)
         val cL = FloatArray(k)
         val cA = FloatArray(k)
         val cB = FloatArray(k)
-        val step = max(1, n / k)
-        for (j in 0 until k) {
-            val idx = min(n - 1, j * step)
-            cL[j] = ptsL[idx]; cA[j] = ptsA[idx]; cB[j] = ptsB[idx]
+        // 确定性最远点初始化（K-Means++ 思想），确保次要背景色块（如紧裁边角纸箱）稳定成簇
+        cL[0] = ptsL[0]; cA[0] = ptsA[0]; cB[0] = ptsB[0]
+        val minDistSq = FloatArray(n) { Float.MAX_VALUE }
+        for (j in 1 until k) {
+            var farIdx = 0
+            var farD = -1f
+            val prevL = cL[j - 1]; val prevA = cA[j - 1]; val prevB = cB[j - 1]
+            for (i in 0 until n) {
+                val dl = ptsL[i] - prevL; val da = ptsA[i] - prevA; val db = ptsB[i] - prevB
+                val d = dl * dl + da * da + db * db
+                if (d < minDistSq[i]) minDistSq[i] = d
+                if (minDistSq[i] > farD) {
+                    farD = minDistSq[i]
+                    farIdx = i
+                }
+            }
+            cL[j] = ptsL[farIdx]; cA[j] = ptsA[farIdx]; cB[j] = ptsB[farIdx]
         }
-        val lbl = IntArray(n)
         val sumL = FloatArray(k)
         val sumA = FloatArray(k)
         val sumB = FloatArray(k)
@@ -1359,7 +1590,6 @@ object NativeBeadConverter {
                     val d = dl * dl + da * da + db * db
                     if (d < bestD) { bestD = d; bestJ = j }
                 }
-                lbl[i] = bestJ
                 sumL[bestJ] += l; sumA[bestJ] += a; sumB[bestJ] += b; cnt[bestJ]++
             }
             for (j in 0 until k) {
@@ -1383,13 +1613,13 @@ object NativeBeadConverter {
             cnt[bestJ]++
         }
         val indexed = (0 until k)
-            .filter { cnt[it].toFloat() / n >= 0.05f }
+            .filter { cnt[it].toFloat() / n >= 0.04f }
             .sortedByDescending { cnt[it] }
         if (indexed.isEmpty()) {
             val top = (0 until k).maxBy { cnt[it] }
-            return listOf(floatArrayOf(cL[top], cA[top], cB[top]))
+            return listOf(floatArrayOf(cL[top], cA[top], cB[top]) to 1f)
         }
-        return indexed.map { floatArrayOf(cL[it], cA[it], cB[it]) }
+        return indexed.map { floatArrayOf(cL[it], cA[it], cB[it]) to (cnt[it].toFloat() / n) }
     }
 
     private fun morphErode8(mask: BooleanArray, w: Int, h: Int, radius: Int): BooleanArray {
@@ -1623,6 +1853,106 @@ object NativeBeadConverter {
             for (i in palIdx.indices) {
                 if (mask[i] && palIdx[i] == bestSrc) palIdx[i] = bestDst
             }
+        }
+    }
+
+    /**
+     * 离散 K-Medoids 全局调色板重精炼（在 MARD 221 离散色库上迭代重算每簇最小加权 ΔE00 质心，跳出贪心合并局部最优）。
+     */
+    private fun refinePaletteKMedoids(
+        palIdx: IntArray,
+        mask: BooleanArray,
+        pal: List<PaletteColor>,
+        protectedCodes: Set<String>,
+        protection: DoubleArray,
+        deAll: DoubleArray,
+        iterations: Int = 3
+    ) {
+        val palSize = pal.size
+        val fgIndices = ArrayList<Int>()
+        val chosenSet = LinkedHashSet<Int>()
+        for (i in palIdx.indices) {
+            if (mask[i]) {
+                fgIndices.add(i)
+                chosenSet.add(palIdx[i])
+            }
+        }
+        if (fgIndices.isEmpty() || chosenSet.size <= 1) return
+
+        var chosen = chosenSet.toIntArray()
+        val assignLocal = IntArray(fgIndices.size)
+        val memberBuckets = Array(chosen.size) { ArrayList<Int>() }
+
+        repeat(iterations) {
+            for (b in memberBuckets) b.clear()
+            for (fi in fgIndices.indices) {
+                val cell = fgIndices[fi]
+                val rowOff = cell * palSize
+                var bestK = 0
+                var bestD = Double.MAX_VALUE
+                for (k in chosen.indices) {
+                    val d = deAll[rowOff + chosen[k]]
+                    if (d < bestD) {
+                        bestD = d
+                        bestK = k
+                    }
+                }
+                assignLocal[fi] = bestK
+                if (bestK < memberBuckets.size) memberBuckets[bestK].add(cell)
+            }
+
+            val nextChosen = chosen.copyOf()
+            val usedInNext = HashSet<Int>(chosen.size * 2)
+            for (c in nextChosen) usedInNext.add(c)
+
+            var changed = false
+            for (k in chosen.indices) {
+                val curColor = chosen[k]
+                if (pal[curColor].code in protectedCodes) continue
+                val members = memberBuckets[k]
+                if (members.isEmpty()) continue
+
+                var bestMedoid = curColor
+                var bestScore = Double.MAX_VALUE
+                for (cand in 0 until palSize) {
+                    if (cand != curColor && cand in usedInNext) continue
+                    var score = 0.0
+                    for (mIdx in members.indices) {
+                        val cell = members[mIdx]
+                        val w = 1.0 + 0.65 * protection[cell]
+                        score += deAll[cell * palSize + cand] * w
+                        if (score >= bestScore) break
+                    }
+                    if (score < bestScore) {
+                        bestScore = score
+                        bestMedoid = cand
+                    }
+                }
+                if (bestMedoid != curColor) {
+                    usedInNext.remove(curColor)
+                    usedInNext.add(bestMedoid)
+                    nextChosen[k] = bestMedoid
+                    changed = true
+                }
+            }
+            chosen = nextChosen
+            if (!changed) return@repeat
+        }
+
+        // 最终全局按最小 ΔE00 重映射回精炼后的离散色板
+        for (fi in fgIndices.indices) {
+            val cell = fgIndices[fi]
+            val rowOff = cell * palSize
+            var bestColor = chosen[0]
+            var bestD = Double.MAX_VALUE
+            for (c in chosen) {
+                val d = deAll[rowOff + c]
+                if (d < bestD) {
+                    bestD = d
+                    bestColor = c
+                }
+            }
+            palIdx[cell] = bestColor
         }
     }
 

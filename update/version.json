@@ -1,12 +1,17 @@
 {
-  "versionCode": 9,
-  "versionName": "1.2.6",
+  "versionCode": 10,
+  "versionName": "1.2.7",
   "forceUpdate": false,
-  "sha256": "f0efeb256596cd9b524248f5985b452a748fc32fe9281eab1a06c9f584909aff",
+  "sha256": "5afe06de9d7af26fb7795bc56fee1a230cc58f6ce464b6874b82afae962df5b7",
   "sizeBytes": 4394977,
   "repoUrl": "https://github.com/LEFTX1/pindou-studio",
-  "changelog": "1. 色彩量化全面升级为感知精确的 CIEDE2000 ΔE00 色差模型，消除白毛与纸箱暖阴影偏色及碎点；2. 新增「边缘梯度与暗瞳高亮显著性保护 + 4 轮 MRF-ICM 空间正则平滑 + 保护型微孤岛（<=3 格）归并」，大幅净化大面积色块杂豆并完好守住瞳孔与高光；3. 优化异形抠图纯背景防误填边界（pureBgTol 钳位），稳固猫咪脖颈连通与利落轮廓。",
+  "changelog": "1. 彻底修复真机窄屏/系统大字号下顶栏 `2.6mm·MARD` 挤成两行圆球及底部 `H1` 色号按钮被挤变形的问题；2. 升级「边界-中心富集度双背景抠图 + 512px 保边 Kuwahara 滤镜 + 边缘背景光晕去污染 + 严格描边安全边界」，解决紧裁猫图粘连纸箱块、耳尖/底边削平及毛边杂豆问题；3. 新增全局离散 K-Medoids 调色板重精炼与白毛暖影温和净化，小格数实拍图更加干净可爱。",
   "releaseHistory": [
+    {
+      "versionCode": 10,
+      "versionName": "1.2.7",
+      "notes": "1. 彻底修复真机窄屏/系统大字号下顶栏 `2.6mm·MARD` 挤成两行圆球及底部 `H1` 色号按钮被挤变形的问题；2. 升级「边界-中心富集度双背景抠图 + 512px 保边 Kuwahara 滤镜 + 边缘背景光晕去污染 + 严格描边安全边界」，解决紧裁猫图粘连纸箱块、耳尖/底边削平及毛边杂豆问题；3. 新增全局离散 K-Medoids 调色板重精炼与白毛暖影温和净化，小格数实拍图更加干净可爱。"
+    },
     {
       "versionCode": 9,
       "versionName": "1.2.6",
@@ -39,9 +44,9 @@
     }
   ],
   "apkMirrors": [
-    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.2.6/pindou-studio-v1.2.6-release.apk",
-    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.2.6/pindou-studio-v1.2.6-release.apk",
-    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.2.6/pindou-studio-v1.2.6-release.apk"
+    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.2.7/pindou-studio-v1.2.7-release.apk",
+    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.2.7/pindou-studio-v1.2.7-release.apk",
+    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.2.7/pindou-studio-v1.2.7-release.apk"
   ],
   "fallbackPageUrl": "https://github.com/LEFTX1/pindou-studio/releases"
 }
