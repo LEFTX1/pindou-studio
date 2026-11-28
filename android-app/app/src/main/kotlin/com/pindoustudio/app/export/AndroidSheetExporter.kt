@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
@@ -364,5 +365,160 @@ object AndroidSheetExporter {
         val json = PindouJsonCodec.encode(pattern, repo)
         val filename = "${pattern.name}_${timestampSuffix()}.pindou.json"
         return saveBytesToDownloads(context, json.toByteArray(Charsets.UTF_8), filename, "application/json")
+    }
+
+    /**
+     * 导出 1:1 真实物理尺寸可打印 PDF 垫板图纸（100% 缩放打印 A4 后可直接将透明拼豆板压在图纸上透视对齐，附多板拼接虚线）。
+     */
+    fun export1To1PdfToDownloads(
+        context: Context,
+        pattern: BeadPattern,
+        repo: PaletteRepository,
+        brand: BeadBrand,
+        diameter: BeadDiameter
+    ): String {
+        val bom = repo.computeBom(pattern, brand, diameter)
+        val ptPerMm = 72f / 25.4f
+        val pitchPt = diameter.mm * ptPerMm
+        val pageW = 595 // A4 width in PostScript points (210mm)
+        val pageH = 842 // A4 height in PostScript points (297mm)
+        val marginPt = 28f
+        val headerPt = 44f
+        val availW = pageW - marginPt * 2f
+        val availH = pageH - marginPt * 2f - headerPt
+
+        val colsPerPage = (availW / pitchPt).toInt().coerceAtLeast(10)
+        val rowsPerPage = (availH / pitchPt).toInt().coerceAtLeast(10)
+        val pagesX = ceil(pattern.width.toDouble() / colsPerPage).toInt().coerceAtLeast(1)
+        val pagesY = ceil(pattern.height.toDouble() / rowsPerPage).toInt().coerceAtLeast(1)
+
+        val doc = PdfDocument()
+        val fillPaint = Paint()
+        val gridPaint = Paint()
+        val boardLinePaint = Paint().apply {
+            color = Color.rgb(201, 90, 58)
+            strokeWidth = 1.4f
+            style = Paint.Style.STROKE
+            pathEffect = android.graphics.DashPathEffect(floatArrayOf(5f, 3f), 0f)
+        }
+        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(35, 31, 29)
+            textSize = 11f
+            typeface = Typeface.DEFAULT_BOLD
+        }
+        val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(107, 98, 91)
+            textSize = 8.5f
+        }
+        val codePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.MONOSPACE
+            isFakeBoldText = true
+            textSize = (pitchPt * 0.34f).coerceIn(2.6f, 6.2f)
+        }
+
+        val boardSize = diameter.boardSize
+        var pageNum = 0
+        for (py in 0 until pagesY) {
+            for (px in 0 until pagesX) {
+                pageNum++
+                val pageInfo = PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create()
+                val page = doc.startPage(pageInfo)
+                val canvas = page.canvas
+                canvas.drawColor(Color.WHITE)
+
+                val c0 = px * colsPerPage
+                val c1 = minOf(pattern.width, c0 + colsPerPage)
+                val r0 = py * rowsPerPage
+                val r1 = minOf(pattern.height, r0 + rowsPerPage)
+
+                canvas.drawText(
+                    "${pattern.name} · 1:1 真尺寸打印垫板 (${diameter.shortLabel} / ${brand.label}) [分块 ${py + 1}-${px + 1}]",
+                    marginPt,
+                    marginPt + 10f,
+                    titlePaint
+                )
+                canvas.drawText(
+                    "打印请选「100% 原比例/实际大小」· 当前覆盖 第${r0 + 1}~${r1}行 / 第${c0 + 1}~${c1}列 · 橙色虚线为 ${boardSize}×${boardSize} 拼板接缝",
+                    marginPt,
+                    marginPt + 24f,
+                    subPaint
+                )
+
+                val gx0 = marginPt
+                val gy0 = marginPt + headerPt
+                val spanW = (c1 - c0) * pitchPt
+                val spanH = (r1 - r0) * pitchPt
+
+                for (r in r0 until r1) {
+                    val y = gy0 + (r - r0) * pitchPt
+                    for (c in c0 until c1) {
+                        val x = gx0 + (c - c0) * pitchPt
+                        val mard = pattern.get(r, c) ?: continue
+                        val entry = repo.findByMardCode(mard) ?: continue
+                        fillPaint.color = entry.argb
+                        canvas.drawRect(x, y, x + pitchPt, y + pitchPt, fillPaint)
+                        val disp = entry.codeFor(brand)
+                        codePaint.color = if (entry.luminance > 142) Color.rgb(25, 22, 20) else Color.WHITE
+                        val fm = codePaint.fontMetrics
+                        val cy = y + pitchPt / 2f - (fm.ascent + fm.descent) / 2f
+                        canvas.drawText(disp, x + pitchPt / 2f, cy, codePaint)
+                    }
+                }
+
+                for (c in c0..c1) {
+                    val x = gx0 + (c - c0) * pitchPt
+                    when {
+                        c > 0 && c < pattern.width && c % boardSize == 0 ->
+                            canvas.drawLine(x, gy0, x, gy0 + spanH, boardLinePaint)
+                        c % 10 == 0 -> {
+                            gridPaint.color = Color.rgb(65, 58, 53)
+                            gridPaint.strokeWidth = 0.8f
+                            canvas.drawLine(x, gy0, x, gy0 + spanH, gridPaint)
+                        }
+                        else -> {
+                            gridPaint.color = Color.rgb(210, 204, 198)
+                            gridPaint.strokeWidth = 0.35f
+                            canvas.drawLine(x, gy0, x, gy0 + spanH, gridPaint)
+                        }
+                    }
+                }
+                for (r in r0..r1) {
+                    val y = gy0 + (r - r0) * pitchPt
+                    when {
+                        r > 0 && r < pattern.height && r % boardSize == 0 ->
+                            canvas.drawLine(gx0, y, gx0 + spanW, y, boardLinePaint)
+                        r % 10 == 0 -> {
+                            gridPaint.color = Color.rgb(65, 58, 53)
+                            gridPaint.strokeWidth = 0.8f
+                            canvas.drawLine(gx0, y, gx0 + spanW, y, gridPaint)
+                        }
+                        else -> {
+                            gridPaint.color = Color.rgb(210, 204, 198)
+                            gridPaint.strokeWidth = 0.35f
+                            canvas.drawLine(gx0, y, gx0 + spanW, y, gridPaint)
+                        }
+                    }
+                }
+
+                // 1cm / 2cm 物理验证校准尺，确保打印店没有误开“缩放适应页面”
+                val calY = minOf(pageH - 12f, gy0 + spanH + 14f)
+                val twoCmPt = 20f * ptPerMm
+                gridPaint.color = Color.rgb(35, 31, 29)
+                gridPaint.strokeWidth = 0.9f
+                canvas.drawLine(gx0, calY, gx0 + twoCmPt, calY, gridPaint)
+                canvas.drawLine(gx0, calY - 3f, gx0, calY + 3f, gridPaint)
+                canvas.drawLine(gx0 + twoCmPt, calY - 3f, gx0 + twoCmPt, calY + 3f, gridPaint)
+                canvas.drawText("2.0 cm 打印校准尺（实量等于 2cm 即严丝合缝） · 共 ${bom.totalBeads} 颗", gx0 + twoCmPt + 6f, calY + 3f, subPaint)
+
+                doc.finishPage(page)
+            }
+        }
+
+        val bos = java.io.ByteArrayOutputStream()
+        doc.writeTo(bos)
+        doc.close()
+        val filename = "${pattern.name}_1比1真尺寸打印垫板_${diameter.shortLabel}_${timestampSuffix()}.pdf"
+        return saveBytesToDownloads(context, bos.toByteArray(), filename, "application/pdf")
     }
 }

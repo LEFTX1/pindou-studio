@@ -22,8 +22,10 @@ object BakedPhysicsRenderer {
     fun render(
         pattern: BeadPattern,
         paletteRepo: PaletteRepository,
-        maxCanvasPx: Int = 680
+        maxCanvasPx: Int = 680,
+        ironingHeat: Float = 0.72f
     ): Bitmap {
+        val heat = ironingHeat.coerceIn(0f, 1f)
         val w = pattern.width.coerceAtLeast(1)
         val h = pattern.height.coerceAtLeast(1)
         val cellPx = (maxCanvasPx / max(w, h)).coerceIn(6, 24)
@@ -61,23 +63,28 @@ object BakedPhysicsRenderer {
                 val hasRight = rightCode != null
                 val adj = (if (hasTop) 1 else 0) + (if (hasBot) 1 else 0) + (if (hasLeft) 1 else 0) + (if (hasRight) 1 else 0)
 
-                // 同色豆子受热几乎完全融合无黑缝；异色接壤或外边才呈现柔和熔缝
-                val diffTop = if (hasTop && topCode != code) 1.0f else 0.12f
-                val diffBot = if (hasBot && botCode != code) 1.0f else 0.12f
-                val diffLeft = if (hasLeft && leftCode != code) 1.0f else 0.12f
-                val diffRight = if (hasRight && rightCode != code) 1.0f else 0.12f
+                // 根据熨烫火候调整融合强度：未熨原豆(heat=0)呈现清晰圆孔与独立豆边；满熨(heat=1)同色几乎完全熔合闭孔
+                val sameSeam = 0.72f * (1f - heat) + 0.05f * heat
+                val diffTop = if (hasTop && topCode != code) 1.0f else sameSeam
+                val diffBot = if (hasBot && botCode != code) 1.0f else sameSeam
+                val diffLeft = if (hasLeft && leftCode != code) 1.0f else sameSeam
+                val diffRight = if (hasRight && rightCode != code) 1.0f else sameSeam
 
                 val seed = (r * 73856093) xor (c * 19349663) xor 0x5f3759df
-                val jx = (hashUnit(seed, 1) - 0.5f) * 0.95f
-                val jy = (hashUnit(seed, 2) - 0.5f) * 0.95f
+                val jitterAmp = 0.25f + 0.85f * heat
+                val jx = (hashUnit(seed, 1) - 0.5f) * jitterAmp
+                val jy = (hashUnit(seed, 2) - 0.5f) * jitterAmp
                 val br = (entry.r + (hashUnit(seed, 3) - 0.5f) * 3.8f).coerceIn(0f, 255f)
                 val bg = (entry.g + (hashUnit(seed, 4) - 0.5f) * 3.8f).coerceIn(0f, 255f)
                 val bb = (entry.b + (hashUnit(seed, 5) - 0.5f) * 3.8f).coerceIn(0f, 255f)
 
-                // 连续热压分布场：部分区域压得更平全封闭，相邻处偶有浅微孔（不再是满屏规律黑点）
                 val ironZone = 0.5f + 0.5f * kotlin.math.sin((r * 0.34f + c * 0.27f).toDouble()).toFloat()
                 val pinRoll = hashUnit(seed, 6) * 0.72f + ironZone * 0.28f
-                val holeR = if (pinRoll > 0.72f) 0.12f + hashUnit(seed, 7) * 0.08f else 0f
+                val holeR = when {
+                    heat < 0.22f -> 0.33f - heat * 0.25f
+                    pinRoll > (0.28f + 0.62f * heat) -> (0.10f + hashUnit(seed, 7) * 0.14f) * (1.15f - 0.75f * heat)
+                    else -> 0f
+                }
 
                 val x0 = pad + c * cellPx
                 val y0 = pad + r * cellPx
@@ -94,8 +101,7 @@ object BakedPhysicsRenderer {
                     val rowOff = py * cw
                     for (px in ox0 until ox1) {
                         val nxRaw = (px - centerX) / half
-                        // 微幅液态热融波动，消除数码直边
-                        val wobble = 0.055f * kotlin.math.sin((nxRaw * 3.1f + py * 0.22f).toDouble()).toFloat()
+                        val wobble = (0.015f + 0.050f * heat) * kotlin.math.sin((nxRaw * 3.1f + py * 0.22f).toDouble()).toFloat()
                         val nx = nxRaw + wobble
                         val ny = nyRaw - wobble * 0.85f
                         val absNx = abs(nx)
@@ -103,20 +109,24 @@ object BakedPhysicsRenderer {
 
                         val boxD = max(absNx, absNy)
                         val sq3 = cbrtApprox(absNx * absNx * absNx + absNy * absNy * absNy)
+                        val circD = sqrt(nx * nx + ny * ny)
+                        val meltSq = sq3 * heat + circD * (1f - heat)
                         val dist: Float
                         val inside: Boolean
                         when {
                             adj == 4 -> {
-                                dist = 0.82f * boxD + 0.18f * sq3
-                                inside = boxD <= 1.07f
+                                val boxBlend = 0.88f * heat
+                                dist = boxBlend * boxD + (1f - boxBlend) * meltSq
+                                inside = dist <= (0.97f + 0.11f * heat)
                             }
                             adj >= 2 -> {
-                                dist = 0.44f * boxD + 0.56f * sq3
-                                inside = dist <= 1.02f
+                                val boxBlend = 0.50f * heat
+                                dist = boxBlend * boxD + (1f - boxBlend) * meltSq
+                                inside = dist <= (0.95f + 0.08f * heat)
                             }
                             else -> {
-                                dist = sq3
-                                inside = dist <= 0.99f
+                                dist = meltSq
+                                inside = dist <= (0.95f + 0.05f * heat)
                             }
                         }
                         if (!inside) continue

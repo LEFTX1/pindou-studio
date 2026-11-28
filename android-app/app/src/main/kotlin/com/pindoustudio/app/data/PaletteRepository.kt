@@ -119,6 +119,22 @@ class PaletteRepository(context: Context) {
         )
     }
 
+    /**
+     * 基于标准 CIEDE2000 感知色差，为缺货色号推荐 Top-N 最接近的平替豆色号及 ΔE00 差值。
+     */
+    fun findTopSubstitutes(mardCode: String, limit: Int = 3, excludeGreenTraps: Boolean = true): List<Pair<PaletteColor, Double>> {
+        val target = findByMardCode(mardCode) ?: return emptyList()
+        val pool = if (excludeGreenTraps) filteredPalette(true) else palette
+        return pool.asSequence()
+            .filter { it.code != target.code }
+            .map { cand ->
+                cand to ciede2000(target.labL, target.labA, target.labB, cand.labL, cand.labA, cand.labB)
+            }
+            .sortedBy { it.second }
+            .take(limit)
+            .toList()
+    }
+
     companion object {
         private val MARD_PAD_REGEX = Regex("^([A-Z]+)0+(\\d+)$")
         val GREEN_CAST_TRAP_CODES = setOf("G15", "H18", "H21", "M1", "M2", "M3", "M4", "M5", "M6", "M7")

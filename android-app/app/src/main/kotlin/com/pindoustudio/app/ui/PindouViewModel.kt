@@ -15,9 +15,11 @@ import com.pindoustudio.app.data.PindouJsonCodec
 import com.pindoustudio.app.data.PortfolioRepository
 import com.pindoustudio.app.data.PortfolioStats
 import com.pindoustudio.app.data.PortfolioWork
+import com.pindoustudio.app.engine.BeadIntegrityAnalyzer
 import com.pindoustudio.app.engine.DetectedSourceType
 import com.pindoustudio.app.engine.ExternalBeadRecognizer
 import com.pindoustudio.app.engine.ExternalImportHint
+import com.pindoustudio.app.engine.IntegrityReport
 import com.pindoustudio.app.engine.NativeBeadConverter
 import com.pindoustudio.app.engine.RecognitionResult
 import com.pindoustudio.app.export.AndroidSheetExporter
@@ -67,14 +69,25 @@ data class PindouUiState(
     val showConvertCropDialog: Boolean = false,
     val convertSourceName: String = "内置猫咪示例照片",
     val convertWorkTitle: String = "",
-    val convertMode: ConvertMode = ConvertMode.CUTOUT_OUTLINE,
+    val convertMode: ConvertMode = ConvertMode.PHOTO_FUSION,
     val targetWidth: Int = 40,
     val targetHeight: Int = 40,
     val lockConvertAspect: Boolean = true,
     val maxColors: Int = 14,
     val suppressGreenCast: Boolean = true,
     val smoothEyes: Boolean = true,
-    val addOutline: Boolean = true,
+    val addOutline: Boolean = false,
+    val stripSecondaryBg: Boolean = false,
+    val ironingHeat: Float = 0.72f,
+    val mirrored: Boolean = false,
+    val continuousDraw: Boolean = false,
+    val showGuidedMode: Boolean = false,
+    val guidedRow: Int = 0,
+    val guidedRlePrompt: String = "",
+    val integrityReport: IntegrityReport = IntegrityReport(emptySet(), emptySet(), 0),
+    val highlightRisks: Boolean = false,
+    val replaceTargetCode: String? = null,
+    val substituteCandidates: List<Pair<PaletteColor, Double>> = emptyList(),
     val appVersionName: String = "1.0",
     val appVersionCode: Long = 1L,
     val isCheckingUpdate: Boolean = false,
@@ -130,6 +143,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         }.getOrNull()
 
         val initialBom = paletteRepo.computeBom(firstPattern, BeadBrand.MARD, BeadDiameter.MM_26)
+        val initialIntegrity = BeadIntegrityAnalyzer.analyze(firstPattern)
+        val initialRle = BeadIntegrityAnalyzer.buildRowRlePrompt(firstPattern, 0, BeadBrand.MARD, paletteRepo, false)
         val ver = AppUpdater.getCurrentVersion(application)
         val initialWorks = portfolioRepo.loadAll()
         val initialStats = portfolioRepo.computeStats(initialWorks)
@@ -143,7 +158,9 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                 appVersionName = ver.versionName,
                 appVersionCode = ver.versionCode,
                 portfolioWorks = initialWorks,
-                portfolioStats = initialStats
+                portfolioStats = initialStats,
+                integrityReport = initialIntegrity,
+                guidedRlePrompt = initialRle
             )
         )
         uiState = _uiState.asStateFlow()
@@ -160,7 +177,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { st ->
             st.copy(
                 brand = brand,
-                bom = paletteRepo.computeBom(st.pattern, brand, st.diameter)
+                bom = paletteRepo.computeBom(st.pattern, brand, st.diameter),
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(st.pattern, st.guidedRow, brand, paletteRepo, st.mirrored)
             )
         }
     }
@@ -170,6 +188,132 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             st.copy(
                 diameter = diameter,
                 bom = paletteRepo.computeBom(st.pattern, st.brand, diameter)
+            )
+        }
+    }
+
+    fun setIroningHeat(heat: Float) {
+        _uiState.update { it.copy(ironingHeat = heat.coerceIn(0f, 1f)) }
+    }
+
+    fun toggleMirrored() {
+        _uiState.update { st ->
+            val nextMirror = !st.mirrored
+            st.copy(
+                mirrored = nextMirror,
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(st.pattern, st.guidedRow, st.brand, paletteRepo, nextMirror),
+                toastMessage = if (nextMirror) "已切换背面镜像模式（适配胶带反面拼法）" else "已切回正面视角"
+            )
+        }
+    }
+
+    fun toggleContinuousDraw() {
+        _uiState.update { st ->
+            val next = !st.continuousDraw
+            st.copy(
+                continuousDraw = next,
+                toastMessage = if (next) "已开启单指滑动连涂/连擦（双指仍可缩放）" else "已切回浏览模式（单指拖拽平移）"
+            )
+        }
+    }
+
+    fun toggleGuidedMode() {
+        _uiState.update { st ->
+            val next = !st.showGuidedMode
+            val row = st.guidedRow.coerceIn(0, (st.pattern.height - 1).coerceAtLeast(0))
+            st.copy(
+                showGuidedMode = next,
+                guidedRow = row,
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(st.pattern, row, st.brand, paletteRepo, st.mirrored)
+            )
+        }
+    }
+
+    fun stepGuidedRow(delta: Int) {
+        _uiState.update { st ->
+            val maxR = (st.pattern.height - 1).coerceAtLeast(0)
+            val nextRow = (st.guidedRow + delta).coerceIn(0, maxR)
+            st.copy(
+                guidedRow = nextRow,
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(st.pattern, nextRow, st.brand, paletteRepo, st.mirrored)
+            )
+        }
+    }
+
+    fun toggleHighlightRisks() {
+        _uiState.update { st ->
+            val next = !st.highlightRisks
+            val cnt = st.integrityReport.riskCount
+            st.copy(
+                highlightRisks = next,
+                toastMessage = if (next && cnt > 0) "已标红 $cnt 处易断连接点（建议加固后熨烫）" else if (next) "当前图纸结构稳固，无易断风险点" else null
+            )
+        }
+    }
+
+    fun reinforceWeakBeads() {
+        val st = _uiState.value
+        val (reinforced, added) = BeadIntegrityAnalyzer.reinforce(st.pattern, reinforceCode = "H2")
+        if (added == 0) {
+            showToast("当前结构稳固，无需额外补强")
+            return
+        }
+        pushUndo(st.pattern.cells)
+        val report = BeadIntegrityAnalyzer.analyze(reinforced)
+        _uiState.update { cur ->
+            cur.copy(
+                pattern = reinforced,
+                bom = paletteRepo.computeBom(reinforced, cur.brand, cur.diameter),
+                integrityReport = report,
+                highlightRisks = report.riskCount > 0,
+                canUndo = undoStack.isNotEmpty(),
+                canRedo = redoStack.isNotEmpty(),
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(reinforced, cur.guidedRow, cur.brand, paletteRepo, cur.mirrored),
+                toastMessage = "已用半透加固豆(H2)补强 $added 处易断斜角/细桥"
+            )
+        }
+    }
+
+    fun openColorSubstituteDialog(mardCode: String) {
+        val subs = paletteRepo.findTopSubstitutes(mardCode, limit = 4, excludeGreenTraps = _uiState.value.suppressGreenCast)
+        _uiState.update { it.copy(replaceTargetCode = mardCode, substituteCandidates = subs) }
+    }
+
+    fun dismissColorSubstituteDialog() {
+        _uiState.update { it.copy(replaceTargetCode = null, substituteCandidates = emptyList()) }
+    }
+
+    fun replaceColorGlobally(fromMardCode: String, toMardCode: String) {
+        val st = _uiState.value
+        if (fromMardCode == toMardCode) return
+        var replaced = 0
+        val nextCells = st.pattern.cells.map { c ->
+            if (c == fromMardCode) {
+                replaced++
+                toMardCode
+            } else c
+        }
+        if (replaced == 0) {
+            dismissColorSubstituteDialog()
+            return
+        }
+        pushUndo(st.pattern.cells)
+        val updated = st.pattern.withUpdatedCells(nextCells)
+        val report = BeadIntegrityAnalyzer.analyze(updated)
+        val fromDisp = paletteRepo.translateCode(fromMardCode, st.brand)
+        val toDisp = paletteRepo.translateCode(toMardCode, st.brand)
+        _uiState.update { cur ->
+            cur.copy(
+                pattern = updated,
+                bom = paletteRepo.computeBom(updated, cur.brand, cur.diameter),
+                integrityReport = report,
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(updated, cur.guidedRow, cur.brand, paletteRepo, cur.mirrored),
+                highlightCode = if (cur.highlightCode == fromMardCode) toMardCode else cur.highlightCode,
+                canUndo = undoStack.isNotEmpty(),
+                canRedo = redoStack.isNotEmpty(),
+                replaceTargetCode = null,
+                substituteCandidates = emptyList(),
+                toastMessage = "已将全图 $replaced 颗 $fromDisp 全局替换为 $toDisp"
             )
         }
     }
@@ -220,16 +364,59 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
     private fun applyNewPattern(pattern: BeadPattern, toast: String) {
         undoStack.clear()
         redoStack.clear()
+        val report = BeadIntegrityAnalyzer.analyze(pattern)
         _uiState.update { st ->
+            val safeRow = st.guidedRow.coerceIn(0, (pattern.height - 1).coerceAtLeast(0))
             st.copy(
                 pattern = pattern,
                 bom = paletteRepo.computeBom(pattern, st.brand, st.diameter),
+                integrityReport = report,
+                highlightRisks = false,
                 highlightCode = null,
                 canUndo = false,
                 canRedo = false,
+                guidedRow = safeRow,
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(pattern, safeRow, st.brand, paletteRepo, st.mirrored),
                 activeTab = MainTab.CANVAS,
                 viewMode = ViewMode.GRID,
                 toastMessage = toast
+            )
+        }
+    }
+
+    fun onStrokeCell(r: Int, c: Int, isStart: Boolean) {
+        val st = _uiState.value
+        val pat = st.pattern
+        if (r !in 0 until pat.height || c !in 0 until pat.width) return
+        val nextCode = when (st.drawTool) {
+            DrawTool.BRUSH -> st.brushCode
+            DrawTool.ERASER -> null
+            else -> {
+                if (isStart) onCellTap(r, c)
+                return
+            }
+        }
+        val idx = r * pat.width + c
+        val disp = if (nextCode != null) "${st.brand.label} ${paletteRepo.translateCode(nextCode, st.brand)}" else "清空"
+        val coordLabel = "R${r + 1} C${c + 1} · 连涂 $disp"
+        if (pat.cells[idx] == nextCode) {
+            _uiState.update { it.copy(lastTappedCoord = coordLabel) }
+            return
+        }
+        if (isStart) pushUndo(pat.cells)
+        val nextCells = pat.cells.toMutableList()
+        nextCells[idx] = nextCode
+        val updated = pat.withUpdatedCells(nextCells)
+        val report = BeadIntegrityAnalyzer.analyze(updated)
+        _uiState.update { cur ->
+            cur.copy(
+                pattern = updated,
+                bom = paletteRepo.computeBom(updated, cur.brand, cur.diameter),
+                integrityReport = report,
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(updated, cur.guidedRow, cur.brand, paletteRepo, cur.mirrored),
+                canUndo = undoStack.isNotEmpty(),
+                canRedo = redoStack.isNotEmpty(),
+                lastTappedCoord = coordLabel
             )
         }
     }
@@ -280,10 +467,13 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         val nextCells = st.pattern.cells.toMutableList()
         nextCells[idx] = nextCode
         val updated = st.pattern.withUpdatedCells(nextCells)
+        val report = BeadIntegrityAnalyzer.analyze(updated)
         _uiState.update {
             it.copy(
                 pattern = updated,
                 bom = paletteRepo.computeBom(updated, it.brand, it.diameter),
+                integrityReport = report,
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(updated, it.guidedRow, it.brand, paletteRepo, it.mirrored),
                 canUndo = undoStack.isNotEmpty(),
                 canRedo = redoStack.isNotEmpty(),
                 lastTappedCoord = coordLabel
@@ -324,10 +514,13 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
         val updated = st.pattern.withUpdatedCells(nextCells)
+        val report = BeadIntegrityAnalyzer.analyze(updated)
         _uiState.update {
             it.copy(
                 pattern = updated,
                 bom = paletteRepo.computeBom(updated, it.brand, it.diameter),
+                integrityReport = report,
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(updated, it.guidedRow, it.brand, paletteRepo, it.mirrored),
                 canUndo = undoStack.isNotEmpty(),
                 canRedo = redoStack.isNotEmpty(),
                 lastTappedCoord = coordLabel
@@ -346,10 +539,13 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         val cur = _uiState.value
         redoStack.addLast(cur.pattern.cells)
         val updated = cur.pattern.withUpdatedCells(prev)
+        val report = BeadIntegrityAnalyzer.analyze(updated)
         _uiState.update {
             it.copy(
                 pattern = updated,
                 bom = paletteRepo.computeBom(updated, it.brand, it.diameter),
+                integrityReport = report,
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(updated, it.guidedRow, it.brand, paletteRepo, it.mirrored),
                 canUndo = undoStack.isNotEmpty(),
                 canRedo = redoStack.isNotEmpty()
             )
@@ -361,10 +557,13 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         val cur = _uiState.value
         undoStack.addLast(cur.pattern.cells)
         val updated = cur.pattern.withUpdatedCells(next)
+        val report = BeadIntegrityAnalyzer.analyze(updated)
         _uiState.update {
             it.copy(
                 pattern = updated,
                 bom = paletteRepo.computeBom(updated, it.brand, it.diameter),
+                integrityReport = report,
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(updated, it.guidedRow, it.brand, paletteRepo, it.mirrored),
                 canUndo = undoStack.isNotEmpty(),
                 canRedo = redoStack.isNotEmpty()
             )
@@ -492,7 +691,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         maxColors: Int = _uiState.value.maxColors,
         suppressGreenCast: Boolean = _uiState.value.suppressGreenCast,
         smoothEyes: Boolean = _uiState.value.smoothEyes,
-        addOutline: Boolean = _uiState.value.addOutline
+        addOutline: Boolean = _uiState.value.addOutline,
+        stripSecondaryBg: Boolean = _uiState.value.stripSecondaryBg
     ) {
         _uiState.update {
             it.copy(
@@ -503,7 +703,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                 maxColors = maxColors.coerceIn(4, 32),
                 suppressGreenCast = suppressGreenCast,
                 smoothEyes = smoothEyes,
-                addOutline = addOutline
+                addOutline = addOutline,
+                stripSecondaryBg = stripSecondaryBg
             )
         }
     }
@@ -528,7 +729,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                     maxColors = st.maxColors,
                     suppressGreenCast = st.suppressGreenCast,
                     smoothEyes = st.smoothEyes,
-                    addOutline = st.addOutline
+                    addOutline = st.addOutline,
+                    stripSecondaryBg = st.stripSecondaryBg
                 )
             }
             _uiState.update { it.copy(isConverting = false) }
@@ -604,6 +806,21 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                 showToast("已保存工程到下载：$path")
             }.onFailure { err ->
                 showToast("保存失败：${err.message ?: "未知错误"}")
+            }
+        }
+    }
+
+    fun export1To1Pdf() {
+        val st = _uiState.value
+        viewModelScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    AndroidSheetExporter.export1To1PdfToDownloads(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
+                }
+            }.onSuccess { path ->
+                showToast("已导出 1:1 物理打印垫板 PDF：$path")
+            }.onFailure { err ->
+                showToast("PDF 导出失败：${err.message ?: "未知错误"}")
             }
         }
     }

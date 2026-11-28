@@ -278,6 +278,10 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                                     onClick = { showExportMenu = false; viewModel.exportPindouJson() }
                                 )
                                 DropdownMenuItem(
+                                    text = { Text("导出 1:1 真实尺寸垫板 (A4 PDF)", fontWeight = FontWeight.SemiBold, color = TerracottaAccent) },
+                                    onClick = { showExportMenu = false; viewModel.export1To1Pdf() }
+                                )
+                                DropdownMenuItem(
                                     text = { Text("分享施工图给其他应用…") },
                                     onClick = { showExportMenu = false; viewModel.shareSheetPng() }
                                 )
@@ -342,6 +346,7 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                         viewModel.toggleHighlightColor(code)
                         viewModel.selectTab(MainTab.CANVAS)
                     },
+                    onSubstituteClick = viewModel::openColorSubstituteDialog,
                     onClearHighlight = viewModel::clearHighlight,
                     onCopyBom = viewModel::copyBomToClipboard,
                     onOpenPalette = { showPaletteSheet = true }
@@ -653,6 +658,99 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
             }
         )
     }
+
+    state.replaceTargetCode?.let { targetCode ->
+        val targetColor = viewModel.paletteRepo.findByMardCode(targetCode)
+        val targetLabel = viewModel.paletteRepo.translateCode(targetCode, state.brand)
+        AlertDialog(
+            onDismissRequest = viewModel::dismissColorSubstituteDialog,
+            containerColor = CraftSurface,
+            title = {
+                Text("缺豆平替与全局换色", fontWeight = FontWeight.Bold, color = InkCharcoal)
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(22.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(targetColor?.argb ?: android.graphics.Color.WHITE))
+                                .border(1.dp, HairlineBorder, RoundedCornerShape(6.dp))
+                        )
+                        Text(
+                            "原色：${state.brand.label} $targetLabel (${targetColor?.nameZh ?: targetCode})",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = InkCharcoal
+                        )
+                    }
+                    Text(
+                        "基于 CIEDE2000 感知色差推荐最接近的可替代色号，点击即可将整幅图纸中的该色号一键替换（支持撤销）：",
+                        fontSize = 12.sp,
+                        color = InkMuted
+                    )
+                    if (state.substituteCandidates.isEmpty()) {
+                        Text("暂无更多可替换的色号候选", fontSize = 12.sp, color = InkMuted)
+                    } else {
+                        state.substituteCandidates.forEach { (cand, deltaE) ->
+                            val candLabel = viewModel.paletteRepo.translateCode(cand.code, state.brand)
+                            Card(
+                                onClick = { viewModel.replaceColorGlobally(targetCode, cand.code) },
+                                colors = CardDefaults.cardColors(containerColor = ParchmentBg),
+                                border = BorderStroke(1.dp, HairlineBorder)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(22.dp)
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(Color(cand.argb))
+                                            .border(1.dp, HairlineBorder, RoundedCornerShape(6.dp))
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            "${state.brand.label} $candLabel · ${cand.nameZh}",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = InkCharcoal,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            "MARD ${cand.code} · 感知色差 ΔE = ${"%.1f".format(deltaE)}",
+                                            fontSize = 11.sp,
+                                            color = InkMuted
+                                        )
+                                    }
+                                    Text(
+                                        "替换",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = TerracottaAccent
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = viewModel::dismissColorSubstituteDialog) {
+                    Text("关闭", color = InkMuted)
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -811,6 +909,161 @@ private fun CanvasWorkspaceTab(
         }
         HorizontalDivider(color = HairlineBorder)
 
+        // 精简辅助功能条：胶带镜像 + 跟拼RLE + 防断体检/一键加固（窄屏平滑横滑，永不折行）
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(CraftSurface)
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                onClick = viewModel::toggleMirrored,
+                shape = RoundedCornerShape(7.dp),
+                color = if (state.mirrored) TerracottaSoft else ParchmentBg,
+                border = BorderStroke(1.dp, if (state.mirrored) TerracottaAccent else HairlineBorder)
+            ) {
+                Text(
+                    if (state.mirrored) "镜像:已开" else "镜像",
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (state.mirrored) TerracottaAccent else InkCharcoal,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
+            if (state.viewMode == ViewMode.GRID) {
+                Surface(
+                    onClick = viewModel::toggleGuidedMode,
+                    shape = RoundedCornerShape(7.dp),
+                    color = if (state.showGuidedMode) TerracottaSoft else ParchmentBg,
+                    border = BorderStroke(1.dp, if (state.showGuidedMode) TerracottaAccent else HairlineBorder)
+                ) {
+                    Text(
+                        if (state.showGuidedMode) "跟拼 R${state.guidedRow + 1}" else "跟拼",
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (state.showGuidedMode) TerracottaAccent else InkCharcoal,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+                val riskCount = state.integrityReport.riskCount
+                Surface(
+                    onClick = viewModel::toggleHighlightRisks,
+                    shape = RoundedCornerShape(7.dp),
+                    color = when {
+                        state.highlightRisks -> TerracottaSoft
+                        riskCount == 0 -> SageSoft
+                        else -> ParchmentBg
+                    },
+                    border = BorderStroke(
+                        1.dp,
+                        when {
+                            state.highlightRisks || riskCount > 0 -> TerracottaAccent.copy(alpha = 0.65f)
+                            else -> SageCompletion.copy(alpha = 0.55f)
+                        }
+                    )
+                ) {
+                    Text(
+                        if (riskCount > 0) "体检:易断${riskCount}处" else "体检:稳固✓",
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (riskCount > 0) TerracottaAccent else SageCompletion,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+                if (riskCount > 0) {
+                    Surface(
+                        onClick = viewModel::reinforceWeakBeads,
+                        shape = RoundedCornerShape(7.dp),
+                        color = TerracottaAccent
+                    ) {
+                        Text(
+                            "加固(H2)",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = CraftSurface,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+        HorizontalDivider(color = HairlineBorder)
+
+        if (state.showGuidedMode && state.viewMode == ViewMode.GRID) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(ParchmentBg)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Surface(
+                    onClick = { viewModel.stepGuidedRow(-1) },
+                    shape = RoundedCornerShape(6.dp),
+                    color = CraftSurface,
+                    border = BorderStroke(1.dp, HairlineBorder)
+                ) {
+                    Text(
+                        "上行",
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = InkCharcoal,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                    )
+                }
+                Text(
+                    "R${state.guidedRow + 1}/${state.pattern.height}",
+                    fontSize = 11.5.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    color = TerracottaAccent,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Surface(
+                    onClick = { viewModel.stepGuidedRow(1) },
+                    shape = RoundedCornerShape(6.dp),
+                    color = TerracottaAccent
+                ) {
+                    Text(
+                        "下行",
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = CraftSurface,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                    )
+                }
+                Text(
+                    state.guidedRlePrompt,
+                    fontSize = 11.5.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Medium,
+                    color = InkCharcoal,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .weight(1f)
+                        .horizontalScroll(rememberScrollState())
+                )
+            }
+            HorizontalDivider(color = HairlineBorder)
+        }
+
         if (state.highlightCode != null && state.viewMode == ViewMode.GRID) {
             Row(
                 modifier = Modifier
@@ -857,7 +1110,13 @@ private fun CanvasWorkspaceTab(
             showCodes = state.showCodes,
             showGrid = state.showGrid,
             fitTrigger = fitTrigger,
+            ironingHeat = state.ironingHeat,
+            mirrored = state.mirrored,
+            guidedRow = if (state.showGuidedMode && state.viewMode == ViewMode.GRID) state.guidedRow else null,
+            riskCells = if (state.highlightRisks && state.viewMode == ViewMode.GRID) state.integrityReport.allRiskCells else emptySet(),
+            continuousDraw = state.continuousDraw,
             onCellTap = viewModel::onCellTap,
+            onStrokeCell = viewModel::onStrokeCell,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -909,6 +1168,25 @@ private fun CanvasWorkspaceTab(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
                                 )
                             }
+                        }
+                        Surface(
+                            onClick = viewModel::toggleContinuousDraw,
+                            shape = RoundedCornerShape(7.dp),
+                            color = if (state.continuousDraw) SageSoft else ParchmentBg,
+                            border = BorderStroke(
+                                1.dp,
+                                if (state.continuousDraw) SageCompletion else HairlineBorder
+                            )
+                        ) {
+                            Text(
+                                if (state.continuousDraw) "连涂:开" else "连涂",
+                                color = if (state.continuousDraw) SageCompletion else InkCharcoal,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                            )
                         }
                         Surface(
                             onClick = { if (state.canUndo) viewModel.undo() },
@@ -974,6 +1252,45 @@ private fun CanvasWorkspaceTab(
                     }
                 }
             }
+        } else {
+            HorizontalDivider(color = HairlineBorder)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(CraftSurface)
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        "熨烫火候实时预览（未熨 ↔ 满熨）",
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = InkCharcoal,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        "${(state.ironingHeat * 100).roundToInt()}%",
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = TerracottaAccent,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+                Slider(
+                    value = state.ironingHeat,
+                    onValueChange = viewModel::setIroningHeat,
+                    valueRange = 0f..1f,
+                    modifier = Modifier.height(32.dp)
+                )
+            }
         }
     }
 }
@@ -986,7 +1303,8 @@ private fun BomChecklistTab(
     onColorClick: (String) -> Unit,
     onClearHighlight: () -> Unit,
     onCopyBom: () -> Unit,
-    onOpenPalette: () -> Unit
+    onOpenPalette: () -> Unit,
+    onSubstituteClick: (String) -> Unit
 ) {
     val phys = state.bom.physical
     LazyColumn(
@@ -1115,6 +1433,22 @@ private fun BomChecklistTab(
                     Column(horizontalAlignment = Alignment.End) {
                         Text("${item.count} 颗", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
                         Text("备 ${item.spareCount}", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = InkMuted)
+                    }
+                    Surface(
+                        onClick = { onSubstituteClick(item.mardCode) },
+                        shape = RoundedCornerShape(7.dp),
+                        color = ParchmentBg,
+                        border = BorderStroke(1.dp, HairlineBorder)
+                    ) {
+                        Text(
+                            "平替",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TerracottaAccent,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                        )
                     }
                 }
             }
@@ -1389,7 +1723,7 @@ private fun PhotoConvertTab(
                     )
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("圆眼柔和抗锯齿（告别棱角）", fontSize = 12.5.sp)
+                    Text("灵动大眼优化（纯黑瞳孔+眼神高光）", fontSize = 12.5.sp)
                     Switch(
                         checked = state.smoothEyes,
                         onCheckedChange = { viewModel.updateConvertSettings(smoothEyes = it) }
@@ -1401,6 +1735,18 @@ private fun PhotoConvertTab(
                         checked = state.addOutline,
                         onCheckedChange = { viewModel.updateConvertSettings(addOutline = it) }
                     )
+                }
+                if (state.convertMode == ConvertMode.CUTOUT_OUTLINE) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text("深度去底（只留萌宠/纯主体）", fontSize = 12.5.sp)
+                            Text("开启后自动剥离纸箱/床单边角，保留悬空贴纸", fontSize = 11.sp, color = InkMuted)
+                        }
+                        Switch(
+                            checked = state.stripSecondaryBg,
+                            onCheckedChange = { viewModel.updateConvertSettings(stripSecondaryBg = it) }
+                        )
+                    }
                 }
             }
         }

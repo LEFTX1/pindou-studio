@@ -29,8 +29,8 @@ enum class DrawTool(val label: String) {
 }
 
 enum class ConvertMode(val label: String, val desc: String) {
-    PHOTO_FUSION("照片融合精修", "边缘保真 + 色彩聚合 · 适合实拍图"),
-    CUTOUT_OUTLINE("异形描边镂空", "自动抠底 + 1格 H5 炭灰描边")
+    PHOTO_FUSION("原图精修（保留完整背景）", "保留裁剪框内全部画面 · 演播室调色 + 灵动大眼优化"),
+    CUTOUT_OUTLINE("异形抠图描边（自动去底）", "去除外围背景 + 1格 H5 描边 · 适合做挂件/贴纸")
 }
 
 enum class MainTab(val label: String) {

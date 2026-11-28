@@ -1,12 +1,17 @@
 {
-  "versionCode": 10,
-  "versionName": "1.2.7",
+  "versionCode": 11,
+  "versionName": "1.3.0",
   "forceUpdate": false,
-  "sha256": "5afe06de9d7af26fb7795bc56fee1a230cc58f6ce464b6874b82afae962df5b7",
-  "sizeBytes": 4394977,
+  "sha256": "d519e5fc1030a63e60ee96932663919e7c395fc4f558c2d171c3d6776a3c6264",
+  "sizeBytes": 4411357,
   "repoUrl": "https://github.com/LEFTX1/pindou-studio",
-  "changelog": "1. 彻底修复真机窄屏/系统大字号下顶栏 `2.6mm·MARD` 挤成两行圆球及底部 `H1` 色号按钮被挤变形的问题；2. 升级「边界-中心富集度双背景抠图 + 512px 保边 Kuwahara 滤镜 + 边缘背景光晕去污染 + 严格描边安全边界」，解决紧裁猫图粘连纸箱块、耳尖/底边削平及毛边杂豆问题；3. 新增全局离散 K-Medoids 调色板重精炼与白毛暖影温和净化，小格数实拍图更加干净可爱。",
+  "changelog": "1. 默认切换为「原图精修（保留完整背景）」防止背景误丢，异形抠图新增「深度去底」可选剥离纸箱/床单；2. 升级演播室级自动提亮 + 高分辨率成对眼部定位与 H7+H1 高光眸子点缀引擎，告别模糊褐斑与十字纽扣眼；3. 新增 Tarjan 图论防断裂体检与一键半透豆 H2 物理加固、沉浸式跟拼 RLE 行播报、背面胶带镜像、单指连续滑涂及成品熨烫火候滑块实时预览；4. 支持用豆清单 CIEDE2000 Top-4 缺豆平替与一键全局换色、以及 1:1 物理尺寸 A4 PDF 打印垫板（含 2.0cm 校准尺）导出。",
   "releaseHistory": [
+    {
+      "versionCode": 11,
+      "versionName": "1.3.0",
+      "notes": "1. 默认切换为「原图精修（保留完整背景）」防止背景误丢，异形抠图新增「深度去底」可选剥离纸箱/床单；2. 升级演播室级自动提亮 + 高分辨率成对眼部定位与 H7+H1 高光眸子点缀引擎，告别模糊褐斑与十字纽扣眼；3. 新增 Tarjan 图论防断裂体检与一键半透豆 H2 物理加固、沉浸式跟拼 RLE 行播报、背面胶带镜像、单指连续滑涂及成品熨烫火候滑块实时预览；4. 支持用豆清单 CIEDE2000 Top-4 缺豆平替与一键全局换色、以及 1:1 物理尺寸 A4 PDF 打印垫板（含 2.0cm 校准尺）导出。"
+    },
     {
       "versionCode": 10,
       "versionName": "1.2.7",
@@ -44,9 +49,9 @@
     }
   ],
   "apkMirrors": [
-    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.2.7/pindou-studio-v1.2.7-release.apk",
-    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.2.7/pindou-studio-v1.2.7-release.apk",
-    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.2.7/pindou-studio-v1.2.7-release.apk"
+    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.0/pindou-studio-v1.3.0-release.apk",
+    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.0/pindou-studio-v1.3.0-release.apk",
+    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.0/pindou-studio-v1.3.0-release.apk"
   ],
   "fallbackPageUrl": "https://github.com/LEFTX1/pindou-studio/releases"
 }

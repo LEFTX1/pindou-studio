@@ -5,6 +5,10 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
@@ -60,7 +64,13 @@ fun BeadCanvasView(
     showCodes: Boolean,
     showGrid: Boolean,
     fitTrigger: Int,
+    ironingHeat: Float = 0.72f,
+    mirrored: Boolean = false,
+    guidedRow: Int? = null,
+    riskCells: Set<Int> = emptySet(),
+    continuousDraw: Boolean = false,
     onCellTap: (Int, Int) -> Unit,
+    onStrokeCell: (Int, Int, Boolean) -> Unit = { r, c, _ -> onCellTap(r, c) },
     modifier: Modifier = Modifier
 ) {
     var boxSize by remember { mutableStateOf(IntSize.Zero) }
@@ -70,21 +80,33 @@ fun BeadCanvasView(
 
     val baseCellPx = 24f
 
-    // 在成品预览模式下异步渲染真实像素级物理高度场 + 光学材质图并缓存
+    // 在成品预览模式下异步渲染真实像素级物理高度场 + 光学材质图并缓存（随熨烫火候/镜像实时更新）
     val bakedBitmap by produceState<Bitmap?>(
         initialValue = null,
         key1 = viewMode,
-        key2 = pattern
+        key2 = pattern,
+        key3 = "${(ironingHeat * 20).roundToInt()}_$mirrored"
     ) {
         if (viewMode != ViewMode.BAKED) {
             value = null
             return@produceState
         }
         value = withContext(Dispatchers.Default) {
+            val renderPat = if (mirrored) {
+                val flipped = MutableList<String?>(pattern.width * pattern.height) { idx ->
+                    val r = idx / pattern.width
+                    val c = idx % pattern.width
+                    pattern.get(r, pattern.width - 1 - c)
+                }
+                pattern.withUpdatedCells(flipped)
+            } else {
+                pattern
+            }
             BakedPhysicsRenderer.render(
-                pattern = pattern,
+                pattern = renderPat,
                 paletteRepo = paletteRepo,
-                maxCanvasPx = 680
+                maxCanvasPx = 680,
+                ironingHeat = ironingHeat
             )
         }
     }
@@ -123,6 +145,15 @@ fun BeadCanvasView(
         }
     }
 
+    fun mapOffsetToCell(x: Float, y: Float): Pair<Int, Int>? {
+        val cellPx = baseCellPx * scale
+        val displayC = floor((x - panX) / cellPx).toInt()
+        val r = floor((y - panY) / cellPx).toInt()
+        if (r !in 0 until pattern.height || displayC !in 0 until pattern.width) return null
+        val patC = if (mirrored) (pattern.width - 1 - displayC) else displayC
+        return r to patC
+    }
+
     Box(
         modifier = modifier
             .background(if (viewMode == ViewMode.BAKED) Color(0xFFE5DDD0) else LinenTray)
@@ -131,24 +162,62 @@ fun BeadCanvasView(
                 boxSize = newSize
                 if (needFit) resetFit(newSize)
             }
-            .pointerInput(Unit) {
-                detectTransformGestures { centroid, pan, zoom, _ ->
-                    val oldScale = scale
-                    val newScale = (oldScale * zoom).coerceIn(0.45f, 5.0f)
-                    val factor = newScale / oldScale
-                    panX = centroid.x - (centroid.x - panX) * factor + pan.x
-                    panY = centroid.y - (centroid.y - panY) * factor + pan.y
-                    scale = newScale
-                }
-            }
-            .pointerInput(pattern.width, pattern.height, viewMode) {
-                detectTapGestures { offset ->
-                    if (viewMode == ViewMode.BAKED) return@detectTapGestures
-                    val cellPx = baseCellPx * scale
-                    val c = floor((offset.x - panX) / cellPx).toInt()
-                    val r = floor((offset.y - panY) / cellPx).toInt()
-                    if (r in 0 until pattern.height && c in 0 until pattern.width) {
-                        onCellTap(r, c)
+            .pointerInput(pattern.width, pattern.height, viewMode, mirrored, continuousDraw) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val startTime = System.currentTimeMillis()
+                    val startPos = down.position
+                    var movedTotal = 0f
+                    var isDrawingStroke = false
+                    var lastCell: Pair<Int, Int>? = null
+
+                    if (continuousDraw && viewMode == ViewMode.GRID) {
+                        val firstCell = mapOffsetToCell(startPos.x, startPos.y)
+                        if (firstCell != null) {
+                            isDrawingStroke = true
+                            lastCell = firstCell
+                            onStrokeCell(firstCell.first, firstCell.second, true)
+                            down.consume()
+                        }
+                    }
+
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val pressed = event.changes.filter { it.pressed }
+                        if (pressed.isEmpty()) break
+
+                        if (pressed.size >= 2 || !(isDrawingStroke || (continuousDraw && viewMode == ViewMode.GRID))) {
+                            isDrawingStroke = false
+                            val zoom = event.calculateZoom()
+                            val pan = event.calculatePan()
+                            val centroid = event.changes.fold(Offset.Zero) { acc, ch -> acc + ch.position } / event.changes.size.toFloat()
+                            val dPan = pan.getDistance()
+                            if (zoom != 1f || dPan > 0.5f) {
+                                movedTotal += dPan + kotlin.math.abs(zoom - 1f) * 100f
+                                val oldScale = scale
+                                val newScale = (oldScale * zoom).coerceIn(0.45f, 5.0f)
+                                val factor = newScale / oldScale
+                                panX = centroid.x - (centroid.x - panX) * factor + pan.x
+                                panY = centroid.y - (centroid.y - panY) * factor + pan.y
+                                scale = newScale
+                                event.changes.forEach { it.consume() }
+                            }
+                        } else {
+                            val ch = pressed.first()
+                            val curCell = mapOffsetToCell(ch.position.x, ch.position.y)
+                            if (curCell != null && curCell != lastCell) {
+                                lastCell = curCell
+                                onStrokeCell(curCell.first, curCell.second, false)
+                            }
+                            ch.consume()
+                        }
+                    }
+
+                    if (!isDrawingStroke && !continuousDraw && viewMode == ViewMode.GRID) {
+                        val elapsed = System.currentTimeMillis() - startTime
+                        if (movedTotal < 14f && elapsed < 400L) {
+                            mapOffsetToCell(startPos.x, startPos.y)?.let { (r, c) -> onCellTap(r, c) }
+                        }
                     }
                 }
             }
@@ -189,15 +258,18 @@ fun BeadCanvasView(
             for (r in 0 until pattern.height) {
                 val cy = panY + r * cellPx
                 if (cy + cellPx < 0f || cy > size.height) continue
+                val rowDimmed = guidedRow != null && guidedRow != r
 
-                for (c in 0 until pattern.width) {
-                    val cx = panX + c * cellPx
+                for (displayC in 0 until pattern.width) {
+                    val cx = panX + displayC * cellPx
                     if (cx + cellPx < 0f || cx > size.width) continue
+                    val patC = if (mirrored) (pattern.width - 1 - displayC) else displayC
+                    val cellIdx = r * pattern.width + patC
 
-                    val code = pattern.get(r, c)
+                    val code = pattern.get(r, patC)
                     if (code == null) {
                         drawRect(
-                            color = if ((r + c) % 2 == 0) Color(0xFFFAF7F1) else Color(0xFFF0EAE0),
+                            color = if ((r + displayC) % 2 == 0) Color(0xFFFAF7F1) else Color(0xFFF0EAE0),
                             topLeft = Offset(cx, cy),
                             size = Size(cellPx + 0.5f, cellPx + 0.5f)
                         )
@@ -205,7 +277,9 @@ fun BeadCanvasView(
                     }
 
                     val entry = paletteRepo.findByMardCode(code) ?: continue
-                    val alpha = if (highlightCode != null && highlightCode != entry.code) 0.14f else 1f
+                    val codeAlpha = if (highlightCode != null && highlightCode != entry.code) 0.14f else 1f
+                    val guideAlpha = if (rowDimmed) 0.24f else 1f
+                    val alpha = min(codeAlpha, guideAlpha)
                     val beadCol = Color(entry.argb).copy(alpha = alpha)
 
                     drawRect(
@@ -221,6 +295,14 @@ fun BeadCanvasView(
                             style = Stroke(width = (cellPx * 0.1f).coerceAtLeast(2f))
                         )
                     }
+                    if (cellIdx in riskCells) {
+                        drawRect(
+                            color = Color(0xFFE53935),
+                            topLeft = Offset(cx + 1.5f, cy + 1.5f),
+                            size = Size(cellPx - 3f, cellPx - 3f),
+                            style = Stroke(width = (cellPx * 0.12f).coerceAtLeast(2.2f))
+                        )
+                    }
                     if (drawCodes) {
                         val disp = entry.codeFor(brand)
                         codeTextPaint.color = if (entry.luminance > 145) {
@@ -234,6 +316,16 @@ fun BeadCanvasView(
                         drawContext.canvas.nativeCanvas.drawText(disp, cx + cellPx / 2f, ty, codeTextPaint)
                     }
                 }
+            }
+
+            if (guidedRow != null && guidedRow in 0 until pattern.height) {
+                val gy = panY + guidedRow * cellPx
+                drawRect(
+                    color = TerracottaAccent,
+                    topLeft = Offset(panX, gy),
+                    size = Size(gridW, cellPx),
+                    style = Stroke(width = 3f)
+                )
             }
 
             if (showGrid) {
@@ -262,11 +354,12 @@ fun BeadCanvasView(
                 val step = if (cellPx >= 24f) 1 else 5
                 axisTextPaint.textAlign = Paint.Align.CENTER
                 axisTextPaint.color = android.graphics.Color.rgb(107, 98, 91)
-                for (c in 0 until pattern.width) {
-                    if (step > 1 && (c + 1) % 5 != 0 && c != 0) continue
+                for (displayC in 0 until pattern.width) {
+                    val labelNum = if (mirrored) (pattern.width - displayC) else (displayC + 1)
+                    if (step > 1 && labelNum % 5 != 0 && displayC != 0) continue
                     drawContext.canvas.nativeCanvas.drawText(
-                        "${c + 1}",
-                        panX + (c + 0.5f) * cellPx,
+                        "$labelNum",
+                        panX + (displayC + 0.5f) * cellPx,
                         panY - 10f,
                         axisTextPaint
                     )
