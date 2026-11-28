@@ -1,5 +1,115 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v1.3.1",
+    "version": "v1.3.1",
+    "build": 12,
+    "date": "2026-11-29 01:48",
+    "title": "椭圆杏仁眼睑阴影 · 低像素成对对称瞳 · 低清反糊锐化",
+    "commit": "tag v1.3.1",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v1.3.1",
+    "apkInfo": "4,427,745 bytes · SHA-256 6e679b22...b83a2f · Release Verified",
+    "pdfUrl": "",
+    "directions": [
+      "眼部解剖轮廓重构（图三痛点）：修正白色宠物判定以排除橘猫与深色斑猫，消除眼周漂白与平面褐块；基于局部前 26% 暗部保留上下眼皮阴影，并按横纵比例铺设椭圆杏仁瞳与顶部 H1 高光。",
+      "低像素比例成对规整（图二 & 图四痛点）：缩小眼区面积下限、放开高分图短边 360px 以下两倍上采样检测并加强四象限亮环防误判；新增正脸双眸对齐算法统一同行格宽并抹除溢出褐糊点。",
+      "极低清输入自适应锐化降糊（图四三花猫痛点）：当每格平均源像素不足 4.2px 时切换双边反锐化掩模并大幅减弱大核 Kuwahara 与 MRF 平滑，锁住五官、花斑与小眼虹膜轮廓。"
+    ],
+    "comparisons": [
+      {
+        "title": "图三：大头橘白猫实拍 · 52×51 格（椭圆杏仁眼 + 上下眼皮阴影）",
+        "tag": "椭圆眼型 & 眼睑阴影",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeImg": "assets/v1.3.0/after_orange_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.0 · 纯圆黑球瞳 + 眼周漂白平褐)",
+        "afterImg": "assets/v1.3.1/after_orange_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.1 色号图 · 椭圆瞳 + H5/H6 上下眼睑立体阴影)",
+        "altAfterImg": "assets/v1.3.1/after_orange_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.1 · 热熨融豆成品预览)",
+        "note": "修正橘猫误走白猫漂白链路后，眼眶上方与下方真实还原 H5/H6 深棕与暖褐眼皮阴影，黑瞳呈椭圆杏仁形且自然衔接口角亮弧与眉额橘白条纹。"
+      },
+      {
+        "title": "图二：完整纸箱白猫 · 52×51 格（低像素分布小眼重塑）",
+        "tag": "低分双瞳稳定",
+        "refImg": "assets/v1.3.0/ref_box_cat_full.png",
+        "beforeImg": "assets/v1.3.0/after_full_box_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.0 · 低像素比下远眼退化、近眼呈 L 形高光缺口)",
+        "afterImg": "assets/v1.3.1/after_full_box_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.1 色号图 · 1×2 远侧弯瞳 + 2×2 完整近瞳)",
+        "altAfterImg": "assets/v1.3.1/after_full_box_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.1 · 热熨融豆成品预览)",
+        "note": "全景构图中猫头占格极小，v1.3.1 避免在 2×2 小瞳孔里强抠白角造成缺角「L形」，并以中性 H5 深灰替代粘连红棕斑，神态完整利落。"
+      },
+      {
+        "title": "图四A：蓝床单白猫 · 52×42 格（左右双眸对称对齐）",
+        "tag": "对称双瞳对齐",
+        "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
+        "beforeImg": "assets/v1.3.0/after_blue_bed_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.0 · 左眼 1×2 淡灰、右眼 2×2 纯黑严重不对称)",
+        "afterImg": "assets/v1.3.1/after_blue_bed_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.1 色号图 · 同行等宽 2×1 黑瞳 + 白毛通透)",
+        "altAfterImg": "assets/v1.3.1/after_blue_bed_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.1 · 热熨融豆成品预览)",
+        "note": "正脸成对规整模块将原本一灰一黑、一大一小的双眼拉平到第 14 行并统一成对称 2×1 纯黑瞳，同时腹部反光灰影减淡使纯白质感更好。"
+      },
+      {
+        "title": "图四B：三花梗图猫 · 52×44 格（130×110 低清防糊抗乱码）",
+        "tag": "低清锐化防糊",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeImg": "assets/v1.3.0/after_calico_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.0 · 大核平滑过度糊成马赛克泥块)",
+        "afterImg": "assets/v1.3.1/after_calico_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.1 色号图 · 低清反糊锐化 · 右眼虹膜与鼻嘴分明)",
+        "altAfterImg": "assets/v1.3.1/after_calico_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.1 · 热熨融豆成品预览)",
+        "note": "针对 130×110 超低清源图启用双边反锐化后，鼻子三角、嘴角、胡须桥以及右眼黑色花斑内的棕褐眼睑弧与灰色虹膜轮廓清晰显现，不再糊成一团。"
+      },
+      {
+        "title": "图一：紧裁纸箱白猫 · 52×29 格（已有满意基准回归校验）",
+        "tag": "回归稳态校验",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeImg": "assets/v1.3.0/after_crop_box_cat_fusion_grid.png",
+        "beforeLabel": "更新前 (v1.3.0 · 原图精修保背景 + H1 高光眼)",
+        "afterImg": "assets/v1.3.1/after_crop_box_cat_fusion_grid.png",
+        "afterLabel": "更新后 (v1.3.1 色号图 · 完整纸箱背景 + 干净双眼)",
+        "altAfterImg": "assets/v1.3.1/after_crop_purecat_grid.png",
+        "altAfterLabel": "更新后 (可选：异形抠图 + 深度去底纯猫贴纸)",
+        "note": "纸箱与瓷砖背景保留及异形纯猫贴纸模式保持同样利落干净，四只版本均无褐色泥污与断裂。"
+      }
+    ],
+    "showcase": [
+      {
+        "title": "橘白猫椭圆眼眶 · 融豆成品",
+        "img": "assets/v1.3.1/after_orange_cat_baked.png"
+      },
+      {
+        "title": "完整纸箱白猫 · 融豆成品",
+        "img": "assets/v1.3.1/after_full_box_cat_baked.png"
+      },
+      {
+        "title": "蓝床单白猫对称眼 · 融豆成品",
+        "img": "assets/v1.3.1/after_blue_bed_cat_baked.png"
+      },
+      {
+        "title": "三花低清防糊 · 融豆成品",
+        "img": "assets/v1.3.1/after_calico_cat_baked.png"
+      },
+      {
+        "title": "紧裁纸箱白猫 · 融豆成品",
+        "img": "assets/v1.3.1/after_crop_box_cat_fusion_baked.png"
+      }
+    ],
+    "pros": [
+      "图三（大头橘白猫）立体感脱胎换骨：上下眼皮阴影、褐棕眼眶弧线与椭圆瞳孔层次分明，彻底告别平面圆球黑瞳与发白橘毛。",
+      "图二（完整纸箱白猫）与图四A（蓝床单白猫）小像素比例眼部终于稳住：不再出现 1×2 淡灰对 2×2 纯黑的严重大小眼，也不会硬抠白点把 2×2 小眼劈成缺角 L 形。",
+      "图四B（130×110 三花低清猫）防糊锐化效果极明显：花斑内的右眼眼眶、虹膜、粉棕鼻尖与口唇线全部立起来，且未触发任何花斑假眼误判。"
+    ],
+    "cons": [
+      "极紧裁小图（图一 434×246 原图精修）近侧 2×2 瞳孔为优先避免 L 形缺角而保留实心黑瞳，未强行点缀单格 H1 高光白（仅异形放大区或高格径有高光）。",
+      "图四A 蓝床单白猫右眼第 15 行贴近脸颊暗部影线，融豆视觉上右眼下方仍比左眼厚重约半格，中远景小脸格数物理极限仍存在。",
+      "低清表情包（三花）头顶原始白色文字「干嘛……」会随低清防糊算法如实保留白色像素笔画，引擎不做无中生有的 AI 补全。"
+    ]
+  },
+  {
     "id": "v1.3.0",
     "version": "v1.3.0",
     "build": 11,

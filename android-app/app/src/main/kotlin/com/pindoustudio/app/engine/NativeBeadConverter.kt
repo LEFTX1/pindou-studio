@@ -44,7 +44,10 @@ object NativeBeadConverter {
 
         val sampledRgb = IntArray(tw * th)
         val mask = BooleanArray(tw * th)
+        val eyeBoost = BooleanArray(tw * th)
         val detectedEyes = ArrayList<GridEye>()
+        val pxPerCellOut = DoubleArray(1) { 6.0 }
+        val isFrontalOut = BooleanArray(1)
 
         if (mode == ConvertMode.CUTOUT_OUTLINE) {
             sampleCutoutSubject(
@@ -56,7 +59,10 @@ object NativeBeadConverter {
                 stripSecondaryBg = stripSecondaryBg,
                 outRgb = sampledRgb,
                 outMask = mask,
-                outEyes = detectedEyes
+                outEyes = detectedEyes,
+                outEyeBoost = eyeBoost,
+                outPxPerCell = pxPerCellOut,
+                outIsFrontal = isFrontalOut
             )
             cleanupIsolatedForeground(mask, tw, th, minSize = max(8, (tw * th) / 70))
         } else {
@@ -67,11 +73,16 @@ object NativeBeadConverter {
                 suppressGreen = suppressGreenCast,
                 outRgb = sampledRgb,
                 outMask = mask,
-                outEyes = detectedEyes
+                outEyes = detectedEyes,
+                outEyeBoost = eyeBoost,
+                outPxPerCell = pxPerCellOut,
+                outIsFrontal = isFrontalOut
             )
         }
+        val pxPerCell = pxPerCellOut[0]
+        val isFrontal = isFrontalOut[0]
 
-        // 计算网格细胞 CIELAB + 边缘强度与高亮/暗瞳显著性保护权重
+        // 计算网格细胞 CIELAB + 边缘强度与高亮/暗瞳/面心显著性保护权重
         val nCells = tw * th
         val palSize = subPal.size
         val cellLabL = DoubleArray(nCells)
@@ -110,11 +121,18 @@ object NativeBeadConverter {
         }
         val edgeP92 = max(1e-6, percentileDouble(fgEdgeList.copyOf(fgEdgeCount), 0.92))
         val protection = DoubleArray(nCells)
-        for (i in 0 until nCells) {
-            if (!mask[i]) continue
-            val edgeNorm = (edgeRaw[i] / edgeP92).coerceIn(0.0, 1.0)
-            val lumProt = if (cellLum[i] <= 68.0 || cellLum[i] >= 242.0) 0.78 else 0.0
-            protection[i] = max(edgeNorm * 0.85, lumProt).coerceIn(0.0, 1.0)
+        for (r in 0 until th) {
+            for (c in 0 until tw) {
+                val i = r * tw + c
+                if (!mask[i]) continue
+                val edgeNorm = (edgeRaw[i] / edgeP92).coerceIn(0.0, 1.0)
+                val lumProt = if (cellLum[i] <= 76.0 || cellLum[i] >= 240.0) 0.82 else 0.0
+                val inCenter = (r >= th * 0.20 && r <= th * 0.88 && c >= tw * 0.12 && c <= tw * 0.88)
+                var baseP = max(edgeNorm * 0.85, lumProt)
+                if (inCenter) baseP = max(baseP, 0.45)
+                if (eyeBoost[i]) baseP = max(baseP, 0.96)
+                protection[i] = baseP.coerceIn(0.0, 1.0)
+            }
         }
 
         // 预计算调色板内 CIEDE2000 矩阵与逐格 CIEDE2000 匹配表
@@ -182,7 +200,7 @@ object NativeBeadConverter {
             iterations = 3
         )
 
-        // MRF-ICM 空间正则平滑（同步收敛大块杂色同时保护高梯度的五官/边缘细节）
+        // MRF-ICM 空间正则平滑（低分辨密细节图减小平滑避免糊成乱码）
         icmSmoothGrid(
             palIdx = palIdx,
             mask = mask,
@@ -192,35 +210,38 @@ object NativeBeadConverter {
             palSize = palSize,
             w = tw,
             h = th,
-            iterations = 4,
-            spatialWeight = 0.16
+            iterations = if (pxPerCell < 3.8) 1 else 4,
+            spatialWeight = if (pxPerCell < 3.8) 0.02 else 0.13
         )
 
-        // 保护型微孤岛归并（仅清除 <=3 格且显著性低、色差相近的零星杂豆，保留瞳孔与高光）
-        mergeMicroIslands(
-            palIdx = palIdx,
-            mask = mask,
-            protection = protection,
-            palDe = palDe,
-            palSize = palSize,
-            w = tw,
-            h = th,
-            maxIslandSize = 3,
-            maxProtection = 0.56,
-            maxDe = 7.5
-        )
+        // 保护型微孤岛归并（仅在高像素比大块区域清理杂豆，低分辨率直接跳过以守住三花/精细五官）
+        if (pxPerCell >= 4.2) {
+            mergeMicroIslands(
+                palIdx = palIdx,
+                mask = mask,
+                protection = protection,
+                palDe = palDe,
+                palSize = palSize,
+                w = tw,
+                h = th,
+                maxIslandSize = 3,
+                maxProtection = 0.48,
+                maxDe = 6.8
+            )
+        }
 
         // 转回 MARD 基准色号数组
         val gridCodes = Array<String?>(nCells) { i ->
             if (mask[i]) subPal[palIdx[i]].code else null
         }
 
-        // 孤立单像素噪点平滑（保留高反差眼睛/高光，去除大色块里的零星杂豆）
-        cleanupIsolatedSpeckles(gridCodes, mask, tw, th, paletteRepo)
+        if (pxPerCell >= 4.2) {
+            cleanupIsolatedSpeckles(gridCodes, mask, eyeBoost, tw, th, paletteRepo)
+        }
 
-        // 基于高清晰原图检测的灵动大眼（纯黑 H7 + 纯白高光点 H1），避免小瞳孔混糊或变十字纽扣
+        // 解剖级自适应萌眼绘制：椭圆轮廓 + 上下眼皮阴影留存 + 远近透视对齐 + 防破角高光
         if (smoothEyes && detectedEyes.isNotEmpty()) {
-            stampCrispSparklingEyes(gridCodes, mask, tw, th, detectedEyes)
+            stampCrispSparklingEyes(gridCodes, mask, tw, th, detectedEyes, isFrontal, paletteRepo)
         }
 
         // 异形外圈 1 格 H5 炭灰描边（若掩膜已占满整图 >=90% 说明属于特写全幅模式，跳过四边方框描边）
@@ -796,28 +817,72 @@ object NativeBeadConverter {
     }
 
     private data class GridEye(
-        val gy: Double,
-        val gx: Double,
-        val rGrid: Double
+        var gy: Double,
+        var gx: Double,
+        var rx: Double,
+        var ry: Double,
+        var rGrid: Double,
+        val hlDy: Double,
+        val hlDx: Double,
+        val ringLum: Double
     )
 
     private data class RawEyeCand(
         val cy: Double,
         val cx: Double,
+        val rxPx: Double,
+        val ryPx: Double,
         val rPx: Double,
         val fill: Double,
         val coreLum: Double,
         val ringLum: Double,
         val contrast: Double,
         val chroma: Double,
+        val hlDy: Double,
+        val hlDx: Double,
         val score: Double
     )
 
+    private fun computeLocalMeanMask(lum: FloatArray, valid: BooleanArray?, w: Int, h: Int, rad: Int): FloatArray {
+        val stride = w + 1
+        val prefSum = DoubleArray((h + 1) * stride)
+        val prefCnt = IntArray((h + 1) * stride)
+        for (r in 0 until h) {
+            var rowSum = 0.0
+            var rowCnt = 0
+            for (c in 0 until w) {
+                val i = r * w + c
+                if (valid == null || valid[i]) {
+                    rowSum += lum[i]
+                    rowCnt++
+                }
+                val pIdx = (r + 1) * stride + (c + 1)
+                prefSum[pIdx] = prefSum[r * stride + (c + 1)] + rowSum
+                prefCnt[pIdx] = prefCnt[r * stride + (c + 1)] + rowCnt
+            }
+        }
+        val out = FloatArray(w * h)
+        for (r in 0 until h) {
+            val y0 = max(0, r - rad)
+            val y1 = min(h, r + rad + 1)
+            for (c in 0 until w) {
+                val x0 = max(0, c - rad)
+                val x1 = min(w, c + rad + 1)
+                val cnt = prefCnt[y1 * stride + x1] - prefCnt[y0 * stride + x1] - prefCnt[y1 * stride + x0] + prefCnt[y0 * stride + x0]
+                out[r * w + c] = if (cnt > 0) {
+                    val sum = prefSum[y1 * stride + x1] - prefSum[y0 * stride + x1] - prefSum[y1 * stride + x0] + prefSum[y0 * stride + x0]
+                    (sum / cnt).toFloat()
+                } else lum[r * w + c]
+            }
+        }
+        return out
+    }
+
     /**
      * 演播室级纯离线照片预调色：
-     * 1) 高光低色度锚定温柔白平衡（去除室内暖黄灯色偏而不毁暖橘色）；
-     * 2) 暗部保护自适应中灰提亮（保护 <36 黑瞳不发灰）；
-     * 3) 温和自然饱和度增益 + 白毛/浅毛宠物的暖阴影洁净化。
+     * 1) 高光低色度锚定温柔白平衡；
+     * 2) 暗部/眼眶阴影保护中灰提亮 + 深毛虹膜月牙局部提亮（解决三花猫黑毛中眼睛发黑发糊问题）；
+     * 3) 仅在真正的浅白毛宠物上温和漂白暖阴影，绝不漂白橘猫/三花的自然眼睑阴翳。
      */
     private fun autoStudioEnhance(px: IntArray, w: Int, h: Int, fgMask: BooleanArray?, suppressGreen: Boolean): IntArray {
         val n = w * h
@@ -839,8 +904,7 @@ object NativeBeadConverter {
         }
         if (validCnt == 0) return px.copyOf()
 
-        val lCopy = validLums.copyOf(validCnt)
-        val lumP82 = percentileFloat(lCopy, 0.82f)
+        val lumP82 = percentileFloat(validLums.copyOf(validCnt), 0.82f)
         val hiR = FloatArray(validCnt); val hiG = FloatArray(validCnt); val hiB = FloatArray(validCnt)
         var hiCnt = 0
         for (i in 0 until n) {
@@ -859,30 +923,28 @@ object NativeBeadConverter {
             val wb = percentileFloat(hiB.copyOf(hiCnt), 0.5f)
             val wMean = (wr + wg + wb) / 3f
             if (wMean > 120f) {
-                gainR = 1f + ((wMean / max(wr, 1f)).coerceIn(0.86f, 1.18f) - 1f) * 0.60f
-                gainG = 1f + ((wMean / max(wg, 1f)).coerceIn(0.86f, 1.18f) - 1f) * 0.60f
-                gainB = 1f + ((wMean / max(wb, 1f)).coerceIn(0.86f, 1.18f) - 1f) * 0.60f
+                gainR = 1f + ((wMean / max(wr, 1f)).coerceIn(0.88f, 1.16f) - 1f) * 0.50f
+                gainG = 1f + ((wMean / max(wg, 1f)).coerceIn(0.88f, 1.16f) - 1f) * 0.50f
+                gainB = 1f + ((wMean / max(wb, 1f)).coerceIn(0.88f, 1.16f) - 1f) * 0.50f
             }
         }
 
         val rF = FloatArray(n); val gF = FloatArray(n); val bF = FloatArray(n)
         val postLums = FloatArray(validCnt)
+        var pk = 0
         for (i in 0 until n) {
             val col = px[i]
             rF[i] = (Color.red(col) * gainR).coerceIn(0f, 255f)
             gF[i] = (Color.green(col) * gainG).coerceIn(0f, 255f)
             bF[i] = (Color.blue(col) * gainB).coerceIn(0f, 255f)
-        }
-        var pk = 0
-        for (i in 0 until n) {
             if (valid[i]) postLums[pk++] = 0.299f * rF[i] + 0.587f * gF[i] + 0.114f * bF[i]
         }
         val medLum = percentileFloat(postLums, 0.50f)
         val p95Lum = percentileFloat(postLums, 0.95f)
-        val stretch = if (p95Lum in 80f..238f) min(1.18f, 244f / p95Lum) else 1f
-        val gamma = if (medLum < 145f) max(0.76f, 1f - (145f - medLum) / 260f) else 1f
+        val stretch = if (p95Lum in 80f..236f) min(1.14f, 242f / p95Lum) else 1f
+        val gamma = if (medLum < 138f) max(0.78f, 1f - (138f - medLum) / 260f) else 1f
 
-        var whiteFurCnt = 0
+        val lumsForIris = FloatArray(n)
         for (i in 0 until n) {
             var rv = (rF[i] * stretch).coerceIn(0f, 255f)
             var gv = (gF[i] * stretch).coerceIn(0f, 255f)
@@ -890,27 +952,41 @@ object NativeBeadConverter {
             if (gamma < 0.999f) {
                 val nr = rv / 255f; val ng = gv / 255f; val nb = bv / 255f
                 val lNorm = 0.299f * nr + 0.587f * ng + 0.114f * nb
-                val liftW = ((lNorm - 0.14f) / 0.22f).coerceIn(0f, 1f)
+                val liftW = ((lNorm - 0.18f) / 0.24f).coerceIn(0f, 1f)
                 rv = ((nr * (1f - liftW) + max(nr, 1e-6f).pow(gamma) * liftW) * 255f).coerceIn(0f, 255f)
                 gv = ((ng * (1f - liftW) + max(ng, 1e-6f).pow(gamma) * liftW) * 255f).coerceIn(0f, 255f)
                 bv = ((nb * (1f - liftW) + max(nb, 1e-6f).pow(gamma) * liftW) * 255f).coerceIn(0f, 255f)
             }
-            val lNow = 0.299f * rv + 0.587f * gv + 0.114f * bv
-            val mx = max(rv, max(gv, bv))
-            val mn = min(rv, min(gv, bv))
-            val sat = (mx - mn) / max(mx, 1f)
-            val vibW = ((sat - 0.10f) / 0.18f).coerceIn(0f, 1f) * (1f - ((sat - 0.60f) / 0.35f).coerceIn(0f, 1f)) * 0.18f
-            rv = (lNow + (rv - lNow) * (1f + vibW)).coerceIn(0f, 255f)
-            gv = (lNow + (gv - lNow) * (1f + vibW)).coerceIn(0f, 255f)
-            bv = (lNow + (bv - lNow) * (1f + vibW)).coerceIn(0f, 255f)
             rF[i] = rv; gF[i] = gv; bF[i] = bv
-            if (valid[i]) {
-                val lf = 0.299f * rv + 0.587f * gv + 0.114f * bv
-                val ch = max(rv, max(gv, bv)) - min(rv, min(gv, bv))
-                if (lf >= 205f && ch <= 40f) whiteFurCnt++
-            }
+            lumsForIris[i] = 0.299f * rv + 0.587f * gv + 0.114f * bv
         }
-        val isWhitePet = suppressGreen && (whiteFurCnt.toFloat() / validCnt >= 0.20f)
+
+        val localDarkBg = computeLocalMeanMask(lumsForIris, valid, w, h, max(4, min(w, h) / 18))
+        var whiteFurCnt = 0
+        var richOrangeCnt = 0
+        var deepBlackCnt = 0
+        for (i in 0 until n) {
+            if (!valid[i]) continue
+            val l3 = lumsForIris[i]
+            if (l3 in 34f..104f && l3 > localDarkBg[i] + 10f && localDarkBg[i] < 68f) {
+                rF[i] = (rF[i] * 1.56f).coerceIn(0f, 255f)
+                gF[i] = (gF[i] * 1.56f).coerceIn(0f, 255f)
+                bF[i] = (bF[i] * 1.56f).coerceIn(0f, 255f)
+            }
+            val rv = rF[i]; val gv = gF[i]; val bv = bF[i]
+            val lf = 0.299f * rv + 0.587f * gv + 0.114f * bv
+            val ch = max(rv, max(gv, bv)) - min(rv, min(gv, bv))
+            if (lf >= 198f && ch <= 40f) whiteFurCnt++
+            if (rv - bv >= 36f && lf >= 105f && ch >= 38f) richOrangeCnt++
+            if (lf <= 58f) deepBlackCnt++
+        }
+
+        val vf = validCnt.toFloat()
+        val isTrulyWhitePet = suppressGreen &&
+            (whiteFurCnt / vf >= 0.16f) &&
+            (richOrangeCnt / vf <= 0.18f) &&
+            (deepBlackCnt / vf <= 0.18f)
+
         val out = IntArray(n)
         for (i in 0 until n) {
             val a = Color.alpha(px[i])
@@ -921,20 +997,20 @@ object NativeBeadConverter {
                 val mx = max(rv, max(gv, bv))
                 val mn = min(rv, min(gv, bv))
                 val chroma = mx - mn
-                if (lum >= 184f && chroma <= 44f) {
+                if (lum >= 188f && chroma <= 40f) {
                     if (gv >= rv && gv >= bv) gv = min(gv, min(rv, bv) + 3f)
-                    val targetW = if (lum >= 214f) min(255f, lum + 16f) else min(250f, lum + 8f)
-                    val blendW = if (lum >= 208f) 0.65f else 0.45f
+                    val targetW = if (lum >= 216f) min(255f, lum + 14f) else min(248f, lum + 6f)
+                    val blendW = if (lum >= 210f) 0.58f else 0.36f
                     rv = rv * (1f - blendW) + targetW * blendW
                     gv = gv * (1f - blendW) + targetW * blendW
                     bv = bv * (1f - blendW) + targetW * blendW
-                } else if (isWhitePet) {
+                } else if (isTrulyWhitePet) {
                     val satNow = chroma / max(mx, 1f)
-                    if (lum in 112f..188f && satNow <= 0.42f && rv >= bv) {
-                        val liftL = min(234f, lum + 22f)
-                        rv = rv * 0.42f + (liftL + 3f) * 0.58f
-                        gv = gv * 0.42f + liftL * 0.58f
-                        bv = bv * 0.42f + (liftL - 4f) * 0.58f
+                    if (lum in 122f..192f && satNow <= 0.36f && rv >= bv) {
+                        val liftL = min(232f, lum + 18f)
+                        rv = rv * 0.45f + (liftL + 2f) * 0.55f
+                        gv = gv * 0.45f + liftL * 0.55f
+                        bv = bv * 0.45f + (liftL - 2f) * 0.55f
                     }
                 }
             }
@@ -949,20 +1025,47 @@ object NativeBeadConverter {
     }
 
     /**
-     * 高清晰原图级双瞳配对检测：
-     * 直接在 512px 调色原图上通过局部亮度积分图捕捉瞳孔并校验几何双瞳对称关系，彻底杜绝缩图糊眼与背景/纸箱洞误检。
+     * 多尺度双瞳解剖级定位：
+     * - 低分原图自动在 360px+ 高清副本上探测，避免小瞳孔漏检；
+     * - 采用四向包裹检验（sidesBright >= 3）过滤三花黑毛斑块与边缘字幕；
+     * - 记录真实水平/垂直椭圆半轴 (rxPx, ryPx) 与自然眼神光偏移 (hlDy, hlDx)。
      */
     private fun detectHighResEyePair(px: IntArray, w: Int, h: Int, fgMask: BooleanArray?): List<RawEyeCand> {
-        val n = w * h
-        val lum = FloatArray(n)
-        val chroma = FloatArray(n)
-        val fg = BooleanArray(n) { i -> (fgMask == null || fgMask[i]) && Color.alpha(px[i]) >= 128 }
+        val scale = max(1f, 360f / min(w, h))
+        val dw = max(w, (w * scale).roundToInt())
+        val dh = max(h, (h * scale).roundToInt())
+        val scaleD = dw.toDouble() / w
+        val detPx: IntArray
+        val detFg: BooleanArray?
+        if (dw != w || dh != h) {
+            val tmpBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            tmpBmp.setPixels(px, 0, w, 0, 0, w, h)
+            val upBmp = Bitmap.createScaledBitmap(tmpBmp, dw, dh, true)
+            detPx = IntArray(dw * dh)
+            upBmp.getPixels(detPx, 0, dw, 0, 0, dw, dh)
+            tmpBmp.recycle(); upBmp.recycle()
+            detFg = fgMask?.let { srcMask ->
+                BooleanArray(dw * dh) { i ->
+                    val rr = ((i / dw) / scaleD).roundToInt().coerceIn(0, h - 1)
+                    val cc = ((i % dw) / scaleD).roundToInt().coerceIn(0, w - 1)
+                    srcMask[rr * w + cc]
+                }
+            }
+        } else {
+            detPx = px
+            detFg = fgMask
+        }
+
+        val dn = dw * dh
+        val lum = FloatArray(dn)
+        val chroma = FloatArray(dn)
+        val fg = BooleanArray(dn) { i -> (detFg == null || detFg[i]) && Color.alpha(detPx[i]) >= 128 }
         var fgArea = 0
-        var fgY0 = h; var fgY1 = -1; var fgX0 = w; var fgX1 = -1
-        for (r in 0 until h) {
-            for (c in 0 until w) {
-                val i = r * w + c
-                val col = px[i]
+        var fgY0 = dh; var fgY1 = -1; var fgX0 = dw; var fgX1 = -1
+        for (r in 0 until dh) {
+            for (c in 0 until dw) {
+                val i = r * dw + c
+                val col = detPx[i]
                 val rv = Color.red(col).toFloat(); val gv = Color.green(col).toFloat(); val bv = Color.blue(col).toFloat()
                 lum[i] = 0.299f * rv + 0.587f * gv + 0.114f * bv
                 chroma[i] = max(rv, max(gv, bv)) - min(rv, min(gv, bv))
@@ -975,61 +1078,38 @@ object NativeBeadConverter {
         }
         if (fgArea < 64 || fgY1 <= fgY0) return emptyList()
         val fgH = max(1.0, (fgY1 - fgY0 + 1).toDouble())
-        val fgW = max(1.0, (fgX1 - fgX0 + 1).toDouble())
 
-        // O(W*H) 积分图求邻域均值，快速检测高反差小黑瞳
-        val rad = max(7, (min(h, w) * 0.095f).toInt())
-        val stride = w + 1
-        val prefLum = DoubleArray((h + 1) * stride)
-        val prefCnt = IntArray((h + 1) * stride)
-        for (r in 0 until h) {
-            var rowSumL = 0.0
-            var rowCnt = 0
-            for (c in 0 until w) {
-                val i = r * w + c
-                if (fg[i]) { rowSumL += lum[i]; rowCnt++ }
-                val pIdx = (r + 1) * stride + (c + 1)
-                prefLum[pIdx] = prefLum[r * stride + (c + 1)] + rowSumL
-                prefCnt[pIdx] = prefCnt[r * stride + (c + 1)] + rowCnt
-            }
+        val meanSm = computeLocalMeanMask(lum, fg, dw, dh, max(9, (min(dh, dw) * 0.06f).toInt()))
+        val meanLg = computeLocalMeanMask(lum, fg, dw, dh, max(18, (min(dh, dw) * 0.13f).toInt()))
+
+        val candMask = BooleanArray(dn)
+        for (i in 0 until dn) {
+            if (!fg[i] || lum[i] >= 78f || chroma[i] >= 46f) continue
+            val localRef = max(meanSm[i], meanLg[i])
+            if (localRef - lum[i] >= 34f) candMask[i] = true
         }
 
-        val candMask = BooleanArray(n)
-        for (r in 0 until h) {
-            val y0 = max(0, r - rad); val y1 = min(h, r + rad + 1)
-            for (c in 0 until w) {
-                val i = r * w + c
-                if (!fg[i] || lum[i] >= 72f || chroma[i] >= 42f) continue
-                val x0 = max(0, c - rad); val x1 = min(w, c + rad + 1)
-                val cnt = prefCnt[y1 * stride + x1] - prefCnt[y0 * stride + x1] - prefCnt[y1 * stride + x0] + prefCnt[y0 * stride + x0]
-                if (cnt <= 0) continue
-                val sumL = prefLum[y1 * stride + x1] - prefLum[y0 * stride + x1] - prefLum[y1 * stride + x0] + prefLum[y0 * stride + x0]
-                val localMean = sumL / cnt
-                if (localMean - lum[i] >= 44.0) candMask[i] = true
-            }
-        }
-
-        val visited = BooleanArray(n)
-        val queue = IntArray(n)
+        val visited = BooleanArray(dn)
+        val queue = IntArray(dn)
         val cands = ArrayList<RawEyeCand>()
-        val minArea = max(16, (fgArea * 0.0005).toInt())
-        val maxArea = (fgArea * 0.045).toInt()
+        val minArea = max(14, (dn * 0.00010).toInt())
+        val maxArea = (dn * 0.045).toInt()
 
-        for (start in 0 until n) {
+        for (start in 0 until dn) {
             if (!candMask[start] || visited[start]) continue
             var head = 0; var tail = 0
             visited[start] = true; queue[tail++] = start
             while (head < tail) {
                 val cur = queue[head++]
-                val cr = cur / w; val cc = cur % w
+                val cr = cur / dw; val cc = cur % dw
                 for (dr in -1..1) {
                     val nr = cr + dr
-                    if (nr !in 0 until h) continue
+                    if (nr !in 0 until dh) continue
                     for (dc in -1..1) {
                         if (dr == 0 && dc == 0) continue
                         val nc = cc + dc
-                        if (nc in 0 until w) {
-                            val ni = nr * w + nc
+                        if (nc in 0 until dw) {
+                            val ni = nr * dw + nc
                             if (candMask[ni] && !visited[ni]) {
                                 visited[ni] = true; queue[tail++] = ni
                             }
@@ -1039,56 +1119,106 @@ object NativeBeadConverter {
             }
             val area = tail
             if (area !in minArea..maxArea) continue
-            var r0 = h; var r1 = -1; var c0 = w; var c1 = -1
+            var r0 = dh; var r1 = -1; var c0 = dw; var c1 = -1
             var sumY = 0.0; var sumX = 0.0
             var sumLum = 0.0; var minLumVal = 255.0; var sumChroma = 0.0
             for (k in 0 until area) {
-                val pos = queue[k]; val pr = pos / w; val pc = pos % w
+                val pos = queue[k]; val pr = pos / dw; val pc = pos % dw
                 if (pr < r0) r0 = pr; if (pr > r1) r1 = pr
                 if (pc < c0) c0 = pc; if (pc > c1) c1 = pc
                 sumY += pr; sumX += pc
                 sumLum += lum[pos]; if (lum[pos] < minLumVal) minLumVal = lum[pos].toDouble()
                 sumChroma += chroma[pos]
             }
-            if (r0 <= 3 || r1 >= h - 4 || c0 <= 3 || c1 >= w - 4) continue
+            if (r0 <= (dh * 0.04).toInt() || r1 >= (dh * 0.96).toInt() || c0 <= (dw * 0.04).toInt() || c1 >= (dw * 0.96).toInt()) continue
             val bh = r1 - r0 + 1; val bw = c1 - c0 + 1
-            if (max(bh, bw).toDouble() / max(1, min(bh, bw)) > 2.0) continue
+            if (max(bh, bw).toDouble() / max(1, min(bh, bw)) > 2.35) continue
             val fill = area.toDouble() / max(1, bh * bw)
-            if (fill < 0.45) continue
+            if (fill < 0.43) continue
             val cy = sumY / area; val cx = sumX / area
-            if ((cy - fgY0) / fgH > 0.65) continue
+            if ((cy - fgY0) / fgH > 0.72) continue
             val coreLum = sumLum / area; val coreChroma = sumChroma / area
-            if (coreLum > 62.0 || minLumVal > 40.0 || coreChroma > 36.0) continue
+            if (coreLum > 68.0 || minLumVal > 46.0 || coreChroma > 40.0) continue
 
-            val padR = max(4, (max(bh, bw) * 0.85).toInt())
-            val ry0 = max(0, r0 - padR); val ry1 = min(h - 1, r1 + padR)
-            val rx0 = max(0, c0 - padR); val rx1 = min(w - 1, c1 + padR)
+            val padR = max(5, (max(bh, bw) * 0.90).toInt())
+            val ry0 = max(0, r0 - padR); val ry1 = min(dh - 1, r1 + padR)
+            val rx0 = max(0, c0 - padR); val rx1 = min(dw - 1, c1 + padR)
+
+            fun wingBright(yr0: Int, yr1: Int, xc0: Int, xc1: Int): Boolean {
+                var sum = 0.0; var cnt = 0
+                for (rr in yr0..yr1) {
+                    for (cc in xc0..xc1) {
+                        val idx = rr * dw + cc
+                        if (fg[idx]) { sum += lum[idx]; cnt++ }
+                    }
+                }
+                return cnt > 0 && (sum / cnt) >= coreLum + 32.0
+            }
+            var sidesBright = 0
+            if (r0 > ry0 && wingBright(ry0, r0 - 1, c0, c1)) sidesBright++
+            if (ry1 > r1 && wingBright(r1 + 1, ry1, c0, c1)) sidesBright++
+            if (c0 > rx0 && wingBright(r0, r1, rx0, c0 - 1)) sidesBright++
+            if (rx1 > c1 && wingBright(r0, r1, c1 + 1, rx1)) sidesBright++
+            if (sidesBright < 3) continue
+
+            val ringList = FloatArray((ry1 - ry0 + 1) * (rx1 - rx0 + 1))
             var ringCnt = 0; var ringLumSum = 0.0; var ringRSum = 0.0; var ringBSum = 0.0
             for (rr in ry0..ry1) {
                 for (cc in rx0..rx1) {
                     if (rr in r0..r1 && cc in c0..c1) continue
-                    val idx = rr * w + cc
+                    val idx = rr * dw + cc
                     if (!fg[idx]) continue
-                    ringCnt++; ringLumSum += lum[idx]
-                    val col = px[idx]
+                    val lv = lum[idx]
+                    ringList[ringCnt++] = lv
+                    ringLumSum += lv
+                    val col = detPx[idx]
                     ringRSum += Color.red(col); ringBSum += Color.blue(col)
                 }
             }
             if (ringCnt < 16) continue
             val ringLum = ringLumSum / ringCnt
-            val contrast = ringLum - coreLum
-            if (ringLum < 82.0 || contrast < 48.0) continue
+            val ringP80 = percentileFloat(ringList.copyOf(ringCnt), 0.80f).toDouble()
+            val contrast = max(ringLum - coreLum, (ringP80 - coreLum) * 0.85)
+            if (ringLum < 78.0 || contrast < 44.0) continue
             val ringBlueRatio = ringBSum / max(1.0, ringRSum)
-            if (ringLum < 120.0 && ringBlueRatio < 0.52) continue
+            if (ringLum < 118.0 && ringBlueRatio < 0.50) continue
 
+            var maxIn = -1.0; var hlR = r0; var hlC = c0
+            for (rr in r0..r1) {
+                for (cc in c0..c1) {
+                    val lv = lum[rr * dw + cc].toDouble()
+                    if (lv > maxIn) { maxIn = lv; hlR = rr; hlC = cc }
+                }
+            }
+            val hasGlint = (maxIn - minLumVal) >= 48.0
+            val hlDy = (hlR - cy) / max(1.0, bh * 0.5)
+            val hlDx = (hlC - cx) / max(1.0, bw * 0.5)
             val rPx = sqrt(area / kotlin.math.PI)
-            val score = contrast * sqrt(rPx) * (1.0 - coreChroma / 60.0)
-            cands.add(RawEyeCand(cy, cx, rPx, fill, coreLum, ringLum, contrast, coreChroma, score))
+            val score = contrast * sqrt(sqrt(area.toDouble())) * (1.0 - coreChroma / 70.0) * (if (hasGlint) 1.28 else 1.0)
+            cands.add(
+                RawEyeCand(
+                    cy = cy / scaleD,
+                    cx = cx / scaleD,
+                    rxPx = (bw * 0.5) / scaleD,
+                    ryPx = (bh * 0.5) / scaleD,
+                    rPx = rPx / scaleD,
+                    fill = fill,
+                    coreLum = coreLum,
+                    ringLum = ringLum,
+                    contrast = contrast,
+                    chroma = coreChroma,
+                    hlDy = hlDy,
+                    hlDx = hlDx,
+                    score = score
+                )
+            )
         }
 
         if (cands.isEmpty()) return emptyList()
         var bestPair: Pair<RawEyeCand, RawEyeCand>? = null
         var bestPairScore = -1.0
+        val wDouble = w.toDouble()
+        val hDouble = h.toDouble()
         for (i in cands.indices) {
             for (j in i + 1 until cands.size) {
                 val a = cands[i]; val b = cands[j]
@@ -1096,9 +1226,9 @@ object NativeBeadConverter {
                 val dy = abs(a.cy - b.cy)
                 val dist = hypot(dx, dy)
                 val avgR = 0.5 * (a.rPx + b.rPx)
-                if (dx < max(avgR * 1.4, fgW * 0.045)) continue
-                if (dy > fgH * 0.25 || (dx >= fgW * 0.20 && dy > dx * 0.65) || dy > dx * 1.65) continue
-                if (dist < avgR * 2.4 || dist > min(fgW * 0.72, avgR * 22.0)) continue
+                if (dx < max(avgR * 1.4, wDouble * 0.04)) continue
+                if (dy > hDouble * 0.25 || (dx >= wDouble * 0.20 && dy > dx * 0.65) || dy > dx * 1.65) continue
+                if (dist < avgR * 2.2 || dist > min(wDouble * 0.72, avgR * 26.0)) continue
                 val rRatio = min(a.rPx, b.rPx) / max(a.rPx, b.rPx)
                 if (rRatio < 0.45) continue
                 if (abs(a.ringLum - b.ringLum) > 85.0) continue
@@ -1113,80 +1243,203 @@ object NativeBeadConverter {
         }
         if (bestPair != null) return listOf(bestPair.first, bestPair.second)
         val top = cands.maxByOrNull { it.score } ?: return emptyList()
-        return if (top.ringLum >= 140.0 && top.contrast >= 85.0 && top.fill >= 0.55 && top.chroma <= 18.0) {
+        return if (top.cy / hDouble >= 0.24 && top.ringLum >= 150.0 && top.contrast >= 90.0 && top.fill >= 0.58 && top.chroma <= 18.0) {
             listOf(top)
         } else emptyList()
     }
 
+    private fun unifyFrontalEyePair(eyes: MutableList<GridEye>): Boolean {
+        if (eyes.size != 2) return false
+        val a = eyes[0]; val b = eyes[1]
+        val dx = abs(a.gx - b.gx)
+        val dy = abs(a.gy - b.gy)
+        if (dx > 1.0 && dy / dx < 0.22) {
+            val meanRx = 0.5 * (a.rx + b.rx)
+            val meanRy = 0.5 * (a.ry + b.ry)
+            val meanR = 0.5 * (a.rGrid + b.rGrid)
+            a.rx = meanRx; b.rx = meanRx
+            a.ry = meanRy; b.ry = meanRy
+            a.rGrid = meanR; b.rGrid = meanR
+            if (dy < 0.70) {
+                val meanGy = 0.5 * (a.gy + b.gy)
+                a.gy = meanGy; b.gy = meanGy
+            }
+            return true
+        }
+        return false
+    }
+
     /**
-     * 在最终图纸上印制清晰灵动的拼豆萌眼（纯黑 H7 + 左上纯白高光 H1），严格避开十字纽扣畸变。
+     * 解剖级萌眼渲染：
+     * - 低分全景极小瞳孔：绝不在 2×2 四格内啃掉 1 格白洞导致缺角/大小眼；透视远眼画成 1×2 灵巧月牙并中和眼旁红棕杂点；
+     * - 正脸同大双眼：左右对齐成完全一致的对称结构；
+     * - 特写大眼：按椭圆 rx:ry 描绘黑瞳，用 H5 描摹自然上下眼皮/眼角阴翳并在瞳孔上半点缀 H1 高光。
      */
     private fun stampCrispSparklingEyes(
         gridCodes: Array<String?>,
         mask: BooleanArray,
         w: Int,
         h: Int,
-        eyes: List<GridEye>
+        eyes: List<GridEye>,
+        isFrontal: Boolean,
+        paletteRepo: PaletteRepository
     ) {
+        val maxRInPair = eyes.maxOfOrNull { max(it.rx, it.ry) } ?: 0.0
         for (e in eyes) {
+            val gy = e.gy; val gx = e.gx; val rx = e.rx; val ry = e.ry
             when {
-                e.rGrid < 1.48 -> {
-                    val r0 = (e.gy - 0.5).roundToInt().coerceIn(1, max(1, h - 3))
-                    val c0 = (e.gx - 0.5).roundToInt().coerceIn(1, max(1, w - 3))
-                    val pts = listOf(r0 to c0, r0 to (c0 + 1), (r0 + 1) to c0, (r0 + 1) to (c0 + 1))
-                    val valid = pts.filter { (pr, pc) -> pr in 0 until h && pc in 0 until w && mask[pr * w + pc] }
-                    if (valid.size >= 2) {
-                        for ((pr, pc) in valid) gridCodes[pr * w + pc] = "H7"
-                        if (valid.size >= 3 && mask[r0 * w + c0]) gridCodes[r0 * w + c0] = "H1"
-                    }
-                }
-                e.rGrid < 2.25 -> {
-                    val rc = e.gy.roundToInt()
-                    val cc = e.gx.roundToInt()
-                    for (dr in -1..1) {
-                        for (dc in -1..1) {
-                            val pr = rc + dr; val pc = cc + dc
+                rx < 0.92 && ry < 0.92 -> {
+                    val pts = ArrayList<Pair<Int, Int>>()
+                    if (isFrontal) {
+                        val rc = (gy - 0.5).roundToInt()
+                        val cc = if (rx >= 0.60) (gx - 1.0).roundToInt() else (gx - 0.5).roundToInt()
+                        val wCells = if (rx >= 0.52) 2 else 1
+                        val hCells = if (ry >= 0.72) 2 else 1
+                        for (dr in 0 until hCells) {
+                            for (dc in 0 until wCells) {
+                                val pr = rc + dr; val pc = cc + dc
+                                if (pr in 0 until h && pc in 0 until w && mask[pr * w + pc]) {
+                                    gridCodes[pr * w + pc] = "H7"
+                                    pts.add(pr to pc)
+                                }
+                            }
+                        }
+                    } else {
+                        val rc = (gy - 0.5).roundToInt()
+                        val cc = (gx - 0.5).roundToInt()
+                        val isFarSmall = eyes.size == 2 && max(rx, ry) < maxRInPair * 0.86 && max(rx, ry) < 0.82
+                        val rawPts = if (isFarSmall) {
+                            listOf(rc to cc, (rc + 1) to cc)
+                        } else {
+                            val wCells = if (rx >= 0.58) 2 else 1
+                            val hCells = if (ry >= 0.62) 2 else 1
+                            buildList {
+                                for (dr in 0 until hCells) for (dc in 0 until wCells) add((rc + dr) to (cc + dc))
+                            }
+                        }
+                        for ((pr, pc) in rawPts) {
                             if (pr in 0 until h && pc in 0 until w && mask[pr * w + pc]) {
                                 gridCodes[pr * w + pc] = "H7"
+                                pts.add(pr to pc)
+                            }
+                        }
+                        if (e.ringLum >= 145.0) {
+                            val ptSet = pts.toSet()
+                            for ((pr, pc) in pts) {
+                                for ((ndr, ndc) in arrayOf(0 to -1, 0 to 1, -1 to 0)) {
+                                    val nr = pr + ndr; val nc = pc + ndc
+                                    if (nr in 0 until h && nc in 0 until w && (nr to nc) !in ptSet && mask[nr * w + nc]) {
+                                        val entry = paletteRepo.findByMardCode(gridCodes[nr * w + nc]) ?: continue
+                                        if (entry.luminance < 142.0 && entry.r - entry.b > 12) {
+                                            gridCodes[nr * w + nc] = "H5"
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
-                    if (rc - 1 in 0 until h && cc - 1 in 0 until w && mask[(rc - 1) * w + (cc - 1)]) {
-                        gridCodes[(rc - 1) * w + (cc - 1)] = "H1"
+                }
+                max(rx, ry) < 1.85 -> {
+                    val wRad = max(0.88, rx * 0.92)
+                    val hRad = max(0.82, ry * 0.85)
+                    if (isFrontal) {
+                        val hN = (hRad * 2.0).roundToInt().coerceIn(1, 2)
+                        val wN = (wRad * 2.0).roundToInt().coerceIn(2, 3)
+                        val rc0 = (gy - hN * 0.5).roundToInt()
+                        val cc0 = (gx - wN * 0.5).roundToInt()
+                        val pts = ArrayList<Pair<Int, Int>>()
+                        for (dr in 0 until hN) {
+                            for (dc in 0 until wN) {
+                                val pr = rc0 + dr; val pc = cc0 + dc
+                                if (pr in 0 until h && pc in 0 until w && mask[pr * w + pc]) {
+                                    gridCodes[pr * w + pc] = "H7"
+                                    pts.add(pr to pc)
+                                }
+                            }
+                        }
+                        if (pts.size >= 6) {
+                            val hr = rc0; val hc = cc0 + (wN / 2)
+                            if (hr in 0 until h && hc in 0 until w && (hr to hc) in pts) {
+                                gridCodes[hr * w + hc] = "H1"
+                            }
+                        }
+                    } else {
+                        val r0 = max(0, floor(gy - hRad).toInt())
+                        val r1 = min(h - 1, ceil(gy + hRad).toInt())
+                        val c0 = max(0, floor(gx - wRad).toInt())
+                        val c1 = min(w - 1, ceil(gx + wRad).toInt())
+                        val pts = ArrayList<Pair<Int, Int>>()
+                        for (pr in r0..r1) {
+                            for (pc in c0..c1) {
+                                val pos = pr * w + pc
+                                val dn = ((pr - gy) / (hRad + 0.12)).pow(2.0) + ((pc - gx) / (wRad + 0.12)).pow(2.0)
+                                if (mask[pos] && dn <= 1.0) {
+                                    gridCodes[pos] = "H7"
+                                    pts.add(pr to pc)
+                                }
+                            }
+                        }
+                        if (pts.size >= 4) {
+                            val tl = pts.minWithOrNull(compareBy<Pair<Int, Int>> { it.first }.thenBy { it.second })
+                            if (tl != null) gridCodes[tl.first * w + tl.second] = "H1"
+                        }
+                        if (e.ringLum >= 145.0) {
+                            val ptSet = pts.toSet()
+                            for ((pr, pc) in pts) {
+                                for ((ndr, ndc) in arrayOf(0 to -1, 0 to 1)) {
+                                    val nr = pr + ndr; val nc = pc + ndc
+                                    if (nr in 0 until h && nc in 0 until w && (nr to nc) !in ptSet && mask[nr * w + nc]) {
+                                        val entry = paletteRepo.findByMardCode(gridCodes[nr * w + nc]) ?: continue
+                                        if (entry.luminance < 142.0 && entry.r - entry.b > 12) {
+                                            gridCodes[nr * w + nc] = "H5"
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 else -> {
-                    val rad = min(3.8, e.rGrid)
-                    val r0 = max(0, floor(e.gy - rad).toInt())
-                    val r1 = min(h - 1, ceil(e.gy + rad).toInt())
-                    val c0 = max(0, floor(e.gx - rad).toInt())
-                    val c1 = min(w - 1, ceil(e.gx + rad).toInt())
-                    val disk = HashSet<Int>()
+                    val wRad = min(3.1, rx * 0.84)
+                    val hRad = min(2.4, ry * 0.72)
+                    val r0 = max(0, floor(gy - hRad - 0.6).toInt())
+                    val r1 = min(h - 1, ceil(gy + hRad + 0.6).toInt())
+                    val c0 = max(0, floor(gx - wRad - 0.6).toInt())
+                    val c1 = min(w - 1, ceil(gx + wRad + 0.6).toInt())
+                    val corePts = HashSet<Pair<Int, Int>>()
                     for (pr in r0..r1) {
                         for (pc in c0..c1) {
                             val pos = pr * w + pc
-                            if (mask[pos] && hypot(pr - e.gy, pc - e.gx) <= rad + 0.15) {
+                            if (!mask[pos]) continue
+                            val dn = sqrt(((pr - gy) / max(0.8, hRad)).pow(2.0) + ((pc - gx) / max(0.8, wRad)).pow(2.0))
+                            if (dn <= 0.80) {
                                 gridCodes[pos] = "H7"
-                                disk.add(pos)
+                                corePts.add(pr to pc)
+                            } else if (dn <= 1.08) {
+                                val entry = paletteRepo.findByMardCode(gridCodes[pos])
+                                val lum = entry?.luminance ?: 128.0
+                                if (pr <= gy + 0.2 || lum < 132.0) {
+                                    gridCodes[pos] = "H5"
+                                }
                             }
                         }
                     }
-                    if (disk.size >= 8) {
-                        val hr = (e.gy - rad * 0.42).roundToInt()
-                        val hc = (e.gx - rad * 0.42).roundToInt()
-                        val hPos = hr * w + hc
-                        if (hPos in disk) gridCodes[hPos] = "H1"
+                    if (corePts.size >= 5) {
+                        val hr = (gy - max(0.95, hRad * 0.50)).roundToInt()
+                        val hc = (gx + if (abs(e.hlDx) < 0.55) e.hlDx * wRad * 0.40 else -wRad * 0.30).roundToInt()
+                        if ((hr to hc) in corePts) {
+                            gridCodes[hr * w + hc] = "H1"
+                        } else {
+                            val fb = (gy - 1.0).roundToInt() to gx.roundToInt()
+                            if (fb in corePts) gridCodes[fb.first * w + fb.second] = "H1"
+                        }
                     }
                 }
             }
         }
     }
 
-    /**
-     * 轻量保边 Kuwahara 滤镜（4 象限最小方差，58% 融合原图），
-     * 在不糊掉五官与耳尖轮廓的前提下压平毛发/纸箱杂点，显著提升低格数拼豆的插画级整洁度。
-     */
-    private fun kuwaharaSmoothRgb(px: IntArray, w: Int, h: Int, radius: Int = 2): IntArray {
+    private fun kuwaharaSmoothRgb(px: IntArray, w: Int, h: Int, radius: Int = 1, blend: Float = 0.38f): IntArray {
         val n = w * h
         val rArr = FloatArray(n)
         val gArr = FloatArray(n)
@@ -1245,10 +1498,41 @@ object NativeBeadConverter {
                         bestB = sb * invArea
                     }
                 }
-                val fr = (bestR * 0.58f + rArr[idx] * 0.42f).roundToInt().coerceIn(0, 255)
-                val fg = (bestG * 0.58f + gArr[idx] * 0.42f).roundToInt().coerceIn(0, 255)
-                val fb = (bestB * 0.58f + bArr[idx] * 0.42f).roundToInt().coerceIn(0, 255)
+                val edgeDamp = (1f - sqrt(bestVar) / 36f).coerceIn(0.20f, 1f) * blend
+                val fr = (bestR * edgeDamp + rArr[idx] * (1f - edgeDamp)).roundToInt().coerceIn(0, 255)
+                val fg = (bestG * edgeDamp + gArr[idx] * (1f - edgeDamp)).roundToInt().coerceIn(0, 255)
+                val fb = (bestB * edgeDamp + bArr[idx] * (1f - edgeDamp)).roundToInt().coerceIn(0, 255)
                 out[idx] = Color.argb(alpha, fr, fg, fb)
+            }
+        }
+        return out
+    }
+
+    private fun unsharpMaskRgb(px: IntArray, w: Int, h: Int, amount: Float = 0.58f): IntArray {
+        val out = IntArray(w * h)
+        for (r in 0 until h) {
+            for (c in 0 until w) {
+                val idx = r * w + c
+                val a = Color.alpha(px[idx])
+                if (a < 128) { out[idx] = px[idx]; continue }
+                var br = 0; var bg = 0; var bb = 0
+                for (dr in -1..1) {
+                    val rr = (r + dr).coerceIn(0, h - 1) * w
+                    for (dc in -1..1) {
+                        val cc = (c + dc).coerceIn(0, w - 1)
+                        val p = px[rr + cc]
+                        val k = if (dr == 0 && dc == 0) 4 else if (dr == 0 || dc == 0) 2 else 1
+                        br += Color.red(p) * k
+                        bg += Color.green(p) * k
+                        bb += Color.blue(p) * k
+                    }
+                }
+                val blurR = br / 16f; val blurG = bg / 16f; val blurB = bb / 16f
+                val cr = Color.red(px[idx]); val cg = Color.green(px[idx]); val cb = Color.blue(px[idx])
+                val nr = if (abs(cr - blurR) >= 2.5f) (cr + (cr - blurR) * amount).roundToInt().coerceIn(0, 255) else cr
+                val ng = if (abs(cg - blurG) >= 2.5f) (cg + (cg - blurG) * amount).roundToInt().coerceIn(0, 255) else cg
+                val nb = if (abs(cb - blurB) >= 2.5f) (cb + (cb - blurB) * amount).roundToInt().coerceIn(0, 255) else cb
+                out[idx] = Color.argb(a, nr, ng, nb)
             }
         }
         return out
@@ -1257,6 +1541,7 @@ object NativeBeadConverter {
     private fun cleanupIsolatedSpeckles(
         gridCodes: Array<String?>,
         mask: BooleanArray,
+        eyeBoost: BooleanArray,
         w: Int,
         h: Int,
         paletteRepo: PaletteRepository
@@ -1266,10 +1551,10 @@ object NativeBeadConverter {
         for (r in 1 until h - 1) {
             for (c in 1 until w - 1) {
                 val pos = r * w + c
+                if (eyeBoost[pos]) continue
                 val cur = snapshot[pos] ?: continue
                 if (!mask[pos]) continue
                 val entry = paletteRepo.findByMardCode(cur) ?: continue
-                // 保留深色瞳孔与纯白高光，避免误消小细节
                 if (entry.luminance < 76.0 || entry.luminance > 235.0) continue
 
                 val nbrs = arrayOf(
@@ -1302,16 +1587,14 @@ object NativeBeadConverter {
         return Color.rgb(r, g, b)
     }
 
-    /**
-     * 特征保真格内采样：线性光均值之外单独跟踪「深瞳孔像素簇」与「纯白眼神高光」。
-     * 当格内存在高反差小黑瞳 (占比 >= 14% 且明显暗于全格均值) 时优先锁住瞳孔深色，避免被周边亮毛稀释成灰点或丢失。
-     */
     private class CellAccumulator {
         var sumR = 0.0; var sumG = 0.0; var sumB = 0.0; var cnt = 0
         var darkR = 0.0; var darkG = 0.0; var darkB = 0.0; var darkCnt = 0
         var minLum = 255.0
+        private val rawPixels = ArrayList<Int>(24)
 
         fun add(argb: Int) {
+            rawPixels.add(argb)
             val r = Color.red(argb)
             val g = Color.green(argb)
             val b = Color.blue(argb)
@@ -1319,22 +1602,37 @@ object NativeBeadConverter {
             sumR += lr; sumG += lg; sumB += lb; cnt++
             val lum = 0.299 * r + 0.587 * g + 0.114 * b
             if (lum < minLum) minLum = lum
-            if (lum < 94.0) {
+            if (lum < 90.0) {
                 darkR += lr; darkG += lg; darkB += lb; darkCnt++
             }
         }
 
-        fun resolveRgb(): Int {
+        fun resolveRgb(nearSocket: Boolean = false, inLidShadow: Boolean = false): Int {
+            if (inLidShadow && rawPixels.size >= 4) {
+                val sorted = rawPixels.map { p ->
+                    val l = 0.299 * Color.red(p) + 0.587 * Color.green(p) + 0.114 * Color.blue(p)
+                    p to l
+                }.sortedBy { it.second }
+                val q26 = sorted[(sorted.size * 0.26).toInt().coerceIn(0, sorted.lastIndex)].second + 10.0
+                var lrS = 0.0; var lgS = 0.0; var lbS = 0.0; var lCnt = 0
+                for ((p, l) in sorted) {
+                    if (l <= q26) {
+                        lrS += srgbToLin[Color.red(p)]
+                        lgS += srgbToLin[Color.green(p)]
+                        lbS += srgbToLin[Color.blue(p)]
+                        lCnt++
+                    }
+                }
+                if (lCnt > 0) return linearAvgToRgb(lrS, lgS, lbS, lCnt)
+            }
             val avgRgb = linearAvgToRgb(sumR, sumG, sumB, cnt)
             val avgLum = 0.299 * Color.red(avgRgb) + 0.587 * Color.green(avgRgb) + 0.114 * Color.blue(avgRgb)
             if (darkCnt > 0) {
                 val darkFrac = darkCnt.toDouble() / max(1, cnt)
                 val darkRgb = linearAvgToRgb(darkR, darkG, darkB, darkCnt)
                 val darkLum = 0.299 * Color.red(darkRgb) + 0.587 * Color.green(darkRgb) + 0.114 * Color.blue(darkRgb)
-                if (darkFrac >= 0.18 && (avgLum - darkLum) >= 48.0) {
-                    // 仅当深瞳像素在格子中占比足够高 (>=0.38) 才完全锁定纯黑瞳孔；
-                    // 占比 0.18~0.37 的眼周轮廓格保留柔和混色过渡，避免膨大后变成突兀十字形状
-                    if (darkFrac >= 0.38 || (minLum < 68.0 && darkFrac >= 0.28 && (avgLum - darkLum) >= 58.0)) {
+                if (darkFrac >= 0.22 && (avgLum - darkLum) >= 42.0) {
+                    if (darkFrac >= 0.36 || nearSocket || (minLum < 68.0 && darkFrac >= 0.28 && (avgLum - darkLum) >= 54.0)) {
                         return darkRgb
                     }
                     val darkWeight = (0.45 + 0.45 * ((darkFrac - 0.18) / 0.20)).coerceIn(0.45, 0.90)
@@ -1363,29 +1661,58 @@ object NativeBeadConverter {
         suppressGreen: Boolean,
         outRgb: IntArray,
         outMask: BooleanArray,
-        outEyes: MutableList<GridEye>
+        outEyes: MutableList<GridEye>,
+        outEyeBoost: BooleanArray,
+        outPxPerCell: DoubleArray,
+        outIsFrontal: BooleanArray
     ) {
         val maxHiDim = 512f
         val hiRatio = min(1f, maxHiDim / max(src.width, src.height))
-        val cw = max(tw * 2, (src.width * hiRatio).roundToInt().coerceAtLeast(32))
-        val ch = max(th * 2, (src.height * hiRatio).roundToInt().coerceAtLeast(32))
-        val scaled = Bitmap.createScaledBitmap(src, cw, ch, true)
-        val rawPx = IntArray(cw * ch)
-        scaled.getPixels(rawPx, 0, cw, 0, 0, cw, ch)
+        val ew = max(tw * 2, (src.width * hiRatio).roundToInt().coerceAtLeast(32))
+        val eh = max(th * 2, (src.height * hiRatio).roundToInt().coerceAtLeast(32))
+        val scaled = Bitmap.createScaledBitmap(src, ew, eh, true)
+        val rawPx = IntArray(ew * eh)
+        scaled.getPixels(rawPx, 0, ew, 0, 0, ew, eh)
         if (scaled !== src) scaled.recycle()
 
-        // 1) 演播室自动白平衡与亮暗平衡调色 + 浅毛暖影净化
-        val enhPx = autoStudioEnhance(rawPx, cw, ch, fgMask = null, suppressGreen = suppressGreen)
-        // 2) 直接在高清晰调色原图检测双瞳并映射至目标网格坐标
-        val rawEyes = detectHighResEyePair(enhPx, cw, ch, fgMask = null)
-        val scaleX = tw.toDouble() / cw
-        val scaleY = th.toDouble() / ch
-        val minScale = min(scaleX, scaleY)
-        for (re in rawEyes) {
-            outEyes.add(GridEye(gy = re.cy * scaleY, gx = re.cx * scaleX, rGrid = re.rPx * minScale))
+        val enh = autoStudioEnhance(rawPx, ew, eh, fgMask = null, suppressGreen = suppressGreen)
+        val rawEyes = detectHighResEyePair(enh, ew, eh, fgMask = null)
+
+        val pxPerCell = min(ew.toDouble() / tw, eh.toDouble() / th)
+        outPxPerCell[0] = pxPerCell
+
+        val cw: Int; val ch: Int; val px: IntArray
+        if (pxPerCell >= 4.2) {
+            cw = ew; ch = eh
+            px = kuwaharaSmoothRgb(enh, cw, ch, radius = if (pxPerCell < 6.5) 1 else 2, blend = 0.38f)
+        } else {
+            cw = tw * 4; ch = th * 4
+            val upBmp = Bitmap.createScaledBitmap(src, cw, ch, true)
+            val upRaw = IntArray(cw * ch)
+            upBmp.getPixels(upRaw, 0, cw, 0, 0, cw, ch)
+            if (upBmp !== src) upBmp.recycle()
+            val enhUp = autoStudioEnhance(upRaw, cw, ch, fgMask = null, suppressGreen = suppressGreen)
+            px = unsharpMaskRgb(enhUp, cw, ch, amount = 0.58f)
         }
-        // 3) 轻量保边 Kuwahara 压噪后高保真下采样至目标格子
-        val px = kuwaharaSmoothRgb(enhPx, cw, ch, radius = 2)
+
+        val escaleX = tw.toDouble() / ew
+        val escaleY = th.toDouble() / eh
+        val eminScale = min(escaleX, escaleY)
+        for (re in rawEyes) {
+            outEyes.add(
+                GridEye(
+                    gy = re.cy * escaleY,
+                    gx = re.cx * escaleX,
+                    rx = max(0.35, re.rxPx * escaleX),
+                    ry = max(0.35, re.ryPx * escaleY),
+                    rGrid = re.rPx * eminScale,
+                    hlDy = re.hlDy,
+                    hlDx = re.hlDx,
+                    ringLum = re.ringLum
+                )
+            )
+        }
+        outIsFrontal[0] = unifyFrontalEyePair(outEyes)
 
         for (r in 0 until th) {
             val sy0 = floor(r.toDouble() * ch / th).toInt().coerceIn(0, ch - 1)
@@ -1400,9 +1727,21 @@ object NativeBeadConverter {
                         acc.add(px[rowOff + sx])
                     }
                 }
+                var nearSocket = false
+                var inLidShadow = false
+                for (eg in outEyes) {
+                    val dyN = (r + 0.5 - eg.gy) / max(0.85, eg.ry)
+                    val dxN = (c + 0.5 - eg.gx) / max(0.85, eg.rx)
+                    val d2 = dyN * dyN + dxN * dxN
+                    if (d2 <= 2.6) {
+                        nearSocket = true
+                        if (d2 in 0.60..2.40) inLidShadow = true
+                    }
+                }
                 val i = r * tw + c
                 outMask[i] = true
-                outRgb[i] = acc.resolveRgb()
+                outEyeBoost[i] = nearSocket
+                outRgb[i] = acc.resolveRgb(nearSocket = nearSocket, inLidShadow = inLidShadow)
             }
         }
     }
@@ -1416,7 +1755,10 @@ object NativeBeadConverter {
         stripSecondaryBg: Boolean,
         outRgb: IntArray,
         outMask: BooleanArray,
-        outEyes: MutableList<GridEye>
+        outEyes: MutableList<GridEye>,
+        outEyeBoost: BooleanArray,
+        outPxPerCell: DoubleArray,
+        outIsFrontal: BooleanArray
     ) {
         // 1) 在 220px 工作分辨率执行边界富集测地线前景分割
         val maxSegDim = 220f
@@ -1430,7 +1772,7 @@ object NativeBeadConverter {
 
         val seg = segmentCutoutForeground(segPx, sw, sh, stripSecondaryBg = stripSecondaryBg)
 
-        // 2) 在高达 512px 的高清晰源图上执行演播室调色、高分辨率双瞳检测与 Kuwahara 保边滤波
+        // 2) 在高达 512px 的高清晰源图上执行演播室调色、高分辨率双瞳检测与自适应平滑/锐化
         val maxHiDim = 512f
         val hiRatio = min(1f, maxHiDim / max(src.width, src.height))
         val hw = max(tw * 2, (src.width * hiRatio).roundToInt().coerceAtLeast(sw))
@@ -1462,9 +1804,42 @@ object NativeBeadConverter {
 
         val enhPx = autoStudioEnhance(hiRawPx, hw, hh, fgMask = fgHi, suppressGreen = suppressGreen)
         val rawEyes = detectHighResEyePair(enhPx, hw, hh, fgMask = fgHi)
-        val hiClean = kuwaharaSmoothRgb(enhPx, hw, hh, radius = 2)
 
-        // 3) 边缘背景光晕去污染（剔除外沿 3px 紧贴被抠背景的残留棕色/蓝色杂边像素）
+        // 3) 边缘背景光晕去污染
+        var minX = hw; var maxX = 0; var minY = hh; var maxY = 0
+        for (r in 0 until hh) {
+            for (c in 0 until hw) {
+                if (fgHi[r * hw + c]) {
+                    if (c < minX) minX = c
+                    if (c > maxX) maxX = c
+                    if (r < minY) minY = r
+                    if (r > maxY) maxY = r
+                }
+            }
+        }
+        if (maxX < minX) {
+            sampleCoverPhoto(src, tw, th, suppressGreen, outRgb, outMask, outEyes, outEyeBoost, outPxPerCell, outIsFrontal)
+            return
+        }
+
+        val boxW = (maxX - minX + 1).toFloat()
+        val boxH = (maxY - minY + 1).toFloat()
+        val innerW = max(1, tw - margin * 2).toFloat()
+        val innerH = max(1, th - margin * 2).toFloat()
+        val fitScale = min(innerW / boxW, innerH / boxH)
+        val drawW = boxW * fitScale
+        val drawH = boxH * fitScale
+        val offX = (tw - drawW) / 2f
+        val offY = (th - drawH) / 2f
+
+        val pxPerCell = 1.0 / max(1e-4, fitScale.toDouble())
+        outPxPerCell[0] = pxPerCell
+        val hiClean = if (pxPerCell >= 4.2) {
+            kuwaharaSmoothRgb(enhPx, hw, hh, radius = if (pxPerCell < 6.5) 1 else 2, blend = 0.38f)
+        } else {
+            unsharpMaskRgb(enhPx, hw, hh, amount = 0.50f)
+        }
+
         val cleanFgHi = fgHi.copyOf()
         if (seg.domBgClusters.isNotEmpty()) {
             val coreHi = morphErode8(fgHi, hw, hh, 3)
@@ -1484,41 +1859,21 @@ object NativeBeadConverter {
             }
         }
 
-        var minX = hw; var maxX = 0; var minY = hh; var maxY = 0
-        for (r in 0 until hh) {
-            for (c in 0 until hw) {
-                if (fgHi[r * hw + c]) {
-                    if (c < minX) minX = c
-                    if (c > maxX) maxX = c
-                    if (r < minY) minY = r
-                    if (r > maxY) maxY = r
-                }
-            }
-        }
-        if (maxX < minX) {
-            sampleCoverPhoto(src, tw, th, suppressGreen, outRgb, outMask, outEyes)
-            return
-        }
-
-        val boxW = (maxX - minX + 1).toFloat()
-        val boxH = (maxY - minY + 1).toFloat()
-        val innerW = max(1, tw - margin * 2).toFloat()
-        val innerH = max(1, th - margin * 2).toFloat()
-        val fitScale = min(innerW / boxW, innerH / boxH)
-        val drawW = boxW * fitScale
-        val drawH = boxH * fitScale
-        val offX = (tw - drawW) / 2f
-        val offY = (th - drawH) / 2f
-
         for (re in rawEyes) {
             outEyes.add(
                 GridEye(
                     gy = (re.cy - minY) * fitScale + offY,
                     gx = (re.cx - minX) * fitScale + offX,
-                    rGrid = re.rPx * fitScale
+                    rx = max(0.35, re.rxPx * fitScale),
+                    ry = max(0.35, re.ryPx * fitScale),
+                    rGrid = re.rPx * fitScale,
+                    hlDy = re.hlDy,
+                    hlDx = re.hlDx,
+                    ringLum = re.ringLum
                 )
             )
         }
+        outIsFrontal[0] = unifyFrontalEyePair(outEyes)
 
         val cellCov = FloatArray(tw * th)
         // 严格预留外描边安全边界 margin，彻底杜绝耳尖或底部轮廓在边缘行被削平截断
@@ -1548,9 +1903,22 @@ object NativeBeadConverter {
                 if (frac < 0.45f) continue
                 if (accClean.cnt == 0 && frac < 0.78f) continue
                 val chosenAcc = if (accClean.cnt >= max(2, (accRaw.cnt * 0.25f).toInt())) accClean else accRaw
+
+                var nearSocket = false
+                var inLidShadow = false
+                for (eg in outEyes) {
+                    val dyN = (r + 0.5 - eg.gy) / max(0.85, eg.ry)
+                    val dxN = (c + 0.5 - eg.gx) / max(0.85, eg.rx)
+                    val d2 = dyN * dyN + dxN * dxN
+                    if (d2 <= 2.6) {
+                        nearSocket = true
+                        if (d2 in 0.60..2.40) inLidShadow = true
+                    }
+                }
                 val cellIdx = r * tw + c
                 outMask[cellIdx] = true
-                outRgb[cellIdx] = chosenAcc.resolveRgb()
+                outEyeBoost[cellIdx] = nearSocket
+                outRgb[cellIdx] = chosenAcc.resolveRgb(nearSocket = nearSocket, inLidShadow = inLidShadow)
                 cellCov[cellIdx] = frac
             }
         }
