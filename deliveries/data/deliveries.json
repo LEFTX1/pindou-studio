@@ -1,5 +1,126 @@
 [
   {
+    "id": "v1.3.2",
+    "version": "v1.3.2",
+    "build": 13,
+    "date": "2026-11-29 17:38",
+    "title": "v1.3.2 · 五大用例眼部解剖与低采样保真专项精修（单双高光区分 / 去眼形粘连 / 圆瞳复归 / 完整暖棕眶 / 三花双黑面具三层眼）",
+    "commit": "tag v1.3.2",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v1.3.2",
+    "apkInfo": "豆绘工坊 v1.3.2 (Build 13) · Release APK (4,427,745 bytes · SHA256 fa28097131f55e07274ec67c001790ef6263d6e261f3909151893fe0588b9a22)",
+    "pdfUrl": "",
+    "directions": [
+      "#01 远近主次高光物理区分：仅对严格位于 dn<=0.68 椭圆内芯的反光核（has_inner_glint）保留主眼左上 H1 高光并用黑像素包裹，远眼保持干爽无误塞白点；同步保留异形抠图洁净白猫输出。",
+      "#02 低像素分布眼形抗粘连（clearStrayPupilBlack）：清扫紧贴 2×2 / 2×1 瞳孔外缘被量化误吸的深黑孤格，根除 v1.3.1 低采样下左/右眼畸变成 L 形钩或弯条的问题。",
+      "#03 回归圆润瞳孔 + 上下眼皮光影轮廓：弃用 v1.3.1 偏扁圆环，恢复 v1.3.0 饱满圆瞳（wRad=min(3.2,rx*0.90), hRad=min(3.1,ry*0.88), dn<=0.94）与左上 H1 高光，并叠加上眼皮暖棕折痕与下眼睑柔和阴影。",
+      "#04 白猫完整暖棕眼周包边：在 finishStudioEnhance 保护 eyeSocket 不被白猫提亮算法漂白，并于 CellAccumulator 内保真采样暖棕眼睑色，围绕第 14 行对称双黑瞳补全上睑、眼角与下缘暖棕包边。",
+      "#05 暗黑面具双目三层信息全保真（detectDarkMaskEyePair + Retinex 眼白提亮）：检测三花暗毛面具内的左右双眼，对 118..172 亮度眼白局部提亮、抑制深黑误吸，稳稳输出『黑色瞳孔（H7）+ 米白色类棕灰眼白（H23）+ 黑色眼皮描边（H7）』。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "紧裁纸箱白猫 · 52×29 格（远近眼高光精准区分）",
+        "tag": "#01 · 主眼内芯高光 / 远眼无杂白点",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeImg": "assets/v1.3.1/after_crop_box_cat_fusion_grid.png",
+        "beforeLabel": "更新前 (v1.3.1 · 一只眼高光表现失衡或远近眼区分不稳)",
+        "afterImg": "assets/v1.3.2/after_crop_box_cat_fusion_grid.png",
+        "afterLabel": "更新后 (v1.3.2 原图融合色号图 · 主眼 2×2 含 H1 高光 / 远眼 2×1 干爽无白点)",
+        "altAfterImg": "assets/v1.3.2/after_crop_purecat_grid.png",
+        "altAfterLabel": "更新后 (v1.3.2 异形抠图 · 洁净白猫 + 主眼高光位置准确)",
+        "note": "解决 #01『一只眼睛有高光一只没有』反馈里的异常外溢：通过严格限制内芯反光核（dn<=0.68 椭圆内）触发条件，只在清晰受光的近侧主眼（2×2）右上/左上留出被黑瞳包围的 H1 聚光点，远侧小眼（2×1）遵循原图光影保持纯黑利落；同时验证异形抠底切换同样干净无纸箱粘连。"
+      },
+      {
+        "code": "02",
+        "title": "完整纸箱白猫 · 52×51 格（低密度下眼形去粘连重构）",
+        "tag": "#02 · 端正 2×2 / 2×1 猫眼形",
+        "refImg": "assets/v1.3.0/ref_box_cat_full.png",
+        "beforeImg": "assets/v1.3.1/after_full_box_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.1 · 邻格深色粘连造成眼形变形成弯钩/L形)",
+        "afterImg": "assets/v1.3.2/after_full_box_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.2 色号图 · 近眼方整 2×2 + 远眼利落 2×1 零粘连)",
+        "altAfterImg": "assets/v1.3.2/after_full_box_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.2 成品预览 · 全景构图眼神聚焦不跑偏)",
+        "note": "精准治愈 #02『眼睛脱离正常形状』问题：新增 clearStrayPupilBlack 清除紧邻瞳孔边缘、因下采样混色落入深黑的孤立噪声格，防止 2×2 与 2×1 瞳孔在 52×51 低密度画布上粘连拉伸成 L 形或蚯蚓条，远近两眼均回到正常的立体猫眼形态。"
+      },
+      {
+        "code": "03",
+        "title": "大头橘白猫实拍 · 52×51 格（恢复圆瞳高光 + 上下眼皮阴影）",
+        "tag": "#03 · 圆润 H7/H1 大眼 + 眼睑柔影",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeImg": "assets/v1.3.1/after_orange_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.1 · 扁平圆环致瞳孔灵动感退化)",
+        "afterImg": "assets/v1.3.2/after_orange_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.2 色号图 · 饱满圆润 H7 黑瞳 + 左上 H1 高光 + 上下眼皮阴影)",
+        "altAfterImg": "assets/v1.3.2/after_orange_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.2 成品预览 · 粉鼻橘毛与眼窝层次自然立体)",
+        "note": "响应 #03 对 v1.3.0 圆瞳设计的好评：回退 v1.3.1 过于生硬的椭圆环参数，重新采用圆润通透的大瞳孔结构（wRad=min(3.2,rx*0.90), hRad=min(3.1,ry*0.88), dn<=0.94）配左上角单格 H1 高光，并在上眼皮描出暖棕弧度折痕、下眼睑保留低明度软阴影。"
+      },
+      {
+        "code": "04",
+        "title": "蓝床单白猫 · 52×42 格（对称横瞳 + 完整暖棕眼周勾勒）",
+        "tag": "#04 · 同行对称黑瞳 + 闭合暖棕眶",
+        "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
+        "beforeImg": "assets/v1.3.1/after_blue_bed_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.1 · 眼周棕色勾勒残缺/上下衔接断层)",
+        "afterImg": "assets/v1.3.2/after_blue_bed_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.2 色号图 · 第 14 行对称 2×1 黑瞳 + 完整暖棕上下眼周勾勒)",
+        "altAfterImg": "assets/v1.3.2/after_blue_bed_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.2 成品预览 · 白毛提亮不再冲刷暖棕眼框)",
+        "note": "面向 #04『棕色没有勾勒完整』完成全链路贯通：一方面让 finishStudioEnhance 在白猫提亮时绕开 eyeSocket 区域保护真皮暖棕色度，另一方面在 CellAccumulator 按眼眶优先级采样并从 subPal 中补全左右眼两侧眼角、上眼睑拱桥与下眼睑暖棕闭合轮廓。客观不足：纯白脸颊衬托下上下全圈暖棕偏稳重略显厚实（轻微“戴镜感”），后续可进一步淡化下睑饱和度。"
+      },
+      {
+        "code": "05",
+        "title": "三花黑面具猫（梗图） · 52×44 格（双眼三层解剖细节复活）",
+        "tag": "#05 · 双眼黑瞳 + H23 米白眼白 + H7 眼皮描边",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeImg": "assets/v1.3.1/after_calico_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.1 · 暗斑侧眼白/瞳孔/描边全部被黑毛吞噬)",
+        "afterImg": "assets/v1.3.2/after_calico_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.2 色号图 · 左右双目均呈现 H7 黑瞳 + H23 米白眼白 + H7 眼皮描边)",
+        "altAfterImg": "assets/v1.3.2/after_calico_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.2 成品预览 · 左右眼神呼应完整辨识度大幅提升)",
+        "note": "攻克 #05 最棘手的暗毛面具信息吞噬：在 NativeBeadConverter 引入 detectDarkMaskEyePair 识别左右黑色/深棕面具内的双目中心，针对 118..172 亮度区间执行 Retinex 眼白提亮并阻止低密度网格的深色吞并，最终用 riceScleraCode（H23 米白类棕灰眼白）包裹黑瞳（H7）并在外缘勾出一圈 1 格 H7 黑色眼皮描边。客观不足：左眼黑瞳实际输出宽度约 1 列，略窄于右眼的 2×2，对称宽度仍可在下版继续对齐。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "#01 紧裁纸箱白猫 · 主眼高光 / 远眼纯净 (52×29)",
+        "img": "assets/v1.3.2/after_crop_box_cat_fusion_grid.png"
+      },
+      {
+        "code": "S02",
+        "title": "#02 完整纸箱白猫 · 消除粘连恢复猫眼形 (52×51)",
+        "img": "assets/v1.3.2/after_full_box_cat_grid.png"
+      },
+      {
+        "code": "S03",
+        "title": "#03 大头橘白猫 · 圆润瞳孔 + 眼皮暖棕阴影 (52×51)",
+        "img": "assets/v1.3.2/after_orange_cat_grid.png"
+      },
+      {
+        "code": "S04",
+        "title": "#04 蓝床单白猫 · 对称黑瞳 + 完整暖棕眶 (52×42)",
+        "img": "assets/v1.3.2/after_blue_bed_cat_grid.png"
+      },
+      {
+        "code": "S05",
+        "title": "#05 三花黑面具猫 · 双眼 H7 黑瞳 + H23 米白眼白 + H7 描边 (52×44)",
+        "img": "assets/v1.3.2/after_calico_cat_grid.png"
+      }
+    ],
+    "pros": [
+      "五个编号痛点案例全部在真机/模拟器实跑端到端闭环验证（zero crashes），所有对比图均为 APK 实际屏幕截图，不存在离线脚本替身。",
+      "#01 远近眼高光不再混为一谈，主眼 2×2 保留干净被包围的 H1 反光而远眼干爽自然；#02 彻底告别 L 形/蚯蚓条畸变；#03 回归广受认可的圆润黑瞳并兼具上睑折痕与下睑阴影。",
+      "#04 解决了纯白猫提亮漂白暖棕眼周的冲突，实现上下眼角完整暖棕包边；#05 在黑花斑暗面具上成功还原了『黑色瞳孔 + H23 米白色类棕灰眼白 + H7 黑色眼皮描边』三层结构，双目均不再丢失成黑洞。"
+    ],
+    "cons": [
+      "客观细节不足（已严格自检实图）：#05 三花猫左眼黑瞳实际输出宽度约 1 列，相比右眼的 2×2 偏瘦一些，左右瞳孔面积完全对称度还有微调空间。",
+      "#04 蓝床单白猫为了保证棕色眼眶不破断，在纯白脸部衬托下的上下全包暖棕稍显厚实，近看有一丝类似『小眼镜框』的视觉分量；后续可通过适当减薄下睑权重进一步自然化。"
+    ]
+  },
+  {
     "id": "v1.3.1",
     "version": "v1.3.1",
     "build": 12,
