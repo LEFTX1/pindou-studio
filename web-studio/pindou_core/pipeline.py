@@ -9,7 +9,6 @@
 from __future__ import annotations
 
 from collections import deque
-import sys
 from typing import Any
 
 import numpy as np

@@ -241,14 +241,6 @@ html, body {
   color: var(--ink-primary);
 }
 
-.btn-sage {
-  background: var(--sage);
-  color: #FFFDF9;
-}
-.btn-sage:hover:not(:disabled) {
-  filter: brightness(0.92);
-}
-
 .btn-block {
   width: 100%;
   height: 36px;
@@ -641,34 +633,6 @@ html, body {
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
-}
-
-.finish-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 14px;
-  background: var(--bg-page);
-  border-bottom: 1px solid var(--border);
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.finish-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.finish-scale-pill {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 3px 9px;
-  border-radius: 999px;
 }
 
 .canvas-tray {

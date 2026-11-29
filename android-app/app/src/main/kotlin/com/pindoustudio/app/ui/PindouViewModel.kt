@@ -740,38 +740,33 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun exportSheetPng() {
-        val st = _uiState.value
+    private inline fun runIoExportAction(
+        successPrefix: String,
+        failurePrefix: String,
+        crossinline block: () -> String
+    ) {
         viewModelScope.launch {
             runCatching {
-                withContext(Dispatchers.IO) {
-                    AndroidSheetExporter.exportPngToGallery(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
-                }
+                withContext(Dispatchers.IO) { block() }
             }.onSuccess { path ->
-                showToast("已保存到系统相册：$path")
+                showToast("$successPrefix$path")
             }.onFailure { err ->
-                showToast("保存失败：${err.message ?: "未知错误"}")
+                showToast("$failurePrefix${err.message ?: "未知错误"}")
             }
+        }
+    }
+
+    fun exportSheetPng() {
+        val st = _uiState.value
+        runIoExportAction("已保存到系统相册：", "保存失败：") {
+            AndroidSheetExporter.exportPngToGallery(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
         }
     }
 
     fun exportBakedJpg() {
         val st = _uiState.value
-        viewModelScope.launch {
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    AndroidSheetExporter.exportBakedJpgToGallery(
-                        getApplication(),
-                        st.pattern,
-                        paletteRepo,
-                        st.diameter
-                    )
-                }
-            }.onSuccess { path ->
-                showToast("已保存成品效果图到相册：$path")
-            }.onFailure { err ->
-                showToast("保存失败：${err.message ?: "未知错误"}")
-            }
+        runIoExportAction("已保存成品效果图到相册：", "保存失败：") {
+            AndroidSheetExporter.exportBakedJpgToGallery(getApplication(), st.pattern, paletteRepo, st.diameter)
         }
     }
 
@@ -782,46 +777,22 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
 
     fun exportCsv() {
         val st = _uiState.value
-        viewModelScope.launch {
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    AndroidSheetExporter.exportCsvToDownloads(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
-                }
-            }.onSuccess { path ->
-                showToast("已保存到文件下载：$path")
-            }.onFailure { err ->
-                showToast("导出失败：${err.message ?: "未知错误"}")
-            }
+        runIoExportAction("已保存到文件下载：", "导出失败：") {
+            AndroidSheetExporter.exportCsvToDownloads(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
         }
     }
 
     fun exportPindouJson() {
         val st = _uiState.value
-        viewModelScope.launch {
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    AndroidSheetExporter.exportPindouJsonToDownloads(getApplication(), st.pattern, paletteRepo)
-                }
-            }.onSuccess { path ->
-                showToast("已保存工程到下载：$path")
-            }.onFailure { err ->
-                showToast("保存失败：${err.message ?: "未知错误"}")
-            }
+        runIoExportAction("已保存工程到下载：", "保存失败：") {
+            AndroidSheetExporter.exportPindouJsonToDownloads(getApplication(), st.pattern, paletteRepo)
         }
     }
 
     fun export1To1Pdf() {
         val st = _uiState.value
-        viewModelScope.launch {
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    AndroidSheetExporter.export1To1PdfToDownloads(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
-                }
-            }.onSuccess { path ->
-                showToast("已导出 1:1 物理打印垫板 PDF：$path")
-            }.onFailure { err ->
-                showToast("PDF 导出失败：${err.message ?: "未知错误"}")
-            }
+        runIoExportAction("已导出 1:1 物理打印垫板 PDF：", "PDF 导出失败：") {
+            AndroidSheetExporter.export1To1PdfToDownloads(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
         }
     }
 
@@ -994,29 +965,32 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun attachPortfolioPhoto(workId: String, slot: PhotoSlot, uri: Uri) {
+    private inline fun runPortfolioMutation(
+        toastMsg: String? = null,
+        crossinline block: () -> List<PortfolioWork>
+    ) {
         viewModelScope.launch {
-            val updated = withContext(Dispatchers.IO) {
-                portfolioRepo.attachPhotoFromUri(workId, slot, uri)
-            }
+            val updated = withContext(Dispatchers.IO) { block() }
             val stats = withContext(Dispatchers.Default) { portfolioRepo.computeStats(updated) }
             _uiState.update {
                 it.copy(
                     portfolioWorks = updated,
                     portfolioStats = stats,
-                    toastMessage = "已更新「${slot.label}」照片"
+                    toastMessage = toastMsg ?: it.toastMessage
                 )
             }
         }
     }
 
+    fun attachPortfolioPhoto(workId: String, slot: PhotoSlot, uri: Uri) {
+        runPortfolioMutation(toastMsg = "已更新「${slot.label}」照片") {
+            portfolioRepo.attachPhotoFromUri(workId, slot, uri)
+        }
+    }
+
     fun removePortfolioPhoto(workId: String, slot: PhotoSlot) {
-        viewModelScope.launch {
-            val updated = withContext(Dispatchers.IO) {
-                portfolioRepo.removePhotoSlot(workId, slot)
-            }
-            val stats = withContext(Dispatchers.Default) { portfolioRepo.computeStats(updated) }
-            _uiState.update { it.copy(portfolioWorks = updated, portfolioStats = stats) }
+        runPortfolioMutation {
+            portfolioRepo.removePhotoSlot(workId, slot)
         }
     }
 
@@ -1037,40 +1011,20 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
     fun renamePortfolioWork(workId: String, newTitle: String) {
         val clean = newTitle.trim()
         if (clean.isEmpty()) return
-        viewModelScope.launch {
-            val updated = withContext(Dispatchers.IO) {
-                portfolioRepo.renameWork(workId, clean)
-            }
-            val stats = withContext(Dispatchers.Default) { portfolioRepo.computeStats(updated) }
-            _uiState.update {
-                it.copy(
-                    portfolioWorks = updated,
-                    portfolioStats = stats,
-                    toastMessage = "已重命名为《$clean》"
-                )
-            }
+        runPortfolioMutation(toastMsg = "已重命名为《$clean》") {
+            portfolioRepo.renameWork(workId, clean)
         }
     }
 
     fun togglePortfolioCompleted(workId: String) {
-        viewModelScope.launch {
-            val updated = withContext(Dispatchers.IO) {
-                portfolioRepo.toggleCompleted(workId)
-            }
-            val stats = withContext(Dispatchers.Default) { portfolioRepo.computeStats(updated) }
-            _uiState.update { it.copy(portfolioWorks = updated, portfolioStats = stats) }
+        runPortfolioMutation {
+            portfolioRepo.toggleCompleted(workId)
         }
     }
 
     fun deletePortfolioWork(workId: String) {
-        viewModelScope.launch {
-            val updated = withContext(Dispatchers.IO) {
-                portfolioRepo.deleteWork(workId)
-            }
-            val stats = withContext(Dispatchers.Default) { portfolioRepo.computeStats(updated) }
-            _uiState.update {
-                it.copy(portfolioWorks = updated, portfolioStats = stats, toastMessage = "已从作品馆移除")
-            }
+        runPortfolioMutation(toastMsg = "已从作品馆移除") {
+            portfolioRepo.deleteWork(workId)
         }
     }
 

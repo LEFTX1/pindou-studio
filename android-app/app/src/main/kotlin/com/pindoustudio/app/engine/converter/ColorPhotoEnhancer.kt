@@ -1,0 +1,485 @@
+package com.pindoustudio.app.engine.converter
+
+import com.pindoustudio.app.data.PaletteRepository
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+/** Studio white-balance, eye-socket-protected enhancement, Kuwahara smoothing, and unsharp filtering. */
+internal object ColorPhotoEnhancer {
+
+    fun computeLocalMeanMask(lum: FloatArray, valid: BooleanArray?, w: Int, h: Int, rad: Int): FloatArray {
+        val stride = w + 1
+        val prefSum = DoubleArray((h + 1) * stride)
+        val prefCnt = IntArray((h + 1) * stride)
+        for (r in 0 until h) {
+            var rowSum = 0.0
+            var rowCnt = 0
+            for (c in 0 until w) {
+                val i = r * w + c
+                if (valid == null || valid[i]) {
+                    rowSum += lum[i]
+                    rowCnt++
+                }
+                val pIdx = (r + 1) * stride + (c + 1)
+                prefSum[pIdx] = prefSum[r * stride + (c + 1)] + rowSum
+                prefCnt[pIdx] = prefCnt[r * stride + (c + 1)] + rowCnt
+            }
+        }
+        val out = FloatArray(w * h)
+        for (r in 0 until h) {
+            val y0 = max(0, r - rad)
+            val y1 = min(h, r + rad + 1)
+            for (c in 0 until w) {
+                val x0 = max(0, c - rad)
+                val x1 = min(w, c + rad + 1)
+                val cnt = prefCnt[y1 * stride + x1] - prefCnt[y0 * stride + x1] -
+                    prefCnt[y1 * stride + x0] + prefCnt[y0 * stride + x0]
+                out[r * w + c] = if (cnt > 0) {
+                    val sum = prefSum[y1 * stride + x1] - prefSum[y0 * stride + x1] -
+                        prefSum[y1 * stride + x0] + prefSum[y0 * stride + x0]
+                    (sum / cnt).toFloat()
+                } else {
+                    lum[r * w + c]
+                }
+            }
+        }
+        return out
+    }
+
+    fun computeSlidingMinMask(lum: FloatArray, valid: BooleanArray?, w: Int, h: Int, rad: Int): FloatArray {
+        val tmp = FloatArray(w * h)
+        for (r in 0 until h) {
+            val rowOff = r * w
+            for (c in 0 until w) {
+                var m = 255f
+                for (cc in max(0, c - rad)..min(w - 1, c + rad)) {
+                    val i = rowOff + cc
+                    if ((valid == null || valid[i]) && lum[i] < m) m = lum[i]
+                }
+                tmp[rowOff + c] = m
+            }
+        }
+        val out = FloatArray(w * h)
+        for (r in 0 until h) {
+            for (c in 0 until w) {
+                var m = 255f
+                for (rr in max(0, r - rad)..min(h - 1, r + rad)) {
+                    val v = tmp[rr * w + c]
+                    if (v < m) m = v
+                }
+                out[r * w + c] = m
+            }
+        }
+        return out
+    }
+
+    fun autoWbAndExposure(px: IntArray, w: Int, h: Int, fgMask: BooleanArray?): RgbPlanes {
+        val n = w * h
+        val valid = BooleanArray(n) { i -> argbAlpha(px[i]) >= 128 && (fgMask == null || fgMask[i]) }
+        val lums = FloatArray(n)
+        val chromas = FloatArray(n)
+        val validLums = FloatArray(n)
+        var validCnt = 0
+        for (i in 0 until n) {
+            val col = px[i]
+            val r = argbRed(col).toFloat()
+            val g = argbGreen(col).toFloat()
+            val b = argbBlue(col).toFloat()
+            val l = 0.299f * r + 0.587f * g + 0.114f * b
+            val ch = max(r, max(g, b)) - min(r, min(g, b))
+            lums[i] = l
+            chromas[i] = ch
+            if (valid[i]) validLums[validCnt++] = l
+        }
+        val rF = FloatArray(n)
+        val gF = FloatArray(n)
+        val bF = FloatArray(n)
+        if (validCnt == 0) {
+            for (i in 0 until n) {
+                rF[i] = argbRed(px[i]).toFloat()
+                gF[i] = argbGreen(px[i]).toFloat()
+                bF[i] = argbBlue(px[i]).toFloat()
+            }
+            return RgbPlanes(rF, gF, bF)
+        }
+
+        val lumP82 = percentileFloat(validLums.copyOf(validCnt), 0.82f)
+        val hiR = FloatArray(validCnt)
+        val hiG = FloatArray(validCnt)
+        val hiB = FloatArray(validCnt)
+        var hiCnt = 0
+        for (i in 0 until n) {
+            if (valid[i] && lums[i] >= lumP82 && chromas[i] <= 55f) {
+                val col = px[i]
+                hiR[hiCnt] = argbRed(col).toFloat()
+                hiG[hiCnt] = argbGreen(col).toFloat()
+                hiB[hiCnt] = argbBlue(col).toFloat()
+                hiCnt++
+            }
+        }
+        var gainR = 1f
+        var gainG = 1f
+        var gainB = 1f
+        if (hiCnt >= 30) {
+            val wr = percentileFloat(hiR.copyOf(hiCnt), 0.5f)
+            val wg = percentileFloat(hiG.copyOf(hiCnt), 0.5f)
+            val wb = percentileFloat(hiB.copyOf(hiCnt), 0.5f)
+            val wMean = (wr + wg + wb) / 3f
+            if (wMean > 120f) {
+                gainR = 1f + ((wMean / max(wr, 1f)).coerceIn(0.88f, 1.16f) - 1f) * 0.50f
+                gainG = 1f + ((wMean / max(wg, 1f)).coerceIn(0.88f, 1.16f) - 1f) * 0.50f
+                gainB = 1f + ((wMean / max(wb, 1f)).coerceIn(0.88f, 1.16f) - 1f) * 0.50f
+            }
+        }
+
+        val postLums = FloatArray(validCnt)
+        var pk = 0
+        for (i in 0 until n) {
+            val col = px[i]
+            rF[i] = (argbRed(col) * gainR).coerceIn(0f, 255f)
+            gF[i] = (argbGreen(col) * gainG).coerceIn(0f, 255f)
+            bF[i] = (argbBlue(col) * gainB).coerceIn(0f, 255f)
+            if (valid[i]) postLums[pk++] = 0.299f * rF[i] + 0.587f * gF[i] + 0.114f * bF[i]
+        }
+        val medLum = percentileFloat(postLums, 0.50f)
+        val p95Lum = percentileFloat(postLums, 0.95f)
+        val stretch = if (p95Lum in 80f..236f) min(1.14f, 242f / p95Lum) else 1f
+        val gamma = if (medLum < 138f) max(0.78f, 1f - (138f - medLum) / 260f) else 1f
+
+        for (i in 0 until n) {
+            var rv = (rF[i] * stretch).coerceIn(0f, 255f)
+            var gv = (gF[i] * stretch).coerceIn(0f, 255f)
+            var bv = (bF[i] * stretch).coerceIn(0f, 255f)
+            if (gamma < 0.999f) {
+                val nr = rv / 255f
+                val ng = gv / 255f
+                val nb = bv / 255f
+                val lNorm = 0.299f * nr + 0.587f * ng + 0.114f * nb
+                val liftW = ((lNorm - 0.18f) / 0.24f).coerceIn(0f, 1f)
+                rv = ((nr * (1f - liftW) + max(nr, 1e-6f).pow(gamma) * liftW) * 255f).coerceIn(0f, 255f)
+                gv = ((ng * (1f - liftW) + max(ng, 1e-6f).pow(gamma) * liftW) * 255f).coerceIn(0f, 255f)
+                bv = ((nb * (1f - liftW) + max(nb, 1e-6f).pow(gamma) * liftW) * 255f).coerceIn(0f, 255f)
+            }
+            rF[i] = rv
+            gF[i] = gv
+            bF[i] = bv
+        }
+        return RgbPlanes(rF, gF, bF)
+    }
+
+    /**
+     * Studio post-WB enhancement: protects detected `eyeSocket` regions from white-fur bleaching,
+     * and applies local Retinex lift to dark-mask eyes so sclera and pupil stay cleanly separated.
+     */
+    fun finishStudioEnhance(
+        wb: RgbPlanes,
+        origPx: IntArray,
+        w: Int,
+        h: Int,
+        fgMask: BooleanArray?,
+        rawEyes: List<RawEyeCand>,
+        suppressGreen: Boolean
+    ): IntArray {
+        val n = w * h
+        val valid = BooleanArray(n) { i -> argbAlpha(origPx[i]) >= 128 && (fgMask == null || fgMask[i]) }
+        val rF = wb.r.copyOf()
+        val gF = wb.g.copyOf()
+        val bF = wb.b.copyOf()
+        val lum = FloatArray(n)
+        val chroma = FloatArray(n)
+        var validCnt = 0
+        for (i in 0 until n) {
+            val rv = rF[i]
+            val gv = gF[i]
+            val bv = bF[i]
+            lum[i] = 0.299f * rv + 0.587f * gv + 0.114f * bv
+            chroma[i] = max(rv, max(gv, bv)) - min(rv, min(gv, bv))
+            if (valid[i]) validCnt++
+        }
+        if (validCnt == 0) return origPx.copyOf()
+
+        val eyeSocket = BooleanArray(n)
+        val isDarkMaskEyes = rawEyes.any { it.kind == "dark_mask" }
+        for (e in rawEyes) {
+            val radY = max(4.0, e.ryPx * 1.95)
+            val radX = max(4.0, e.rxPx * 1.95)
+            val y0 = max(0, floor(e.cy - radY).toInt())
+            val y1 = min(h - 1, ceil(e.cy + radY).toInt())
+            val x0 = max(0, floor(e.cx - radX).toInt())
+            val x1 = min(w - 1, ceil(e.cx + radX).toInt())
+            for (r in y0..y1) {
+                for (c in x0..x1) {
+                    val d2 = ((r - e.cy) / radY).pow(2.0) + ((c - e.cx) / radX).pow(2.0)
+                    if (d2 <= 1.0) eyeSocket[r * w + c] = true
+                }
+            }
+        }
+
+        val localDarkBg = computeLocalMeanMask(lum, valid, w, h, max(4, min(w, h) / 18))
+        if (isDarkMaskEyes) {
+            val locMin = computeSlidingMinMask(lum, valid, w, h, max(2, min(w, h) / 26))
+            for (i in 0 until n) {
+                if (!valid[i] || !eyeSocket[i]) continue
+                val l = lum[i]
+                if (l in 23f..125f && (l - locMin[i]) >= 7f && chroma[i] <= 42f) {
+                    val targetScleraL = (115f + (l - 24f) * 0.75f).coerceIn(118f, 172f)
+                    val gain = min(4.5f, targetScleraL / max(l, 1f))
+                    rF[i] = (rF[i] * gain).coerceIn(0f, 255f)
+                    gF[i] = (gF[i] * gain).coerceIn(0f, 255f)
+                    bF[i] = (bF[i] * gain).coerceIn(0f, 255f)
+                }
+            }
+        } else {
+            for (i in 0 until n) {
+                if (!valid[i]) continue
+                val l3 = lum[i]
+                if (l3 in 34f..104f && l3 > localDarkBg[i] + 10f && localDarkBg[i] < 68f) {
+                    rF[i] = (rF[i] * 1.50f).coerceIn(0f, 255f)
+                    gF[i] = (gF[i] * 1.50f).coerceIn(0f, 255f)
+                    bF[i] = (bF[i] * 1.50f).coerceIn(0f, 255f)
+                }
+            }
+        }
+
+        var whiteFurCnt = 0
+        var richOrangeCnt = 0
+        var deepBlackCnt = 0
+        val lumPost = FloatArray(n)
+        for (i in 0 until n) {
+            val rv = rF[i]
+            val gv = gF[i]
+            val bv = bF[i]
+            val lf = 0.299f * rv + 0.587f * gv + 0.114f * bv
+            val ch = max(rv, max(gv, bv)) - min(rv, min(gv, bv))
+            lumPost[i] = lf
+            if (!valid[i]) continue
+            if (lf >= 198f && ch <= 40f) whiteFurCnt++
+            if (rv - bv >= 36f && lf >= 105f && ch >= 38f) richOrangeCnt++
+            if (lf <= 58f) deepBlackCnt++
+        }
+
+        val vf = validCnt.toFloat()
+        val isTrulyWhitePet = suppressGreen &&
+            (whiteFurCnt / vf >= 0.16f) &&
+            (richOrangeCnt / vf <= 0.18f) &&
+            (deepBlackCnt / vf <= 0.18f)
+
+        val out = IntArray(n)
+        for (i in 0 until n) {
+            val a = argbAlpha(origPx[i])
+            if (a < 128) {
+                out[i] = origPx[i]
+                continue
+            }
+            var rv = rF[i]
+            var gv = gF[i]
+            var bv = bF[i]
+            if (suppressGreen && !eyeSocket[i]) {
+                val lf = lumPost[i]
+                val mx = max(rv, max(gv, bv))
+                val mn = min(rv, min(gv, bv))
+                val ch = mx - mn
+                if (lf >= 188f && ch <= 40f) {
+                    if (gv >= rv && gv >= bv) gv = min(gv, min(rv, bv) + 3f)
+                    val targetW = if (lf >= 216f) min(255f, lf + 14f) else min(248f, lf + 6f)
+                    val blendW = if (lf >= 210f) 0.58f else 0.36f
+                    rv = rv * (1f - blendW) + targetW * blendW
+                    gv = gv * (1f - blendW) + targetW * blendW
+                    bv = bv * (1f - blendW) + targetW * blendW
+                } else if (isTrulyWhitePet) {
+                    val satNow = ch / max(mx, 1f)
+                    if (lf in 122f..192f && satNow <= 0.36f && rv >= bv) {
+                        val liftL = min(232f, lf + 18f)
+                        rv = rv * 0.45f + (liftL + 2f) * 0.55f
+                        gv = gv * 0.45f + liftL * 0.55f
+                        bv = bv * 0.45f + (liftL - 2f) * 0.55f
+                    }
+                }
+            }
+            out[i] = packArgb(
+                a,
+                rv.roundToInt().coerceIn(0, 255),
+                gv.roundToInt().coerceIn(0, 255),
+                bv.roundToInt().coerceIn(0, 255)
+            )
+        }
+        return out
+    }
+
+    fun rescaleRawEyes(rawEyes: List<RawEyeCand>, fromW: Int, fromH: Int, toW: Int, toH: Int): List<RawEyeCand> {
+        val sx = toW.toDouble() / max(1, fromW)
+        val sy = toH.toDouble() / max(1, fromH)
+        val sr = min(sx, sy)
+        return rawEyes.map { e ->
+            e.copy(
+                cy = e.cy * sy,
+                cx = e.cx * sx,
+                pCy = e.pCy * sy,
+                pCx = e.pCx * sx,
+                rxPx = e.rxPx * sx,
+                ryPx = e.ryPx * sy,
+                rPx = e.rPx * sr
+            )
+        }
+    }
+
+    fun kuwaharaSmoothRgb(px: IntArray, w: Int, h: Int, radius: Int = 1, blend: Float = 0.38f): IntArray {
+        val n = w * h
+        val rArr = FloatArray(n)
+        val gArr = FloatArray(n)
+        val bArr = FloatArray(n)
+        val lum = FloatArray(n)
+        for (i in 0 until n) {
+            val col = px[i]
+            val rv = argbRed(col).toFloat()
+            val gv = argbGreen(col).toFloat()
+            val bv = argbBlue(col).toFloat()
+            rArr[i] = rv
+            gArr[i] = gv
+            bArr[i] = bv
+            lum[i] = 0.299f * rv + 0.587f * gv + 0.114f * bv
+        }
+        val out = IntArray(n)
+        val sz = radius + 1
+        val invArea = 1f / (sz * sz)
+        val qOffsets = arrayOf(
+            intArrayOf(-radius, -radius),
+            intArrayOf(-radius, 0),
+            intArrayOf(0, -radius),
+            intArrayOf(0, 0)
+        )
+        for (r in 0 until h) {
+            for (c in 0 until w) {
+                val idx = r * w + c
+                val alpha = argbAlpha(px[idx])
+                if (alpha < 128) {
+                    out[idx] = px[idx]
+                    continue
+                }
+                var bestVar = Float.MAX_VALUE
+                var bestR = rArr[idx]
+                var bestG = gArr[idx]
+                var bestB = bArr[idx]
+                for (q in qOffsets) {
+                    var sr = 0f
+                    var sg = 0f
+                    var sb = 0f
+                    var sl = 0f
+                    var sl2 = 0f
+                    val y0 = r + q[0]
+                    val x0 = c + q[1]
+                    for (dy in 0 until sz) {
+                        val yy = (y0 + dy).coerceIn(0, h - 1) * w
+                        for (dx in 0 until sz) {
+                            val xx = (x0 + dx).coerceIn(0, w - 1)
+                            val p = yy + xx
+                            sr += rArr[p]
+                            sg += gArr[p]
+                            sb += bArr[p]
+                            val lv = lum[p]
+                            sl += lv
+                            sl2 += lv * lv
+                        }
+                    }
+                    val ml = sl * invArea
+                    val v = max(0f, sl2 * invArea - ml * ml)
+                    if (v < bestVar) {
+                        bestVar = v
+                        bestR = sr * invArea
+                        bestG = sg * invArea
+                        bestB = sb * invArea
+                    }
+                }
+                val edgeDamp = (1f - sqrt(bestVar) / 36f).coerceIn(0.20f, 1f) * blend
+                val fr = (bestR * edgeDamp + rArr[idx] * (1f - edgeDamp)).roundToInt().coerceIn(0, 255)
+                val fg = (bestG * edgeDamp + gArr[idx] * (1f - edgeDamp)).roundToInt().coerceIn(0, 255)
+                val fb = (bestB * edgeDamp + bArr[idx] * (1f - edgeDamp)).roundToInt().coerceIn(0, 255)
+                out[idx] = packArgb(alpha, fr, fg, fb)
+            }
+        }
+        return out
+    }
+
+    fun unsharpMaskRgb(px: IntArray, w: Int, h: Int, amount: Float = 0.58f): IntArray {
+        val out = IntArray(w * h)
+        for (r in 0 until h) {
+            for (c in 0 until w) {
+                val idx = r * w + c
+                val a = argbAlpha(px[idx])
+                if (a < 128) {
+                    out[idx] = px[idx]
+                    continue
+                }
+                var br = 0
+                var bg = 0
+                var bb = 0
+                for (dr in -1..1) {
+                    val rr = (r + dr).coerceIn(0, h - 1) * w
+                    for (dc in -1..1) {
+                        val cc = (c + dc).coerceIn(0, w - 1)
+                        val p = px[rr + cc]
+                        val k = if (dr == 0 && dc == 0) 4 else if (dr == 0 || dc == 0) 2 else 1
+                        br += argbRed(p) * k
+                        bg += argbGreen(p) * k
+                        bb += argbBlue(p) * k
+                    }
+                }
+                val blurR = br / 16f
+                val blurG = bg / 16f
+                val blurB = bb / 16f
+                val cr = argbRed(px[idx])
+                val cg = argbGreen(px[idx])
+                val cb = argbBlue(px[idx])
+                val nr = if (abs(cr - blurR) >= 2.5f) (cr + (cr - blurR) * amount).roundToInt().coerceIn(0, 255) else cr
+                val ng = if (abs(cg - blurG) >= 2.5f) (cg + (cg - blurG) * amount).roundToInt().coerceIn(0, 255) else cg
+                val nb = if (abs(cb - blurB) >= 2.5f) (cb + (cb - blurB) * amount).roundToInt().coerceIn(0, 255) else cb
+                out[idx] = packArgb(a, nr, ng, nb)
+            }
+        }
+        return out
+    }
+
+    fun cleanupIsolatedSpeckles(
+        gridCodes: Array<String?>,
+        mask: BooleanArray,
+        eyeBoost: BooleanArray,
+        w: Int,
+        h: Int,
+        paletteRepo: PaletteRepository
+    ) {
+        if (w < 6 || h < 6) return
+        val snapshot = gridCodes.copyOf()
+        for (r in 1 until h - 1) {
+            for (c in 1 until w - 1) {
+                val pos = r * w + c
+                if (eyeBoost[pos]) continue
+                val cur = snapshot[pos] ?: continue
+                if (!mask[pos]) continue
+                val entry = paletteRepo.findByMardCode(cur) ?: continue
+                if (entry.luminance < 76.0 || entry.luminance > 235.0) continue
+
+                val nbrs = arrayOf(
+                    snapshot[(r - 1) * w + c],
+                    snapshot[(r + 1) * w + c],
+                    snapshot[r * w + (c - 1)],
+                    snapshot[r * w + (c + 1)]
+                )
+                if (nbrs.any { it == cur || it == null }) continue
+                val counts = HashMap<String, Int>(4)
+                for (n in nbrs) {
+                    if (n != null) counts[n] = (counts[n] ?: 0) + 1
+                }
+                val best = counts.maxByOrNull { it.value } ?: continue
+                if (best.value >= 3) {
+                    gridCodes[pos] = best.key
+                }
+            }
+        }
+    }
+}

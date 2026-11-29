@@ -21,7 +21,7 @@ def compute_sha256(path: Path) -> str:
     return h.hexdigest().lower()
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="生成国内多镜像免服务器更新清单 version.json")
     ap.add_argument("--apk", required=True, help="APK 文件路径")
     ap.add_argument("--version-code", type=int, required=True, help="递增整数版本号")
@@ -33,7 +33,7 @@ def main() -> None:
     ap.add_argument("--fallback-page", default="https://github.com/LEFTX1/pindou-studio/releases", help="发布页兜底链接")
     ap.add_argument("--force", action="store_true", help="是否强制升级弹窗")
     ap.add_argument("--out", default="update/version.json", help="输出 manifest 路径")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     apk_path = Path(args.apk)
     if not apk_path.is_file():
@@ -92,7 +92,8 @@ def main() -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"已生成: {out_path} (SHA-256={payload['sha256']}, history={len(ordered_history)} versions)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

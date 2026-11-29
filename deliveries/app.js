@@ -1,0 +1,320 @@
+let allDeliveries = window.PINDOU_DELIVERIES || [];
+let currentId = allDeliveries[0]?.id || "";
+let galleryImages = [];
+let lbIndex = 0;
+let toastTimer = null;
+
+function copyCaseCode(text) {
+  const done = () => {
+    const el = document.getElementById("copyToast");
+    if (!el) return;
+    el.textContent = `已复制编号：${text}`;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+
+function fallbackCopy(text, done) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  } catch (_) {}
+  done();
+}
+
+function scrollToCase(domId) {
+  const card = document.getElementById(domId);
+  if (!card) return;
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  card.classList.remove("flash-focus");
+  void card.offsetWidth;
+  card.classList.add("flash-focus");
+  setTimeout(() => card.classList.remove("flash-focus"), 1400);
+}
+
+function esc(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function openLightbox(src, cap) {
+  lbIndex = Math.max(0, galleryImages.findIndex(x => x.src === src));
+  if (lbIndex === -1) {
+    galleryImages.push({ src, cap });
+    lbIndex = galleryImages.length - 1;
+  }
+  renderLightbox();
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function renderLightbox() {
+  const item = galleryImages[lbIndex];
+  if (!item) return;
+  document.getElementById("lbImg").src = item.src;
+  document.getElementById("lbCap").textContent = item.cap || "";
+}
+
+function stepLightbox(delta) {
+  if (!galleryImages.length) return;
+  lbIndex = (lbIndex + delta + galleryImages.length) % galleryImages.length;
+  renderLightbox();
+}
+
+function closeLightbox() {
+  document.getElementById("lightbox").classList.remove("open");
+}
+
+document.addEventListener("keydown", (e) => {
+  const lb = document.getElementById("lightbox");
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") stepLightbox(-1);
+  if (e.key === "ArrowRight") stepLightbox(1);
+});
+
+function toggleCompareMode(idx, mode) {
+  const grid = document.getElementById(`grid-${idx}`);
+  const slider = document.getElementById(`slider-${idx}`);
+  const btnGrid = document.getElementById(`btn-grid-${idx}`);
+  const btnSlider = document.getElementById(`btn-slider-${idx}`);
+  if (!grid || !slider) return;
+  if (mode === "slider") {
+    grid.style.display = "none";
+    slider.classList.add("visible");
+    btnSlider.classList.add("active");
+    btnGrid.classList.remove("active");
+  } else {
+    grid.style.display = "grid";
+    slider.classList.remove("visible");
+    btnGrid.classList.add("active");
+    btnSlider.classList.remove("active");
+  }
+}
+
+function updateSplit(idx, val) {
+  const pct = Math.max(0, Math.min(100, Number(val)));
+  const afterLayer = document.getElementById(`ab-after-${idx}`);
+  const divider = document.getElementById(`ab-div-${idx}`);
+  const handle = document.getElementById(`ab-hnd-${idx}`);
+  if (afterLayer) afterLayer.style.clipPath = `inset(0 0 0 ${pct}%)`;
+  if (divider) divider.style.left = `${pct}%`;
+  if (handle) handle.style.left = `${pct}%`;
+}
+
+function imgSlotHtml(kind, badge, src, emptyHint) {
+  if (!src) {
+    return `
+      <div class="img-slot ${kind}">
+        <div class="slot-badge ${kind}"><span>${esc(badge)}</span></div>
+        <div class="empty-slot">${esc(emptyHint || "无对照图")}</div>
+      </div>`;
+  }
+  galleryImages.push({ src, cap: badge });
+  return `
+    <div class="img-slot ${kind}">
+      <div class="slot-badge ${kind}"><span>${esc(badge)}</span><span>🔍</span></div>
+      <div class="thumb-wrap" onclick="openLightbox('${esc(src)}', '${esc(badge)}')">
+        <img src="${esc(src)}" alt="${esc(badge)}" />
+      </div>
+    </div>`;
+}
+
+function renderSidebar() {
+  const box = document.getElementById("versionList");
+  box.innerHTML = allDeliveries.map(d => `
+    <button class="version-btn ${d.id === currentId ? "active" : ""}" onclick="selectVersion('${esc(d.id)}')">
+      <div class="v-top">
+        <span class="v-tag">${esc(d.version)} (Build ${esc(d.build)})</span>
+        <span class="v-date">${esc(d.date)}</span>
+      </div>
+      <div class="v-title">${esc(d.title)}</div>
+    </button>
+  `).join("");
+}
+
+function selectVersion(id) {
+  currentId = id;
+  renderSidebar();
+  renderMain();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderMain() {
+  const item = allDeliveries.find(d => d.id === currentId) || allDeliveries[0];
+  if (!item) return;
+  galleryImages = [];
+
+  const comps = item.comparisons || [];
+  const jumpBarHtml = comps.length ? `
+    <nav class="case-jump-bar" aria-label="案例编号目录">
+      <span class="case-jump-label">案例编号直达：</span>
+      ${comps.map((c, idx) => {
+        const caseCode = c.code || String(idx + 1).padStart(2, "0");
+        const domId = `case-${item.id}-${caseCode}`;
+        const shortTitle = String(c.title || "").split("·")[0].trim();
+        return `<button class="case-jump-pill" onclick="scrollToCase('${esc(domId)}')"><span class="jp-code">#${esc(caseCode)}</span><span>${esc(shortTitle)}</span></button>`;
+      }).join("")}
+    </nav>
+  ` : "";
+
+  const compHtml = comps.map((c, idx) => {
+    const caseCode = c.code || String(idx + 1).padStart(2, "0");
+    const fullCode = `${item.id}-#${caseCode}`;
+    const domId = `case-${item.id}-${caseCode}`;
+    const canSlide = Boolean(c.beforeImg && c.afterImg);
+    const colCount = (c.refImg ? 1 : 0) + 1 + 1 + (c.altAfterImg ? 1 : 0);
+    const gridClass = colCount >= 4 ? "cols-4" : (colCount === 2 ? "cols-2" : "cols-3");
+    return `
+      <article id="${esc(domId)}" class="compare-card" data-case-id="${esc(fullCode)}">
+        <div class="compare-hdr">
+          <div class="compare-title-row">
+            <button class="case-num-pill" title="点击复制短编号 #${esc(caseCode)}" onclick="copyCaseCode('#${esc(caseCode)}')">#${esc(caseCode)}</button>
+            <button class="case-full-code" title="点击复制跨版本编号 ${esc(fullCode)}" onclick="copyCaseCode('${esc(fullCode)}')">${esc(fullCode)}</button>
+            <div class="compare-title">${esc(c.title)}</div>
+          </div>
+          <div class="compare-controls">
+            ${c.tag ? `<span class="tag-chip">${esc(c.tag)}</span>` : ""}
+            ${canSlide ? `
+              <button id="btn-grid-${idx}" class="mode-toggle active" onclick="toggleCompareMode(${idx}, 'grid')">并排对比</button>
+              <button id="btn-slider-${idx}" class="mode-toggle" onclick="toggleCompareMode(${idx}, 'slider')">A/B 滑杆叠放</button>
+            ` : ""}
+          </div>
+        </div>
+
+        <div id="grid-${idx}" class="compare-grid ${gridClass}">
+          ${c.refImg ? imgSlotHtml("ref", `[#${caseCode}] 参考图片`, c.refImg) : ""}
+          ${imgSlotHtml("before", `[#${caseCode}] ${c.beforeLabel || "更新前"}`, c.beforeImg, c.beforeLabel)}
+          ${imgSlotHtml("after", `[#${caseCode}] ${c.afterLabel || "更新后"}`, c.afterImg)}
+          ${c.altAfterImg ? imgSlotHtml("after", `[#${caseCode}] ${c.altAfterLabel || "更新后 · 备选模式"}`, c.altAfterImg) : ""}
+        </div>
+
+        ${canSlide ? `
+          <div id="slider-${idx}" class="ab-slider-wrap">
+            ${c.refImg ? imgSlotHtml("ref", `[#${caseCode}] 参考图片`, c.refImg) : `<div></div>`}
+            <div>
+              <div class="ab-stage">
+                <img src="${esc(c.beforeImg)}" alt="Before" />
+                <div id="ab-after-${idx}" class="ab-after-layer">
+                  <img src="${esc(c.afterImg)}" alt="After" />
+                </div>
+                <div id="ab-div-${idx}" class="ab-divider"></div>
+                <div id="ab-hnd-${idx}" class="ab-handle">⇄</div>
+              </div>
+              <input class="ab-range" type="range" min="0" max="100" value="50" oninput="updateSplit(${idx}, this.value)" />
+              <div style="display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--ink-muted);margin-top:6px;">
+                <span style="flex:1;">← 更新前：${esc(c.beforeLabel)}</span>
+                <span style="flex:1;text-align:right;">更新后：${esc(c.afterLabel)} →</span>
+              </div>
+            </div>
+          </div>
+        ` : ""}
+
+        ${c.note ? `<div class="compare-note">${esc(c.note)}</div>` : ""}
+      </article>
+    `;
+  }).join("");
+
+  const showcaseHtml = (item.showcase && item.showcase.length) ? `
+    <div class="section-hdr">
+      <h2>新特性真实手机截图留档</h2>
+      <span class="section-hint">点击缩略图全屏查看，点击编号胶囊可复制如 #S01</span>
+    </div>
+    <section class="showcase-grid">
+      ${item.showcase.map((s, idx) => {
+        const sCode = s.code || `S${String(idx + 1).padStart(2, "0")}`;
+        const fullSCode = `${item.id}-#${sCode}`;
+        const cap = `[#${sCode}] ${s.title}`;
+        galleryImages.push({ src: s.img, cap });
+        return `
+          <div class="showcase-item" data-case-id="${esc(fullSCode)}" onclick="openLightbox('${esc(s.img)}', '${esc(cap)}')">
+            <img src="${esc(s.img)}" alt="${esc(cap)}" />
+            <div class="showcase-cap">
+              <span class="showcase-code" title="点击复制附图编号 ${esc(fullSCode)}" onclick="event.stopPropagation(); copyCaseCode('${esc(fullSCode)}')">#${esc(sCode)}</span>
+              <span>${esc(s.title)}</span>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </section>
+  ` : "";
+
+  document.getElementById("mainContent").innerHTML = `
+    <header class="masthead">
+      <div class="masthead-top">
+        <div>
+          <div class="ver-pill">${esc(item.version)} · Build ${esc(item.build)} · ${esc(item.date)}</div>
+          <h1>${esc(item.title)}</h1>
+          <div class="meta-row">
+            <span>Commit: ${esc(item.commit)}</span>
+            <span>•</span>
+            <span>${esc(item.apkInfo)}</span>
+          </div>
+        </div>
+        <div class="action-links">
+          ${item.pdfUrl ? `<a class="pill-link" href="${esc(item.pdfUrl)}" target="_blank">📄 查看 1:1 A4 PDF 实测样张</a>` : ""}
+          ${item.releaseUrl ? `<a class="pill-link primary" href="${esc(item.releaseUrl)}" target="_blank">GitHub Release ↗</a>` : ""}
+        </div>
+      </div>
+
+      <div class="directions-box">
+        <h2>本轮优化方向</h2>
+        <ol>
+          ${(item.directions || []).map(d => `<li>${esc(d)}</li>`).join("")}
+        </ol>
+      </div>
+    </header>
+
+    <div class="section-hdr">
+      <h2>更新前后参考图 vs 拼豆效果对照</h2>
+      <span class="section-hint">点击 #01 等编号可一键复制代号，点击任意图片放大细看</span>
+    </div>
+    ${jumpBarHtml}
+    ${compHtml}
+
+    ${showcaseHtml}
+
+    <div class="section-hdr">
+      <h2>坦诚复盘：我认为的好与不足</h2>
+      <span class="section-hint">每轮实测问题沉淀到此，供下一轮算法持续迭代</span>
+    </div>
+    <section class="critique-grid">
+      <div class="critique-card pros">
+        <h3>✅ 做得好的地方</h3>
+        <ul>${(item.pros || []).map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+      </div>
+      <div class="critique-card cons">
+        <h3>⚠️ 还不够好 / 下一轮待突破</h3>
+        <ul>${(item.cons || []).map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+      </div>
+    </section>
+  `;
+}
+
+async function boot() {
+  try {
+    const res = await fetch("data/deliveries.json", { cache: "no-store" });
+    if (res.ok) {
+      allDeliveries = await res.json();
+      if (!currentId && allDeliveries[0]) currentId = allDeliveries[0].id;
+    }
+  } catch (_) {}
+  renderSidebar();
+  renderMain();
+}
+
+boot();

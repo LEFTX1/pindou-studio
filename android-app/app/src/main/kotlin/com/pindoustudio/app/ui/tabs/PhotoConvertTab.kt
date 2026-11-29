@@ -1,0 +1,378 @@
+package com.pindoustudio.app.ui.tabs
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.pindoustudio.app.model.ConvertMode
+import com.pindoustudio.app.model.DOMESTIC_BOARD_PRESETS
+import com.pindoustudio.app.model.calcPhysicalSpec
+import com.pindoustudio.app.ui.GalleryImagePickerContract
+import com.pindoustudio.app.ui.ImageCropDialog
+import com.pindoustudio.app.ui.PindouUiState
+import com.pindoustudio.app.ui.PindouViewModel
+import com.pindoustudio.app.ui.theme.CraftSurface
+import com.pindoustudio.app.ui.theme.HairlineBorder
+import com.pindoustudio.app.ui.theme.InkCharcoal
+import com.pindoustudio.app.ui.theme.InkMuted
+import com.pindoustudio.app.ui.theme.ParchmentBg
+import com.pindoustudio.app.ui.theme.SageCompletion
+import com.pindoustudio.app.ui.theme.SageSoft
+import com.pindoustudio.app.ui.theme.TerracottaAccent
+import com.pindoustudio.app.ui.theme.TerracottaSoft
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+@Composable
+internal fun PhotoConvertTab(
+    state: PindouUiState,
+    viewModel: PindouViewModel
+) {
+    val photoPicker = rememberLauncherForActivityResult(
+        contract = GalleryImagePickerContract()
+    ) { uri ->
+        if (uri != null) viewModel.setConvertSourceUri(uri)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Card(
+            onClick = viewModel::openExternalImportDialog,
+            colors = CardDefaults.cardColors(containerColor = SageSoft),
+            border = BorderStroke(1.dp, SageCompletion.copy(alpha = 0.45f))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "已有历史拼豆图纸 / 实拍成品照？",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        color = SageCompletion
+                    )
+                    Text(
+                        "直接智能识别网格周期、色号与豆量 →",
+                        fontSize = 11.5.sp,
+                        color = InkCharcoal
+                    )
+                }
+                Text("去识别", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = SageCompletion)
+            }
+        }
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = CraftSurface),
+            border = BorderStroke(1.dp, HairlineBorder)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                val bmp = state.convertPreviewBmp
+                if (bmp != null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(172.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(ParchmentBg)
+                            .clickable { viewModel.openConvertCropDialog() }
+                    ) {
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = "待转换原图",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(8.dp),
+                            shape = RoundedCornerShape(999.dp),
+                            color = InkCharcoal.copy(alpha = 0.78f)
+                        ) {
+                            Text(
+                                if (state.isConvertCropped) "已框选 ${bmp.width}×${bmp.height} · 调整" else "点击放大框选区域",
+                                color = Color.White,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "当前图片：${state.convertSourceName}",
+                            fontSize = 12.sp,
+                            color = InkMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (state.isConvertCropped) {
+                            TextButton(
+                                onClick = viewModel::resetConvertCropToOriginal,
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                            ) {
+                                Text("恢复原图", fontSize = 11.5.sp, color = TerracottaAccent)
+                            }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { viewModel.openConvertCropDialog() },
+                            modifier = Modifier.weight(1f),
+                            border = BorderStroke(1.dp, TerracottaAccent)
+                        ) {
+                            Text("放大框选", color = TerracottaAccent, fontWeight = FontWeight.SemiBold)
+                        }
+                        OutlinedButton(
+                            onClick = { photoPicker.launch(Unit) },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("从相册换图")
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = state.convertWorkTitle,
+                    onValueChange = viewModel::updateConvertWorkTitle,
+                    label = { Text("作品名称（选填）") },
+                    placeholder = { Text("例如：蓝床单小白猫") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        Text("转换算法模式", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        ConvertMode.entries.forEach { mode ->
+            val active = state.convertMode == mode
+            Card(
+                onClick = {
+                    viewModel.updateConvertSettings(
+                        mode = mode,
+                        addOutline = mode == ConvertMode.CUTOUT_OUTLINE
+                    )
+                },
+                colors = CardDefaults.cardColors(containerColor = if (active) TerracottaSoft else CraftSurface),
+                border = BorderStroke(1.dp, if (active) TerracottaAccent else HairlineBorder)
+            ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text(mode.label, fontWeight = FontWeight.Bold, color = if (active) TerracottaAccent else InkCharcoal)
+                    Text(mode.desc, fontSize = 12.sp, color = InkMuted)
+                }
+            }
+        }
+
+        val targetSpec = calcPhysicalSpec(state.targetWidth, state.targetHeight, state.diameter)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("目标拼豆尺寸", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(
+                "${state.targetWidth}×${state.targetHeight}格 · 约 ${targetSpec.widthCm}×${targetSpec.heightCm}cm",
+                fontSize = 11.5.sp,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                color = TerracottaAccent
+            )
+        }
+        val longestEdgeNow = max(state.targetWidth, state.targetHeight)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            DOMESTIC_BOARD_PRESETS.forEach { p ->
+                FilterChip(
+                    selected = longestEdgeNow == p.width,
+                    onClick = { viewModel.selectLongestEdgePreset(p.width) },
+                    label = {
+                        Text(
+                            if (state.lockConvertAspect) "最长边 ${p.width}格" else "${p.width}×${p.height}",
+                            fontFamily = FontFamily.Monospace
+                        )
+                    }
+                )
+            }
+        }
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = CraftSurface),
+            border = BorderStroke(1.dp, HairlineBorder)
+        ) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("按裁剪比例自适应长方形格数", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                    Switch(
+                        checked = state.lockConvertAspect,
+                        onCheckedChange = viewModel::toggleLockConvertAspect
+                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("宽度格数", fontSize = 12.sp, color = InkMuted)
+                    Text("${state.targetWidth} 格", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = InkCharcoal)
+                }
+                Slider(
+                    value = state.targetWidth.toFloat(),
+                    onValueChange = { viewModel.updateConvertSettings(width = it.roundToInt(), lockAspect = false) },
+                    valueRange = 12f..96f
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("高度格数", fontSize = 12.sp, color = InkMuted)
+                    Text("${state.targetHeight} 格", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = InkCharcoal)
+                }
+                Slider(
+                    value = state.targetHeight.toFloat(),
+                    onValueChange = { viewModel.updateConvertSettings(height = it.roundToInt(), lockAspect = false) },
+                    valueRange = 12f..96f
+                )
+                HorizontalDivider(color = HairlineBorder)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("最大用色上限", fontWeight = FontWeight.SemiBold)
+                    Text("${state.maxColors} 色", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = TerracottaAccent)
+                }
+                Slider(
+                    value = state.maxColors.toFloat(),
+                    onValueChange = { viewModel.updateConvertSettings(maxColors = it.roundToInt()) },
+                    valueRange = 6f..28f
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("抑制白毛偏绿 (排除 G15/H18/M1-7)", fontSize = 12.5.sp)
+                    Switch(
+                        checked = state.suppressGreenCast,
+                        onCheckedChange = { viewModel.updateConvertSettings(suppressGreenCast = it) }
+                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("灵动大眼优化（纯黑瞳孔+眼神高光）", fontSize = 12.5.sp)
+                    Switch(
+                        checked = state.smoothEyes,
+                        onCheckedChange = { viewModel.updateConvertSettings(smoothEyes = it) }
+                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("外圈加 1 格 H5 炭灰描边", fontSize = 12.5.sp)
+                    Switch(
+                        checked = state.addOutline,
+                        onCheckedChange = { viewModel.updateConvertSettings(addOutline = it) }
+                    )
+                }
+                if (state.convertMode == ConvertMode.CUTOUT_OUTLINE) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text("深度去底（只留萌宠/纯主体）", fontSize = 12.5.sp)
+                            Text("开启后自动剥离纸箱/床单边角，保留悬空贴纸", fontSize = 11.sp, color = InkMuted)
+                        }
+                        Switch(
+                            checked = state.stripSecondaryBg,
+                            onCheckedChange = { viewModel.updateConvertSettings(stripSecondaryBg = it) }
+                        )
+                    }
+                }
+            }
+        }
+
+        Button(
+            onClick = viewModel::runOfflineConversion,
+            enabled = !state.isConverting,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = TerracottaAccent)
+        ) {
+            if (state.isConverting) {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), color = CraftSurface, strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text("正在离线量化生成…")
+            } else {
+                Text("开始离线生成拼豆图纸", fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+
+    val cropSrc = state.convertOriginalBmp ?: state.convertPreviewBmp
+    if (state.showConvertCropDialog && cropSrc != null) {
+        ImageCropDialog(
+            sourceBitmap = cropSrc,
+            title = "放大框选目标区域",
+            onConfirmCrop = viewModel::applyConvertCrop,
+            onUseOriginal = viewModel::resetConvertCropToOriginal,
+            onDismiss = viewModel::dismissConvertCropDialog
+        )
+    }
+}

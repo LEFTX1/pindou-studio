@@ -1,4 +1,4 @@
-# Signing secrets (NEVER commit)
+# Signing secrets & machine-local configs (NEVER commit)
 android-app/keystore/
 android-app/keystore.properties
 android-app/local.properties
@@ -12,19 +12,26 @@ android-app/app/build/
 android-app/.idea/
 outputs/
 *.apk
+*.aab
 
-# Local scratch, third-party references & sample deliverables
+# Local scratch, third-party R&D clones & local sample caches
 scratch/
 repos/
 inputs/
 拼豆图纸汇总/
 猫咪拼豆图纸汇总/
 
-# Python & JS caches
+# Python & IDE caches
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .venv/
 venv/
 node_modules/
+*.log
+*.bak
+*.orig
 .DS_Store
 Thumbs.db

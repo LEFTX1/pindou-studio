@@ -17,6 +17,7 @@
     <img src="https://img.shields.io/github/downloads/LEFTX1/pindou-studio/total?color=4B7A5A&label=%E7%B4%AF%E8%AE%A1%E4%B8%8B%E8%BD%BD" alt="累计下载" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
+  <img src="https://img.shields.io/badge/License-MIT-4B7A5A" alt="MIT License" />
   <img src="https://img.shields.io/badge/100%25%20%E5%85%8D%E8%B4%B9%E7%A6%BB%E7%BA%BF-%E9%9B%B6%E5%B9%BF%E5%91%8A%20%C2%B7%20%E9%9B%B6%E4%BC%9A%E5%91%98-D97757" alt="免费无广告" />
   <img src="https://img.shields.io/badge/MARD%20221-%E4%BA%94%E5%93%81%E7%89%8C%E5%AE%9E%E6%97%B6%E4%BA%92%E8%BD%AC-6B5B53" alt="MARD 221 五品牌" />
 </p>
@@ -142,30 +143,39 @@
 
 ```text
 pindou-studio/
-├── android-app/          # Android 客户端（Kotlin + Jetpack Compose）
-├── web-studio/           # 本地 Python Web 工坊、CLI、核心算法库与单测
-│   ├── app/              # FastAPI 后端与前端页面
-│   ├── pindou_core/      # MARD 221 标准色卡、量化算法与导出模块
-│   ├── tests/            # 自动化单元测试
-│   ├── run_app.py        # Web 工坊启动入口
-│   ├── pindou_cli.py     # 命令行工具
-│   └── launch_app.bat    # Windows 一键启动脚本
-├── docs/                 # Logo、真机预览截图与赞赏码资源
-├── scripts/              # Release 更新清单生成脚本
-├── update/               # 在线热更新清单（version.json）
-├── .gitignore
-└── README.md
+├── AGENTS.md                 # 仓库架构与代码规范契约（后续改动强制遵守）
+├── CONTRIBUTING.md           # 贡献指引与提交流程
+├── LICENSE                   # MIT License
+├── pyproject.toml            # Python Ruff & pytest 配置
+├── .editorconfig             # 跨语言缩进与编码规范
+├── .github/workflows/ci.yml  # GitHub Actions CI（Python/静态检查/Android 构建测试）
+├── android-app/              # Android 客户端（Kotlin + Jetpack Compose）
+│   └── app/src/main/kotlin/com/pindoustudio/app/
+│       ├── engine/converter/ # 拍照转拼豆模块化引擎（调色/抠底/瞳孔/采样/ICM）
+│       ├── engine/recognizer/# 外部图纸与成品识别引擎
+│       └── ui/{tabs,components,portfolio}/ # 模块化 Compose UI
+├── web-studio/               # 本地 Python Web 工坊、CLI、核心算法库与单测
+│   ├── pindou_core/          # MARD 221 标准色卡、量化算法与导出模块
+│   ├── app/                  # FastAPI 后端与静态页面
+│   ├── tests/                # Core & API 自动化测试
+│   └── requirements.txt      # 运行与测试依赖清单
+├── scripts/                  # 质量门禁（verify_repo.py）、交付同步与 manifest 脚本
+├── tests/                    # 仓库级脚本与资产一致性测试
+├── deliveries/               # 更新前后对照交付档案馆（HTML + CSS + JS + JSON）
+├── docs/                     # Logo、真机预览截图与赞赏码资源
+└── update/                   # 在线热更新清单（version.json）
 ```
 
-- **Android 客户端编译**：
+- **Android 客户端编译与单测**：
   ```bash
   cd android-app
-  ./gradlew assembleRelease
+  ./gradlew testDebugUnitTest lintDebug assembleRelease
   ```
-- **Python Web 工坊与单测**：
+- **Python 工坊与全仓静态校验**：
   ```bash
+  python scripts/verify_repo.py
+  pytest -v
   python web-studio/run_app.py
-  python -m unittest discover -s web-studio/tests -v
   ```
 
 </details>

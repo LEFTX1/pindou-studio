@@ -19,7 +19,6 @@ import json
 import math
 import os
 from pathlib import Path
-import sys
 import tempfile
 from typing import Any
 import uuid
@@ -27,7 +26,7 @@ import uuid
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from .palette import get_palette_maps, normalize_mard_code, translate_code
+from .palette import get_palette_maps, normalize_mard_code
 from .quantize_helpers import render_baked_flat_melt_preview
 from .standards import (
     DEFAULT_BEAD_MM,
@@ -44,12 +43,15 @@ def _load_font(size: int, bold: bool = False, mono: bool = False) -> ImageFont.F
         candidates = [
             r"C:\Windows\Fonts\consolab.ttf" if bold else r"C:\Windows\Fonts\consola.ttf",
             r"C:\Windows\Fonts\arialbd.ttf" if bold else r"C:\Windows\Fonts\arial.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
         ]
     else:
         candidates = [
             r"C:\Windows\Fonts\msyhbd.ttc" if bold else r"C:\Windows\Fonts\msyh.ttc",
             r"C:\Windows\Fonts\simhei.ttf",
             r"C:\Windows\Fonts\arial.ttf",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         ]
     for path in candidates:
         if os.path.exists(path):

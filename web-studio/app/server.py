@@ -26,7 +26,6 @@ from pindou_core import (
     DEFAULT_BRAND,
     DOMESTIC_BRANDS,
     PROJECT_ROOT,
-    calc_physical_spec,
     compute_bom,
     convert_image,
     export_bom_csv_bytes,

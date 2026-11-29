@@ -1,7 +1,6 @@
 package com.pindoustudio.app.data
 
 import android.content.Context
-import android.graphics.Color
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadDiameter
 import com.pindoustudio.app.model.BeadPattern
@@ -10,58 +9,26 @@ import com.pindoustudio.app.model.BomSummary
 import com.pindoustudio.app.model.PaletteColor
 import com.pindoustudio.app.model.calcPhysicalSpec
 import org.json.JSONArray
-import kotlin.math.ceil
-import kotlin.math.max
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.PI
+import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-class PaletteRepository(context: Context) {
+class PaletteRepository private constructor(val palette: List<PaletteColor>) {
 
-    val palette: List<PaletteColor>
-    private val codeMap: Map<String, PaletteColor>
+    constructor(context: Context) : this(
+        parsePaletteJson(
+            context.assets.open("domestic_standard_palette.json").bufferedReader().use { it.readText() }
+        )
+    )
 
-    init {
-        val raw = context.assets.open("domestic_standard_palette.json").bufferedReader().use { it.readText() }
-        val arr = JSONArray(raw)
-        val list = ArrayList<PaletteColor>(arr.length())
-        for (i in 0 until arr.length()) {
-            val obj = arr.getJSONObject(i)
-            val r = obj.getInt("r")
-            val g = obj.getInt("g")
-            val b = obj.getInt("b")
-            val brandsObj = obj.getJSONObject("brands")
-            val brands = HashMap<String, String>(5)
-            for (brand in BeadBrand.entries) {
-                brands[brand.key] = brandsObj.optString(brand.key, obj.getString("code"))
-            }
-            val lab = rgbToLab(r, g, b)
-            list.add(
-                PaletteColor(
-                    id = obj.getInt("id"),
-                    code = normalizeMardCode(obj.getString("code")),
-                    hex = obj.getString("hex"),
-                    r = r,
-                    g = g,
-                    b = b,
-                    argb = Color.rgb(r, g, b),
-                    series = obj.optString("series", "A"),
-                    nameZh = obj.optString("name_zh", ""),
-                    brands = brands,
-                    labL = lab[0],
-                    labA = lab[1],
-                    labB = lab[2]
-                )
-            )
-        }
-        palette = list
-        codeMap = list.associateBy { it.code }
-    }
+    private val codeMap: Map<String, PaletteColor> = palette.associateBy { it.code }
 
     fun findByMardCode(code: String?): PaletteColor? {
         if (code.isNullOrBlank()) return null
@@ -138,6 +105,47 @@ class PaletteRepository(context: Context) {
     companion object {
         private val MARD_PAD_REGEX = Regex("^([A-Z]+)0+(\\d+)$")
         val GREEN_CAST_TRAP_CODES = setOf("G15", "H18", "H21", "M1", "M2", "M3", "M4", "M5", "M6", "M7")
+
+        /** Creates a repository directly from pre-parsed entries (for pure JVM tests). */
+        fun fromEntries(entries: List<PaletteColor>): PaletteRepository = PaletteRepository(entries)
+
+        /** Loads the 221-color repository directly from raw JSON inside Android instrumentation or runtime. */
+        fun fromJson(raw: String): PaletteRepository = PaletteRepository(parsePaletteJson(raw))
+
+        private fun parsePaletteJson(raw: String): List<PaletteColor> {
+            val arr = JSONArray(raw)
+            val list = ArrayList<PaletteColor>(arr.length())
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                val r = obj.getInt("r")
+                val g = obj.getInt("g")
+                val b = obj.getInt("b")
+                val brandsObj = obj.getJSONObject("brands")
+                val brands = HashMap<String, String>(5)
+                for (brand in BeadBrand.entries) {
+                    brands[brand.key] = brandsObj.optString(brand.key, obj.getString("code"))
+                }
+                val lab = rgbToLab(r, g, b)
+                list.add(
+                    PaletteColor(
+                        id = obj.getInt("id"),
+                        code = normalizeMardCode(obj.getString("code")),
+                        hex = obj.getString("hex"),
+                        r = r,
+                        g = g,
+                        b = b,
+                        argb = (0xFF shl 24) or ((r and 0xFF) shl 16) or ((g and 0xFF) shl 8) or (b and 0xFF),
+                        series = obj.optString("series", "A"),
+                        nameZh = obj.optString("name_zh", ""),
+                        brands = brands,
+                        labL = lab[0],
+                        labA = lab[1],
+                        labB = lab[2]
+                    )
+                )
+            }
+            return list
+        }
 
         fun normalizeMardCode(code: String): String {
             val clean = code.trim().uppercase()

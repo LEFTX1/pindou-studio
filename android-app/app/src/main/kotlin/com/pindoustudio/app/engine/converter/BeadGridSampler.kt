@@ -1,0 +1,311 @@
+package com.pindoustudio.app.engine.converter
+
+import android.graphics.Bitmap
+import com.pindoustudio.app.data.PaletteRepository
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+/** Photo-to-grid cell sampling for both full-frame photo fusion and isolated cutout outline modes. */
+internal object BeadGridSampler {
+
+    fun sampleCoverPhoto(
+        src: Bitmap,
+        tw: Int,
+        th: Int,
+        suppressGreen: Boolean,
+        outRgb: IntArray,
+        outRawRgb: IntArray,
+        outMask: BooleanArray,
+        outEyes: MutableList<GridEye>,
+        outEyeBoost: BooleanArray,
+        outPxPerCell: DoubleArray,
+        outIsFrontal: BooleanArray
+    ) {
+        val maxHiDim = 512f
+        val hiRatio = min(1f, maxHiDim / max(src.width, src.height))
+        val ew = max(tw * 2, (src.width * hiRatio).roundToInt().coerceAtLeast(32))
+        val eh = max(th * 2, (src.height * hiRatio).roundToInt().coerceAtLeast(32))
+        val scaled = Bitmap.createScaledBitmap(src, ew, eh, true)
+        val rawPx = IntArray(ew * eh)
+        scaled.getPixels(rawPx, 0, ew, 0, 0, ew, eh)
+        if (scaled !== src) scaled.recycle()
+
+        val wb = ColorPhotoEnhancer.autoWbAndExposure(rawPx, ew, eh, fgMask = null)
+        val rawEyes = EyeDetector.detectHighResEyePair(wb, rawPx, ew, eh, fgMask = null)
+
+        val pxPerCell = min(ew.toDouble() / tw, eh.toDouble() / th)
+        outPxPerCell[0] = pxPerCell
+
+        val cw: Int
+        val ch: Int
+        val px: IntArray
+        if (pxPerCell >= 4.2) {
+            cw = ew
+            ch = eh
+            val enh = ColorPhotoEnhancer.finishStudioEnhance(wb, rawPx, ew, eh, fgMask = null, rawEyes = rawEyes, suppressGreen = suppressGreen)
+            px = ColorPhotoEnhancer.kuwaharaSmoothRgb(enh, cw, ch, radius = if (pxPerCell < 6.5) 1 else 2, blend = 0.38f)
+        } else {
+            cw = tw * 4
+            ch = th * 4
+            val upBmp = Bitmap.createScaledBitmap(src, cw, ch, true)
+            val upRaw = IntArray(cw * ch)
+            upBmp.getPixels(upRaw, 0, cw, 0, 0, cw, ch)
+            if (upBmp !== src) upBmp.recycle()
+            val upWb = ColorPhotoEnhancer.autoWbAndExposure(upRaw, cw, ch, fgMask = null)
+            val eyesCw = ColorPhotoEnhancer.rescaleRawEyes(rawEyes, ew, eh, cw, ch)
+            val enhUp = ColorPhotoEnhancer.finishStudioEnhance(upWb, upRaw, cw, ch, fgMask = null, rawEyes = eyesCw, suppressGreen = suppressGreen)
+            px = ColorPhotoEnhancer.unsharpMaskRgb(enhUp, cw, ch, amount = 0.55f)
+        }
+
+        val escaleX = tw.toDouble() / ew
+        val escaleY = th.toDouble() / eh
+        val eminScale = min(escaleX, escaleY)
+        for (re in rawEyes) {
+            outEyes.add(re.toGridEye(scaleX = escaleX, scaleY = escaleY, rScale = eminScale))
+        }
+        outIsFrontal[0] = EyeDetector.unifyFrontalEyePair(outEyes)
+        val isDarkMaskMode = outEyes.any { it.kind == "dark_mask" }
+
+        for (r in 0 until th) {
+            val sy0 = floor(r.toDouble() * ch / th).toInt().coerceIn(0, ch - 1)
+            val sy1 = ceil((r + 1).toDouble() * ch / th).toInt().coerceIn(sy0 + 1, ch)
+            for (c in 0 until tw) {
+                val sx0 = floor(c.toDouble() * cw / tw).toInt().coerceIn(0, cw - 1)
+                val sx1 = ceil((c + 1).toDouble() * cw / tw).toInt().coerceIn(sx0 + 1, cw)
+                val acc = CellAccumulator()
+                for (sy in sy0 until sy1) {
+                    val rowOff = sy * cw
+                    for (sx in sx0 until sx1) {
+                        acc.add(px[rowOff + sx])
+                    }
+                }
+                val i = r * tw + c
+                outMask[i] = true
+                resolveSocketCell(acc, r, c, i, outEyes, pxPerCell, isDarkMaskMode, outEyeBoost, outRgb, outRawRgb)
+            }
+        }
+    }
+
+    fun sampleCutoutSubject(
+        src: Bitmap,
+        tw: Int,
+        th: Int,
+        margin: Int,
+        suppressGreen: Boolean,
+        stripSecondaryBg: Boolean,
+        outRgb: IntArray,
+        outRawRgb: IntArray,
+        outMask: BooleanArray,
+        outEyes: MutableList<GridEye>,
+        outEyeBoost: BooleanArray,
+        outPxPerCell: DoubleArray,
+        outIsFrontal: BooleanArray
+    ) {
+        val maxSegDim = 220f
+        val sRatio = min(1f, maxSegDim / max(src.width, src.height))
+        val sw = (src.width * sRatio).roundToInt().coerceAtLeast(16)
+        val sh = (src.height * sRatio).roundToInt().coerceAtLeast(16)
+        val segBmp = Bitmap.createScaledBitmap(src, sw, sh, true)
+        val segPx = IntArray(sw * sh)
+        segBmp.getPixels(segPx, 0, sw, 0, 0, sw, sh)
+        if (segBmp !== src) segBmp.recycle()
+
+        val seg = ForegroundSegmenter.segmentCutoutForeground(segPx, sw, sh, stripSecondaryBg = stripSecondaryBg)
+
+        val maxHiDim = 512f
+        val hiRatio = min(1f, maxHiDim / max(src.width, src.height))
+        val hw = max(tw * 2, (src.width * hiRatio).roundToInt().coerceAtLeast(sw))
+        val hh = max(th * 2, (src.height * hiRatio).roundToInt().coerceAtLeast(sh))
+        val hiBmp = Bitmap.createScaledBitmap(src, hw, hh, true)
+        val hiRawPx = IntArray(hw * hh)
+        hiBmp.getPixels(hiRawPx, 0, hw, 0, 0, hw, hh)
+        if (hiBmp !== src) hiBmp.recycle()
+
+        val fgHi = BooleanArray(hw * hh)
+        for (r in 0 until hh) {
+            val sr = ((r + 0.5f) * sh / hh - 0.5f).coerceIn(0f, (sh - 1).toFloat())
+            val r0 = floor(sr).toInt()
+            val r1 = min(sh - 1, r0 + 1)
+            val fy = sr - r0
+            for (c in 0 until hw) {
+                val sc = ((c + 0.5f) * sw / hw - 0.5f).coerceIn(0f, (sw - 1).toFloat())
+                val c0 = floor(sc).toInt()
+                val c1 = min(sw - 1, c0 + 1)
+                val fx = sc - c0
+                val v00 = if (seg.fg[r0 * sw + c0]) 1f else 0f
+                val v01 = if (seg.fg[r0 * sw + c1]) 1f else 0f
+                val v10 = if (seg.fg[r1 * sw + c0]) 1f else 0f
+                val v11 = if (seg.fg[r1 * sw + c1]) 1f else 0f
+                val v = (v00 * (1f - fx) + v01 * fx) * (1f - fy) + (v10 * (1f - fx) + v11 * fx) * fy
+                fgHi[r * hw + c] = v >= 0.5f
+            }
+        }
+
+        val wb = ColorPhotoEnhancer.autoWbAndExposure(hiRawPx, hw, hh, fgMask = fgHi)
+        val rawEyes = EyeDetector.detectHighResEyePair(wb, hiRawPx, hw, hh, fgMask = fgHi)
+        val enhPx = ColorPhotoEnhancer.finishStudioEnhance(wb, hiRawPx, hw, hh, fgMask = fgHi, rawEyes = rawEyes, suppressGreen = suppressGreen)
+
+        var minX = hw
+        var maxX = 0
+        var minY = hh
+        var maxY = 0
+        for (r in 0 until hh) {
+            for (c in 0 until hw) {
+                if (fgHi[r * hw + c]) {
+                    if (c < minX) minX = c
+                    if (c > maxX) maxX = c
+                    if (r < minY) minY = r
+                    if (r > maxY) maxY = r
+                }
+            }
+        }
+        if (maxX < minX) {
+            sampleCoverPhoto(src, tw, th, suppressGreen, outRgb, outRawRgb, outMask, outEyes, outEyeBoost, outPxPerCell, outIsFrontal)
+            return
+        }
+
+        val boxW = (maxX - minX + 1).toFloat()
+        val boxH = (maxY - minY + 1).toFloat()
+        val innerW = max(1, tw - margin * 2).toFloat()
+        val innerH = max(1, th - margin * 2).toFloat()
+        val fitScale = min(innerW / boxW, innerH / boxH)
+        val drawW = boxW * fitScale
+        val drawH = boxH * fitScale
+        val offX = (tw - drawW) / 2f
+        val offY = (th - drawH) / 2f
+
+        val pxPerCell = 1.0 / max(1e-4, fitScale.toDouble())
+        outPxPerCell[0] = pxPerCell
+        val hiClean = if (pxPerCell >= 4.2) {
+            ColorPhotoEnhancer.kuwaharaSmoothRgb(enhPx, hw, hh, radius = if (pxPerCell < 6.5) 1 else 2, blend = 0.38f)
+        } else {
+            ColorPhotoEnhancer.unsharpMaskRgb(enhPx, hw, hh, amount = 0.50f)
+        }
+
+        val cleanFgHi = fgHi.copyOf()
+        if (seg.domBgClusters.isNotEmpty()) {
+            val coreHi = ForegroundSegmenter.morphErode8(fgHi, hw, hh, 3)
+            for (i in 0 until hw * hh) {
+                if (!fgHi[i] || coreHi[i]) continue
+                val col = hiClean[i]
+                val lab = PaletteRepository.rgbToLab(argbRed(col), argbGreen(col), argbBlue(col))
+                var bestD = Float.MAX_VALUE
+                for (cl in seg.domBgClusters) {
+                    val dl = lab[0].toFloat() - cl[0]
+                    val da = (lab[1].toFloat() - cl[1]) * 1.35f
+                    val db = (lab[2].toFloat() - cl[2]) * 1.35f
+                    val d = sqrt(dl * dl + da * da + db * db)
+                    if (d < bestD) bestD = d
+                }
+                if (bestD <= 22.0f) cleanFgHi[i] = false
+            }
+        }
+
+        val scaleD = fitScale.toDouble()
+        for (re in rawEyes) {
+            outEyes.add(
+                re.toGridEye(
+                    scaleX = scaleD,
+                    scaleY = scaleD,
+                    rScale = scaleD,
+                    offX = offX.toDouble(),
+                    offY = offY.toDouble(),
+                    srcMinX = minX.toDouble(),
+                    srcMinY = minY.toDouble()
+                )
+            )
+        }
+        outIsFrontal[0] = EyeDetector.unifyFrontalEyePair(outEyes)
+        val isDarkMaskMode = outEyes.any { it.kind == "dark_mask" }
+
+        val cellCov = FloatArray(tw * th)
+        for (r in margin until th - margin) {
+            for (c in margin until tw - margin) {
+                val srcX0 = floor(((c - offX) / fitScale + minX).toDouble()).toInt().coerceIn(0, hw - 1)
+                val srcX1 = ceil(((c + 1f - offX) / fitScale + minX).toDouble()).toInt().coerceIn(srcX0 + 1, hw)
+                val srcY0 = floor(((r - offY) / fitScale + minY).toDouble()).toInt().coerceIn(0, hh - 1)
+                val srcY1 = ceil(((r + 1f - offY) / fitScale + minY).toDouble()).toInt().coerceIn(srcY0 + 1, hh)
+                val accClean = CellAccumulator()
+                val accRaw = CellAccumulator()
+                var totalCnt = 0
+                for (sy in srcY0 until srcY1) {
+                    val rowOff = sy * hw
+                    for (sx in srcX0 until srcX1) {
+                        totalCnt++
+                        val idx = rowOff + sx
+                        if (fgHi[idx]) {
+                            val p = hiClean[idx]
+                            accRaw.add(p)
+                            if (cleanFgHi[idx]) accClean.add(p)
+                        }
+                    }
+                }
+                if (totalCnt <= 0) continue
+                val frac = accRaw.cnt.toFloat() / totalCnt
+                if (frac < 0.45f) continue
+                if (accClean.cnt == 0 && frac < 0.78f) continue
+                val chosenAcc = if (accClean.cnt >= max(2, (accRaw.cnt * 0.25f).toInt())) accClean else accRaw
+
+                val cellIdx = r * tw + c
+                outMask[cellIdx] = true
+                resolveSocketCell(chosenAcc, r, c, cellIdx, outEyes, pxPerCell, isDarkMaskMode, outEyeBoost, outRgb, outRawRgb)
+                cellCov[cellIdx] = frac
+            }
+        }
+
+        val safeTopRow = max(margin, (th * 0.25f).toInt())
+        for (r in safeTopRow until th - margin) {
+            for (c in margin until tw - margin) {
+                val idx = r * tw + c
+                if (!outMask[idx] || cellCov[idx] >= 0.62f) continue
+                var ortho = 0
+                if (r > 0 && outMask[idx - tw]) ortho++
+                if (r + 1 < th && outMask[idx + tw]) ortho++
+                if (c > 0 && outMask[idx - 1]) ortho++
+                if (c + 1 < tw && outMask[idx + 1]) ortho++
+                if (ortho <= 1) {
+                    outMask[idx] = false
+                }
+            }
+        }
+    }
+
+    fun resolveSocketCell(
+        acc: CellAccumulator,
+        r: Int,
+        c: Int,
+        cellIdx: Int,
+        eyes: List<GridEye>,
+        pxPerCell: Double,
+        isDarkMaskMode: Boolean,
+        outEyeBoost: BooleanArray,
+        outRgb: IntArray,
+        outRawRgb: IntArray
+    ) {
+        var nearSocket = false
+        var inLidRing = false
+        var inCoreClose = false
+        for (eg in eyes) {
+            val dyN = (r + 0.5 - eg.gy) / max(0.85, eg.ry)
+            val dxN = (c + 0.5 - eg.gx) / max(0.85, eg.rx)
+            val d2 = dyN * dyN + dxN * dxN
+            if (d2 <= 2.6) {
+                nearSocket = true
+                if (d2 <= 0.72) inCoreClose = true else if (d2 <= 2.10) inLidRing = true
+            }
+        }
+        outEyeBoost[cellIdx] = nearSocket
+        outRawRgb[cellIdx] = acc.resolveRawAvgRgb()
+        outRgb[cellIdx] = acc.resolveRgb(
+            nearSocket = nearSocket,
+            inLidRing = inLidRing,
+            inCoreClose = inCoreClose,
+            isDarkMaskMode = isDarkMaskMode,
+            pxPerCell = pxPerCell
+        )
+    }
+}
