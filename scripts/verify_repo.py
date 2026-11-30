@@ -23,17 +23,23 @@ FORBIDDEN_TRACKED_EXACT = {
     "android-app/keystore.properties",
     "android-app/local.properties",
 }
+EXECUTABLE_TRACKED_FILES = frozenset({"android-app/gradlew"})
 DELEGATE_OR_OPERATOR_IMPORTS = frozenset({"getValue", "setValue"})
 
 
 def _check_git_hygiene(errors: list[str]) -> None:
     if not (ROOT / ".git").exists():
         return
-    tracked = subprocess.check_output(
-        ["git", "-C", str(ROOT), "ls-files"],
+    staged = subprocess.check_output(
+        ["git", "-C", str(ROOT), "ls-files", "--stage"],
         text=True,
         encoding="utf-8",
     ).splitlines()
+    tracked = [line.split("\t", 1)[1] for line in staged if "\t" in line]
+    for line in staged:
+        meta, _, path = line.partition("\t")
+        if path in EXECUTABLE_TRACKED_FILES and not meta.startswith("100755"):
+            errors.append(f"[git] {path} must be tracked as executable (100755), found {meta.split()[0]}")
     for rel in tracked:
         norm = rel.replace("\\", "/").strip()
         low = norm.lower()
