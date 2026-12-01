@@ -1,5 +1,102 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v2.0.0",
+    "version": "v2.0.0",
+    "build": "20",
+    "date": "2026-12-02 03:58",
+    "title": "3 步「AI 像素风精绘 + 高度自由本地精调」新一代混合管线",
+    "commit": "tag v2.0.0",
+    "apkInfo": "豆绘工坊_v2.0.0_release.apk · 4.30 MB (4,509,665 B) · API 26+",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v2.0.0",
+    "directions": [
+      "确立并双端落地新一代 3 步混合架构「1.选图裁框 ➔ 2.AI 按精修 Prompt 重绘扁平像素图 ➔ 3.本地 FFT 亚节距无损入格与零 API 消耗高自由度精调」，突破纯离线计算机视觉在斜眼/萌化重绘上的审美上限，同时保留「极速纯离线转图」作为无网零成本兜底通道。",
+      "打造高度自由化 Prompt 精修矩阵（5 种画风预设 Q版萌化/写实像素/8-bit/赛璐珞/白底贴纸 + 0~100% Q化变形度 + 3 种眼部高光/瞳孔模式 + 3 种轮廓模式 + 3 种背景策略 + 自定义特征词与完整可编辑 Prompt）。",
+      "Android 端与 Web 工坊同步上线 4 协议接入引擎（Gemini 原生 `:generateContent` / OpenAI `/images/edits` / OpenAI 兼容 Chat 中转 / 托管付费网关 Token 接口位），Android 本地密钥经 KeyStore AES-GCM 加密存储，且零 Key 用户可一键复制 Prompt 到免费 AI 生图再导回入格。",
+      "Stage-2 本地精调（Android `PixelArtGridAligner.alignWithFreedomOptions` & Web `/api/realign-pixel-art`）支持原生节距锁定或自定义 12~128 格重采样、6~48 色自由控色、3 档抗锯齿杂点净化（0/1/2）、白底边缘洪泛镂空与 1 格 H5 描边，全部实时毫秒刷新、零额外 API 消费。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 紧裁纸箱白猫（纯离线像素抽象 vs AI 重绘 + 90×50 无损入格）",
+        "tag": "AI 重绘 + FFT 1:1 落格",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeLabel": "更新前 · v1.6.0 纯离线 PIXEL_ART_CEL",
+        "beforeImg": "assets/v1.6.0/v160_01_crop_box_closeup.png",
+        "afterLabel": "更新后 · v2.0.0 AI 像素精绘 (90×50 · 20色)",
+        "afterImg": "assets/v2.0.0/v200_01_ai_closeup.png",
+        "note": "在全新第 2/3 步工作室中导入 AI 重绘像素图，端侧 FFT 自动锁定 90×50（节距 15.29px）并与原图色块 1:1 对齐，橘粉耳朵、萌系圆眼高光与 52 板分界一目了然。"
+      },
+      {
+        "code": "04",
+        "title": "#04 · 蓝床单白猫（纯离线平面 vs AI 像素精绘 + 80×60 清晰手绘感）",
+        "tag": "眼神与立体轮廓质变",
+        "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
+        "beforeLabel": "更新前 · v1.6.0 纯离线 PIXEL_ART_CEL",
+        "beforeImg": "assets/v1.6.0/v160_04_blue_bed_closeup.png",
+        "afterLabel": "更新后 · v2.0.0 AI 像素精绘 (80×60 · 20色)",
+        "afterImg": "assets/v2.0.0/v200_04_ai_closeup.png",
+        "note": "纯离线在远景小眼白猫上极难画出双眸灵气；v2.0.0 AI + 本地入格管线精准锁住 80×60 格（节距 15.00px · 平台纯度 0.72），绿灰虹膜、黑瞳眼神光与深藏青色阶轮廓宛如专业像素画师手绘。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 橘白大头猫（纯离线兜底模式 · OFFLINE_FALLBACK 验证）",
+        "tag": "纯离线通道完整保留",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeLabel": "更新前 · v1.5.0 PHOTO_REFINED",
+        "beforeImg": "assets/v1.5.0/v150_03_orange_cat_closeup.png",
+        "afterLabel": "更新后 · v2.0.0 纯离线通道 (52×51 · 23色)",
+        "afterImg": "assets/v2.0.0/v200_03_offline_closeup.png",
+        "note": "切至「极速纯离线转图」管线仍可零网络 1 秒生成洁净平铺色块图，满足无 API / 快速预览场景。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "第 2 步 · AI 像素风精绘工作室（画风/Q化/眼神/轮廓/背景全自由定制）",
+        "img": "assets/v2.0.0/v200_ui_ai_studio.png"
+      },
+      {
+        "code": "S02",
+        "title": "多协议 BYOK + 托管付费网关配置弹窗（AES KeyStore 本地加密）",
+        "img": "assets/v2.0.0/v200_ui_ai_settings.png"
+      },
+      {
+        "code": "S03",
+        "title": "第 3 步 Stage-2 精调面板：#01 紧裁猫锁定 90×50 原生节距",
+        "img": "assets/v2.0.0/v200_stage2_01_panel.png"
+      },
+      {
+        "code": "S04",
+        "title": "第 3 步 Stage-2 精调面板：#04 蓝床单猫锁定 80×60（纯度 0.72）",
+        "img": "assets/v2.0.0/v200_stage2_04_panel.png"
+      },
+      {
+        "code": "S05",
+        "title": "#01 AI 精绘 90×50 全屏平铺工作台（20 色 + 底板分隔缝）",
+        "img": "assets/v2.0.0/v200_01_ai_grid.png"
+      },
+      {
+        "code": "S06",
+        "title": "#04 AI 精绘 80×60 全屏平铺工作台（20 色 · 1:1 清晰色块）",
+        "img": "assets/v2.0.0/v200_04_ai_grid.png"
+      },
+      {
+        "code": "S07",
+        "title": "#03 纯离线兜底通道 52×51 全屏平铺工作台（零网络可用）",
+        "img": "assets/v2.0.0/v200_03_offline_grid.png"
+      }
+    ],
+    "pros": [
+      "彻底打通「导入原图 ➔ AI 像素图精绘 ➔ 本地 FFT 对齐 + 高度自由调色 ➔ 工作台精修与 1:1 打印」核心闭环，在最难啃的萌宠神态与眼睛质感上实现代际跃升。",
+      "零成本用户、BYOK 用户、以及未来官方托管付费网关均可在同一套客户端协议体系下无缝切换，Stage-2 自由控色/改格数/净噪/去底/描边全部离线即时响应。",
+      "Web 工坊（/api/ai-prompt、/api/ai-redraw、/api/realign-pixel-art + ai_studio.js）与 Android 原生客户端保持 100% 功能与视觉对齐，全仓单测/Lint/构建门禁全绿。"
+    ],
+    "cons": [
+      "目前色卡默认聚焦国内 MARD 221 五大品牌体系，若后续开启欧美/日韩出海（Web SaaS 或 Google Play/App Store），下一轮可直接在双端扩展 Perler / Hama / Artkal 标准色卡包与英文语言切换。",
+      "Android 客户端直连大模型依赖用户自带 API Key（或先复制 Prompt 至外部平台生成后再一键导回）；若需彻底免配置开箱即用，可在后续接入已备案企业托管云端网关。"
+    ]
+  },
+  {
     "id": "v1.6.0",
     "version": "v1.6.0",
     "build": "19",

@@ -77,8 +77,11 @@
 
 ## ✨ 核心亮点
 
-- **🪄 纯离线拍照转拼豆（像素画风精绘 + 灵动大眼）**
-  - 默认「**像素画风精绘（PIXEL_ART_CEL）**」结合多轮 OKLab 双边平坦化与线性时间 Felzenszwalb 区域合并，将实拍照片直接抽象为干净利落的平铺色块画风；可选「原图精修」「异形抠图描边（自动去底）」「超像素贴边抽象」「动漫锐利众数」，并内置高分辨率成对眼部定位与 `H7` 纯黑瞳孔 + `H1` 眼神光点缀引擎，彻底告别红褐泥眼与绿斑色阱（自动规避 G15/H18/M1-7 偏色）。
+- **🎨 3 步「AI 像素风精绘 + 高度自由本地转图」工作流（新增，默认主通道）**
+  - 支持 **导入原图 ➔ AI 按精修 Prompt 重绘像素画（Q版萌化 / 写实像素 / 8-bit 硬朗 / 扁平赛璐珞 / 白底贴纸、眼神高光、轮廓风格、背景策略及全自定义 Prompt）➔ 本地 FFT 亚节距 1:1 无损入格 + 0 API 消耗实时精调（原生锁定/自定义 12~128 格、6~48 控色、3 档净噪、白底自动镂空、H5 描边）**；
+  - 兼顾隐私与零门槛：内置 **Gemini 原生多模态 / OpenAI `/images/edits` / OpenAI 兼容 Chat 中转 / 托管网关（Token/卡密）** 四协议支持（密钥由系统 KeyStore AES 加密仅存本机）；不配置 Key 亦可一键复制定制 Prompt 到免费 AI 渠道出图后一键导回入格！
+- **🪄 纯离线拍照转拼豆兜底（`PIXEL_ART_CEL` 像素画风 + `PHOTO_REFINED`）**
+  - 无网络时可随时切回「极速纯离线转图」：默认「**像素画风精绘（PIXEL_ART_CEL）**」结合多轮 OKLab 双边平坦化与线性时间 Felzenszwalb 区域合并，将实拍照片直接抽象为干净利落的平铺色块画风；可选「原图精修」「异形抠图描边」「超像素贴边抽象」「动漫锐利众数」，并内置成对眼部定位与防偏绿护栏。
 - **🧵 沉浸式跟拼、物理防断体检 & 熨烫火候预演**
   - **Tarjan 割点防断体检 & 一键 `H2` 加固**：纯离线图论实时扫描仅斜角搭接或单豆悬空桥接的风险位并红框高亮，点击即可用半透支撑豆物理补强；
   - **跟拼模式 + 胶带反面镜像**：逐行高亮点亮当前拼豆行并实时生成 RLE 游程色号播报（如 `M9×21 · G14×1`），支持背面胶带镜像翻转；
@@ -105,8 +108,8 @@
 
 | 下载渠道 | 适用网络 | 直达链接 |
 | :--- | :--- | :--- |
-| 🚀 **国内加速镜像 1（推荐）** | 国内直连 | [立即下载 v1.6.0 正式签名 APK (ghfast)](https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.6.0/PindouStudio-v1.6.0-release.apk) |
-| ⚡ **国内加速镜像 2（备用）** | 国内直连 | [立即下载 v1.6.0 正式签名 APK (gh-proxy)](https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.6.0/PindouStudio-v1.6.0-release.apk) |
+| 🚀 **国内加速镜像 1（推荐）** | 国内直连 | [立即下载 v2.0.0 正式签名 APK (ghfast)](https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v2.0.0/PindouStudio-v2.0.0-release.apk) |
+| ⚡ **国内加速镜像 2（备用）** | 国内直连 | [立即下载 v2.0.0 正式签名 APK (gh-proxy)](https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v2.0.0/PindouStudio-v2.0.0-release.apk) |
 | 🌐 **GitHub Releases 官方发布页** | 全部版本与更新日志 | [前往 Releases 页面](https://github.com/LEFTX1/pindou-studio/releases/latest) |
 
 ---

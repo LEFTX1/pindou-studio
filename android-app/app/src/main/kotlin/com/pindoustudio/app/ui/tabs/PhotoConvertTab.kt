@@ -36,6 +36,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +49,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pindoustudio.app.engine.ExternalImportHint
+import com.pindoustudio.app.engine.ai.ConvertPipelineRoute
 import com.pindoustudio.app.model.ConvertMode
 import com.pindoustudio.app.model.ConvertStyle
 import com.pindoustudio.app.model.DOMESTIC_BOARD_PRESETS
@@ -55,6 +59,9 @@ import com.pindoustudio.app.ui.GalleryImagePickerContract
 import com.pindoustudio.app.ui.ImageCropDialog
 import com.pindoustudio.app.ui.PindouUiState
 import com.pindoustudio.app.ui.PindouViewModel
+import com.pindoustudio.app.ui.ai.AiRedrawFreedomStudio
+import com.pindoustudio.app.ui.ai.AiSettingsDialog
+import com.pindoustudio.app.ui.ai.PipelineRouteSelector
 import com.pindoustudio.app.ui.theme.CraftSurface
 import com.pindoustudio.app.ui.theme.HairlineBorder
 import com.pindoustudio.app.ui.theme.InkCharcoal
@@ -77,6 +84,7 @@ internal fun PhotoConvertTab(
     ) { uri ->
         if (uri != null) viewModel.setConvertSourceUri(uri)
     }
+    val aiState by viewModel.aiState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -86,7 +94,7 @@ internal fun PhotoConvertTab(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Card(
-            onClick = viewModel::openExternalImportDialog,
+            onClick = { viewModel.openExternalImportDialog() },
             colors = CardDefaults.cardColors(containerColor = SageSoft),
             border = BorderStroke(1.dp, SageCompletion.copy(alpha = 0.45f))
         ) {
@@ -212,7 +220,66 @@ internal fun PhotoConvertTab(
             }
         }
 
-        Text("转换算法模式", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        PipelineRouteSelector(
+            activeRoute = aiState.route,
+            onSelect = viewModel.ai::selectRoute
+        )
+
+        when (aiState.route) {
+            ConvertPipelineRoute.AI_FIRST -> {
+                AiRedrawFreedomStudio(
+                    aiState = aiState,
+                    diameter = state.diameter,
+                    sourceBmpProvider = { state.convertPreviewBmp },
+                    onSelectLongestEdge = viewModel::selectLongestEdgePreset,
+                    onDecodeAiUri = { uri -> viewModel.ai.importExternalAiBitmapFromUri(uri, state.convertWorkTitle) },
+                    onOpenAiSettings = viewModel.ai::openSettingsDialog,
+                    onRunAiRedraw = {
+                        val src = state.convertPreviewBmp ?: return@AiRedrawFreedomStudio
+                        viewModel.ai.runAiRedraw(src, state.convertWorkTitle)
+                    },
+                    onCopyPrompt = viewModel.ai::copyPromptToClipboard,
+                    onUpdateCust = viewModel.ai::updateCustomization,
+                    onUpdateStage2 = { opts -> viewModel.ai.updateStage2Options(opts, state.convertWorkTitle) },
+                    onCommitToCanvas = { viewModel.ai.applyStage2PatternToCanvas(state.convertPreviewBmp) }
+                )
+            }
+            ConvertPipelineRoute.PIXEL_ALIGN -> {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = SageSoft),
+                    border = BorderStroke(1.dp, SageCompletion.copy(alpha = 0.55f))
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("已有 AI / 无网格像素画 · 1:1 节距无损入格", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = SageCompletion)
+                        Text("自动用 FFT 频谱与亚节距相位扫描还原原生像素网格（如 90×50 / 100×100），支持自定改格数、自由控色与一键去白底。", fontSize = 12.sp, color = InkCharcoal)
+                        val externalAiPicker = rememberLauncherForActivityResult(
+                            contract = GalleryImagePickerContract()
+                        ) { uri ->
+                            if (uri != null) {
+                                viewModel.ai.selectRoute(ConvertPipelineRoute.AI_FIRST)
+                                viewModel.ai.importExternalAiBitmapFromUri(uri, state.convertWorkTitle)
+                            }
+                        }
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { externalAiPicker.launch(Unit) },
+                                colors = ButtonDefaults.buttonColors(containerColor = SageCompletion),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("从相册导入像素图精调", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                            }
+                            OutlinedButton(
+                                onClick = { viewModel.openExternalImportDialog(ExternalImportHint.PIXEL_ART) },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("历史图纸识别弹窗", fontSize = 12.5.sp)
+                            }
+                        }
+                    }
+                }
+            }
+            ConvertPipelineRoute.OFFLINE_FALLBACK -> {
+                Text("转换算法模式", fontWeight = FontWeight.Bold, fontSize = 13.sp)
         ConvertMode.entries.forEach { mode ->
             val active = state.convertMode == mode
             Card(
@@ -392,6 +459,17 @@ internal fun PhotoConvertTab(
                 Text("开始离线生成拼豆图纸", fontWeight = FontWeight.Bold)
             }
         }
+            }
+        }
+    }
+
+    if (aiState.showSettingsDialog) {
+        AiSettingsDialog(
+            state = aiState,
+            onSave = viewModel.ai::saveEndpointConfig,
+            onTest = viewModel.ai::testEndpointConfig,
+            onDismiss = viewModel.ai::dismissSettingsDialog
+        )
     }
 
     val cropSrc = state.convertOriginalBmp ?: state.convertPreviewBmp

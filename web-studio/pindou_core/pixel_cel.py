@@ -280,13 +280,16 @@ def _post_quantize_cleanup(
     protected_codes: set[str],
     sub_pal: list[dict[str, Any]],
     sub_de_mat: np.ndarray,
+    icm_passes: int = 2,
+    max_island: int = 4,
+    max_de: float = 12.5,
 ) -> np.ndarray:
-    """Suppress ABAB checkerboard noise & tiny <=4-cell specks outside eyes/contours/text."""
+    """Suppress ABAB checkerboard noise & tiny specks outside eyes/contours/text."""
     h, w = idx_grid.shape
     out = idx_grid.copy()
 
-    # Pass 1: 2 iterations of crisp neighbor-majority ICM smoothing on non-protected cells
-    for _ in range(2):
+    # Pass 1: Crisp neighbor-majority ICM smoothing on non-protected cells
+    for _ in range(max(0, icm_passes)):
         prev = out.copy()
         for r in range(h):
             for c in range(w):
@@ -329,7 +332,7 @@ def _post_quantize_cleanup(
                     if 0 <= nr < h and 0 <= nc < w and mask[nr, nc] and not visited[nr, nc] and int(out[nr, nc]) == col:
                         visited[nr, nc] = True
                         stack.append((nr, nc))
-            if touches_prot or len(comp) > 4:
+            if touches_prot or len(comp) > max_island:
                 continue
             nbr_cnt: Counter[int] = Counter()
             for cr, cc in comp:
@@ -340,7 +343,7 @@ def _post_quantize_cleanup(
             if not nbr_cnt:
                 continue
             best_t, _ = min(nbr_cnt.items(), key=lambda kv: (float(sub_de_mat[col, kv[0]]), -kv[1]))
-            if float(sub_de_mat[col, best_t]) <= 12.5:
+            if float(sub_de_mat[col, best_t]) <= max_de:
                 for cr, cc in comp:
                     out[cr, cc] = best_t
 

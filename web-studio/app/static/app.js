@@ -782,79 +782,12 @@
       });
     }
 
-    if (els.btnCopyAiPrompt) {
-      els.btnCopyAiPrompt.addEventListener("click", async () => {
-        const w = els.inputWidth.value || "80";
-        const h = els.inputHeight.value || "60";
-        const mc = els.inputMaxColors.value || "20";
-        const bgRule = els.chkRemoveBg.checked
-          ? "Remove cluttered background onto pure solid #FFFFFF white backdrop."
-          : "Keep original framing and background simplified into clean flat color regions.";
-        const notes = (els.inputAiNotes?.value || "").trim();
-        const prompt =
-          `Transform this exact photo into clean hand-crafted PERLER BEAD STYLE PIXEL ART at ~${w}x${h} square blocks, ` +
-          `keeping 100% composition & expression. Solid flat blocks with sharp 90-degree edges (no blur/grid/holes), ` +
-          `~${mc} colors max, expressive eyes with 1-block white catchlight, crisp 1-block contours. ${bgRule}` +
-          (notes ? ` Preserve: ${notes}.` : "");
-        if (els.aiPromptPreview) {
-          els.aiPromptPreview.value = prompt;
-          els.aiPromptPreview.classList.remove("hidden");
-        }
-        try {
-          await navigator.clipboard.writeText(prompt);
-          showToast("已复制 AI 像素重绘提示词");
-        } catch (_) {
-          showToast("提示词已生成在下方文本框中，可全选复制");
-        }
-      });
-    }
-
-    if (els.btnRunAiRedraw) {
-      els.btnRunAiRedraw.addEventListener("click", async () => {
-        if (!state.selectedFile) {
-          showToast("请先上传原图");
-          return;
-        }
-        els.btnRunAiRedraw.disabled = true;
-        els.btnRunAiRedraw.textContent = "请求重绘中…";
-        try {
-          const fd = new FormData();
-          fd.append("file", state.selectedFile);
-          fd.append("target_w", els.inputWidth.value || "80");
-          fd.append("target_h", els.inputHeight.value || "60");
-          fd.append("max_colors", els.inputMaxColors.value || "20");
-          fd.append("remove_bg", els.chkRemoveBg.checked ? "true" : "false");
-          fd.append("preserve_notes", els.inputAiNotes?.value || "");
-          fd.append("api_key", els.inputAiKey?.value || "");
-          fd.append("base_url", els.inputAiBaseUrl?.value || "https://api.openai.com/v1");
-          fd.append("model", els.inputAiModel?.value || "gpt-image-1");
-          fd.append("brand", state.brand);
-          fd.append("bead_mm", String(state.beadMm));
-          fd.append("board_size", String(state.beadMm > 4 ? 29 : 52));
-          const resp = await fetch("/api/ai-redraw", { method: "POST", body: fd });
-          const data = await resp.json().catch(() => ({}));
-          if (!resp.ok) throw new Error(data.detail || "AI 重绘请求失败");
-          if (data.prompt && els.aiPromptPreview) {
-            els.aiPromptPreview.value = data.prompt;
-            els.aiPromptPreview.classList.remove("hidden");
-          }
-          if (data.status === "prompt_only") {
-            showToast("未填写 API Key：已生成标定提示词，复制出图后拖入即可自动对齐");
-            return;
-          }
-          if (data.ai_preview_data_url) {
-            els.uploadPreviewImg.src = data.ai_preview_data_url;
-          }
-          els.inputWidth.value = String(data.width);
-          els.inputHeight.value = String(data.height);
-          applyLoadedPattern(data);
-          showToast(`AI 重绘并自动对齐 ${data.width}×${data.height}（${data.bom.color_count} 色）`);
-        } catch (err) {
-          showToast(err.message || "AI 重绘出错");
-        } finally {
-          els.btnRunAiRedraw.disabled = false;
-          els.btnRunAiRedraw.textContent = "接口一键重绘";
-        }
+    if (window.PindouAiStudio) {
+      window.PindouAiStudio.init({
+        state,
+        getEls: () => els,
+        applyLoadedPattern,
+        showToast,
       });
     }
 

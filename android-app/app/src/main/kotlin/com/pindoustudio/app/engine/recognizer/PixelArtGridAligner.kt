@@ -3,6 +3,7 @@ package com.pindoustudio.app.engine.recognizer
 import com.pindoustudio.app.data.PaletteRepository
 import com.pindoustudio.app.engine.DetectedSourceType
 import com.pindoustudio.app.engine.RecognitionResult
+import com.pindoustudio.app.engine.ai.Stage2FreedomOptions
 import com.pindoustudio.app.engine.converter.BeadGridRefiner
 import com.pindoustudio.app.engine.converter.OklabQuantizer
 import com.pindoustudio.app.engine.converter.argbBlue
@@ -149,17 +150,51 @@ internal object PixelArtGridAligner {
         overrideH: Int?,
         maxColors: Int = 22
     ): RecognitionResult? {
+        val useAuto = overrideW == null && overrideH == null
+        return alignWithFreedomOptions(
+            rgb = rgb,
+            alpha = alpha,
+            hasAlpha = hasAlpha,
+            w = w,
+            h = h,
+            paletteRepo = paletteRepo,
+            title = title,
+            forcePixelArt = forcePixelArt,
+            options = Stage2FreedomOptions(
+                useNativeDetectedGrid = useAuto,
+                customW = overrideW ?: 80,
+                customH = overrideH ?: 60,
+                maxColors = maxColors,
+                denoiseLevel = 0,
+                suppressGreenCast = true,
+                removeWhiteBg = false,
+                addOutline = false
+            )
+        )
+    }
+
+    fun alignWithFreedomOptions(
+        rgb: IntArray,
+        alpha: IntArray,
+        hasAlpha: Boolean,
+        w: Int,
+        h: Int,
+        paletteRepo: PaletteRepository,
+        title: String,
+        options: Stage2FreedomOptions,
+        forcePixelArt: Boolean = true
+    ): RecognitionResult? {
         val det = detectPixelGrid(rgb, w, h) ?: if (forcePixelArt) {
-            val gwFallback = (overrideW ?: min(64, max(16, w / 16))).coerceIn(12, 160)
-            val ghFallback = (overrideH ?: max(12, (gwFallback.toFloat() * h / w).roundToInt())).coerceIn(12, 160)
+            val gwFallback = (if (options.useNativeDetectedGrid) min(80, max(24, w / 14)) else options.customW).coerceIn(12, 160)
+            val ghFallback = (if (options.useNativeDetectedGrid) max(12, (gwFallback.toFloat() * h / w).roundToInt()) else options.customH).coerceIn(12, 160)
             PixelGridDetection(gwFallback, ghFallback, w.toFloat() / gwFallback, h.toFloat() / ghFallback, 0f, 0f, 5f, 4f, true)
         } else return null
 
         if (!forcePixelArt && !det.isPixelArt) return null
 
-        val useAuto = overrideW == null && overrideH == null
-        val gw = (overrideW ?: det.gw).coerceIn(12, 160)
-        val gh = (overrideH ?: det.gh).coerceIn(12, 160)
+        val useAuto = options.useNativeDetectedGrid
+        val gw = (if (useAuto) det.gw else options.customW).coerceIn(12, 160)
+        val gh = (if (useAuto) det.gh else options.customH).coerceIn(12, 160)
         val phX = if (useAuto) det.phaseX else 0f
         val phY = if (useAuto) det.phaseY else 0f
 
@@ -171,6 +206,7 @@ internal object PixelArtGridAligner {
         val nCells = gw * gh
         val sampledRgb = IntArray(nCells)
         val mask = BooleanArray(nCells)
+        val cellProtected = BooleanArray(nCells)
         for (r in 0 until gh) {
             val y0 = max(0, (offY + r * py).roundToInt())
             val y1 = min(h, max(y0 + 1, (offY + (r + 1) * py).roundToInt()))
@@ -181,14 +217,19 @@ internal object PixelArtGridAligner {
                 val x1 = min(w, max(x0 + 1, (offX + (c + 1) * px).roundToInt()))
                 val xm0 = x0 + max(0, (x1 - x0) / 5)
                 val xm1 = max(xm0 + 1, x1 - max(0, (x1 - x0) / 5))
-                val cellRes = sampleCoreCell(rgb, alpha, hasAlpha, w, xm0, ym0, xm1, ym1) ?: continue
+                val (cellRgb, isFeature) = sampleCoreCellWithFlag(rgb, alpha, hasAlpha, w, xm0, ym0, xm1, ym1) ?: continue
                 val ci = r * gw + c
-                sampledRgb[ci] = cellRes
+                sampledRgb[ci] = cellRgb
                 mask[ci] = true
+                cellProtected[ci] = isFeature
             }
         }
 
-        val subPal = paletteRepo.filteredPalette(suppressGreenCast = true)
+        if (options.removeWhiteBg) {
+            stripUniformBackdropFromBorder(sampledRgb, mask, gw, gh)
+        }
+
+        val subPal = paletteRepo.filteredPalette(suppressGreenCast = options.suppressGreenCast)
         val palSize = subPal.size
         val table = OklabQuantizer.PaletteLookupTable(subPal)
         val cellLabL = DoubleArray(nCells)
@@ -200,7 +241,7 @@ internal object PixelArtGridAligner {
             val col = sampledRgb[i]
             val lab = PaletteRepository.rgbToLab(argbRed(col), argbGreen(col), argbBlue(col))
             cellLabL[i] = lab[0]; cellLabA[i] = lab[1]; cellLabB[i] = lab[2]
-            protection[i] = 0.65
+            protection[i] = if (cellProtected[i]) 0.95 else 0.30
         }
 
         val deAll = DoubleArray(nCells * palSize)
@@ -223,14 +264,73 @@ internal object PixelArtGridAligner {
             palIdx = palIdx,
             mask = mask,
             pal = subPal,
-            targetColors = maxColors.coerceIn(6, 32),
+            targetColors = options.maxColors.coerceIn(6, 48),
             protectedCodes = protCodes,
             protection = protection,
             palDe = palDe
         )
 
-        val cells = List(nCells) { i -> if (mask[i]) subPal[palIdx[i]].code else null }
-        val confText = "已锁定原生像素格 ${gw}×${gh}（节距 %.2fpx · 平台纯度 %.2f）".format(px, det.medianIntraStd)
+        if (options.denoiseLevel >= 2) {
+            BeadGridRefiner.icmSmoothGrid(
+                deAll = deAll,
+                palIdx = palIdx,
+                mask = mask,
+                protection = protection,
+                palDe = palDe,
+                palSize = palSize,
+                w = gw,
+                h = gh,
+                spatialWeight = 0.08
+            )
+            BeadGridRefiner.mergeMicroIslands(
+                palIdx = palIdx,
+                mask = mask,
+                protection = protection,
+                palDe = palDe,
+                palSize = palSize,
+                w = gw,
+                h = gh,
+                maxIslandSize = 4,
+                maxProtection = 0.55,
+                maxDe = 13.5
+            )
+        } else if (options.denoiseLevel == 1) {
+            BeadGridRefiner.mergeMicroIslands(
+                palIdx = palIdx,
+                mask = mask,
+                protection = protection,
+                palDe = palDe,
+                palSize = palSize,
+                w = gw,
+                h = gh,
+                maxIslandSize = 2,
+                maxProtection = 0.55,
+                maxDe = 11.5
+            )
+        }
+
+        val gridCodes = Array<String?>(nCells) { i -> if (mask[i]) subPal[palIdx[i]].code else null }
+        var fgCount = 0
+        for (b in mask) if (b) fgCount++
+        if (options.addOutline && fgCount.toDouble() / max(1, nCells) < 0.92) {
+            val outlineIdx = ArrayList<Int>()
+            for (r in 0 until gh) {
+                for (c in 0 until gw) {
+                    val idx = r * gw + c
+                    if (gridCodes[idx] != null) continue
+                    val hit = (r > 0 && gridCodes[idx - gw] != null) ||
+                        (r + 1 < gh && gridCodes[idx + gw] != null) ||
+                        (c > 0 && gridCodes[idx - 1] != null) ||
+                        (c + 1 < gw && gridCodes[idx + 1] != null)
+                    if (hit) outlineIdx.add(idx)
+                }
+            }
+            for (idx in outlineIdx) gridCodes[idx] = "H5"
+        }
+
+        val cells = gridCodes.toList()
+        val alignModeLabel = if (useAuto) "已锁定原生像素格" else "已重采样定制格数"
+        val confText = "$alignModeLabel ${gw}×${gh}（节距 %.2fpx · 平台纯度 %.2f）".format(px, det.medianIntraStd)
         return RecognitionResult(
             pattern = BeadPattern(title, gw, gh, cells),
             detectedType = DetectedSourceType.PIXEL_ART_ALIGNED,
@@ -242,7 +342,58 @@ internal object PixelArtGridAligner {
         )
     }
 
-    private fun sampleCoreCell(
+    private fun stripUniformBackdropFromBorder(sampledRgb: IntArray, mask: BooleanArray, gw: Int, gh: Int) {
+        val corners = intArrayOf(0, gw - 1, (gh - 1) * gw, gh * gw - 1).filter { mask[it] }
+        if (corners.isEmpty()) return
+        var sumR = 0; var sumG = 0; var sumB = 0
+        for (ci in corners) {
+            val col = sampledRgb[ci]
+            sumR += argbRed(col); sumG += argbGreen(col); sumB += argbBlue(col)
+        }
+        val bgR = sumR / corners.size
+        val bgG = sumG / corners.size
+        val bgB = sumB / corners.size
+        val bgLum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB
+        val bgCh = max(bgR, max(bgG, bgB)) - min(bgR, min(bgG, bgB))
+        // Allow bright white/cream backdrops or uniform pastel corner backdrops
+        if (bgLum < 195.0 && bgCh > 45) return
+
+        val visited = BooleanArray(gw * gh)
+        val queue = ArrayDeque<Int>()
+        fun matchesBg(idx: Int): Boolean {
+            if (!mask[idx]) return false
+            val col = sampledRgb[idx]
+            val d = abs(argbRed(col) - bgR) + abs(argbGreen(col) - bgG) + abs(argbBlue(col) - bgB)
+            return d <= 42
+        }
+        for (c in 0 until gw) {
+            for (r in intArrayOf(0, gh - 1)) {
+                val idx = r * gw + c
+                if (!visited[idx] && matchesBg(idx)) {
+                    visited[idx] = true; queue.addLast(idx)
+                }
+            }
+        }
+        for (r in 1 until gh - 1) {
+            for (c in intArrayOf(0, gw - 1)) {
+                val idx = r * gw + c
+                if (!visited[idx] && matchesBg(idx)) {
+                    visited[idx] = true; queue.addLast(idx)
+                }
+            }
+        }
+        while (queue.isNotEmpty()) {
+            val cur = queue.removeFirst()
+            mask[cur] = false
+            val cr = cur / gw; val cc = cur % gw
+            if (cr > 0 && !visited[cur - gw] && matchesBg(cur - gw)) { visited[cur - gw] = true; queue.addLast(cur - gw) }
+            if (cr + 1 < gh && !visited[cur + gw] && matchesBg(cur + gw)) { visited[cur + gw] = true; queue.addLast(cur + gw) }
+            if (cc > 0 && !visited[cur - 1] && matchesBg(cur - 1)) { visited[cur - 1] = true; queue.addLast(cur - 1) }
+            if (cc + 1 < gw && !visited[cur + 1] && matchesBg(cur + 1)) { visited[cur + 1] = true; queue.addLast(cur + 1) }
+        }
+    }
+
+    private fun sampleCoreCellWithFlag(
         rgb: IntArray,
         alpha: IntArray,
         hasAlpha: Boolean,
@@ -251,7 +402,7 @@ internal object PixelArtGridAligner {
         y0: Int,
         x1: Int,
         y1: Int
-    ): Int? {
+    ): Pair<Int, Boolean>? {
         var fgCnt = 0
         var tot = 0
         var sumR = 0.0; var sumG = 0.0; var sumB = 0.0
@@ -282,12 +433,13 @@ internal object PixelArtGridAligner {
         if (tot == 0 || fgCnt.toFloat() / tot < 0.45f) return null
         val meanLum = lumSum / fgCnt
         if (fgCnt >= 4 && brCnt.toFloat() / fgCnt >= 0.22f && meanLum < 180.0) {
-            return linearAvgToRgb(brR, brG, brB, brCnt)
+            return linearAvgToRgb(brR, brG, brB, brCnt) to true
         }
         if (fgCnt >= 4 && dkCnt.toFloat() / fgCnt >= 0.30f && meanLum > 130.0) {
-            return linearAvgToRgb(dkR, dkG, dkB, dkCnt)
+            return linearAvgToRgb(dkR, dkG, dkB, dkCnt) to true
         }
-        return linearAvgToRgb(sumR, sumG, sumB, fgCnt)
+        val isExtremeEyeFeature = meanLum <= 36.0
+        return linearAvgToRgb(sumR, sumG, sumB, fgCnt) to isExtremeEyeFeature
     }
 
     private fun topSpectralPitches(profile: FloatArray, minP: Float, maxP: Float, topK: Int = 5): List<Float> {

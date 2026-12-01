@@ -228,13 +228,57 @@ class TestPindouCoreAndApp(unittest.TestCase):
         r_ai_prompt = self.client.post(
             "/api/ai-redraw",
             files={"file": ("pixel.png", buf, "image/png")},
-            data={"target_w": "80", "target_h": "60", "max_colors": "20", "preserve_notes": "白猫圆眼"},
+            data={
+                "target_w": "80",
+                "target_h": "60",
+                "max_colors": "20",
+                "style_preset": "chibi_cute",
+                "chibi_level": "0.8",
+                "contour_mode": "black_1px",
+                "bg_strategy": "pure_white",
+                "preserve_notes": "白猫圆眼",
+            },
         )
         self.assertEqual(r_ai_prompt.status_code, 200)
         ai_data = r_ai_prompt.json()
         self.assertEqual(ai_data["status"], "prompt_only")
         self.assertIn("80x60", ai_data["prompt"])
+        self.assertIn("2-head Chibi", ai_data["prompt"])
+        self.assertIn("#FFFFFF", ai_data["prompt"])
         self.assertIn("白猫圆眼", ai_data["prompt"])
+
+        r_prompt_api = self.client.post(
+            "/api/ai-prompt",
+            data={
+                "target_w": "64",
+                "target_h": "64",
+                "max_colors": "18",
+                "style_preset": "faithful_pixel",
+                "chibi_level": "0.1",
+            },
+        )
+        self.assertEqual(r_prompt_api.status_code, 200)
+        self.assertIn("64x64", r_prompt_api.json()["prompt"])
+
+        buf.seek(0)
+        r_realign = self.client.post(
+            "/api/realign-pixel-art",
+            files={"file": ("pixel.png", buf, "image/png")},
+            data={
+                "use_native_grid": "false",
+                "target_w": "42",
+                "target_h": "34",
+                "max_colors": "12",
+                "denoise_level": "2",
+                "remove_bg": "true",
+                "add_outline": "true",
+            },
+        )
+        self.assertEqual(r_realign.status_code, 200)
+        realigned = r_realign.json()
+        self.assertEqual(realigned["width"], 42)
+        self.assertEqual(realigned["height"], 34)
+        self.assertLessEqual(realigned["bom"]["color_count"], 12)
 
 
 if __name__ == "__main__":

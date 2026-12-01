@@ -111,19 +111,83 @@
             </div>
           </section>
 
-          <details class="ai-workflow-box" id="aiWorkflowBox">
-            <summary>AI 像素重绘直转工作流（可选）</summary>
+          <details class="ai-workflow-box" id="aiWorkflowBox" open>
+            <summary>AI 像素精绘工作室（3 步自由定制）</summary>
             <div class="ai-workflow-body">
-              <p class="ai-tip">可复制标定提示词到任意生图模型重绘后拖回上方，或填写 OpenAI 兼容接口一键重绘并自动对齐 MARD 色卡。</p>
-              <input type="text" id="inputAiNotes" class="text-input" placeholder="补充保留特征（如：左圆右杏仁眼、干嘛字样）" />
-              <div class="ai-btn-row">
-                <button type="button" class="btn btn-secondary btn-xs" id="btnCopyAiPrompt">复制重绘提示词</button>
-                <button type="button" class="btn btn-primary btn-xs" id="btnRunAiRedraw">接口一键重绘</button>
+              <p class="ai-tip">推荐管道：按下列参数自动组装高保真 Prompt 生成像素图，再经本地 1:1 节距对齐与控色；留空 Key 可一键复制 Prompt 到豆包/即梦/Gemini 生图后导入。</p>
+              <div class="ai-grid-2">
+                <label class="mini-field"><span>画风预设</span>
+                  <select id="selAiStyle" class="text-input">
+                    <option value="chibi_cute">Q版萌化（最讨喜）</option>
+                    <option value="faithful_pixel">写实像素忠实</option>
+                    <option value="retro_8bit">复古 8-bit 硬朗</option>
+                    <option value="cel_soft">扁平赛璐珞无边</option>
+                    <option value="sticker_badge">白底挂件贴纸</option>
+                  </select>
+                </label>
+                <label class="mini-field"><span>眼部神态</span>
+                  <select id="selAiEye" class="text-input">
+                    <option value="sparkling_anime">水灵动漫高光眼</option>
+                    <option value="natural_optical">自然贴实原眼神态</option>
+                    <option value="cute_bead_dot">极简豆豆黑圆瞳</option>
+                  </select>
+                </label>
+                <label class="mini-field"><span>轮廓风格</span>
+                  <select id="selAiContour" class="text-input">
+                    <option value="soft_tinted">深色色相柔边</option>
+                    <option value="black_1px">1 格深黑轮廓</option>
+                    <option value="none">无轮廓纯色块</option>
+                  </select>
+                </label>
+                <label class="mini-field"><span>背景策略</span>
+                  <select id="selAiBg" class="text-input">
+                    <option value="keep_simplified">保留并简化原背景</option>
+                    <option value="pure_white">纯白底抠图</option>
+                    <option value="pastel_backdrop">淡奶油纯色背景</option>
+                  </select>
+                </label>
               </div>
-              <input type="password" id="inputAiKey" class="text-input" placeholder="API Key（可选，仅当次请求内存使用）" autocomplete="off" />
-              <input type="text" id="inputAiBaseUrl" class="text-input" value="https://api.openai.com/v1" placeholder="Base URL" />
-              <input type="text" id="inputAiModel" class="text-input" value="gpt-image-1" placeholder="模型名（如 gpt-image-1）" />
-              <textarea id="aiPromptPreview" class="prompt-preview hidden" rows="3" readonly></textarea>
+              <div class="slider-head">
+                <span class="ai-tip">Q版萌化度</span>
+                <span class="mono-val" id="chibiLevelLabel">适度圆润</span>
+              </div>
+              <input type="range" id="inputChibiLevel" min="0" max="100" value="45" class="range-slider" />
+              <input type="text" id="inputAiNotes" class="text-input" placeholder="补充保留特征（如：左圆右杏仁眼、干嘛字样）" />
+              <div class="ai-tip" id="aiPromptSummary" style="color:#345C42;font-weight:600;"></div>
+              <textarea id="aiPromptPreview" class="prompt-preview" rows="3"></textarea>
+              <div class="ai-btn-row">
+                <button type="button" class="btn btn-secondary btn-xs" id="btnCopyAiPrompt">复制定制 Prompt</button>
+                <input type="file" id="aiImageFileInput" accept="image/*" hidden />
+                <button type="button" class="btn btn-secondary btn-xs" id="btnImportAiImage">导入 AI 像素图</button>
+              </div>
+              <select id="selAiProtocol" class="text-input">
+                <option value="gemini_native">协议：Gemini 原生多模态 (:generateContent)</option>
+                <option value="openai_images_edit">协议：OpenAI /images/edits</option>
+                <option value="openai_chat_image">协议：OpenAI 兼容 Chat 中转</option>
+                <option value="managed_cloud">协议：托管付费网关 (Token / 卡密)</option>
+              </select>
+              <input type="password" id="inputAiKey" class="text-input" placeholder="API Key / 授权码（留空可复制 Prompt 手动生图）" autocomplete="off" />
+              <div class="ai-grid-2">
+                <input type="text" id="inputAiBaseUrl" class="text-input" value="https://generativelanguage.googleapis.com/v1beta" placeholder="Base URL" />
+                <input type="text" id="inputAiModel" class="text-input" value="gemini-2.5-flash-image" placeholder="模型 ID" />
+              </div>
+              <button type="button" class="btn btn-primary btn-xs" id="btnRunAiRedraw">一键 AI 生成像素图</button>
+              <div class="stage2-card hidden" id="aiStage2Box">
+                <div class="stage2-head">
+                  <img id="aiResultThumb" class="stage2-thumb" alt="AI 像素图" />
+                  <div class="stage2-controls">
+                    <label class="check-item"><input type="checkbox" id="chkStage2Native" checked /><span>锁定 AI 原生节距</span></label>
+                    <label class="mini-field"><span>杂点净化</span>
+                      <select id="selStage2Denoise" class="text-input">
+                        <option value="0">0 · 保留原像素</option>
+                        <option value="1" selected>1 · 轻度净噪</option>
+                        <option value="2">2 · 强力平坦</option>
+                      </select>
+                    </label>
+                    <button type="button" class="btn btn-secondary btn-xs" id="btnRealignStage2">本地重算对齐 (0消耗)</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </details>
 
@@ -146,9 +210,9 @@
           <section class="form-section">
             <div class="slider-head">
               <span class="section-label">最大用色数上限</span>
-              <span class="mono-val" id="maxColorsLabel">16 色</span>
+              <span class="mono-val" id="maxColorsLabel">20 色</span>
             </div>
-            <input type="range" id="inputMaxColors" min="6" max="32" value="16" class="range-slider" />
+            <input type="range" id="inputMaxColors" min="6" max="48" value="20" class="range-slider" />
           </section>
 
           <section class="form-section check-list">
@@ -309,6 +373,7 @@
   <!-- 轻提示 Toast -->
   <div class="toast hidden" id="toastEl"></div>
 
+  <script src="/static/ai_studio.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

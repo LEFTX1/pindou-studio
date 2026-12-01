@@ -262,10 +262,11 @@ def align_pixel_art_to_grid(
     remove_bg: bool = False,
     add_outline: bool = False,
     outline_code: str = "H5",
+    denoise_level: int = 1,
 ) -> dict[str, Any]:
     """
     Auto-detect pixel-art pitch (unless target_w/target_h are explicitly overridden) and
-    quantize directly onto MARD 221 with hue-anchor protection and anti-olive guard.
+    quantize directly onto MARD 221 with hue-anchor protection, backdrop stripping, and denoise dials.
     """
     rgba = np.array(img.convert("RGBA"))
     rgb = rgba[:, :, :3]
@@ -300,7 +301,7 @@ def align_pixel_art_to_grid(
         while q:
             rr, cc = q.popleft()
             diff = np.linalg.norm(cell_rgb[rr, cc].astype(np.float32) - bg_ref)
-            if diff <= 26.0:
+            if diff <= 34.0:
                 mask[rr, cc] = False
                 for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                     nr, nc = rr + dr, cc + dc
@@ -361,6 +362,19 @@ def align_pixel_art_to_grid(
         idx_sub = keep_exact_color_count_reduce(
             idx_sub, mask, sub_pal, sub_lab, target_colors=cap, protected_codes=protected, pal_de_mat=sub_de
         )
+        if denoise_level >= 1:
+            from .pixel_cel import _post_quantize_cleanup
+
+            lum_cells = (0.299 * cell_rgb[:, :, 0] + 0.587 * cell_rgb[:, :, 1] + 0.114 * cell_rgb[:, :, 2])
+            prot_cells = mask & (lum_cells <= 42.0)
+            if denoise_level == 1:
+                idx_sub = _post_quantize_cleanup(
+                    idx_sub, mask, prot_cells, protected, sub_pal, sub_de, icm_passes=0, max_island=2, max_de=11.5
+                )
+            else:
+                idx_sub = _post_quantize_cleanup(
+                    idx_sub, mask, prot_cells, protected, sub_pal, sub_de, icm_passes=1, max_island=4, max_de=13.5
+                )
 
     sub_to_full = np.array([full_code_to_idx[e["code"]] for e in sub_pal], dtype=np.int32)
     full_idx_grid = sub_to_full[idx_sub]

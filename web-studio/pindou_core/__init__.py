@@ -24,7 +24,12 @@ from .palette import (
     normalize_mard_code,
     translate_code,
 )
-from .ai_redraw import build_pixel_art_prompt, call_openai_compatible_edit
+from .ai_redraw import (
+    build_pixel_art_prompt,
+    call_ai_redraw,
+    call_openai_compatible_edit,
+    summarize_prompt_tag,
+)
 from .pipeline import convert_image
 from .pixel_align import align_pixel_art_to_grid, detect_pixel_art_grid
 from .pixel_cel import convert_pixel_art_cel
@@ -52,7 +57,9 @@ __all__ = [
     "align_pixel_art_to_grid",
     "build_pixel_art_prompt",
     "calc_physical_spec",
+    "call_ai_redraw",
     "call_openai_compatible_edit",
+    "summarize_prompt_tag",
     "compute_bom",
     "convert_image",
     "convert_pixel_art_cel",

@@ -30,6 +30,7 @@ from pindou_core import (
     PROJECT_ROOT,
     align_pixel_art_to_grid,
     build_pixel_art_prompt,
+    call_ai_redraw,
     call_openai_compatible_edit,
     compute_bom,
     convert_image,
@@ -40,6 +41,7 @@ from pindou_core import (
     render_baked_preview_jpg,
     render_brand_sheet_png,
     save_pindou_json,
+    summarize_prompt_tag,
 )
 
 APP_DIR = Path(__file__).resolve().parent
@@ -237,6 +239,41 @@ async def api_detect_pixel_grid(
     return JSONResponse({**det, "suggested_prompt": prompt})
 
 
+@app.post("/api/ai-prompt")
+def api_ai_prompt(
+    target_w: int = Form(80),
+    target_h: int = Form(60),
+    max_colors: int = Form(20),
+    style_preset: str = Form("chibi_cute"),
+    chibi_level: float = Form(0.45),
+    eye_preset: str = Form("sparkling_anime"),
+    contour_mode: str = Form("soft_tinted"),
+    bg_strategy: str = Form("keep_simplified"),
+    preserve_notes: str = Form(""),
+    custom_prompt: str = Form(""),
+) -> JSONResponse:
+    prompt = build_pixel_art_prompt(
+        target_w=target_w,
+        target_h=target_h,
+        max_colors=max_colors,
+        preserve_notes=preserve_notes,
+        style_preset=style_preset,
+        chibi_level=chibi_level,
+        eye_preset=eye_preset,
+        contour_mode=contour_mode,
+        bg_strategy=bg_strategy,
+        custom_prompt=custom_prompt,
+    )
+    summary = summarize_prompt_tag(
+        target_w=target_w,
+        target_h=target_h,
+        max_colors=max_colors,
+        style_preset=style_preset,
+        bg_strategy=bg_strategy,
+    )
+    return JSONResponse({"prompt": prompt, "summary": summary})
+
+
 @app.post("/api/ai-redraw")
 async def api_ai_redraw(
     file: UploadFile = File(...),
@@ -244,10 +281,19 @@ async def api_ai_redraw(
     target_h: int = Form(60),
     max_colors: int = Form(20),
     remove_bg: bool = Form(False),
+    add_outline: bool = Form(False),
+    denoise_level: int = Form(1),
+    style_preset: str = Form("chibi_cute"),
+    chibi_level: float = Form(0.45),
+    eye_preset: str = Form("sparkling_anime"),
+    contour_mode: str = Form("soft_tinted"),
+    bg_strategy: str = Form("keep_simplified"),
     preserve_notes: str = Form(""),
+    custom_prompt: str = Form(""),
+    protocol: str = Form("gemini_native"),
     api_key: str = Form(""),
-    base_url: str = Form("https://api.openai.com/v1"),
-    model: str = Form("gpt-image-1"),
+    base_url: str = Form(""),
+    model: str = Form(""),
     brand: str = Form(DEFAULT_BRAND),
     bead_mm: float = Form(DEFAULT_BEAD_MM),
     board_size: int = Form(DEFAULT_BOARD_SIZE),
@@ -261,24 +307,35 @@ async def api_ai_redraw(
     except (UnidentifiedImageError, OSError) as exc:
         raise HTTPException(status_code=400, detail=f"无法识别图片格式: {exc}") from exc
 
+    eff_bg = bg_strategy or ("pure_white" if remove_bg else "keep_simplified")
     prompt = build_pixel_art_prompt(
         target_w=target_w,
         target_h=target_h,
         max_colors=max_colors,
         background_mode="remove" if remove_bg else "keep",
         preserve_notes=preserve_notes,
+        style_preset=style_preset,
+        chibi_level=chibi_level,
+        eye_preset=eye_preset,
+        contour_mode=contour_mode,
+        bg_strategy=eff_bg,
+        custom_prompt=custom_prompt,
     )
     if not api_key.strip():
         return JSONResponse({"status": "prompt_only", "prompt": prompt})
 
     try:
-        ai_img = call_openai_compatible_edit(
-            img=img,
-            prompt=prompt,
-            api_key=api_key,
-            base_url=base_url,
-            model=model,
-        )
+        if protocol == "openai_images_edit" and not base_url.strip() and not model.strip():
+            ai_img = call_openai_compatible_edit(img=img, prompt=prompt, api_key=api_key)
+        else:
+            ai_img = call_ai_redraw(
+                img=img,
+                prompt=prompt,
+                api_key=api_key,
+                protocol=protocol,
+                base_url=base_url,
+                model=model,
+            )
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
@@ -288,7 +345,9 @@ async def api_ai_redraw(
         target_h=None,
         max_colors=max_colors,
         suppress_green_cast=True,
-        remove_bg=remove_bg,
+        remove_bg=remove_bg or eff_bg == "pure_white" or style_preset == "sticker_badge",
+        add_outline=add_outline,
+        denoise_level=denoise_level,
     )
     buf = io.BytesIO()
     ai_img.convert("RGB").save(buf, format="PNG")
@@ -309,6 +368,67 @@ async def api_ai_redraw(
             "detection": res["detection"],
             "prompt": prompt,
             "ai_preview_data_url": f"data:image/png;base64,{b64_png}",
+        }
+    )
+
+
+@app.post("/api/realign-pixel-art")
+async def api_realign_pixel_art(
+    ai_image_data_url: str = Form(""),
+    file: UploadFile | None = File(None),
+    name: str = Form("AI像素精绘"),
+    use_native_grid: bool = Form(True),
+    target_w: int = Form(80),
+    target_h: int = Form(60),
+    max_colors: int = Form(20),
+    denoise_level: int = Form(1),
+    suppress_green_cast: bool = Form(True),
+    remove_bg: bool = Form(False),
+    add_outline: bool = Form(False),
+    brand: str = Form(DEFAULT_BRAND),
+    bead_mm: float = Form(DEFAULT_BEAD_MM),
+    board_size: int = Form(DEFAULT_BOARD_SIZE),
+) -> JSONResponse:
+    raw: bytes | None = None
+    if file is not None:
+        raw = await file.read()
+    elif ai_image_data_url.strip():
+        payload_b64 = ai_image_data_url.split(",", 1)[-1].strip()
+        try:
+            raw = base64.b64decode(payload_b64)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"无效的 Base64 图像数据: {exc}") from exc
+    if not raw:
+        raise HTTPException(status_code=400, detail="请提供待重新入格的 AI 像素图片或数据")
+
+    try:
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+    except (UnidentifiedImageError, OSError) as exc:
+        raise HTTPException(status_code=400, detail=f"无法解码图片: {exc}") from exc
+
+    res = align_pixel_art_to_grid(
+        img,
+        target_w=None if use_native_grid else target_w,
+        target_h=None if use_native_grid else target_h,
+        max_colors=max_colors,
+        suppress_green_cast=suppress_green_cast,
+        remove_bg=remove_bg,
+        add_outline=add_outline,
+        denoise_level=denoise_level,
+    )
+    bom = compute_bom(res["grid"], brand=brand, bead_mm=bead_mm, board_size=board_size)
+    return JSONResponse(
+        {
+            "status": "ok",
+            "name": f"{name}_{res['width']}x{res['height']}",
+            "width": res["width"],
+            "height": res["height"],
+            "mode": res["mode"],
+            "grid": res["grid"],
+            "bom": bom,
+            "physical": bom["physical"],
+            "detection": res["detection"],
         }
     )
 

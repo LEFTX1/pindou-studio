@@ -1032,6 +1032,43 @@ html, body {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
+.ai-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.stage2-card {
+  border: 1px solid rgba(75, 122, 90, 0.35);
+  border-radius: 10px;
+  background: rgba(75, 122, 90, 0.08);
+  padding: 8px;
+}
+.stage2-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.stage2-thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+.stage2-controls {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
 
 .toast {
   position: fixed;

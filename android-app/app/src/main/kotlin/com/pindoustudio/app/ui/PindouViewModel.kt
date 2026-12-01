@@ -22,6 +22,7 @@ import com.pindoustudio.app.engine.ExternalImportHint
 import com.pindoustudio.app.engine.IntegrityReport
 import com.pindoustudio.app.engine.NativeBeadConverter
 import com.pindoustudio.app.engine.RecognitionResult
+import com.pindoustudio.app.engine.ai.AiStudioState
 import com.pindoustudio.app.export.AndroidSheetExporter
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadDiameter
@@ -35,6 +36,7 @@ import com.pindoustudio.app.model.PaletteColor
 import com.pindoustudio.app.model.PhotoSlot
 import com.pindoustudio.app.model.SampleEntry
 import com.pindoustudio.app.model.ViewMode
+import com.pindoustudio.app.ui.ai.AiPipelineDelegate
 import com.pindoustudio.app.update.AppUpdater
 import com.pindoustudio.app.update.UpdateManifest
 import kotlinx.coroutines.Dispatchers
@@ -133,6 +135,9 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _uiState: MutableStateFlow<PindouUiState>
     val uiState: StateFlow<PindouUiState>
+    private val _aiState = MutableStateFlow(AiStudioState())
+    val aiState: StateFlow<AiStudioState> = _aiState.asStateFlow()
+    internal val ai: AiPipelineDelegate
 
     init {
         val samples = PindouJsonCodec.loadSamplesIndex(application)
@@ -168,6 +173,19 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             )
         )
         uiState = _uiState.asStateFlow()
+        ai = AiPipelineDelegate(
+            app = application,
+            scope = viewModelScope,
+            paletteRepo = paletteRepo,
+            portfolioRepo = portfolioRepo,
+            aiStateFlow = _aiState,
+            onToast = { showToast(it) },
+            onCommitToCanvas = { pat, ref, msg ->
+                lastConvertedPatternName = pat.name
+                lastConvertedRefBmp = ref
+                applyNewPattern(pat, msg)
+            }
+        )
         if (AppUpdater.isManifestConfigured()) {
             checkForUpdate(manual = false)
         }
@@ -613,6 +631,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                         targetHeight = gh
                     )
                 }
+                val after = _uiState.value
+                ai.syncGridDimsFromSource(after.targetWidth, after.targetHeight)
             } else {
                 showToast("读取相册图片失败")
             }
@@ -647,6 +667,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                 toastMessage = "已框选 ${cropped.width}×${cropped.height} px · 匹配 ${gw}×${gh} 格"
             )
         }
+        val after = _uiState.value
+        ai.syncGridDimsFromSource(after.targetWidth, after.targetHeight)
     }
 
     fun resetConvertCropToOriginal() {
@@ -665,6 +687,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                 toastMessage = "已恢复原图范围"
             )
         }
+        val after = _uiState.value
+        ai.syncGridDimsFromSource(after.targetWidth, after.targetHeight)
     }
 
     fun selectLongestEdgePreset(edge: Int) {
@@ -675,6 +699,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             } else edge.coerceIn(12, 128) to edge.coerceIn(12, 128)
             st.copy(targetWidth = gw, targetHeight = gh)
         }
+        val after = _uiState.value
+        ai.syncGridDimsFromSource(after.targetWidth, after.targetHeight)
     }
 
     fun toggleLockConvertAspect(locked: Boolean) {
@@ -1053,8 +1079,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun openExternalImportDialog() {
-        _uiState.update { it.copy(showExternalImportDialog = true) }
+    fun openExternalImportDialog(hint: ExternalImportHint = ExternalImportHint.AUTO) {
+        _uiState.update { it.copy(showExternalImportDialog = true, externalImportHint = hint) }
     }
 
     fun dismissExternalImportDialog() {

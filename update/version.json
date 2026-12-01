@@ -1,12 +1,17 @@
 {
-  "versionCode": 19,
-  "versionName": "1.6.0",
+  "versionCode": 20,
+  "versionName": "2.0.0",
   "forceUpdate": false,
-  "sha256": "560a17f3c99fe10aa4b023a826163e95ead58d1191dba2041389fe1a23b04ac4",
-  "sizeBytes": 4460513,
+  "sha256": "978894496d63ed39f2179d30557cf920f02519d1cc0e41b27fb68abc944d69f7",
+  "sizeBytes": 4509665,
   "repoUrl": "https://github.com/LEFTX1/pindou-studio",
-  "changelog": "1. 新增并默认启用「像素画风精绘」纯离线引擎（OKLab 双边平坦 + Felzenszwalb 区域合并）；\n2. 新增「AI/像素画对齐」：FFT 频谱 + 亚节距相位锁定无网格像素图原生格数；\n3. 格数上限拓宽至 128 格（含 96x96 双板超精预设）",
+  "changelog": "1. 升级为「AI 像素风精绘 + 高度自由本地精调」3 步工作室：Q版/写实/8-bit/赛璐珞/贴纸、Q化度、眼神/轮廓/背景与可编辑 Prompt；\n2. 支持 Gemini 原生 / OpenAI 改图与中转 / 托管网关 4 协议与零 Key 复制导入；\n3. Stage-2 本地 0 消耗实时改格数(12~128)、控色(6~48)、净噪、去白底与描边，保留纯离线兜底通道。",
   "releaseHistory": [
+    {
+      "versionCode": 20,
+      "versionName": "2.0.0",
+      "notes": "1. 升级为「AI 像素风精绘 + 高度自由本地精调」3 步工作室：Q版/写实/8-bit/赛璐珞/贴纸、Q化度、眼神/轮廓/背景与可编辑 Prompt；\n2. 支持 Gemini 原生 / OpenAI 改图与中转 / 托管网关 4 协议与零 Key 复制导入；\n3. Stage-2 本地 0 消耗实时改格数(12~128)、控色(6~48)、净噪、去白底与描边，保留纯离线兜底通道。"
+    },
     {
       "versionCode": 19,
       "versionName": "1.6.0",
@@ -89,9 +94,9 @@
     }
   ],
   "apkMirrors": [
-    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.6.0/PindouStudio-v1.6.0-release.apk",
-    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.6.0/PindouStudio-v1.6.0-release.apk",
-    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.6.0/PindouStudio-v1.6.0-release.apk"
+    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v2.0.0/PindouStudio-v2.0.0-release.apk",
+    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v2.0.0/PindouStudio-v2.0.0-release.apk",
+    "https://github.com/LEFTX1/pindou-studio/releases/download/v2.0.0/PindouStudio-v2.0.0-release.apk"
   ],
   "fallbackPageUrl": "https://github.com/LEFTX1/pindou-studio/releases"
 }
