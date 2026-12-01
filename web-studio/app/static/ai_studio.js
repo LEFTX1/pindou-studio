@@ -47,15 +47,47 @@
     const selDenoise = document.getElementById("selStage2Denoise");
     const btnRealign = document.getElementById("btnRealignStage2");
 
+    const STYLE_EN = {
+      chibi_cute: "Chibi Cute",
+      faithful_pixel: "Faithful Pixel",
+      retro_8bit: "Retro 8-bit",
+      cel_soft: "Soft Cel",
+      sticker_badge: "Charm Sticker",
+    };
+    const BG_EN = {
+      keep_simplified: "Simplified BG",
+      pure_white: "Pure White BG",
+      pastel_backdrop: "Cream BG",
+    };
+    let lastZhSummary = "";
+
     function updateChibiText() {
       const val = Number(rngChibi?.value || 45);
+      const isEn = state.lang === "en";
       if (lblChibi) {
-        lblChibi.textContent = val >= 65 ? "强 Q 版萌化" : val >= 35 ? "适度圆润" : "100% 忠实";
+        lblChibi.textContent = isEn
+          ? (val >= 65 ? "Strong Chibi" : val >= 35 ? "Balanced" : "100% Faithful")
+          : (val >= 65 ? "强 Q 版萌化" : val >= 35 ? "适度圆润" : "100% 忠实");
+      }
+    }
+
+    function updateSummaryText() {
+      if (!lblSummary) return;
+      if (state.lang === "en") {
+        const s = STYLE_EN[selStyle?.value || "chibi_cute"] || "Pixel Redraw";
+        const b = BG_EN[selBg?.value || "keep_simplified"] || "Simplified BG";
+        const w = els.inputWidth.value || "80";
+        const h = els.inputHeight.value || "60";
+        const c = els.inputMaxColors.value || "20";
+        lblSummary.textContent = `${s} · ${w}×${h} · ${c} colors · ${b}`;
+      } else if (lastZhSummary) {
+        lblSummary.textContent = lastZhSummary;
       }
     }
 
     async function refreshAutoPrompt() {
       updateChibiText();
+      updateSummaryText();
       if (customPromptDirty) return;
       try {
         const fd = new FormData();
@@ -75,11 +107,17 @@
           txtPrompt.value = data.prompt;
           txtPrompt.classList.remove("hidden");
         }
-        if (lblSummary && data.summary) {
-          lblSummary.textContent = data.summary;
+        if (data.summary) {
+          lastZhSummary = data.summary;
+          updateSummaryText();
         }
       } catch (_) {}
     }
+
+    window.PindouAiStudio.refreshLang = () => {
+      updateChibiText();
+      updateSummaryText();
+    };
 
     if (selProto) {
       selProto.addEventListener("change", () => {
@@ -106,11 +144,12 @@
         await refreshAutoPrompt();
         const prompt = (txtPrompt?.value || "").trim();
         if (!prompt) return;
+        const isEn = state.lang === "en";
         try {
           await navigator.clipboard.writeText(prompt);
-          showToast("已复制定制 AI 像素重绘提示词");
+          showToast(isEn ? "Copied AI pixel redraw prompt" : "已复制定制 AI 像素重绘提示词");
         } catch (_) {
-          showToast("提示词已更新到下方文本框，可全选复制");
+          showToast(isEn ? "Prompt updated below — select all to copy" : "提示词已更新到下方文本框，可全选复制");
         }
       });
     }
@@ -133,7 +172,8 @@
           return;
         }
         btnRun.disabled = true;
-        btnRun.textContent = "AI 重绘像素图中…";
+        const isEnRun = state.lang === "en";
+        btnRun.textContent = isEnRun ? "Generating AI pixel art…" : "AI 重绘像素图中…";
         try {
           const fd = new FormData();
           fd.append("file", state.selectedFile);
@@ -160,22 +200,26 @@
 
           const resp = await fetch("/api/ai-redraw", { method: "POST", body: fd });
           const data = await resp.json().catch(() => ({}));
-          if (!resp.ok) throw new Error(data.detail || "AI 重绘请求失败");
+          if (!resp.ok) throw new Error(data.detail || (isEnRun ? "AI redraw failed" : "AI 重绘请求失败"));
           if (data.prompt && txtPrompt) {
             txtPrompt.value = data.prompt;
             txtPrompt.classList.remove("hidden");
           }
           if (data.status === "prompt_only") {
-            showToast("未填写 API Key：已生成标定提示词，复制出图后点击「导入 AI 图」即可 1:1 对齐");
+            showToast(isEnRun
+              ? "No API Key: prompt ready below — copy or import AI pixel art for 1:1 align"
+              : "未填写 API Key：已生成标定提示词，复制出图后点击「导入 AI 图」即可 1:1 对齐");
             return;
           }
           showStage2Result(data, data.ai_preview_data_url);
-          showToast(`AI 重绘并对齐 ${data.width}×${data.height}（${data.bom.color_count} 色）`);
+          showToast(isEnRun
+            ? `AI redraw & grid aligned: ${data.width}×${data.height} (${data.bom.color_count} colors)`
+            : `AI 重绘并对齐 ${data.width}×${data.height}（${data.bom.color_count} 色）`);
         } catch (err) {
-          showToast(err.message || "AI 重绘出错");
+          showToast(err.message || (isEnRun ? "AI redraw error" : "AI 重绘出错"));
         } finally {
           btnRun.disabled = false;
-          btnRun.textContent = "一键 AI 生成像素图";
+          btnRun.textContent = state.lang === "en" ? "One-Click AI Pixel Art" : "一键 AI 生成像素图";
         }
       });
     }

@@ -98,11 +98,13 @@ def _scan_gallery() -> tuple[list[dict[str, Any]], dict[str, Path]]:
 
 class ExportGridPayload(BaseModel):
     grid: list[list[str | None]]
-    title: str = "豆绘工坊拼豆作品"
+    title: str = "豆绘工坊拼豆图纸"
     name: str | None = None
     brand: str = DEFAULT_BRAND
     bead_mm: float = DEFAULT_BEAD_MM
     board_size: int | None = Field(default=None)
+    lang: str = "zh"
+    paper_format: str = "A4"
 
 
 def _validate_grid(grid: list[list[str | None]]) -> list[list[str | None]]:
@@ -122,14 +124,20 @@ def serve_index() -> FileResponse:
 
 @app.get("/api/standards")
 def api_standards() -> dict[str, Any]:
+    from pindou_core import ALL_BRANDS, BRAND_DISPLAY_NAMES, OVERSEAS_BRANDS, PAPER_FORMATS, load_overseas_palettes
     return {
-        "brands": list(DOMESTIC_BRANDS),
+        "brands": list(ALL_BRANDS),
+        "domestic_brands": list(DOMESTIC_BRANDS),
+        "overseas_brands": list(OVERSEAS_BRANDS),
+        "brand_display_names": BRAND_DISPLAY_NAMES,
+        "paper_formats": PAPER_FORMATS,
         "default_brand": DEFAULT_BRAND,
         "bead_specs": BEAD_SPECS,
         "default_bead_mm": DEFAULT_BEAD_MM,
         "default_board_size": DEFAULT_BOARD_SIZE,
         "board_presets": BOARD_PRESETS,
         "palette": load_standard_palette(),
+        "overseas_palettes": load_overseas_palettes(),
     }
 
 
@@ -196,6 +204,7 @@ async def api_convert(
         add_outline=add_outline,
         style=style,
         auto_detect_grid=auto_detect_grid,
+        brand=brand,
     )
     stem = Path(file.filename or "新建拼豆图").stem
     bom = compute_bom(res["grid"], brand=brand, bead_mm=bead_mm, board_size=board_size)
@@ -348,6 +357,7 @@ async def api_ai_redraw(
         remove_bg=remove_bg or eff_bg == "pure_white" or style_preset == "sticker_badge",
         add_outline=add_outline,
         denoise_level=denoise_level,
+        brand=brand,
     )
     buf = io.BytesIO()
     ai_img.convert("RGB").save(buf, format="PNG")
@@ -416,6 +426,7 @@ async def api_realign_pixel_art(
         remove_bg=remove_bg,
         add_outline=add_outline,
         denoise_level=denoise_level,
+        brand=brand,
     )
     bom = compute_bom(res["grid"], brand=brand, bead_mm=bead_mm, board_size=board_size)
     return JSONResponse(
@@ -460,15 +471,16 @@ async def api_import_pindou(file: UploadFile = File(...)) -> JSONResponse:
 @app.post("/api/export/sheet")
 def api_export_sheet(payload: ExportGridPayload) -> Response:
     grid = _validate_grid(payload.grid)
-    title = payload.title or payload.name or "豆绘工坊拼豆施工图纸"
+    title = payload.title or payload.name or ("Bead Craft Studio Pattern" if payload.lang.startswith("en") else "豆绘工坊拼豆施工图纸")
     png_bytes = render_brand_sheet_png(
         grid,
         title=title,
         brand=payload.brand,
         bead_mm=payload.bead_mm,
         board_size=payload.board_size,
+        lang=payload.lang,
     )
-    fname = f"{title}_{payload.brand}版_施工图.png"
+    fname = f"{title}_{payload.brand}_sheet.png" if payload.lang.startswith("en") else f"{title}_{payload.brand}版_施工图.png"
     return Response(content=png_bytes, media_type="image/png", headers=_attachment_header(fname, "pindou_sheet.png"))
 
 
@@ -484,9 +496,9 @@ def api_export_baked(payload: ExportGridPayload) -> Response:
 @app.post("/api/export/csv")
 def api_export_csv(payload: ExportGridPayload) -> Response:
     grid = _validate_grid(payload.grid)
-    title = payload.title or payload.name or "豆绘工坊作品"
-    csv_bytes = export_bom_csv_bytes(grid, brand=payload.brand)
-    fname = f"{title}_{payload.brand}版_五品牌采购清单.csv"
+    title = payload.title or payload.name or ("Bead Craft Studio" if payload.lang.startswith("en") else "豆绘工坊作品")
+    csv_bytes = export_bom_csv_bytes(grid, brand=payload.brand, lang=payload.lang)
+    fname = f"{title}_{payload.brand}_BOM.csv" if payload.lang.startswith("en") else f"{title}_{payload.brand}版_多品牌采购清单.csv"
     return Response(
         content=csv_bytes,
         media_type="text/csv; charset=utf-8",
@@ -504,4 +516,27 @@ def api_export_pindou(payload: ExportGridPayload) -> Response:
         content=json_bytes,
         media_type="application/json; charset=utf-8",
         headers=_attachment_header(fname, "pattern.pindou.json"),
+    )
+
+
+@app.post("/api/export/pdf")
+def api_export_pdf(payload: ExportGridPayload) -> Response:
+    from pindou_core import export_1to1_pdf_bytes
+
+    grid = _validate_grid(payload.grid)
+    title = payload.title or payload.name or ("Bead Craft Studio" if payload.lang.startswith("en") else "豆绘工坊作品")
+    pdf_bytes = export_1to1_pdf_bytes(
+        grid,
+        title=title,
+        brand=payload.brand,
+        bead_mm=payload.bead_mm,
+        paper_format=payload.paper_format,
+        lang=payload.lang,
+    )
+    fmt = payload.paper_format.upper()
+    fname = f"{title}_1to1_{fmt}_{payload.bead_mm}mm.pdf" if payload.lang.startswith("en") else f"{title}_1比1真尺寸_{fmt}_{payload.bead_mm}mm.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers=_attachment_header(fname, "pindou_1to1.pdf"),
     )

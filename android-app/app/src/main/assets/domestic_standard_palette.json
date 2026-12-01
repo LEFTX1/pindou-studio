@@ -13,13 +13,17 @@
     ],
     "series": "A",
     "name_zh": "浅米黄",
-    "name_en": "",
+    "name_en": "Light Cream",
     "brands": {
       "MARD": "A1",
       "COCO": "E02",
       "漫漫": "E2",
       "盼盼": "65",
-      "咪小窝": "77"
+      "咪小窝": "77",
+      "PERLER": "19002",
+      "HAMA": "H02",
+      "ARTKAL_C": "C51",
+      "ARTKAL_S": "S51"
     }
   },
   {
@@ -36,13 +40,17 @@
     ],
     "series": "A",
     "name_zh": "极浅黄",
-    "name_en": "",
+    "name_en": "Pale Lemon",
     "brands": {
       "MARD": "A2",
       "COCO": "E01",
       "漫漫": "B1",
       "盼盼": "2",
-      "咪小窝": "2"
+      "咪小窝": "2",
+      "PERLER": "19002",
+      "HAMA": "H02",
+      "ARTKAL_C": "C51",
+      "ARTKAL_S": "S51"
     }
   },
   {
@@ -59,13 +67,17 @@
     ],
     "series": "A",
     "name_zh": "柠檬黄",
-    "name_en": "",
+    "name_en": "Lemon Yellow",
     "brands": {
       "MARD": "A3",
       "COCO": "E05",
       "漫漫": "B2",
       "盼盼": "28",
-      "咪小窝": "28"
+      "咪小窝": "28",
+      "PERLER": "15214",
+      "HAMA": "H43",
+      "ARTKAL_C": "C61",
+      "ARTKAL_S": "S65"
     }
   },
   {
@@ -82,13 +94,17 @@
     ],
     "series": "A",
     "name_zh": "亮黄",
-    "name_en": "",
+    "name_en": "Bright Yellow",
     "brands": {
       "MARD": "A4",
       "COCO": "E07",
       "漫漫": "B3",
       "盼盼": "3",
-      "咪小窝": "3"
+      "咪小窝": "3",
+      "PERLER": "15269",
+      "HAMA": "H43",
+      "ARTKAL_C": "C46",
+      "ARTKAL_S": "S65"
     }
   },
   {
@@ -105,13 +121,17 @@
     ],
     "series": "A",
     "name_zh": "金黄",
-    "name_en": "",
+    "name_en": "Golden Yellow",
     "brands": {
       "MARD": "A5",
       "COCO": "D03",
       "漫漫": "B4",
       "盼盼": "74",
-      "咪小窝": "79"
+      "咪小窝": "79",
+      "PERLER": "19003",
+      "HAMA": "H103",
+      "ARTKAL_C": "C42",
+      "ARTKAL_S": "S14"
     }
   },
   {
@@ -128,13 +148,17 @@
     ],
     "series": "A",
     "name_zh": "浅橙",
-    "name_en": "",
+    "name_en": "Light Orange",
     "brands": {
       "MARD": "A6",
       "COCO": "D05",
       "漫漫": "B5",
       "盼盼": "29",
-      "咪小窝": "29"
+      "咪小窝": "29",
+      "PERLER": "19057",
+      "HAMA": "H60",
+      "ARTKAL_C": "C03",
+      "ARTKAL_S": "S03"
     }
   },
   {
@@ -151,13 +175,17 @@
     ],
     "series": "A",
     "name_zh": "橙黄",
-    "name_en": "",
+    "name_en": "Marigold Orange",
     "brands": {
       "MARD": "A7",
       "COCO": "D08",
       "漫漫": "B6",
       "盼盼": "4",
-      "咪小窝": "4"
+      "咪小窝": "4",
+      "PERLER": "19004",
+      "HAMA": "H79",
+      "ARTKAL_C": "C65",
+      "ARTKAL_S": "S39"
     }
   },
   {
@@ -174,13 +202,17 @@
     ],
     "series": "A",
     "name_zh": "鲜黄",
-    "name_en": "",
+    "name_en": "Vivid Yellow",
     "brands": {
       "MARD": "A8",
       "COCO": "E08",
       "漫漫": "B10",
       "盼盼": "88",
-      "咪小窝": "98"
+      "咪小窝": "98",
+      "PERLER": "19003",
+      "HAMA": "H103",
+      "ARTKAL_C": "C42",
+      "ARTKAL_S": "S14"
     }
   },
   {
@@ -197,13 +229,17 @@
     ],
     "series": "A",
     "name_zh": "杏橙",
-    "name_en": "",
+    "name_en": "Apricot Orange",
     "brands": {
       "MARD": "A9",
       "COCO": "D06",
       "漫漫": "B11",
       "盼盼": "90",
-      "咪小窝": "97"
+      "咪小窝": "97",
+      "PERLER": "15213",
+      "HAMA": "H105",
+      "ARTKAL_C": "CE12",
+      "ARTKAL_S": "S39"
     }
   },
   {
@@ -220,13 +256,17 @@
     ],
     "series": "A",
     "name_zh": "深橙",
-    "name_en": "",
+    "name_en": "Deep Orange",
     "brands": {
       "MARD": "A10",
       "COCO": "D07",
       "漫漫": "B12",
       "盼盼": "89",
-      "咪小窝": "96"
+      "咪小窝": "96",
+      "PERLER": "19004",
+      "HAMA": "H79",
+      "ARTKAL_C": "C65",
+      "ARTKAL_S": "S39"
     }
   },
   {
@@ -243,13 +283,17 @@
     ],
     "series": "A",
     "name_zh": "奶油黄",
-    "name_en": "",
+    "name_en": "Buttercream",
     "brands": {
       "MARD": "A11",
       "COCO": "D01",
       "漫漫": "E11",
       "盼盼": "100",
-      "咪小窝": "109"
+      "咪小窝": "109",
+      "PERLER": "15274",
+      "HAMA": "H103",
+      "ARTKAL_C": "C24",
+      "ARTKAL_S": "S32"
     }
   },
   {
@@ -266,13 +310,17 @@
     ],
     "series": "A",
     "name_zh": "桃橙",
-    "name_en": "",
+    "name_en": "Peach Orange",
     "brands": {
       "MARD": "A12",
       "COCO": "K09",
       "漫漫": "A18",
       "盼盼": "99",
-      "咪小窝": "110"
+      "咪小窝": "110",
+      "PERLER": "15213",
+      "HAMA": "H105",
+      "ARTKAL_C": "C23",
+      "ARTKAL_S": "S50"
     }
   },
   {
@@ -289,13 +337,17 @@
     ],
     "series": "A",
     "name_zh": "浅金黄",
-    "name_en": "",
+    "name_en": "Light Gold",
     "brands": {
       "MARD": "A13",
       "COCO": "D04",
       "漫漫": "B13",
       "盼盼": "131",
-      "咪小窝": "116"
+      "咪小窝": "116",
+      "PERLER": "15274",
+      "HAMA": "H03",
+      "ARTKAL_C": "C48",
+      "ARTKAL_S": "S48"
     }
   },
   {
@@ -312,13 +364,17 @@
     ],
     "series": "A",
     "name_zh": "橙红",
-    "name_en": "",
+    "name_en": "Orange Red",
     "brands": {
       "MARD": "A14",
       "COCO": "C05",
       "漫漫": "B14",
       "盼盼": "138",
-      "咪小窝": "135"
+      "咪小窝": "135",
+      "PERLER": "15212",
+      "HAMA": "H35",
+      "ARTKAL_C": "C62",
+      "ARTKAL_S": "S66"
     }
   },
   {
@@ -335,13 +391,17 @@
     ],
     "series": "A",
     "name_zh": "嫩黄",
-    "name_en": "",
+    "name_en": "Tender Yellow",
     "brands": {
       "MARD": "A15",
       "COCO": "E04",
       "漫漫": "B15",
       "盼盼": "150",
-      "咪小窝": "150"
+      "咪小窝": "150",
+      "PERLER": "15214",
+      "HAMA": "H39",
+      "ARTKAL_C": "C46",
+      "ARTKAL_S": "S65"
     }
   },
   {
@@ -358,13 +418,17 @@
     ],
     "series": "A",
     "name_zh": "鹅黄",
-    "name_en": "",
+    "name_en": "Canary Yellow",
     "brands": {
       "MARD": "A16",
       "COCO": "E03",
       "漫漫": "IC04",
       "盼盼": "216",
-      "咪小窝": "216"
+      "咪小窝": "216",
+      "PERLER": "19056",
+      "HAMA": "H43",
+      "ARTKAL_C": "C61",
+      "ARTKAL_S": "S65"
     }
   },
   {
@@ -381,13 +445,17 @@
     ],
     "series": "A",
     "name_zh": "玉米黄",
-    "name_en": "",
+    "name_en": "Corn Yellow",
     "brands": {
       "MARD": "A17",
       "COCO": "E06",
       "漫漫": "IC9",
       "盼盼": "213",
-      "咪小窝": "213"
+      "咪小窝": "213",
+      "PERLER": "19003",
+      "HAMA": "H103",
+      "ARTKAL_C": "C10",
+      "ARTKAL_S": "S52"
     }
   },
   {
@@ -404,13 +472,17 @@
     ],
     "series": "A",
     "name_zh": "浅杏",
-    "name_en": "",
+    "name_en": "Light Apricot",
     "brands": {
       "MARD": "A18",
       "COCO": "D02",
       "漫漫": "IC14",
       "盼盼": "223",
-      "咪小窝": "208"
+      "咪小窝": "208",
+      "PERLER": "19057",
+      "HAMA": "H105",
+      "ARTKAL_C": "CE12",
+      "ARTKAL_S": "S154"
     }
   },
   {
@@ -427,13 +499,17 @@
     ],
     "series": "A",
     "name_zh": "珊瑚橙",
-    "name_en": "",
+    "name_en": "Coral Orange",
     "brands": {
       "MARD": "A19",
       "COCO": "K10",
       "漫漫": "IC15",
       "盼盼": "218",
-      "咪小窝": "218"
+      "咪小窝": "218",
+      "PERLER": "15272",
+      "HAMA": "H44",
+      "ARTKAL_C": "C94",
+      "ARTKAL_S": "S95"
     }
   },
   {
@@ -450,13 +526,17 @@
     ],
     "series": "A",
     "name_zh": "土黄",
-    "name_en": "",
+    "name_en": "Ochre Yellow",
     "brands": {
       "MARD": "A20",
       "COCO": "E09",
       "漫漫": "Q6",
       "盼盼": "242",
-      "咪小窝": "242"
+      "咪小窝": "242",
+      "PERLER": "15274",
+      "HAMA": "H103",
+      "ARTKAL_C": "C48",
+      "ARTKAL_S": "S48"
     }
   },
   {
@@ -473,13 +553,17 @@
     ],
     "series": "A",
     "name_zh": "米黄",
-    "name_en": "",
+    "name_en": "Warm Cream",
     "brands": {
       "MARD": "A21",
       "COCO": "E10",
       "漫漫": "R07",
       "盼盼": "276",
-      "咪小窝": "261"
+      "咪小窝": "261",
+      "PERLER": "19056",
+      "HAMA": "H103",
+      "ARTKAL_C": "C10",
+      "ARTKAL_S": "S52"
     }
   },
   {
@@ -496,13 +580,17 @@
     ],
     "series": "A",
     "name_zh": "黄绿",
-    "name_en": "",
+    "name_en": "Yellow Green",
     "brands": {
       "MARD": "A22",
       "COCO": "E11",
       "漫漫": "R06",
       "盼盼": "270",
-      "咪小窝": "255"
+      "咪小窝": "255",
+      "PERLER": "15214",
+      "HAMA": "H43",
+      "ARTKAL_C": "C46",
+      "ARTKAL_S": "S65"
     }
   },
   {
@@ -519,13 +607,17 @@
     ],
     "series": "A",
     "name_zh": "浅肤色",
-    "name_en": "",
+    "name_en": "Light Peach",
     "brands": {
       "MARD": "A23",
       "COCO": "E12",
       "漫漫": "R08",
       "盼盼": "274",
-      "咪小窝": "259"
+      "咪小窝": "259",
+      "PERLER": "19033",
+      "HAMA": "H78",
+      "ARTKAL_C": "C47",
+      "ARTKAL_S": "S67"
     }
   },
   {
@@ -542,13 +634,17 @@
     ],
     "series": "A",
     "name_zh": "淡黄绿",
-    "name_en": "",
+    "name_en": "Pastel Lime",
     "brands": {
       "MARD": "A24",
       "COCO": "E13",
       "漫漫": "G3",
       "盼盼": "288",
-      "咪小窝": "273"
+      "咪小窝": "273",
+      "PERLER": "19056",
+      "HAMA": "H43",
+      "ARTKAL_C": "C61",
+      "ARTKAL_S": "S52"
     }
   },
   {
@@ -565,13 +661,17 @@
     ],
     "series": "A",
     "name_zh": "淡黄",
-    "name_en": "",
+    "name_en": "Soft Yellow",
     "brands": {
       "MARD": "A25",
       "COCO": "E14",
       "漫漫": "G4",
       "盼盼": "289",
-      "咪小窝": "274"
+      "咪小窝": "274",
+      "PERLER": "19056",
+      "HAMA": "H43",
+      "ARTKAL_C": "C46",
+      "ARTKAL_S": "S65"
     }
   },
   {
@@ -588,13 +688,17 @@
     ],
     "series": "A",
     "name_zh": "深金黄",
-    "name_en": "",
+    "name_en": "Deep Gold",
     "brands": {
       "MARD": "A26",
       "COCO": "E15",
       "漫漫": "G5",
       "盼盼": "290",
-      "咪小窝": "275"
+      "咪小窝": "275",
+      "PERLER": "15274",
+      "HAMA": "H03",
+      "ARTKAL_C": "C48",
+      "ARTKAL_S": "S48"
     }
   },
   {
@@ -611,13 +715,17 @@
     ],
     "series": "B",
     "name_zh": "黄绿",
-    "name_en": "",
+    "name_en": "Yellow Green",
     "brands": {
       "MARD": "B1",
       "COCO": "F05",
       "漫漫": "C1",
       "盼盼": "48",
-      "咪小窝": "48"
+      "咪小窝": "48",
+      "PERLER": "15214",
+      "HAMA": "H34",
+      "ARTKAL_C": "C46",
+      "ARTKAL_S": "S65"
     }
   },
   {
@@ -634,13 +742,17 @@
     ],
     "series": "B",
     "name_zh": "亮绿",
-    "name_en": "",
+    "name_en": "Bright Green",
     "brands": {
       "MARD": "B2",
       "COCO": "F08",
       "漫漫": "C2",
       "盼盼": "33",
-      "咪小窝": "33"
+      "咪小窝": "33",
+      "PERLER": "15241",
+      "HAMA": "H47",
+      "ARTKAL_C": "C45",
+      "ARTKAL_S": "S46"
     }
   },
   {
@@ -657,13 +769,17 @@
     ],
     "series": "B",
     "name_zh": "浅绿",
-    "name_en": "",
+    "name_en": "Light Green",
     "brands": {
       "MARD": "B3",
       "COCO": "F04",
       "漫漫": "C7",
       "盼盼": "26",
-      "咪小窝": "26"
+      "咪小窝": "26",
+      "PERLER": "15241",
+      "HAMA": "H47",
+      "ARTKAL_C": "C45",
+      "ARTKAL_S": "S55"
     }
   },
   {
@@ -680,13 +796,17 @@
     ],
     "series": "B",
     "name_zh": "鲜绿",
-    "name_en": "",
+    "name_en": "Vivid Green",
     "brands": {
       "MARD": "B4",
       "COCO": "F09",
       "漫漫": "C3",
       "盼盼": "66",
-      "咪小窝": "78"
+      "咪小窝": "78",
+      "PERLER": "15241",
+      "HAMA": "H42",
+      "ARTKAL_C": "C45",
+      "ARTKAL_S": "S46"
     }
   },
   {
@@ -703,13 +823,17 @@
     ],
     "series": "B",
     "name_zh": "草绿",
-    "name_en": "",
+    "name_en": "Grass Green",
     "brands": {
       "MARD": "B5",
       "COCO": "F10",
       "漫漫": "C4",
       "盼盼": "39",
-      "咪小窝": "39"
+      "咪小窝": "39",
+      "PERLER": "15241",
+      "HAMA": "H47",
+      "ARTKAL_C": "C45",
+      "ARTKAL_S": "S08"
     }
   },
   {
@@ -726,13 +850,17 @@
     ],
     "series": "B",
     "name_zh": "薄荷绿",
-    "name_en": "",
+    "name_en": "Mint Green",
     "brands": {
       "MARD": "B6",
       "COCO": "G04",
       "漫漫": "C9",
       "盼盼": "11",
-      "咪小窝": "11"
+      "咪小窝": "11",
+      "PERLER": "19053",
+      "HAMA": "H47",
+      "ARTKAL_C": "C119",
+      "ARTKAL_S": "S120"
     }
   },
   {
@@ -749,13 +877,17 @@
     ],
     "series": "B",
     "name_zh": "深薄荷",
-    "name_en": "",
+    "name_en": "Deep Mint",
     "brands": {
       "MARD": "B7",
       "COCO": "G05",
       "漫漫": "C10",
       "盼盼": "44",
-      "咪小窝": "44"
+      "咪小窝": "44",
+      "PERLER": "19080",
+      "HAMA": "H11",
+      "ARTKAL_C": "C121",
+      "ARTKAL_S": "S122"
     }
   },
   {
@@ -772,13 +904,17 @@
     ],
     "series": "B",
     "name_zh": "深绿",
-    "name_en": "",
+    "name_en": "Dark Green",
     "brands": {
       "MARD": "B8",
       "COCO": "F11",
       "漫漫": "C5",
       "盼盼": "10",
-      "咪小窝": "10"
+      "咪小窝": "10",
+      "PERLER": "15199",
+      "HAMA": "H115",
+      "ARTKAL_C": "C14",
+      "ARTKAL_S": "S20"
     }
   },
   {
@@ -795,13 +931,17 @@
     ],
     "series": "B",
     "name_zh": "墨绿",
-    "name_en": "",
+    "name_en": "Pine Green",
     "brands": {
       "MARD": "B9",
       "COCO": "F16",
       "漫漫": "C6",
       "盼盼": "79",
-      "咪小窝": "84"
+      "咪小窝": "84",
+      "PERLER": "15179",
+      "HAMA": "H102",
+      "ARTKAL_C": "C150",
+      "ARTKAL_S": "S151"
     }
   },
   {
@@ -818,13 +958,17 @@
     ],
     "series": "B",
     "name_zh": "浅蓝绿",
-    "name_en": "",
+    "name_en": "Light Aqua",
     "brands": {
       "MARD": "B10",
       "COCO": "G03",
       "漫漫": "C11",
       "盼盼": "96",
-      "咪小窝": "100"
+      "咪小窝": "100",
+      "PERLER": "15266",
+      "HAMA": "H98",
+      "ARTKAL_C": "C118",
+      "ARTKAL_S": "S119"
     }
   },
   {
@@ -841,13 +985,17 @@
     ],
     "series": "B",
     "name_zh": "橄榄绿",
-    "name_en": "",
+    "name_en": "Olive Green",
     "brands": {
       "MARD": "B11",
       "COCO": "F14",
       "漫漫": "C12",
       "盼盼": "97",
-      "咪小窝": "99"
+      "咪小窝": "99",
+      "PERLER": "15220",
+      "HAMA": "H84",
+      "ARTKAL_C": "C117",
+      "ARTKAL_S": "S118"
     }
   },
   {
@@ -864,13 +1012,17 @@
     ],
     "series": "B",
     "name_zh": "森林绿",
-    "name_en": "",
+    "name_en": "Forest Green",
     "brands": {
       "MARD": "B12",
       "COCO": "F12",
       "漫漫": "C13",
       "盼盼": "106",
-      "咪小窝": "111"
+      "咪小窝": "111",
+      "PERLER": "19010",
+      "HAMA": "H10",
+      "ARTKAL_C": "C123",
+      "ARTKAL_S": "S124"
     }
   },
   {
@@ -887,13 +1039,17 @@
     ],
     "series": "B",
     "name_zh": "淡黄绿",
-    "name_en": "",
+    "name_en": "Pastel Lime",
     "brands": {
       "MARD": "B13",
       "COCO": "F02",
       "漫漫": "C14",
       "盼盼": "128",
-      "咪小窝": "119"
+      "咪小窝": "119",
+      "PERLER": "15214",
+      "HAMA": "H43",
+      "ARTKAL_C": "C46",
+      "ARTKAL_S": "S65"
     }
   },
   {
@@ -910,13 +1066,17 @@
     ],
     "series": "B",
     "name_zh": "苹果绿",
-    "name_en": "",
+    "name_en": "Apple Green",
     "brands": {
       "MARD": "B14",
       "COCO": "F06",
       "漫漫": "C15",
       "盼盼": "129",
-      "咪小窝": "117"
+      "咪小窝": "117",
+      "PERLER": "15241",
+      "HAMA": "H104",
+      "ARTKAL_C": "C53",
+      "ARTKAL_S": "S46"
     }
   },
   {
@@ -933,13 +1093,17 @@
     ],
     "series": "B",
     "name_zh": "深墨绿",
-    "name_en": "",
+    "name_en": "Deep Forest",
     "brands": {
       "MARD": "B15",
       "COCO": "F15",
       "漫漫": "C16",
       "盼盼": "130",
-      "咪小窝": "122"
+      "咪小窝": "122",
+      "PERLER": "15179",
+      "HAMA": "H102",
+      "ARTKAL_C": "C150",
+      "ARTKAL_S": "S151"
     }
   },
   {
@@ -956,13 +1120,17 @@
     ],
     "series": "B",
     "name_zh": "嫩草绿",
-    "name_en": "",
+    "name_en": "Fresh Meadow",
     "brands": {
       "MARD": "B16",
       "COCO": "F03",
       "漫漫": "C17",
       "盼盼": "141",
-      "咪小窝": "133"
+      "咪小窝": "133",
+      "PERLER": "15241",
+      "HAMA": "H47",
+      "ARTKAL_C": "C12",
+      "ARTKAL_S": "S55"
     }
   },
   {
@@ -979,13 +1147,17 @@
     ],
     "series": "B",
     "name_zh": "橄榄黄",
-    "name_en": "",
+    "name_en": "Olive Yellow",
     "brands": {
       "MARD": "B17",
       "COCO": "F13",
       "漫漫": "C18",
       "盼盼": "142",
-      "咪小窝": "141"
+      "咪小窝": "141",
+      "PERLER": "19097",
+      "HAMA": "H104",
+      "ARTKAL_C": "C13",
+      "ARTKAL_S": "S21"
     }
   },
   {
@@ -1002,13 +1174,17 @@
     ],
     "series": "B",
     "name_zh": "亮黄绿",
-    "name_en": "",
+    "name_en": "Bright Lime",
     "brands": {
       "MARD": "B18",
       "COCO": "F07",
       "漫漫": "C19",
       "盼盼": "147",
-      "咪小窝": "147"
+      "咪小窝": "147",
+      "PERLER": "15214",
+      "HAMA": "H43",
+      "ARTKAL_C": "C46",
+      "ARTKAL_S": "S65"
     }
   },
   {
@@ -1025,13 +1201,17 @@
     ],
     "series": "B",
     "name_zh": "绿松石",
-    "name_en": "",
+    "name_en": "Turquoise",
     "brands": {
       "MARD": "B19",
       "COCO": "G06",
       "漫漫": "DH15",
       "盼盼": "191",
-      "咪小窝": "174"
+      "咪小窝": "174",
+      "PERLER": "19011",
+      "HAMA": "H11",
+      "ARTKAL_C": "C121",
+      "ARTKAL_S": "S122"
     }
   },
   {
@@ -1048,13 +1228,17 @@
     ],
     "series": "B",
     "name_zh": "极浅绿",
-    "name_en": "",
+    "name_en": "Pale Mint",
     "brands": {
       "MARD": "B20",
       "COCO": "G02",
       "漫漫": "DH10",
       "盼盼": "192",
-      "咪小窝": "175"
+      "咪小窝": "175",
+      "PERLER": "15240",
+      "HAMA": "H98",
+      "ARTKAL_C": "C60",
+      "ARTKAL_S": "S31"
     }
   },
   {
@@ -1071,13 +1255,17 @@
     ],
     "series": "B",
     "name_zh": "深青",
-    "name_en": "",
+    "name_en": "Deep Cyan",
     "brands": {
       "MARD": "B21",
       "COCO": "G07",
       "漫漫": "DH2",
       "盼盼": "207",
-      "咪小窝": "194"
+      "咪小窝": "194",
+      "PERLER": "15247",
+      "HAMA": "H83",
+      "ARTKAL_C": "C125",
+      "ARTKAL_S": "S126"
     }
   },
   {
@@ -1094,13 +1282,17 @@
     ],
     "series": "B",
     "name_zh": "墨青",
-    "name_en": "",
+    "name_en": "Deep Teal",
     "brands": {
       "MARD": "B22",
       "COCO": "G08",
       "漫漫": "DH7",
       "盼盼": "206",
-      "咪小窝": "193"
+      "咪小窝": "193",
+      "PERLER": "15247",
+      "HAMA": "H28",
+      "ARTKAL_C": "C70",
+      "ARTKAL_S": "S91"
     }
   },
   {
@@ -1117,13 +1309,17 @@
     ],
     "series": "B",
     "name_zh": "深橄榄",
-    "name_en": "",
+    "name_en": "Dark Olive",
     "brands": {
       "MARD": "B23",
       "COCO": "F17",
       "漫漫": "DH12",
       "盼盼": "205",
-      "咪小窝": "192"
+      "咪小窝": "192",
+      "PERLER": "15179",
+      "HAMA": "H28",
+      "ARTKAL_C": "C150",
+      "ARTKAL_S": "S151"
     }
   },
   {
@@ -1140,13 +1336,17 @@
     ],
     "series": "B",
     "name_zh": "浅黄绿",
-    "name_en": "",
+    "name_en": "Light Lime",
     "brands": {
       "MARD": "B24",
       "COCO": "F01",
       "漫漫": "IC5",
       "盼盼": "222",
-      "咪小窝": "207"
+      "咪小窝": "207",
+      "PERLER": "15214",
+      "HAMA": "H43",
+      "ARTKAL_C": "C61",
+      "ARTKAL_S": "S52"
     }
   },
   {
@@ -1163,13 +1363,17 @@
     ],
     "series": "B",
     "name_zh": "灰绿",
-    "name_en": "",
+    "name_en": "Gray Green",
     "brands": {
       "MARD": "B25",
       "COCO": "F18",
       "漫漫": "Q13",
       "盼盼": "240",
-      "咪小窝": "240"
+      "咪小窝": "240",
+      "PERLER": "19091",
+      "HAMA": "H113",
+      "ARTKAL_C": "C124",
+      "ARTKAL_S": "S125"
     }
   },
   {
@@ -1186,13 +1390,17 @@
     ],
     "series": "B",
     "name_zh": "橄榄棕",
-    "name_en": "",
+    "name_en": "Olive Brown",
     "brands": {
       "MARD": "B26",
       "COCO": "F19",
       "漫漫": "Q7",
       "盼盼": "248",
-      "咪小窝": "248"
+      "咪小窝": "248",
+      "PERLER": "15220",
+      "HAMA": "H110",
+      "ARTKAL_C": "C110",
+      "ARTKAL_S": "S111"
     }
   },
   {
@@ -1209,13 +1417,17 @@
     ],
     "series": "B",
     "name_zh": "灰黄绿",
-    "name_en": "",
+    "name_en": "Moss Gray",
     "brands": {
       "MARD": "B27",
       "COCO": "F20",
       "漫漫": "R10",
       "盼盼": "262",
-      "咪小窝": "262"
+      "咪小窝": "262",
+      "PERLER": "15263",
+      "HAMA": "H02",
+      "ARTKAL_C": "C51",
+      "ARTKAL_S": "S51"
     }
   },
   {
@@ -1232,13 +1444,17 @@
     ],
     "series": "B",
     "name_zh": "浅薄荷",
-    "name_en": "",
+    "name_en": "Light Mint",
     "brands": {
       "MARD": "B28",
       "COCO": "F21",
       "漫漫": "R11",
       "盼盼": "269",
-      "咪小窝": "254"
+      "咪小窝": "254",
+      "PERLER": "15240",
+      "HAMA": "H98",
+      "ARTKAL_C": "C119",
+      "ARTKAL_S": "S120"
     }
   },
   {
@@ -1255,13 +1471,17 @@
     ],
     "series": "B",
     "name_zh": "黄绿",
-    "name_en": "",
+    "name_en": "Yellow Green",
     "brands": {
       "MARD": "B29",
       "COCO": "F22",
       "漫漫": "R09",
       "盼盼": "268",
-      "咪小窝": "253"
+      "咪小窝": "253",
+      "PERLER": "15214",
+      "HAMA": "H104",
+      "ARTKAL_C": "C46",
+      "ARTKAL_S": "S65"
     }
   },
   {
@@ -1278,13 +1498,17 @@
     ],
     "series": "B",
     "name_zh": "极浅黄绿",
-    "name_en": "",
+    "name_en": "Pale Chartreuse",
     "brands": {
       "MARD": "B30",
       "COCO": "F23",
       "漫漫": "G6",
       "盼盼": "285",
-      "咪小窝": "270"
+      "咪小窝": "270",
+      "PERLER": "15214",
+      "HAMA": "H02",
+      "ARTKAL_C": "C61",
+      "ARTKAL_S": "S52"
     }
   },
   {
@@ -1301,13 +1525,17 @@
     ],
     "series": "B",
     "name_zh": "淡绿",
-    "name_en": "",
+    "name_en": "Soft Green",
     "brands": {
       "MARD": "B31",
       "COCO": "F24",
       "漫漫": "G7",
       "盼盼": "286",
-      "咪小窝": "271"
+      "咪小窝": "271",
+      "PERLER": "15241",
+      "HAMA": "H47",
+      "ARTKAL_C": "C12",
+      "ARTKAL_S": "S55"
     }
   },
   {
@@ -1324,13 +1552,17 @@
     ],
     "series": "B",
     "name_zh": "橄榄灰",
-    "name_en": "",
+    "name_en": "Olive Gray",
     "brands": {
       "MARD": "B32",
       "COCO": "F25",
       "漫漫": "G12",
       "盼盼": "287",
-      "咪小窝": "272"
+      "咪小窝": "272",
+      "PERLER": "19061",
+      "HAMA": "H115",
+      "ARTKAL_C": "C13",
+      "ARTKAL_S": "S21"
     }
   },
   {
@@ -1347,13 +1579,17 @@
     ],
     "series": "C",
     "name_zh": "极浅蓝绿",
-    "name_en": "",
+    "name_en": "Pale Aqua",
     "brands": {
       "MARD": "C1",
       "COCO": "G01",
       "漫漫": "C8",
       "盼盼": "64",
-      "咪小窝": "76"
+      "咪小窝": "76",
+      "PERLER": "19002",
+      "HAMA": "H02",
+      "ARTKAL_C": "C51",
+      "ARTKAL_S": "S51"
     }
   },
   {
@@ -1370,13 +1606,17 @@
     ],
     "series": "C",
     "name_zh": "浅天蓝",
-    "name_en": "",
+    "name_en": "Light Sky Blue",
     "brands": {
       "MARD": "C2",
       "COCO": "H03",
       "漫漫": "D1",
       "盼盼": "30",
-      "咪小窝": "30"
+      "咪小窝": "30",
+      "PERLER": "19058",
+      "HAMA": "H01",
+      "ARTKAL_C": "C60",
+      "ARTKAL_S": "S31"
     }
   },
   {
@@ -1393,13 +1633,17 @@
     ],
     "series": "C",
     "name_zh": "淡天蓝",
-    "name_en": "",
+    "name_en": "Soft Sky Blue",
     "brands": {
       "MARD": "C3",
       "COCO": "H04",
       "漫漫": "D2",
       "盼盼": "63",
-      "咪小窝": "75"
+      "咪小窝": "75",
+      "PERLER": "15202",
+      "HAMA": "H97",
+      "ARTKAL_C": "C18",
+      "ARTKAL_S": "S44"
     }
   },
   {
@@ -1416,13 +1660,17 @@
     ],
     "series": "C",
     "name_zh": "天蓝",
-    "name_en": "",
+    "name_en": "Sky Blue",
     "brands": {
       "MARD": "C4",
       "COCO": "H05",
       "漫漫": "D3",
       "盼盼": "77",
-      "咪小窝": "82"
+      "咪小窝": "82",
+      "PERLER": "15216",
+      "HAMA": "H46",
+      "ARTKAL_C": "C68",
+      "ARTKAL_S": "S99"
     }
   },
   {
@@ -1439,13 +1687,17 @@
     ],
     "series": "C",
     "name_zh": "深天蓝",
-    "name_en": "",
+    "name_en": "Deep Sky Blue",
     "brands": {
       "MARD": "C5",
       "COCO": "H07",
       "漫漫": "D7",
       "盼盼": "34",
-      "咪小窝": "34"
+      "咪小窝": "34",
+      "PERLER": "19062",
+      "HAMA": "H46",
+      "ARTKAL_C": "C19",
+      "ARTKAL_S": "S10"
     }
   },
   {
@@ -1462,13 +1714,17 @@
     ],
     "series": "C",
     "name_zh": "浅蓝",
-    "name_en": "",
+    "name_en": "Light Blue",
     "brands": {
       "MARD": "C6",
       "COCO": "H08",
       "漫漫": "D4",
       "盼盼": "25",
-      "咪小窝": "25"
+      "咪小窝": "25",
+      "PERLER": "19052",
+      "HAMA": "H46",
+      "ARTKAL_C": "C38",
+      "ARTKAL_S": "S53"
     }
   },
   {
@@ -1485,13 +1741,17 @@
     ],
     "series": "C",
     "name_zh": "蓝色",
-    "name_en": "",
+    "name_en": "Blue",
     "brands": {
       "MARD": "C7",
       "COCO": "H13",
       "漫漫": "D8",
       "盼盼": "9",
-      "咪小窝": "9"
+      "咪小窝": "9",
+      "PERLER": "15089",
+      "HAMA": "H119",
+      "ARTKAL_C": "C140",
+      "ARTKAL_S": "S141"
     }
   },
   {
@@ -1508,13 +1768,17 @@
     ],
     "series": "C",
     "name_zh": "深蓝",
-    "name_en": "",
+    "name_en": "Dark Blue",
     "brands": {
       "MARD": "C8",
       "COCO": "H14",
       "漫漫": "D9",
       "盼盼": "52",
-      "咪小窝": "71"
+      "咪小窝": "71",
+      "PERLER": "19008",
+      "HAMA": "H36",
+      "ARTKAL_C": "C21",
+      "ARTKAL_S": "S11"
     }
   },
   {
@@ -1531,13 +1795,17 @@
     ],
     "series": "C",
     "name_zh": "宝蓝",
-    "name_en": "",
+    "name_en": "Royal Blue",
     "brands": {
       "MARD": "C9",
       "COCO": "H16",
       "漫漫": "N5",
       "盼盼": "42",
-      "咪小窝": "42"
+      "咪小窝": "42",
+      "PERLER": "15245",
+      "HAMA": "H36",
+      "ARTKAL_C": "C142",
+      "ARTKAL_S": "S143"
     }
   },
   {
@@ -1554,13 +1822,17 @@
     ],
     "series": "C",
     "name_zh": "青蓝",
-    "name_en": "",
+    "name_en": "Cerulean Blue",
     "brands": {
       "MARD": "C10",
       "COCO": "H09",
       "漫漫": "D25",
       "盼盼": "121",
-      "咪小窝": "130"
+      "咪小窝": "130",
+      "PERLER": "15216",
+      "HAMA": "H49",
+      "ARTKAL_C": "C98",
+      "ARTKAL_S": "S99"
     }
   },
   {
@@ -1577,13 +1849,17 @@
     ],
     "series": "C",
     "name_zh": "青色",
-    "name_en": "",
+    "name_en": "Cyan",
     "brands": {
       "MARD": "C11",
       "COCO": "H10",
       "漫漫": "D28",
       "盼盼": "122",
-      "咪小窝": "113"
+      "咪小窝": "113",
+      "PERLER": "19011",
+      "HAMA": "H11",
+      "ARTKAL_C": "C118",
+      "ARTKAL_S": "S119"
     }
   },
   {
@@ -1600,13 +1876,17 @@
     ],
     "series": "C",
     "name_zh": "藏青",
-    "name_en": "",
+    "name_en": "Prussian Blue",
     "brands": {
       "MARD": "C12",
       "COCO": "H23",
       "漫漫": "D26",
       "盼盼": "120",
-      "咪小窝": "120"
+      "咪小窝": "120",
+      "PERLER": "15201",
+      "HAMA": "H116",
+      "ARTKAL_C": "C58",
+      "ARTKAL_S": "S64"
     }
   },
   {
@@ -1623,13 +1903,17 @@
     ],
     "series": "C",
     "name_zh": "极浅蓝",
-    "name_en": "",
+    "name_en": "Ice Blue",
     "brands": {
       "MARD": "C13",
       "COCO": "H01",
       "漫漫": "D30",
       "盼盼": "140",
-      "咪小窝": "142"
+      "咪小窝": "142",
+      "PERLER": "15202",
+      "HAMA": "H01",
+      "ARTKAL_C": "CE01",
+      "ARTKAL_S": "S44"
     }
   },
   {
@@ -1646,13 +1930,17 @@
     ],
     "series": "C",
     "name_zh": "浅青",
-    "name_en": "",
+    "name_en": "Light Cyan",
     "brands": {
       "MARD": "C14",
       "COCO": "H02",
       "漫漫": "D29",
       "盼盼": "139",
-      "咪小窝": "136"
+      "咪小窝": "136",
+      "PERLER": "15240",
+      "HAMA": "H01",
+      "ARTKAL_C": "C60",
+      "ARTKAL_S": "S31"
     }
   },
   {
@@ -1669,13 +1957,17 @@
     ],
     "series": "C",
     "name_zh": "深青",
-    "name_en": "",
+    "name_en": "Deep Cyan",
     "brands": {
       "MARD": "C15",
       "COCO": "H11",
       "漫漫": "D31",
       "盼盼": "143",
-      "咪小窝": "132"
+      "咪小窝": "132",
+      "PERLER": "19011",
+      "HAMA": "H11",
+      "ARTKAL_C": "CE04",
+      "ARTKAL_S": "S37"
     }
   },
   {
@@ -1692,13 +1984,17 @@
     ],
     "series": "C",
     "name_zh": "海军蓝",
-    "name_en": "",
+    "name_en": "Navy Blue",
     "brands": {
       "MARD": "C16",
       "COCO": "H18",
       "漫漫": "D32",
       "盼盼": "149",
-      "咪小窝": "149"
+      "咪小窝": "149",
+      "PERLER": "19008",
+      "HAMA": "H41",
+      "ARTKAL_C": "C102",
+      "ARTKAL_S": "S103"
     }
   },
   {
@@ -1715,13 +2011,17 @@
     ],
     "series": "C",
     "name_zh": "亮青",
-    "name_en": "",
+    "name_en": "Bright Cyan",
     "brands": {
       "MARD": "C17",
       "COCO": "H19",
       "漫漫": "D36",
       "盼盼": "163",
-      "咪小窝": "156"
+      "咪小窝": "156",
+      "PERLER": "15216",
+      "HAMA": "H49",
+      "ARTKAL_C": "CE04",
+      "ARTKAL_S": "S72"
     }
   },
   {
@@ -1738,13 +2038,17 @@
     ],
     "series": "C",
     "name_zh": "深海军蓝",
-    "name_en": "",
+    "name_en": "Midnight Navy",
     "brands": {
       "MARD": "C18",
       "COCO": "H24",
       "漫漫": "DH6",
       "盼盼": "196",
-      "咪小窝": "196"
+      "咪小窝": "196",
+      "PERLER": "15201",
+      "HAMA": "H116",
+      "ARTKAL_C": "C69",
+      "ARTKAL_S": "S69"
     }
   },
   {
@@ -1761,13 +2065,17 @@
     ],
     "series": "C",
     "name_zh": "蓝绿",
-    "name_en": "",
+    "name_en": "Teal Green",
     "brands": {
       "MARD": "C19",
       "COCO": "H12",
       "漫漫": "DH9",
       "盼盼": "202",
-      "咪小窝": "202"
+      "咪小窝": "202",
+      "PERLER": "15275",
+      "HAMA": "H83",
+      "ARTKAL_C": "C104",
+      "ARTKAL_S": "S105"
     }
   },
   {
@@ -1784,13 +2092,17 @@
     ],
     "series": "C",
     "name_zh": "钢蓝",
-    "name_en": "",
+    "name_en": "Steel Blue",
     "brands": {
       "MARD": "C20",
       "COCO": "H17",
       "漫漫": "DH14",
       "盼盼": "197",
-      "咪小窝": "197"
+      "咪小窝": "197",
+      "PERLER": "15200",
+      "HAMA": "H83",
+      "ARTKAL_C": "C106",
+      "ARTKAL_S": "S107"
     }
   },
   {
@@ -1807,13 +2119,17 @@
     ],
     "series": "C",
     "name_zh": "淡蓝",
-    "name_en": "",
+    "name_en": "Soft Blue",
     "brands": {
       "MARD": "C21",
       "COCO": "H06",
       "漫漫": "IC3",
       "盼盼": "212",
-      "咪小窝": "212"
+      "咪小窝": "212",
+      "PERLER": "15202",
+      "HAMA": "H01",
+      "ARTKAL_C": "C18",
+      "ARTKAL_S": "S44"
     }
   },
   {
@@ -1830,13 +2146,17 @@
     ],
     "series": "C",
     "name_zh": "灰蓝",
-    "name_en": "",
+    "name_en": "Denim Gray Blue",
     "brands": {
       "MARD": "C22",
       "COCO": "H25",
       "漫漫": "Q11",
       "盼盼": "239",
-      "咪小窝": "239"
+      "咪小窝": "239",
+      "PERLER": "15216",
+      "HAMA": "H49",
+      "ARTKAL_C": "C81",
+      "ARTKAL_S": "S73"
     }
   },
   {
@@ -1853,13 +2173,17 @@
     ],
     "series": "C",
     "name_zh": "浅蓝",
-    "name_en": "",
+    "name_en": "Light Blue",
     "brands": {
       "MARD": "C23",
       "COCO": "H26",
       "漫漫": "R13",
       "盼盼": "263",
-      "咪小窝": "263"
+      "咪小窝": "263",
+      "PERLER": "15202",
+      "HAMA": "H01",
+      "ARTKAL_C": "CE01",
+      "ARTKAL_S": "S44"
     }
   },
   {
@@ -1876,13 +2200,17 @@
     ],
     "series": "C",
     "name_zh": "天蓝色",
-    "name_en": "",
+    "name_en": "Clear Sky Blue",
     "brands": {
       "MARD": "C24",
       "COCO": "H27",
       "漫漫": "R14",
       "盼盼": "267",
-      "咪小窝": "252"
+      "咪小窝": "252",
+      "PERLER": "19093",
+      "HAMA": "H46",
+      "ARTKAL_C": "C68",
+      "ARTKAL_S": "S98"
     }
   },
   {
@@ -1899,13 +2227,17 @@
     ],
     "series": "C",
     "name_zh": "浅青蓝",
-    "name_en": "",
+    "name_en": "Light Cerulean",
     "brands": {
       "MARD": "C25",
       "COCO": "H28",
       "漫漫": "R12",
       "盼盼": "271",
-      "咪小窝": "256"
+      "咪小窝": "256",
+      "PERLER": "15240",
+      "HAMA": "H98",
+      "ARTKAL_C": "C118",
+      "ARTKAL_S": "S119"
     }
   },
   {
@@ -1922,13 +2254,17 @@
     ],
     "series": "C",
     "name_zh": "中蓝",
-    "name_en": "",
+    "name_en": "Medium Blue",
     "brands": {
       "MARD": "C26",
       "COCO": "H29",
       "漫漫": "R15",
       "盼盼": "265",
-      "咪小窝": "250"
+      "咪小窝": "250",
+      "PERLER": "15216",
+      "HAMA": "H49",
+      "ARTKAL_C": "C19",
+      "ARTKAL_S": "S10"
     }
   },
   {
@@ -1945,13 +2281,17 @@
     ],
     "series": "C",
     "name_zh": "极浅蓝",
-    "name_en": "",
+    "name_en": "Ice Blue",
     "brands": {
       "MARD": "C27",
       "COCO": "H30",
       "漫漫": "G13",
       "盼盼": "279",
-      "咪小窝": "264"
+      "咪小窝": "264",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C152",
+      "ARTKAL_S": "S153"
     }
   },
   {
@@ -1968,13 +2308,17 @@
     ],
     "series": "C",
     "name_zh": "灰蓝",
-    "name_en": "",
+    "name_en": "Denim Gray Blue",
     "brands": {
       "MARD": "C28",
       "COCO": "H31",
       "漫漫": "G14",
       "盼盼": "280",
-      "咪小窝": "265"
+      "咪小窝": "265",
+      "PERLER": "15202",
+      "HAMA": "H70",
+      "ARTKAL_C": "C152",
+      "ARTKAL_S": "S153"
     }
   },
   {
@@ -1991,13 +2335,17 @@
     ],
     "series": "C",
     "name_zh": "靛蓝",
-    "name_en": "",
+    "name_en": "Indigo",
     "brands": {
       "MARD": "C29",
       "COCO": "H32",
       "漫漫": "G15",
       "盼盼": "281",
-      "咪小窝": "266"
+      "咪小窝": "266",
+      "PERLER": "15245",
+      "HAMA": "H36",
+      "ARTKAL_C": "C142",
+      "ARTKAL_S": "S143"
     }
   },
   {
@@ -2014,13 +2362,17 @@
     ],
     "series": "D",
     "name_zh": "浅紫蓝",
-    "name_en": "",
+    "name_en": "Periwinkle",
     "brands": {
       "MARD": "D1",
       "COCO": "J07",
       "漫漫": "D5",
       "盼盼": "46",
-      "咪小窝": "46"
+      "咪小窝": "46",
+      "PERLER": "19093",
+      "HAMA": "H106",
+      "ARTKAL_C": "C134",
+      "ARTKAL_S": "S135"
     }
   },
   {
@@ -2037,13 +2389,17 @@
     ],
     "series": "D",
     "name_zh": "紫蓝",
-    "name_en": "",
+    "name_en": "Violet Blue",
     "brands": {
       "MARD": "D2",
       "COCO": "J08",
       "漫漫": "D6",
       "盼盼": "36",
-      "咪小窝": "36"
+      "咪小窝": "36",
+      "PERLER": "19070",
+      "HAMA": "H107",
+      "ARTKAL_C": "C149",
+      "ARTKAL_S": "S150"
     }
   },
   {
@@ -2060,13 +2416,17 @@
     ],
     "series": "D",
     "name_zh": "深紫蓝",
-    "name_en": "",
+    "name_en": "Deep Violet Blue",
     "brands": {
       "MARD": "D3",
       "COCO": "H15",
       "漫漫": "D10",
       "盼盼": "8",
-      "咪小窝": "8"
+      "咪小窝": "8",
+      "PERLER": "15245",
+      "HAMA": "H36",
+      "ARTKAL_C": "C21",
+      "ARTKAL_S": "S11"
     }
   },
   {
@@ -2083,13 +2443,17 @@
     ],
     "series": "D",
     "name_zh": "藏蓝紫",
-    "name_en": "",
+    "name_en": "Indigo Violet",
     "brands": {
       "MARD": "D4",
       "COCO": "H20",
       "漫漫": "D11",
       "盼盼": "75",
-      "咪小窝": "80"
+      "咪小窝": "80",
+      "PERLER": "15243",
+      "HAMA": "H08",
+      "ARTKAL_C": "C142",
+      "ARTKAL_S": "S143"
     }
   },
   {
@@ -2106,13 +2470,17 @@
     ],
     "series": "D",
     "name_zh": "紫色",
-    "name_en": "",
+    "name_en": "Purple",
     "brands": {
       "MARD": "D5",
       "COCO": "J12",
       "漫漫": "D13",
       "盼盼": "32",
-      "咪小窝": "32"
+      "咪小窝": "32",
+      "PERLER": "15257",
+      "HAMA": "H45",
+      "ARTKAL_C": "C67",
+      "ARTKAL_S": "S133"
     }
   },
   {
@@ -2129,13 +2497,17 @@
     ],
     "series": "D",
     "name_zh": "浅紫",
-    "name_en": "",
+    "name_en": "Light Violet",
     "brands": {
       "MARD": "D6",
       "COCO": "J11",
       "漫漫": "D14",
       "盼盼": "27",
-      "咪小窝": "27"
+      "咪小窝": "27",
+      "PERLER": "19054",
+      "HAMA": "H48",
+      "ARTKAL_C": "C127",
+      "ARTKAL_S": "S128"
     }
   },
   {
@@ -2152,13 +2524,17 @@
     ],
     "series": "D",
     "name_zh": "深紫",
-    "name_en": "",
+    "name_en": "Deep Purple",
     "brands": {
       "MARD": "D7",
       "COCO": "J15",
       "漫漫": "D12",
       "盼盼": "7",
-      "咪小窝": "7"
+      "咪小窝": "7",
+      "PERLER": "19007",
+      "HAMA": "H45",
+      "ARTKAL_C": "C26",
+      "ARTKAL_S": "S12"
     }
   },
   {
@@ -2175,13 +2551,17 @@
     ],
     "series": "D",
     "name_zh": "极浅紫",
-    "name_en": "",
+    "name_en": "Pale Lavender",
     "brands": {
       "MARD": "D8",
       "COCO": "J03",
       "漫漫": "D16",
       "盼盼": "94",
-      "咪小窝": "89"
+      "咪小窝": "89",
+      "PERLER": "19079",
+      "HAMA": "H106",
+      "ARTKAL_C": "C126",
+      "ARTKAL_S": "S127"
     }
   },
   {
@@ -2198,13 +2578,17 @@
     ],
     "series": "D",
     "name_zh": "淡紫",
-    "name_en": "",
+    "name_en": "Soft Lavender",
     "brands": {
       "MARD": "D9",
       "COCO": "J04",
       "漫漫": "D17",
       "盼盼": "93",
-      "咪小窝": "90"
+      "咪小窝": "90",
+      "PERLER": "15182",
+      "HAMA": "H106",
+      "ARTKAL_C": "C130",
+      "ARTKAL_S": "S131"
     }
   },
   {
@@ -2221,13 +2605,17 @@
     ],
     "series": "D",
     "name_zh": "深紫黑",
-    "name_en": "",
+    "name_en": "Eggplant Black",
     "brands": {
       "MARD": "D10",
       "COCO": "J19",
       "漫漫": "D15",
       "盼盼": "92",
-      "咪小窝": "91"
+      "咪小窝": "91",
+      "PERLER": "15201",
+      "HAMA": "H108",
+      "ARTKAL_C": "C27",
+      "ARTKAL_S": "S22"
     }
   },
   {
@@ -2244,13 +2632,17 @@
     ],
     "series": "D",
     "name_zh": "灰紫",
-    "name_en": "",
+    "name_en": "Muted Violet",
     "brands": {
       "MARD": "D11",
       "COCO": "J06",
       "漫漫": "D19",
       "盼盼": "105",
-      "咪小窝": "104"
+      "咪小窝": "104",
+      "PERLER": "15182",
+      "HAMA": "H106",
+      "ARTKAL_C": "C50",
+      "ARTKAL_S": "S33"
     }
   },
   {
@@ -2267,13 +2659,17 @@
     ],
     "series": "D",
     "name_zh": "粉紫",
-    "name_en": "",
+    "name_en": "Pink Violet",
     "brands": {
       "MARD": "D12",
       "COCO": "J10",
       "漫漫": "D20",
       "盼盼": "104",
-      "咪小窝": "105"
+      "咪小窝": "105",
+      "PERLER": "15265",
+      "HAMA": "H48",
+      "ARTKAL_C": "C127",
+      "ARTKAL_S": "S28"
     }
   },
   {
@@ -2290,13 +2686,17 @@
     ],
     "series": "D",
     "name_zh": "深玫紫",
-    "name_en": "",
+    "name_en": "Deep Magenta Plum",
     "brands": {
       "MARD": "D13",
       "COCO": "J14",
       "漫漫": "D21",
       "盼盼": "103",
-      "咪小窝": "106"
+      "咪小窝": "106",
+      "PERLER": "19088",
+      "HAMA": "H82",
+      "ARTKAL_C": "CE11",
+      "ARTKAL_S": "S133"
     }
   },
   {
@@ -2313,13 +2713,17 @@
     ],
     "series": "D",
     "name_zh": "暗紫",
-    "name_en": "",
+    "name_en": "Dark Plum",
     "brands": {
       "MARD": "D14",
       "COCO": "J16",
       "漫漫": "D22",
       "盼盼": "102",
-      "咪小窝": "107"
+      "咪小窝": "107",
+      "PERLER": "19007",
+      "HAMA": "H07",
+      "ARTKAL_C": "C133",
+      "ARTKAL_S": "S134"
     }
   },
   {
@@ -2336,13 +2740,17 @@
     ],
     "series": "D",
     "name_zh": "靛紫",
-    "name_en": "",
+    "name_en": "Indigo Purple",
     "brands": {
       "MARD": "D15",
       "COCO": "H22",
       "漫漫": "D18",
       "盼盼": "101",
-      "咪小窝": "108"
+      "咪小窝": "108",
+      "PERLER": "15243",
+      "HAMA": "H08",
+      "ARTKAL_C": "C27",
+      "ARTKAL_S": "S22"
     }
   },
   {
@@ -2359,13 +2767,17 @@
     ],
     "series": "D",
     "name_zh": "极浅灰紫",
-    "name_en": "",
+    "name_en": "Pale Mist Lilac",
     "brands": {
       "MARD": "D16",
       "COCO": "J01",
       "漫漫": "D23",
       "盼盼": "118",
-      "咪小窝": "126"
+      "咪小窝": "126",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C01",
+      "ARTKAL_S": "S01"
     }
   },
   {
@@ -2382,13 +2794,17 @@
     ],
     "series": "D",
     "name_zh": "浅蓝紫",
-    "name_en": "",
+    "name_en": "Light Indigo",
     "brands": {
       "MARD": "D17",
       "COCO": "J05",
       "漫漫": "D24",
       "盼盼": "119",
-      "咪小窝": "128"
+      "咪小窝": "128",
+      "PERLER": "19093",
+      "HAMA": "H106",
+      "ARTKAL_C": "C152",
+      "ARTKAL_S": "S153"
     }
   },
   {
@@ -2405,13 +2821,17 @@
     ],
     "series": "D",
     "name_zh": "中紫",
-    "name_en": "",
+    "name_en": "Medium Purple",
     "brands": {
       "MARD": "D18",
       "COCO": "J13",
       "漫漫": "D27",
       "盼盼": "124",
-      "咪小窝": "125"
+      "咪小窝": "125",
+      "PERLER": "19060",
+      "HAMA": "H45",
+      "ARTKAL_C": "C26",
+      "ARTKAL_S": "S12"
     }
   },
   {
@@ -2428,13 +2848,17 @@
     ],
     "series": "D",
     "name_zh": "灰粉紫",
-    "name_en": "",
+    "name_en": "Dusty Mauve",
     "brands": {
       "MARD": "D19",
       "COCO": "J09",
       "漫漫": "D33",
       "盼盼": "153",
-      "咪小窝": "153"
+      "咪小窝": "153",
+      "PERLER": "19079",
+      "HAMA": "H106",
+      "ARTKAL_C": "C126",
+      "ARTKAL_S": "S127"
     }
   },
   {
@@ -2451,13 +2875,17 @@
     ],
     "series": "D",
     "name_zh": "深紫",
-    "name_en": "",
+    "name_en": "Deep Purple",
     "brands": {
       "MARD": "D20",
       "COCO": "J17",
       "漫漫": "D34",
       "盼盼": "161",
-      "咪小窝": "155"
+      "咪小窝": "155",
+      "PERLER": "19060",
+      "HAMA": "H07",
+      "ARTKAL_C": "CE11",
+      "ARTKAL_S": "S134"
     }
   },
   {
@@ -2474,13 +2902,17 @@
     ],
     "series": "D",
     "name_zh": "暗紫",
-    "name_en": "",
+    "name_en": "Dark Plum",
     "brands": {
       "MARD": "D21",
       "COCO": "J18",
       "漫漫": "D35",
       "盼盼": "162",
-      "咪小窝": "158"
+      "咪小窝": "158",
+      "PERLER": "15258",
+      "HAMA": "H07",
+      "ARTKAL_C": "C133",
+      "ARTKAL_S": "S134"
     }
   },
   {
@@ -2497,13 +2929,17 @@
     ],
     "series": "D",
     "name_zh": "蓝紫",
-    "name_en": "",
+    "name_en": "Blue Violet",
     "brands": {
       "MARD": "D22",
       "COCO": "H21",
       "漫漫": "DH1",
       "盼盼": "198",
-      "咪小窝": "198"
+      "咪小窝": "198",
+      "PERLER": "15243",
+      "HAMA": "H08",
+      "ARTKAL_C": "C142",
+      "ARTKAL_S": "S143"
     }
   },
   {
@@ -2520,13 +2956,17 @@
     ],
     "series": "D",
     "name_zh": "极浅紫",
-    "name_en": "",
+    "name_en": "Pale Lavender",
     "brands": {
       "MARD": "D23",
       "COCO": "J02",
       "漫漫": "IC8",
       "盼盼": "217",
-      "咪小窝": "217"
+      "咪小窝": "217",
+      "PERLER": "19079",
+      "HAMA": "H106",
+      "ARTKAL_C": "C126",
+      "ARTKAL_S": "S127"
     }
   },
   {
@@ -2543,13 +2983,17 @@
     ],
     "series": "D",
     "name_zh": "蓝紫",
-    "name_en": "",
+    "name_en": "Blue Violet",
     "brands": {
       "MARD": "D24",
       "COCO": "J20",
       "漫漫": "Q14",
       "盼盼": "244",
-      "咪小窝": "244"
+      "咪小窝": "244",
+      "PERLER": "19070",
+      "HAMA": "H107",
+      "ARTKAL_C": "C138",
+      "ARTKAL_S": "S139"
     }
   },
   {
@@ -2566,13 +3010,17 @@
     ],
     "series": "D",
     "name_zh": "深紫蓝",
-    "name_en": "",
+    "name_en": "Deep Violet Blue",
     "brands": {
       "MARD": "D25",
       "COCO": "J21",
       "漫漫": "Q15",
       "盼盼": "249",
-      "咪小窝": "234"
+      "咪小窝": "234",
+      "PERLER": "15245",
+      "HAMA": "H36",
+      "ARTKAL_C": "C142",
+      "ARTKAL_S": "S143"
     }
   },
   {
@@ -2589,13 +3037,17 @@
     ],
     "series": "D",
     "name_zh": "淡紫",
-    "name_en": "",
+    "name_en": "Soft Lavender",
     "brands": {
       "MARD": "D26",
       "COCO": "J22",
       "漫漫": "R01",
       "盼盼": "273",
-      "咪小窝": "258"
+      "咪小窝": "258",
+      "PERLER": "19079",
+      "HAMA": "H106",
+      "ARTKAL_C": "C126",
+      "ARTKAL_S": "S127"
     }
   },
   {
@@ -2612,13 +3064,17 @@
     ],
     "series": "E",
     "name_zh": "浅粉",
-    "name_en": "",
+    "name_en": "Light Pink",
     "brands": {
       "MARD": "E1",
       "COCO": "K03",
       "漫漫": "E1",
       "盼盼": "18",
-      "咪小窝": "18"
+      "咪小窝": "18",
+      "PERLER": "19033",
+      "HAMA": "H78",
+      "ARTKAL_C": "C22",
+      "ARTKAL_S": "S19"
     }
   },
   {
@@ -2635,13 +3091,17 @@
     ],
     "series": "E",
     "name_zh": "淡粉",
-    "name_en": "",
+    "name_en": "Soft Pink",
     "brands": {
       "MARD": "E2",
       "COCO": "K15",
       "漫漫": "A7",
       "盼盼": "38",
-      "咪小窝": "38"
+      "咪小窝": "38",
+      "PERLER": "19079",
+      "HAMA": "H95",
+      "ARTKAL_C": "CE16",
+      "ARTKAL_S": "S127"
     }
   },
   {
@@ -2658,13 +3118,17 @@
     ],
     "series": "E",
     "name_zh": "浅玫粉",
-    "name_en": "",
+    "name_en": "Light Rose Pink",
     "brands": {
       "MARD": "E3",
       "COCO": "K17",
       "漫漫": "A8",
       "盼盼": "62",
-      "咪小窝": "74"
+      "咪小窝": "74",
+      "PERLER": "19079",
+      "HAMA": "H106",
+      "ARTKAL_C": "CE16",
+      "ARTKAL_S": "S127"
     }
   },
   {
@@ -2681,13 +3145,17 @@
     ],
     "series": "E",
     "name_zh": "玫粉",
-    "name_en": "",
+    "name_en": "Rose Pink",
     "brands": {
       "MARD": "E4",
       "COCO": "K21",
       "漫漫": "A9",
       "盼盼": "6",
-      "咪小窝": "6"
+      "咪小窝": "6",
+      "PERLER": "19006",
+      "HAMA": "H32",
+      "ARTKAL_C": "C49",
+      "ARTKAL_S": "S06"
     }
   },
   {
@@ -2704,13 +3172,17 @@
     ],
     "series": "E",
     "name_zh": "深玫粉",
-    "name_en": "",
+    "name_en": "Deep Rose Pink",
     "brands": {
       "MARD": "E5",
       "COCO": "K19",
       "漫漫": "A10",
       "盼盼": "40",
-      "咪小窝": "40"
+      "咪小窝": "40",
+      "PERLER": "19083",
+      "HAMA": "H32",
+      "ARTKAL_C": "C49",
+      "ARTKAL_S": "S06"
     }
   },
   {
@@ -2727,13 +3199,17 @@
     ],
     "series": "E",
     "name_zh": "玫红",
-    "name_en": "",
+    "name_en": "Magenta Rose",
     "brands": {
       "MARD": "E6",
       "COCO": "K22",
       "漫漫": "A11",
       "盼盼": "20",
-      "咪小窝": "20"
+      "咪小窝": "20",
+      "PERLER": "15244",
+      "HAMA": "H32",
+      "ARTKAL_C": "C131",
+      "ARTKAL_S": "S132"
     }
   },
   {
@@ -2750,13 +3226,17 @@
     ],
     "series": "E",
     "name_zh": "深玫红",
-    "name_en": "",
+    "name_en": "Deep Raspberry",
     "brands": {
       "MARD": "E7",
       "COCO": "K25",
       "漫漫": "A12",
       "盼盼": "41",
-      "咪小窝": "41"
+      "咪小窝": "41",
+      "PERLER": "15256",
+      "HAMA": "H32",
+      "ARTKAL_C": "C09",
+      "ARTKAL_S": "S88"
     }
   },
   {
@@ -2773,13 +3253,17 @@
     ],
     "series": "E",
     "name_zh": "极浅粉",
-    "name_en": "",
+    "name_en": "Pale Blush",
     "brands": {
       "MARD": "E8",
       "COCO": "K12",
       "漫漫": "A13",
       "盼盼": "84",
-      "咪小窝": "103"
+      "咪小窝": "103",
+      "PERLER": "19079",
+      "HAMA": "H106",
+      "ARTKAL_C": "CE16",
+      "ARTKAL_S": "S35"
     }
   },
   {
@@ -2796,13 +3280,17 @@
     ],
     "series": "E",
     "name_zh": "紫粉",
-    "name_en": "",
+    "name_en": "Orchid Pink",
     "brands": {
       "MARD": "E9",
       "COCO": "K18",
       "漫漫": "A14",
       "盼盼": "98",
-      "咪小窝": "95"
+      "咪小窝": "95",
+      "PERLER": "15242",
+      "HAMA": "H48",
+      "ARTKAL_C": "C49",
+      "ARTKAL_S": "S06"
     }
   },
   {
@@ -2819,13 +3307,17 @@
     ],
     "series": "E",
     "name_zh": "深紫粉",
-    "name_en": "",
+    "name_en": "Deep Orchid",
     "brands": {
       "MARD": "E10",
       "COCO": "K23",
       "漫漫": "A16",
       "盼盼": "83",
-      "咪小窝": "94"
+      "咪小窝": "94",
+      "PERLER": "19083",
+      "HAMA": "H32",
+      "ARTKAL_C": "C08",
+      "ARTKAL_S": "S25"
     }
   },
   {
@@ -2842,13 +3334,17 @@
     ],
     "series": "E",
     "name_zh": "浅肤色",
-    "name_en": "",
+    "name_en": "Light Peach",
     "brands": {
       "MARD": "E11",
       "COCO": "K02",
       "漫漫": "A19",
       "盼盼": "125",
-      "咪小窝": "131"
+      "咪小窝": "131",
+      "PERLER": "19033",
+      "HAMA": "H78",
+      "ARTKAL_C": "C22",
+      "ARTKAL_S": "S35"
     }
   },
   {
@@ -2865,13 +3361,17 @@
     ],
     "series": "E",
     "name_zh": "中粉",
-    "name_en": "",
+    "name_en": "Medium Pink",
     "brands": {
       "MARD": "E12",
       "COCO": "K16",
       "漫漫": "A20",
       "盼盼": "126",
-      "咪小窝": "112"
+      "咪小窝": "112",
+      "PERLER": "15242",
+      "HAMA": "H06",
+      "ARTKAL_C": "C07",
+      "ARTKAL_S": "S40"
     }
   },
   {
@@ -2888,13 +3388,17 @@
     ],
     "series": "E",
     "name_zh": "深玫红",
-    "name_en": "",
+    "name_en": "Deep Raspberry",
     "brands": {
       "MARD": "E13",
       "COCO": "K24",
       "漫漫": "A21",
       "盼盼": "127",
-      "咪小窝": "124"
+      "咪小窝": "124",
+      "PERLER": "19088",
+      "HAMA": "H82",
+      "ARTKAL_C": "C64",
+      "ARTKAL_S": "S49"
     }
   },
   {
@@ -2911,13 +3415,17 @@
     ],
     "series": "E",
     "name_zh": "浅肤色",
-    "name_en": "",
+    "name_en": "Light Peach",
     "brands": {
       "MARD": "E14",
       "COCO": "K05",
       "漫漫": "E21",
       "盼盼": "137",
-      "咪小窝": "140"
+      "咪小窝": "140",
+      "PERLER": "19098",
+      "HAMA": "H78",
+      "ARTKAL_C": "C47",
+      "ARTKAL_S": "S67"
     }
   },
   {
@@ -2934,13 +3442,17 @@
     ],
     "series": "E",
     "name_zh": "淡粉",
-    "name_en": "",
+    "name_en": "Soft Pink",
     "brands": {
       "MARD": "E15",
       "COCO": "K04",
       "漫漫": "A23",
       "盼盼": "135",
-      "咪小窝": "139"
+      "咪小窝": "139",
+      "PERLER": "15276",
+      "HAMA": "H78",
+      "ARTKAL_C": "C22",
+      "ARTKAL_S": "S19"
     }
   },
   {
@@ -2957,13 +3469,17 @@
     ],
     "series": "E",
     "name_zh": "极浅肤色",
-    "name_en": "",
+    "name_en": "Fair Ivory Peach",
     "brands": {
       "MARD": "E16",
       "COCO": "K01",
       "漫漫": "IC2",
       "盼盼": "221",
-      "咪小窝": "206"
+      "咪小窝": "206",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C01",
+      "ARTKAL_S": "S01"
     }
   },
   {
@@ -2980,13 +3496,17 @@
     ],
     "series": "E",
     "name_zh": "极浅粉",
-    "name_en": "",
+    "name_en": "Pale Blush",
     "brands": {
       "MARD": "E17",
       "COCO": "K11",
       "漫漫": "IC7",
       "盼盼": "220",
-      "咪小窝": "205"
+      "咪小窝": "205",
+      "PERLER": "15276",
+      "HAMA": "H01",
+      "ARTKAL_C": "C126",
+      "ARTKAL_S": "S35"
     }
   },
   {
@@ -3003,13 +3523,17 @@
     ],
     "series": "E",
     "name_zh": "浅粉",
-    "name_en": "",
+    "name_en": "Light Pink",
     "brands": {
       "MARD": "E18",
       "COCO": "K13",
       "漫漫": "IC13",
       "盼盼": "210",
-      "咪小窝": "210"
+      "咪小窝": "210",
+      "PERLER": "19079",
+      "HAMA": "H95",
+      "ARTKAL_C": "CE16",
+      "ARTKAL_S": "S127"
     }
   },
   {
@@ -3026,13 +3550,17 @@
     ],
     "series": "E",
     "name_zh": "中粉",
-    "name_en": "",
+    "name_en": "Medium Pink",
     "brands": {
       "MARD": "E19",
       "COCO": "K14",
       "漫漫": "IC12",
       "盼盼": "215",
-      "咪小窝": "215"
+      "咪小窝": "215",
+      "PERLER": "19079",
+      "HAMA": "H95",
+      "ARTKAL_C": "CE16",
+      "ARTKAL_S": "S129"
     }
   },
   {
@@ -3049,13 +3577,17 @@
     ],
     "series": "E",
     "name_zh": "灰粉",
-    "name_en": "",
+    "name_en": "Dusty Pink",
     "brands": {
       "MARD": "E20",
       "COCO": "K26",
       "漫漫": "Q1",
       "盼盼": "241",
-      "咪小窝": "241"
+      "咪小窝": "241",
+      "PERLER": "15267",
+      "HAMA": "H106",
+      "ARTKAL_C": "C126",
+      "ARTKAL_S": "S35"
     }
   },
   {
@@ -3072,13 +3604,17 @@
     ],
     "series": "E",
     "name_zh": "深灰粉",
-    "name_en": "",
+    "name_en": "Deep Dusty Rose",
     "brands": {
       "MARD": "E21",
       "COCO": "K27",
       "漫漫": "Q2",
       "盼盼": "253",
-      "咪小窝": "238"
+      "咪小窝": "238",
+      "PERLER": "15267",
+      "HAMA": "H95",
+      "ARTKAL_C": "CE07",
+      "ARTKAL_S": "S129"
     }
   },
   {
@@ -3095,13 +3631,17 @@
     ],
     "series": "E",
     "name_zh": "暗灰粉",
-    "name_en": "",
+    "name_en": "Dark Mauve Pink",
     "brands": {
       "MARD": "E22",
       "COCO": "K28",
       "漫漫": "Q4",
       "盼盼": "252",
-      "咪小窝": "237"
+      "咪小窝": "237",
+      "PERLER": "15265",
+      "HAMA": "H96",
+      "ARTKAL_C": "CE07",
+      "ARTKAL_S": "S129"
     }
   },
   {
@@ -3118,13 +3658,17 @@
     ],
     "series": "E",
     "name_zh": "深灰粉",
-    "name_en": "",
+    "name_en": "Deep Dusty Rose",
     "brands": {
       "MARD": "E23",
       "COCO": "K29",
       "漫漫": "Q3",
       "盼盼": "250",
-      "咪小窝": "235"
+      "咪小窝": "235",
+      "PERLER": "15260",
+      "HAMA": "H96",
+      "ARTKAL_C": "CE07",
+      "ARTKAL_S": "S07"
     }
   },
   {
@@ -3141,13 +3685,17 @@
     ],
     "series": "E",
     "name_zh": "淡紫粉",
-    "name_en": "",
+    "name_en": "Pastel Orchid",
     "brands": {
       "MARD": "E24",
       "COCO": "K30",
       "漫漫": "G8",
       "盼盼": "282",
-      "咪小窝": "267"
+      "咪小窝": "267",
+      "PERLER": "19079",
+      "HAMA": "H106",
+      "ARTKAL_C": "C126",
+      "ARTKAL_S": "S127"
     }
   },
   {
@@ -3164,13 +3712,17 @@
     ],
     "series": "F",
     "name_zh": "浅红",
-    "name_en": "",
+    "name_en": "Light Red",
     "brands": {
       "MARD": "F1",
       "COCO": "K08",
       "漫漫": "A1",
       "盼盼": "35",
-      "咪小窝": "35"
+      "咪小窝": "35",
+      "PERLER": "15272",
+      "HAMA": "H26",
+      "ARTKAL_C": "C44",
+      "ARTKAL_S": "S02"
     }
   },
   {
@@ -3187,13 +3739,17 @@
     ],
     "series": "F",
     "name_zh": "红色",
-    "name_en": "",
+    "name_en": "Red",
     "brands": {
       "MARD": "F2",
       "COCO": "C02",
       "漫漫": "A2",
       "盼盼": "31",
-      "咪小窝": "31"
+      "咪小窝": "31",
+      "PERLER": "19059",
+      "HAMA": "H33",
+      "ARTKAL_C": "C62",
+      "ARTKAL_S": "S87"
     }
   },
   {
@@ -3210,13 +3766,17 @@
     ],
     "series": "F",
     "name_zh": "橙红",
-    "name_en": "",
+    "name_en": "Orange Red",
     "brands": {
       "MARD": "F3",
       "COCO": "C03",
       "漫漫": "A3",
       "盼盼": "53",
-      "咪小窝": "72"
+      "咪小窝": "72",
+      "PERLER": "15212",
+      "HAMA": "H35",
+      "ARTKAL_C": "C62",
+      "ARTKAL_S": "S66"
     }
   },
   {
@@ -3233,13 +3793,17 @@
     ],
     "series": "F",
     "name_zh": "亮红",
-    "name_en": "",
+    "name_en": "Bright Red",
     "brands": {
       "MARD": "F4",
       "COCO": "C06",
       "漫漫": "A4",
       "盼盼": "54",
-      "咪小窝": "73"
+      "咪小窝": "73",
+      "PERLER": "19059",
+      "HAMA": "H35",
+      "ARTKAL_C": "C62",
+      "ARTKAL_S": "S87"
     }
   },
   {
@@ -3256,13 +3820,17 @@
     ],
     "series": "F",
     "name_zh": "深红",
-    "name_en": "",
+    "name_en": "Deep Red",
     "brands": {
       "MARD": "F5",
       "COCO": "C07",
       "漫漫": "A5",
       "盼盼": "5",
-      "咪小窝": "5"
+      "咪小窝": "5",
+      "PERLER": "15211",
+      "HAMA": "H35",
+      "ARTKAL_C": "C05",
+      "ARTKAL_S": "S05"
     }
   },
   {
@@ -3279,13 +3847,17 @@
     ],
     "series": "F",
     "name_zh": "暗红",
-    "name_en": "",
+    "name_en": "Dark Red",
     "brands": {
       "MARD": "F6",
       "COCO": "Z21",
       "漫漫": "E9",
       "盼盼": "16",
-      "咪小窝": "16"
+      "咪小窝": "16",
+      "PERLER": "15961",
+      "HAMA": "H114",
+      "ARTKAL_C": "C78",
+      "ARTKAL_S": "S85"
     }
   },
   {
@@ -3302,13 +3874,17 @@
     ],
     "series": "F",
     "name_zh": "酒红",
-    "name_en": "",
+    "name_en": "Burgundy Wine",
     "brands": {
       "MARD": "F7",
       "COCO": "C10",
       "漫漫": "A6",
       "盼盼": "47",
-      "咪小窝": "47"
+      "咪小窝": "47",
+      "PERLER": "15961",
+      "HAMA": "H114",
+      "ARTKAL_C": "C145",
+      "ARTKAL_S": "S146"
     }
   },
   {
@@ -3325,13 +3901,17 @@
     ],
     "series": "F",
     "name_zh": "大红",
-    "name_en": "",
+    "name_en": "Crimson Red",
     "brands": {
       "MARD": "F8",
       "COCO": "C09",
       "漫漫": "A17",
       "盼盼": "81",
-      "咪小窝": "92"
+      "咪小窝": "92",
+      "PERLER": "19005",
+      "HAMA": "H05",
+      "ARTKAL_C": "C57",
+      "ARTKAL_S": "S34"
     }
   },
   {
@@ -3348,13 +3928,17 @@
     ],
     "series": "F",
     "name_zh": "浅红",
-    "name_en": "",
+    "name_en": "Light Red",
     "brands": {
       "MARD": "F9",
       "COCO": "K20",
       "漫漫": "A15",
       "盼盼": "82",
-      "咪小窝": "93"
+      "咪小窝": "93",
+      "PERLER": "15244",
+      "HAMA": "H44",
+      "ARTKAL_C": "C36",
+      "ARTKAL_S": "S36"
     }
   },
   {
@@ -3371,13 +3955,17 @@
     ],
     "series": "F",
     "name_zh": "红棕",
-    "name_en": "",
+    "name_en": "Reddish Brown",
     "brands": {
       "MARD": "F10",
       "COCO": "Z20",
       "漫漫": "E15",
       "盼盼": "116",
-      "咪小窝": "115"
+      "咪小窝": "115",
+      "PERLER": "15250",
+      "HAMA": "H76",
+      "ARTKAL_C": "C31",
+      "ARTKAL_S": "S17"
     }
   },
   {
@@ -3394,13 +3982,17 @@
     ],
     "series": "F",
     "name_zh": "深棕红",
-    "name_en": "",
+    "name_en": "Mahogany Red",
     "brands": {
       "MARD": "F11",
       "COCO": "Z23",
       "漫漫": "E16",
       "盼盼": "117",
-      "咪小窝": "129"
+      "咪小窝": "129",
+      "PERLER": "19096",
+      "HAMA": "H118",
+      "ARTKAL_C": "CE17",
+      "ARTKAL_S": "S16"
     }
   },
   {
@@ -3417,13 +4009,17 @@
     ],
     "series": "F",
     "name_zh": "粉红",
-    "name_en": "",
+    "name_en": "Rosewood Pink",
     "brands": {
       "MARD": "F12",
       "COCO": "C01",
       "漫漫": "A22",
       "盼盼": "136",
-      "咪小窝": "134"
+      "咪小窝": "134",
+      "PERLER": "19059",
+      "HAMA": "H33",
+      "ARTKAL_C": "C66",
+      "ARTKAL_S": "S132"
     }
   },
   {
@@ -3440,13 +4036,17 @@
     ],
     "series": "F",
     "name_zh": "橙红",
-    "name_en": "",
+    "name_en": "Orange Red",
     "brands": {
       "MARD": "F13",
       "COCO": "C04",
       "漫漫": "A24",
       "盼盼": "148",
-      "咪小窝": "148"
+      "咪小窝": "148",
+      "PERLER": "15212",
+      "HAMA": "H44",
+      "ARTKAL_C": "C62",
+      "ARTKAL_S": "S66"
     }
   },
   {
@@ -3463,13 +4063,17 @@
     ],
     "series": "F",
     "name_zh": "浅粉红",
-    "name_en": "",
+    "name_en": "Soft Coral Pink",
     "brands": {
       "MARD": "F14",
       "COCO": "K07",
       "漫漫": "A25",
       "盼盼": "154",
-      "咪小窝": "154"
+      "咪小窝": "154",
+      "PERLER": "15203",
+      "HAMA": "H95",
+      "ARTKAL_C": "C22",
+      "ARTKAL_S": "S19"
     }
   },
   {
@@ -3486,13 +4090,17 @@
     ],
     "series": "F",
     "name_zh": "正红",
-    "name_en": "",
+    "name_en": "Primary Red",
     "brands": {
       "MARD": "F15",
       "COCO": "C08",
       "漫漫": "DH8",
       "盼盼": "204",
-      "咪小窝": "191"
+      "咪小窝": "191",
+      "PERLER": "15211",
+      "HAMA": "H05",
+      "ARTKAL_C": "C05",
+      "ARTKAL_S": "S05"
     }
   },
   {
@@ -3509,13 +4117,17 @@
     ],
     "series": "F",
     "name_zh": "浅肤色",
-    "name_en": "",
+    "name_en": "Light Peach",
     "brands": {
       "MARD": "F16",
       "COCO": "K06",
       "漫漫": "IC10",
       "盼盼": "211",
-      "咪小窝": "211"
+      "咪小窝": "211",
+      "PERLER": "15255",
+      "HAMA": "H78",
+      "ARTKAL_C": "C47",
+      "ARTKAL_S": "S67"
     }
   },
   {
@@ -3532,13 +4144,17 @@
     ],
     "series": "F",
     "name_zh": "浅棕红",
-    "name_en": "",
+    "name_en": "Light Terracotta",
     "brands": {
       "MARD": "F17",
       "COCO": "K31",
       "漫漫": "Q9",
       "盼盼": "245",
-      "咪小窝": "245"
+      "咪小窝": "245",
+      "PERLER": "15273",
+      "HAMA": "H26",
+      "ARTKAL_C": "C44",
+      "ARTKAL_S": "S50"
     }
   },
   {
@@ -3555,13 +4171,17 @@
     ],
     "series": "F",
     "name_zh": "棕红",
-    "name_en": "",
+    "name_en": "Rust Red",
     "brands": {
       "MARD": "F18",
       "COCO": "K32",
       "漫漫": "Q10",
       "盼盼": "246",
-      "咪小窝": "246"
+      "咪小窝": "246",
+      "PERLER": "19004",
+      "HAMA": "H21",
+      "ARTKAL_C": "C96",
+      "ARTKAL_S": "S97"
     }
   },
   {
@@ -3578,13 +4198,17 @@
     ],
     "series": "F",
     "name_zh": "暗红",
-    "name_en": "",
+    "name_en": "Dark Red",
     "brands": {
       "MARD": "F19",
       "COCO": "K33",
       "漫漫": "Q05",
       "盼盼": "243",
-      "咪小窝": "243"
+      "咪小窝": "243",
+      "PERLER": "19005",
+      "HAMA": "H29",
+      "ARTKAL_C": "C05",
+      "ARTKAL_S": "S05"
     }
   },
   {
@@ -3601,13 +4225,17 @@
     ],
     "series": "F",
     "name_zh": "灰红",
-    "name_en": "",
+    "name_en": "Brick Rose",
     "brands": {
       "MARD": "F20",
       "COCO": "K34",
       "漫漫": "R04",
       "盼盼": "275",
-      "咪小窝": "260"
+      "咪小窝": "260",
+      "PERLER": "15203",
+      "HAMA": "H95",
+      "ARTKAL_C": "C93",
+      "ARTKAL_S": "S94"
     }
   },
   {
@@ -3624,13 +4252,17 @@
     ],
     "series": "F",
     "name_zh": "淡粉红",
-    "name_en": "",
+    "name_en": "Blush Rose",
     "brands": {
       "MARD": "F21",
       "COCO": "K35",
       "漫漫": "R03",
       "盼盼": "266",
-      "咪小窝": "251"
+      "咪小窝": "251",
+      "PERLER": "15203",
+      "HAMA": "H95",
+      "ARTKAL_C": "CE16",
+      "ARTKAL_S": "S129"
     }
   },
   {
@@ -3647,13 +4279,17 @@
     ],
     "series": "F",
     "name_zh": "浅粉红",
-    "name_en": "",
+    "name_en": "Soft Coral Pink",
     "brands": {
       "MARD": "F22",
       "COCO": "K36",
       "漫漫": "R02",
       "盼盼": "272",
-      "咪小窝": "257"
+      "咪小窝": "257",
+      "PERLER": "15276",
+      "HAMA": "H95",
+      "ARTKAL_C": "CE16",
+      "ARTKAL_S": "S19"
     }
   },
   {
@@ -3670,13 +4306,17 @@
     ],
     "series": "F",
     "name_zh": "珊瑚红",
-    "name_en": "",
+    "name_en": "Coral Red",
     "brands": {
       "MARD": "F23",
       "COCO": "K37",
       "漫漫": "R05",
       "盼盼": "264",
-      "咪小窝": "249"
+      "咪小窝": "249",
+      "PERLER": "15273",
+      "HAMA": "H44",
+      "ARTKAL_C": "C94",
+      "ARTKAL_S": "S95"
     }
   },
   {
@@ -3693,13 +4333,17 @@
     ],
     "series": "F",
     "name_zh": "灰粉红",
-    "name_en": "",
+    "name_en": "Muted Rose",
     "brands": {
       "MARD": "F24",
       "COCO": "K38",
       "漫漫": "G9",
       "盼盼": "283",
-      "咪小窝": "268"
+      "咪小窝": "268",
+      "PERLER": "15203",
+      "HAMA": "H95",
+      "ARTKAL_C": "C128",
+      "ARTKAL_S": "S129"
     }
   },
   {
@@ -3716,13 +4360,17 @@
     ],
     "series": "F",
     "name_zh": "亮红",
-    "name_en": "",
+    "name_en": "Bright Red",
     "brands": {
       "MARD": "F25",
       "COCO": "K39",
       "漫漫": "G10",
       "盼盼": "284",
-      "咪小窝": "269"
+      "咪小窝": "269",
+      "PERLER": "19059",
+      "HAMA": "H33",
+      "ARTKAL_C": "C76",
+      "ARTKAL_S": "S87"
     }
   },
   {
@@ -3739,13 +4387,17 @@
     ],
     "series": "G",
     "name_zh": "浅肤色",
-    "name_en": "",
+    "name_en": "Light Peach",
     "brands": {
       "MARD": "G1",
       "COCO": "Z02",
       "漫漫": "E3",
       "盼盼": "76",
-      "咪小窝": "81"
+      "咪小窝": "81",
+      "PERLER": "19098",
+      "HAMA": "H78",
+      "ARTKAL_C": "C47",
+      "ARTKAL_S": "S67"
     }
   },
   {
@@ -3762,13 +4414,17 @@
     ],
     "series": "G",
     "name_zh": "浅棕",
-    "name_en": "",
+    "name_en": "Light Brown",
     "brands": {
       "MARD": "G2",
       "COCO": "Z05",
       "漫漫": "E4",
       "盼盼": "49",
-      "咪小窝": "49"
+      "咪小窝": "49",
+      "PERLER": "15255",
+      "HAMA": "H78",
+      "ARTKAL_C": "C47",
+      "ARTKAL_S": "S67"
     }
   },
   {
@@ -3785,13 +4441,17 @@
     ],
     "series": "G",
     "name_zh": "淡棕",
-    "name_en": "",
+    "name_en": "Soft Camel",
     "brands": {
       "MARD": "G3",
       "COCO": "Z06",
       "漫漫": "E5",
       "盼盼": "80",
-      "咪小窝": "85"
+      "咪小窝": "85",
+      "PERLER": "19098",
+      "HAMA": "H78",
+      "ARTKAL_C": "C47",
+      "ARTKAL_S": "S67"
     }
   },
   {
@@ -3808,13 +4468,17 @@
     ],
     "series": "G",
     "name_zh": "土黄棕",
-    "name_en": "",
+    "name_en": "Warm Earth Brown",
     "brands": {
       "MARD": "G4",
       "COCO": "Z08",
       "漫漫": "E6",
       "盼盼": "19",
-      "咪小窝": "19"
+      "咪小窝": "19",
+      "PERLER": "19098",
+      "HAMA": "H27",
+      "ARTKAL_C": "C92",
+      "ARTKAL_S": "S93"
     }
   },
   {
@@ -3831,13 +4495,17 @@
     ],
     "series": "G",
     "name_zh": "金棕",
-    "name_en": "",
+    "name_en": "Golden Brown",
     "brands": {
       "MARD": "G5",
       "COCO": "Z10",
       "漫漫": "B7",
       "盼盼": "43",
-      "咪小窝": "43"
+      "咪小窝": "43",
+      "PERLER": "19057",
+      "HAMA": "H60",
+      "ARTKAL_C": "C72",
+      "ARTKAL_S": "S90"
     }
   },
   {
@@ -3854,13 +4522,17 @@
     ],
     "series": "G",
     "name_zh": "深金棕",
-    "name_en": "",
+    "name_en": "Dark Amber Brown",
     "brands": {
       "MARD": "G6",
       "COCO": "Z11",
       "漫漫": "B8",
       "盼盼": "50",
-      "咪小窝": "50"
+      "咪小窝": "50",
+      "PERLER": "19057",
+      "HAMA": "H60",
+      "ARTKAL_C": "C71",
+      "ARTKAL_S": "S86"
     }
   },
   {
@@ -3877,13 +4549,17 @@
     ],
     "series": "G",
     "name_zh": "棕色",
-    "name_en": "",
+    "name_en": "Brown",
     "brands": {
       "MARD": "G7",
       "COCO": "Z18",
       "漫漫": "E7",
       "盼盼": "17",
-      "咪小窝": "17"
+      "咪小窝": "17",
+      "PERLER": "19021",
+      "HAMA": "H76",
+      "ARTKAL_C": "C31",
+      "ARTKAL_S": "S41"
     }
   },
   {
@@ -3900,13 +4576,17 @@
     ],
     "series": "G",
     "name_zh": "深棕",
-    "name_en": "",
+    "name_en": "Dark Brown",
     "brands": {
       "MARD": "G8",
       "COCO": "Z22",
       "漫漫": "E8",
       "盼盼": "12",
-      "咪小窝": "12"
+      "咪小窝": "12",
+      "PERLER": "15250",
+      "HAMA": "H20",
+      "ARTKAL_C": "C32",
+      "ARTKAL_S": "S16"
     }
   },
   {
@@ -3923,13 +4603,17 @@
     ],
     "series": "G",
     "name_zh": "浅棕",
-    "name_en": "",
+    "name_en": "Light Brown",
     "brands": {
       "MARD": "G9",
       "COCO": "Z09",
       "漫漫": "E10",
       "盼盼": "91",
-      "咪小窝": "102"
+      "咪小窝": "102",
+      "PERLER": "19098",
+      "HAMA": "H27",
+      "ARTKAL_C": "C92",
+      "ARTKAL_S": "S93"
     }
   },
   {
@@ -3946,13 +4630,17 @@
     ],
     "series": "G",
     "name_zh": "橙棕",
-    "name_en": "",
+    "name_en": "Cinnamon Brown",
     "brands": {
       "MARD": "G10",
       "COCO": "Z15",
       "漫漫": "B9",
       "盼盼": "87",
-      "咪小窝": "101"
+      "咪小窝": "101",
+      "PERLER": "15249",
+      "HAMA": "H60",
+      "ARTKAL_C": "C04",
+      "ARTKAL_S": "S39"
     }
   },
   {
@@ -3969,13 +4657,17 @@
     ],
     "series": "G",
     "name_zh": "浅黄棕",
-    "name_en": "",
+    "name_en": "Light Tan",
     "brands": {
       "MARD": "G11",
       "COCO": "Z07",
       "漫漫": "E12",
       "盼盼": "112",
-      "咪小窝": "118"
+      "咪小窝": "118",
+      "PERLER": "15239",
+      "HAMA": "H02",
+      "ARTKAL_C": "C24",
+      "ARTKAL_S": "S32"
     }
   },
   {
@@ -3992,13 +4684,17 @@
     ],
     "series": "G",
     "name_zh": "浅棕",
-    "name_en": "",
+    "name_en": "Light Brown",
     "brands": {
       "MARD": "G12",
       "COCO": "Z13",
       "漫漫": "E13",
       "盼盼": "113",
-      "咪小窝": "127"
+      "咪小窝": "127",
+      "PERLER": "19098",
+      "HAMA": "H27",
+      "ARTKAL_C": "C153",
+      "ARTKAL_S": "S154"
     }
   },
   {
@@ -4015,13 +4711,17 @@
     ],
     "series": "G",
     "name_zh": "中棕",
-    "name_en": "",
+    "name_en": "Medium Brown",
     "brands": {
       "MARD": "G13",
       "COCO": "Z14",
       "漫漫": "E17",
       "盼盼": "115",
-      "咪小窝": "114"
+      "咪小窝": "114",
+      "PERLER": "19021",
+      "HAMA": "H21",
+      "ARTKAL_C": "C75",
+      "ARTKAL_S": "S82"
     }
   },
   {
@@ -4038,13 +4738,17 @@
     ],
     "series": "G",
     "name_zh": "深棕",
-    "name_en": "",
+    "name_en": "Dark Brown",
     "brands": {
       "MARD": "G14",
       "COCO": "Z17",
       "漫漫": "E14",
       "盼盼": "114",
-      "咪小窝": "123"
+      "咪小窝": "123",
+      "PERLER": "19021",
+      "HAMA": "H76",
+      "ARTKAL_C": "C31",
+      "ARTKAL_S": "S17"
     }
   },
   {
@@ -4061,13 +4765,17 @@
     ],
     "series": "G",
     "name_zh": "极浅黄棕",
-    "name_en": "",
+    "name_en": "Pale Sand",
     "brands": {
       "MARD": "G15",
       "COCO": "Z03",
       "漫漫": "E19",
       "盼盼": "133",
-      "咪小窝": "143"
+      "咪小窝": "143",
+      "PERLER": "19002",
+      "HAMA": "H02",
+      "ARTKAL_C": "C51",
+      "ARTKAL_S": "S51"
     }
   },
   {
@@ -4084,13 +4792,17 @@
     ],
     "series": "G",
     "name_zh": "浅棕",
-    "name_en": "",
+    "name_en": "Light Brown",
     "brands": {
       "MARD": "G16",
       "COCO": "Z04",
       "漫漫": "E20",
       "盼盼": "134",
-      "咪小窝": "138"
+      "咪小窝": "138",
+      "PERLER": "19098",
+      "HAMA": "H78",
+      "ARTKAL_C": "C47",
+      "ARTKAL_S": "S67"
     }
   },
   {
@@ -4107,13 +4819,17 @@
     ],
     "series": "G",
     "name_zh": "深棕",
-    "name_en": "",
+    "name_en": "Dark Brown",
     "brands": {
       "MARD": "G17",
       "COCO": "Z16",
       "漫漫": "E22",
       "盼盼": "144",
-      "咪小窝": "137"
+      "咪小窝": "137",
+      "PERLER": "15250",
+      "HAMA": "H111",
+      "ARTKAL_C": "C147",
+      "ARTKAL_S": "S148"
     }
   },
   {
@@ -4130,13 +4846,17 @@
     ],
     "series": "G",
     "name_zh": "浅肤色",
-    "name_en": "",
+    "name_en": "Light Peach",
     "brands": {
       "MARD": "G18",
       "COCO": "Z01",
       "漫漫": "DH5",
       "盼盼": "203",
-      "咪小窝": "203"
+      "咪小窝": "203",
+      "PERLER": "19033",
+      "HAMA": "H78",
+      "ARTKAL_C": "C47",
+      "ARTKAL_S": "S67"
     }
   },
   {
@@ -4153,13 +4873,17 @@
     ],
     "series": "G",
     "name_zh": "橙棕",
-    "name_en": "",
+    "name_en": "Cinnamon Brown",
     "brands": {
       "MARD": "G19",
       "COCO": "Z12",
       "漫漫": "DH3",
       "盼盼": "208",
-      "咪小窝": "195"
+      "咪小窝": "195",
+      "PERLER": "19004",
+      "HAMA": "H79",
+      "ARTKAL_C": "C96",
+      "ARTKAL_S": "S97"
     }
   },
   {
@@ -4176,13 +4900,17 @@
     ],
     "series": "G",
     "name_zh": "红棕",
-    "name_en": "",
+    "name_en": "Reddish Brown",
     "brands": {
       "MARD": "G20",
       "COCO": "Z19",
       "漫漫": "DH13",
       "盼盼": "199",
-      "咪小窝": "199"
+      "咪小窝": "199",
+      "PERLER": "19020",
+      "HAMA": "H05",
+      "ARTKAL_C": "C29",
+      "ARTKAL_S": "S57"
     }
   },
   {
@@ -4199,13 +4927,17 @@
     ],
     "series": "G",
     "name_zh": "灰棕",
-    "name_en": "",
+    "name_en": "Warm Taupe",
     "brands": {
       "MARD": "G21",
       "COCO": "Z24",
       "漫漫": "Q8",
       "盼盼": "247",
-      "咪小窝": "247"
+      "咪小窝": "247",
+      "PERLER": "19090",
+      "HAMA": "H75",
+      "ARTKAL_C": "C154",
+      "ARTKAL_S": "S81"
     }
   },
   {
@@ -4222,13 +4954,17 @@
     ],
     "series": "H",
     "name_zh": "纯白",
-    "name_en": "",
+    "name_en": "Pure White",
     "brands": {
       "MARD": "H1",
       "COCO": "A02",
       "漫漫": "F1",
       "盼盼": "15",
-      "咪小窝": "15"
+      "咪小窝": "15",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C01",
+      "ARTKAL_S": "S01"
     }
   },
   {
@@ -4245,13 +4981,17 @@
     ],
     "series": "H",
     "name_zh": "极浅灰",
-    "name_en": "",
+    "name_en": "Very Light Gray",
     "brands": {
       "MARD": "H2",
       "COCO": "A01",
       "漫漫": "F2",
       "盼盼": "1",
-      "咪小窝": "1"
+      "咪小窝": "1",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C01",
+      "ARTKAL_S": "S01"
     }
   },
   {
@@ -4268,13 +5008,17 @@
     ],
     "series": "H",
     "name_zh": "中灰",
-    "name_en": "",
+    "name_en": "Medium Gray",
     "brands": {
       "MARD": "H3",
       "COCO": "B03",
       "漫漫": "F3",
       "盼盼": "13",
-      "咪小窝": "13"
+      "咪小窝": "13",
+      "PERLER": "15181",
+      "HAMA": "H70",
+      "ARTKAL_C": "C89",
+      "ARTKAL_S": "S79"
     }
   },
   {
@@ -4291,13 +5035,17 @@
     ],
     "series": "H",
     "name_zh": "深灰",
-    "name_en": "",
+    "name_en": "Dark Gray",
     "brands": {
       "MARD": "H4",
       "COCO": "B05",
       "漫漫": "F4",
       "盼盼": "78",
-      "咪小窝": "83"
+      "咪小窝": "83",
+      "PERLER": "19017",
+      "HAMA": "H109",
+      "ARTKAL_C": "C56",
+      "ARTKAL_S": "S159"
     }
   },
   {
@@ -4314,13 +5062,17 @@
     ],
     "series": "H",
     "name_zh": "近黑灰",
-    "name_en": "",
+    "name_en": "Charcoal",
     "brands": {
       "MARD": "H5",
       "COCO": "B06",
       "漫漫": "F5",
       "盼盼": "45",
-      "咪小窝": "45"
+      "咪小窝": "45",
+      "PERLER": "19018",
+      "HAMA": "H71",
+      "ARTKAL_C": "C157",
+      "ARTKAL_S": "S158"
     }
   },
   {
@@ -4337,13 +5089,17 @@
     ],
     "series": "H",
     "name_zh": "深灰黑",
-    "name_en": "",
+    "name_en": "Obsidian Charcoal",
     "brands": {
       "MARD": "H6",
       "COCO": "B07",
       "漫漫": "F6",
       "盼盼": "51",
-      "咪小窝": "70"
+      "咪小窝": "70",
+      "PERLER": "19018",
+      "HAMA": "H18",
+      "ARTKAL_C": "C02",
+      "ARTKAL_S": "S13"
     }
   },
   {
@@ -4360,13 +5116,17 @@
     ],
     "series": "H",
     "name_zh": "纯黑",
-    "name_en": "",
+    "name_en": "Pure Black",
     "brands": {
       "MARD": "H7",
       "COCO": "B09",
       "漫漫": "F7",
       "盼盼": "14",
-      "咪小窝": "14"
+      "咪小窝": "14",
+      "PERLER": "19018",
+      "HAMA": "H18",
+      "ARTKAL_C": "C02",
+      "ARTKAL_S": "S13"
     }
   },
   {
@@ -4383,13 +5143,17 @@
     ],
     "series": "H",
     "name_zh": "浅粉灰",
-    "name_en": "",
+    "name_en": "Soft Pink Gray",
     "brands": {
       "MARD": "H8",
       "COCO": "A09",
       "漫漫": "F8",
       "盼盼": "85",
-      "咪小窝": "86"
+      "咪小窝": "86",
+      "PERLER": "15267",
+      "HAMA": "H01",
+      "ARTKAL_C": "C126",
+      "ARTKAL_S": "S35"
     }
   },
   {
@@ -4406,13 +5170,17 @@
     ],
     "series": "H",
     "name_zh": "极浅灰",
-    "name_en": "",
+    "name_en": "Very Light Gray",
     "brands": {
       "MARD": "H9",
       "COCO": "A08",
       "漫漫": "F10",
       "盼盼": "95",
-      "咪小窝": "87"
+      "咪小窝": "87",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C01",
+      "ARTKAL_S": "S01"
     }
   },
   {
@@ -4429,13 +5197,17 @@
     ],
     "series": "H",
     "name_zh": "浅灰",
-    "name_en": "",
+    "name_en": "Light Gray",
     "brands": {
       "MARD": "H10",
       "COCO": "A10",
       "漫漫": "F9",
       "盼盼": "86",
-      "咪小窝": "88"
+      "咪小窝": "88",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C01",
+      "ARTKAL_S": "S01"
     }
   },
   {
@@ -4452,13 +5224,17 @@
     ],
     "series": "H",
     "name_zh": "中灰",
-    "name_en": "",
+    "name_en": "Medium Gray",
     "brands": {
       "MARD": "H11",
       "COCO": "B01",
       "漫漫": "F11",
       "盼盼": "123",
-      "咪小窝": "121"
+      "咪小窝": "121",
+      "PERLER": "15208",
+      "HAMA": "H77",
+      "ARTKAL_C": "C88",
+      "ARTKAL_S": "S78"
     }
   },
   {
@@ -4475,13 +5251,17 @@
     ],
     "series": "H",
     "name_zh": "浅米灰",
-    "name_en": "",
+    "name_en": "Light Warm Gray",
     "brands": {
       "MARD": "H12",
       "COCO": "A04",
       "漫漫": "E18",
       "盼盼": "132",
-      "咪小窝": "144"
+      "咪小窝": "144",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C01",
+      "ARTKAL_S": "S01"
     }
   },
   {
@@ -4498,13 +5278,17 @@
     ],
     "series": "H",
     "name_zh": "浅紫灰",
-    "name_en": "",
+    "name_en": "Lilac Gray",
     "brands": {
       "MARD": "H13",
       "COCO": "A06",
       "漫漫": "E23",
       "盼盼": "145",
-      "咪小窝": "146"
+      "咪小窝": "146",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C01",
+      "ARTKAL_S": "S01"
     }
   },
   {
@@ -4521,13 +5305,17 @@
     ],
     "series": "H",
     "name_zh": "浅蓝灰",
-    "name_en": "",
+    "name_en": "Mist Blue Gray",
     "brands": {
       "MARD": "H14",
       "COCO": "B02",
       "漫漫": "F12",
       "盼盼": "146",
-      "咪小窝": "145"
+      "咪小窝": "145",
+      "PERLER": "19001",
+      "HAMA": "H77",
+      "ARTKAL_C": "C87",
+      "ARTKAL_S": "S77"
     }
   },
   {
@@ -4544,13 +5332,17 @@
     ],
     "series": "H",
     "name_zh": "中蓝灰",
-    "name_en": "",
+    "name_en": "Slate Gray",
     "brands": {
       "MARD": "H15",
       "COCO": "B04",
       "漫漫": "DH4",
       "盼盼": "201",
-      "咪小窝": "201"
+      "咪小窝": "201",
+      "PERLER": "15206",
+      "HAMA": "H70",
+      "ARTKAL_C": "C89",
+      "ARTKAL_S": "S79"
     }
   },
   {
@@ -4567,13 +5359,17 @@
     ],
     "series": "H",
     "name_zh": "深黑",
-    "name_en": "",
+    "name_en": "Charcoal Black",
     "brands": {
       "MARD": "H16",
       "COCO": "B08",
       "漫漫": "DH11",
       "盼盼": "200",
-      "咪小窝": "200"
+      "咪小窝": "200",
+      "PERLER": "15262",
+      "HAMA": "H18",
+      "ARTKAL_C": "C02",
+      "ARTKAL_S": "S13"
     }
   },
   {
@@ -4590,13 +5386,17 @@
     ],
     "series": "H",
     "name_zh": "极浅灰",
-    "name_en": "",
+    "name_en": "Very Light Gray",
     "brands": {
       "MARD": "H17",
       "COCO": "A07",
       "漫漫": "IC6",
       "盼盼": "214",
-      "咪小窝": "214"
+      "咪小窝": "214",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C01",
+      "ARTKAL_S": "S01"
     }
   },
   {
@@ -4613,13 +5413,17 @@
     ],
     "series": "H",
     "name_zh": "极浅黄绿灰",
-    "name_en": "",
+    "name_en": "Pale Warm Ivory",
     "brands": {
       "MARD": "H18",
       "COCO": "A03",
       "漫漫": "IC1",
       "盼盼": "219",
-      "咪小窝": "204"
+      "咪小窝": "204",
+      "PERLER": "19001",
+      "HAMA": "H01",
+      "ARTKAL_C": "C01",
+      "ARTKAL_S": "S01"
     }
   },
   {
@@ -4636,13 +5440,17 @@
     ],
     "series": "H",
     "name_zh": "浅米灰",
-    "name_en": "",
+    "name_en": "Light Warm Gray",
     "brands": {
       "MARD": "H19",
       "COCO": "A05",
       "漫漫": "IC11",
       "盼盼": "209",
-      "咪小窝": "209"
+      "咪小窝": "209",
+      "PERLER": "15208",
+      "HAMA": "H77",
+      "ARTKAL_C": "C87",
+      "ARTKAL_S": "S77"
     }
   },
   {
@@ -4659,13 +5467,17 @@
     ],
     "series": "H",
     "name_zh": "中绿灰",
-    "name_en": "",
+    "name_en": "Sage Gray",
     "brands": {
       "MARD": "H20",
       "COCO": "B10",
       "漫漫": "Q12",
       "盼盼": "251",
-      "咪小窝": "236"
+      "咪小窝": "236",
+      "PERLER": "15206",
+      "HAMA": "H17",
+      "ARTKAL_C": "C89",
+      "ARTKAL_S": "S79"
     }
   },
   {
@@ -4682,13 +5494,17 @@
     ],
     "series": "H",
     "name_zh": "极浅黄绿灰",
-    "name_en": "",
+    "name_en": "Pale Warm Ivory",
     "brands": {
       "MARD": "H21",
       "COCO": "A11",
       "漫漫": "G1",
       "盼盼": "291",
-      "咪小窝": "276"
+      "咪小窝": "276",
+      "PERLER": "19002",
+      "HAMA": "H02",
+      "ARTKAL_C": "C51",
+      "ARTKAL_S": "S51"
     }
   },
   {
@@ -4705,13 +5521,17 @@
     ],
     "series": "H",
     "name_zh": "中灰",
-    "name_en": "",
+    "name_en": "Medium Gray",
     "brands": {
       "MARD": "H22",
       "COCO": "A12",
       "漫漫": "G2",
       "盼盼": "277",
-      "咪小窝": "277"
+      "咪小窝": "277",
+      "PERLER": "15181",
+      "HAMA": "H01",
+      "ARTKAL_C": "CE01",
+      "ARTKAL_S": "S78"
     }
   },
   {
@@ -4728,13 +5548,17 @@
     ],
     "series": "H",
     "name_zh": "深绿灰",
-    "name_en": "",
+    "name_en": "Dark Slate Green",
     "brands": {
       "MARD": "H23",
       "COCO": "B11",
       "漫漫": "G11",
       "盼盼": "278",
-      "咪小窝": "278"
+      "咪小窝": "278",
+      "PERLER": "15206",
+      "HAMA": "H109",
+      "ARTKAL_C": "C33",
+      "ARTKAL_S": "S07"
     }
   },
   {
@@ -4751,13 +5575,17 @@
     ],
     "series": "M",
     "name_zh": "浅绿灰",
-    "name_en": "",
+    "name_en": "Light Sage Gray",
     "brands": {
       "MARD": "M1",
       "COCO": "Y01",
       "漫漫": "YX11",
       "盼盼": "168",
-      "咪小窝": "168"
+      "咪小窝": "168",
+      "PERLER": "15181",
+      "HAMA": "H77",
+      "ARTKAL_C": "C87",
+      "ARTKAL_S": "S77"
     }
   },
   {
@@ -4774,13 +5602,17 @@
     ],
     "series": "M",
     "name_zh": "中绿灰",
-    "name_en": "",
+    "name_en": "Sage Gray",
     "brands": {
       "MARD": "M2",
       "COCO": "Y02",
       "漫漫": "YX12",
       "盼盼": "172",
-      "咪小窝": "172"
+      "咪小窝": "172",
+      "PERLER": "15206",
+      "HAMA": "H17",
+      "ARTKAL_C": "C33",
+      "ARTKAL_S": "S07"
     }
   },
   {
@@ -4797,13 +5629,17 @@
     ],
     "series": "M",
     "name_zh": "深绿灰",
-    "name_en": "",
+    "name_en": "Dark Slate Green",
     "brands": {
       "MARD": "M3",
       "COCO": "Y03",
       "漫漫": "YX2",
       "盼盼": "166",
-      "咪小窝": "166"
+      "咪小窝": "166",
+      "PERLER": "15252",
+      "HAMA": "H17",
+      "ARTKAL_C": "C34",
+      "ARTKAL_S": "S43"
     }
   },
   {
@@ -4820,13 +5656,17 @@
     ],
     "series": "M",
     "name_zh": "浅米棕",
-    "name_en": "",
+    "name_en": "Light Oatmeal",
     "brands": {
       "MARD": "M4",
       "COCO": "Y04",
       "漫漫": "YX15",
       "盼盼": "167",
-      "咪小窝": "167"
+      "咪小窝": "167",
+      "PERLER": "15208",
+      "HAMA": "H02",
+      "ARTKAL_C": "C51",
+      "ARTKAL_S": "S51"
     }
   },
   {
@@ -4843,13 +5683,17 @@
     ],
     "series": "M",
     "name_zh": "浅黄棕",
-    "name_en": "",
+    "name_en": "Light Tan",
     "brands": {
       "MARD": "M5",
       "COCO": "Y05",
       "漫漫": "YX6",
       "盼盼": "174",
-      "咪小窝": "159"
+      "咪小窝": "159",
+      "PERLER": "19002",
+      "HAMA": "H02",
+      "ARTKAL_C": "C51",
+      "ARTKAL_S": "S51"
     }
   },
   {
@@ -4866,13 +5710,17 @@
     ],
     "series": "M",
     "name_zh": "中黄棕",
-    "name_en": "",
+    "name_en": "Medium Tan",
     "brands": {
       "MARD": "M6",
       "COCO": "Y06",
       "漫漫": "YX1",
       "盼盼": "169",
-      "咪小窝": "169"
+      "咪小窝": "169",
+      "PERLER": "15239",
+      "HAMA": "H101",
+      "ARTKAL_C": "C112",
+      "ARTKAL_S": "S113"
     }
   },
   {
@@ -4889,13 +5737,17 @@
     ],
     "series": "M",
     "name_zh": "灰棕",
-    "name_en": "",
+    "name_en": "Warm Taupe",
     "brands": {
       "MARD": "M7",
       "COCO": "Y07",
       "漫漫": "YX13",
       "盼盼": "171",
-      "咪小窝": "171"
+      "咪小窝": "171",
+      "PERLER": "19035",
+      "HAMA": "H77",
+      "ARTKAL_C": "C112",
+      "ARTKAL_S": "S113"
     }
   },
   {
@@ -4912,13 +5764,17 @@
     ],
     "series": "M",
     "name_zh": "红棕灰",
-    "name_en": "",
+    "name_en": "Cocoa Taupe",
     "brands": {
       "MARD": "M8",
       "COCO": "Y08",
       "漫漫": "YX14",
       "盼盼": "177",
-      "咪小窝": "162"
+      "咪小窝": "162",
+      "PERLER": "15204",
+      "HAMA": "H112",
+      "ARTKAL_C": "C36",
+      "ARTKAL_S": "S36"
     }
   },
   {
@@ -4935,13 +5791,17 @@
     ],
     "series": "M",
     "name_zh": "棕灰",
-    "name_en": "",
+    "name_en": "Taupe Gray",
     "brands": {
       "MARD": "M9",
       "COCO": "Y09",
       "漫漫": "YX10",
       "盼盼": "170",
-      "咪小窝": "170"
+      "咪小窝": "170",
+      "PERLER": "15205",
+      "HAMA": "H75",
+      "ARTKAL_C": "CE13",
+      "ARTKAL_S": "S81"
     }
   },
   {
@@ -4958,13 +5818,17 @@
     ],
     "series": "M",
     "name_zh": "粉棕灰",
-    "name_en": "",
+    "name_en": "Rosy Taupe",
     "brands": {
       "MARD": "M10",
       "COCO": "Y10",
       "漫漫": "YX9",
       "盼盼": "164",
-      "咪小窝": "164"
+      "咪小窝": "164",
+      "PERLER": "15267",
+      "HAMA": "H96",
+      "ARTKAL_C": "CE07",
+      "ARTKAL_S": "S35"
     }
   },
   {
@@ -4981,13 +5845,17 @@
     ],
     "series": "M",
     "name_zh": "紫棕灰",
-    "name_en": "",
+    "name_en": "Plum Taupe",
     "brands": {
       "MARD": "M11",
       "COCO": "Y11",
       "漫漫": "YX4",
       "盼盼": "176",
-      "咪小窝": "161"
+      "咪小窝": "161",
+      "PERLER": "15210",
+      "HAMA": "H96",
+      "ARTKAL_C": "CE08",
+      "ARTKAL_S": "S12"
     }
   },
   {
@@ -5004,13 +5872,17 @@
     ],
     "series": "M",
     "name_zh": "深紫棕灰",
-    "name_en": "",
+    "name_en": "Deep Plum Taupe",
     "brands": {
       "MARD": "M12",
       "COCO": "Y12",
       "漫漫": "YX5",
       "盼盼": "173",
-      "咪小窝": "173"
+      "咪小窝": "173",
+      "PERLER": "19012",
+      "HAMA": "H111",
+      "ARTKAL_C": "C32",
+      "ARTKAL_S": "S16"
     }
   },
   {
@@ -5027,13 +5899,17 @@
     ],
     "series": "M",
     "name_zh": "浅棕",
-    "name_en": "",
+    "name_en": "Light Brown",
     "brands": {
       "MARD": "M13",
       "COCO": "Y13",
       "漫漫": "YX8",
       "盼盼": "175",
-      "咪小窝": "160"
+      "咪小窝": "160",
+      "PERLER": "19090",
+      "HAMA": "H75",
+      "ARTKAL_C": "C154",
+      "ARTKAL_S": "S81"
     }
   },
   {
@@ -5050,13 +5926,17 @@
     ],
     "series": "M",
     "name_zh": "红棕",
-    "name_en": "",
+    "name_en": "Reddish Brown",
     "brands": {
       "MARD": "M14",
       "COCO": "Y14",
       "漫漫": "YX3",
       "盼盼": "165",
-      "咪小窝": "165"
+      "咪小窝": "165",
+      "PERLER": "15212",
+      "HAMA": "H112",
+      "ARTKAL_C": "C94",
+      "ARTKAL_S": "S95"
     }
   },
   {
@@ -5073,13 +5953,17 @@
     ],
     "series": "M",
     "name_zh": "深绿灰",
-    "name_en": "",
+    "name_en": "Dark Slate Green",
     "brands": {
       "MARD": "M15",
       "COCO": "Y15",
       "漫漫": "YX7",
       "盼盼": "178",
-      "咪小窝": "163"
+      "咪小窝": "163",
+      "PERLER": "19017",
+      "HAMA": "H117",
+      "ARTKAL_C": "C56",
+      "ARTKAL_S": "S159"
     }
   }
 ]

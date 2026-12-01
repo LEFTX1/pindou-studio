@@ -1,0 +1,8558 @@
+{
+  "PERLER": {
+    "brand": "PERLER",
+    "label": "Perler (5.0mm)",
+    "default_mm": 5.0,
+    "count": 103,
+    "source": "maxcleme/beadcolors (MIT)",
+    "colors": [
+      {
+        "code": "15089",
+        "sku": "80-15089",
+        "name": "Neon Blue",
+        "finish": "solid",
+        "hex": "#406AE1",
+        "rgb": [
+          64,
+          106,
+          225
+        ],
+        "r": 64,
+        "g": 106,
+        "b": 225
+      },
+      {
+        "code": "15179",
+        "sku": "80-15179",
+        "name": "Evergreen",
+        "finish": "solid",
+        "hex": "#305545",
+        "rgb": [
+          48,
+          85,
+          69
+        ],
+        "r": 48,
+        "g": 85,
+        "b": 69
+      },
+      {
+        "code": "15181",
+        "sku": "80-15181",
+        "name": "Light Grey",
+        "finish": "solid",
+        "hex": "#B3BAB8",
+        "rgb": [
+          179,
+          186,
+          184
+        ],
+        "r": 179,
+        "g": 186,
+        "b": 184
+      },
+      {
+        "code": "15182",
+        "sku": "80-15182",
+        "name": "Lavender",
+        "finish": "solid",
+        "hex": "#AF9FCE",
+        "rgb": [
+          175,
+          159,
+          206
+        ],
+        "r": 175,
+        "g": 159,
+        "b": 206
+      },
+      {
+        "code": "15199",
+        "sku": "80-15199",
+        "name": "Shamrock",
+        "finish": "solid",
+        "hex": "#008F53",
+        "rgb": [
+          0,
+          143,
+          83
+        ],
+        "r": 0,
+        "g": 143,
+        "b": 83
+      },
+      {
+        "code": "15200",
+        "sku": "80-15200",
+        "name": "Cobalt",
+        "finish": "solid",
+        "hex": "#0065B1",
+        "rgb": [
+          0,
+          101,
+          177
+        ],
+        "r": 0,
+        "g": 101,
+        "b": 177
+      },
+      {
+        "code": "15201",
+        "sku": "80-15201",
+        "name": "Midnight",
+        "finish": "solid",
+        "hex": "#2F3C55",
+        "rgb": [
+          47,
+          60,
+          85
+        ],
+        "r": 47,
+        "g": 60,
+        "b": 85
+      },
+      {
+        "code": "15202",
+        "sku": "80-15202",
+        "name": "Robin's Egg",
+        "finish": "solid",
+        "hex": "#A9CDD5",
+        "rgb": [
+          169,
+          205,
+          213
+        ],
+        "r": 169,
+        "g": 205,
+        "b": 213
+      },
+      {
+        "code": "15203",
+        "sku": "80-15203",
+        "name": "Flamingo",
+        "finish": "solid",
+        "hex": "#F2AFB7",
+        "rgb": [
+          242,
+          175,
+          183
+        ],
+        "r": 242,
+        "g": 175,
+        "b": 183
+      },
+      {
+        "code": "15204",
+        "sku": "80-15204",
+        "name": "Salmon",
+        "finish": "solid",
+        "hex": "#E1747A",
+        "rgb": [
+          225,
+          116,
+          122
+        ],
+        "r": 225,
+        "g": 116,
+        "b": 122
+      },
+      {
+        "code": "15205",
+        "sku": "80-15205",
+        "name": "Fawn",
+        "finish": "solid",
+        "hex": "#C9A385",
+        "rgb": [
+          201,
+          163,
+          133
+        ],
+        "r": 201,
+        "g": 163,
+        "b": 133
+      },
+      {
+        "code": "15206",
+        "sku": "80-15206",
+        "name": "Pewter",
+        "finish": "solid",
+        "hex": "#94A19D",
+        "rgb": [
+          148,
+          161,
+          157
+        ],
+        "r": 148,
+        "g": 161,
+        "b": 157
+      },
+      {
+        "code": "15207",
+        "sku": "80-15207",
+        "name": "Charcoal",
+        "finish": "solid",
+        "hex": "#4F595A",
+        "rgb": [
+          79,
+          89,
+          90
+        ],
+        "r": 79,
+        "g": 89,
+        "b": 90
+      },
+      {
+        "code": "15208",
+        "sku": "80-15208",
+        "name": "Toasted Marshmallow",
+        "finish": "solid",
+        "hex": "#DEDACE",
+        "rgb": [
+          222,
+          218,
+          206
+        ],
+        "r": 222,
+        "g": 218,
+        "b": 206
+      },
+      {
+        "code": "15210",
+        "sku": "80-15210",
+        "name": "Orchid",
+        "finish": "solid",
+        "hex": "#B1628E",
+        "rgb": [
+          177,
+          98,
+          142
+        ],
+        "r": 177,
+        "g": 98,
+        "b": 142
+      },
+      {
+        "code": "15211",
+        "sku": "80-15211",
+        "name": "Tomato",
+        "finish": "solid",
+        "hex": "#D14337",
+        "rgb": [
+          209,
+          67,
+          55
+        ],
+        "r": 209,
+        "g": 67,
+        "b": 55
+      },
+      {
+        "code": "15212",
+        "sku": "80-15212",
+        "name": "Spice",
+        "finish": "solid",
+        "hex": "#D9593A",
+        "rgb": [
+          217,
+          89,
+          58
+        ],
+        "r": 217,
+        "g": 89,
+        "b": 58
+      },
+      {
+        "code": "15213",
+        "sku": "80-15213",
+        "name": "Apricot",
+        "finish": "solid",
+        "hex": "#F5A168",
+        "rgb": [
+          245,
+          161,
+          104
+        ],
+        "r": 245,
+        "g": 161,
+        "b": 104
+      },
+      {
+        "code": "15214",
+        "sku": "80-15214",
+        "name": "Sherbet",
+        "finish": "solid",
+        "hex": "#D8E47C",
+        "rgb": [
+          216,
+          228,
+          124
+        ],
+        "r": 216,
+        "g": 228,
+        "b": 124
+      },
+      {
+        "code": "15215",
+        "sku": "80-15215",
+        "name": "Mist",
+        "finish": "solid",
+        "hex": "#93B0BD",
+        "rgb": [
+          147,
+          176,
+          189
+        ],
+        "r": 147,
+        "g": 176,
+        "b": 189
+      },
+      {
+        "code": "15216",
+        "sku": "80-15216",
+        "name": "Sky",
+        "finish": "solid",
+        "hex": "#4AC0D8",
+        "rgb": [
+          74,
+          192,
+          216
+        ],
+        "r": 74,
+        "g": 192,
+        "b": 216
+      },
+      {
+        "code": "15217",
+        "sku": "80-15217",
+        "name": "Lagoon",
+        "finish": "solid",
+        "hex": "#00A4AC",
+        "rgb": [
+          0,
+          164,
+          172
+        ],
+        "r": 0,
+        "g": 164,
+        "b": 172
+      },
+      {
+        "code": "15218",
+        "sku": "80-15218",
+        "name": "Teal",
+        "finish": "solid",
+        "hex": "#047F8A",
+        "rgb": [
+          4,
+          127,
+          138
+        ],
+        "r": 4,
+        "g": 127,
+        "b": 138
+      },
+      {
+        "code": "15219",
+        "sku": "80-15219",
+        "name": "Fern",
+        "finish": "solid",
+        "hex": "#7F971A",
+        "rgb": [
+          127,
+          151,
+          26
+        ],
+        "r": 127,
+        "g": 151,
+        "b": 26
+      },
+      {
+        "code": "15220",
+        "sku": "80-15220",
+        "name": "Olive",
+        "finish": "solid",
+        "hex": "#696E31",
+        "rgb": [
+          105,
+          110,
+          49
+        ],
+        "r": 105,
+        "g": 110,
+        "b": 49
+      },
+      {
+        "code": "15239",
+        "sku": "80-15239",
+        "name": "Mocha",
+        "finish": "solid",
+        "hex": "#C8B693",
+        "rgb": [
+          200,
+          182,
+          147
+        ],
+        "r": 200,
+        "g": 182,
+        "b": 147
+      },
+      {
+        "code": "15240",
+        "sku": "80-15240",
+        "name": "Mint",
+        "finish": "solid",
+        "hex": "#B3EED5",
+        "rgb": [
+          179,
+          238,
+          213
+        ],
+        "r": 179,
+        "g": 238,
+        "b": 213
+      },
+      {
+        "code": "15241",
+        "sku": "80-15241",
+        "name": "Sour Apple",
+        "finish": "solid",
+        "hex": "#A3DE6F",
+        "rgb": [
+          163,
+          222,
+          111
+        ],
+        "r": 163,
+        "g": 222,
+        "b": 111
+      },
+      {
+        "code": "15242",
+        "sku": "80-15242",
+        "name": "Cotton Candy",
+        "finish": "solid",
+        "hex": "#F479B0",
+        "rgb": [
+          244,
+          121,
+          176
+        ],
+        "r": 244,
+        "g": 121,
+        "b": 176
+      },
+      {
+        "code": "15243",
+        "sku": "80-15243",
+        "name": "Grape",
+        "finish": "solid",
+        "hex": "#503B9C",
+        "rgb": [
+          80,
+          59,
+          156
+        ],
+        "r": 80,
+        "g": 59,
+        "b": 156
+      },
+      {
+        "code": "15244",
+        "sku": "80-15244",
+        "name": "Rose",
+        "finish": "solid",
+        "hex": "#D25D72",
+        "rgb": [
+          210,
+          93,
+          114
+        ],
+        "r": 210,
+        "g": 93,
+        "b": 114
+      },
+      {
+        "code": "15245",
+        "sku": "80-15245",
+        "name": "Iris",
+        "finish": "solid",
+        "hex": "#4E56A3",
+        "rgb": [
+          78,
+          86,
+          163
+        ],
+        "r": 78,
+        "g": 86,
+        "b": 163
+      },
+      {
+        "code": "15246",
+        "sku": "80-15246",
+        "name": "Tangerine",
+        "finish": "solid",
+        "hex": "#FD5918",
+        "rgb": [
+          253,
+          89,
+          24
+        ],
+        "r": 253,
+        "g": 89,
+        "b": 24
+      },
+      {
+        "code": "15247",
+        "sku": "80-15247",
+        "name": "Forest",
+        "finish": "solid",
+        "hex": "#005D57",
+        "rgb": [
+          0,
+          93,
+          87
+        ],
+        "r": 0,
+        "g": 93,
+        "b": 87
+      },
+      {
+        "code": "15248",
+        "sku": "80-15248",
+        "name": "Eggplant",
+        "finish": "solid",
+        "hex": "#6F3255",
+        "rgb": [
+          111,
+          50,
+          85
+        ],
+        "r": 111,
+        "g": 50,
+        "b": 85
+      },
+      {
+        "code": "15249",
+        "sku": "80-15249",
+        "name": "Honey",
+        "finish": "solid",
+        "hex": "#DA8C2C",
+        "rgb": [
+          218,
+          140,
+          44
+        ],
+        "r": 218,
+        "g": 140,
+        "b": 44
+      },
+      {
+        "code": "15250",
+        "sku": "80-15250",
+        "name": "Gingerbread",
+        "finish": "solid",
+        "hex": "#7E5446",
+        "rgb": [
+          126,
+          84,
+          70
+        ],
+        "r": 126,
+        "g": 84,
+        "b": 70
+      },
+      {
+        "code": "15251",
+        "sku": "80-15251",
+        "name": "Thistle",
+        "finish": "solid",
+        "hex": "#8C8CA7",
+        "rgb": [
+          140,
+          140,
+          167
+        ],
+        "r": 140,
+        "g": 140,
+        "b": 167
+      },
+      {
+        "code": "15252",
+        "sku": "80-15252",
+        "name": "Slate Blue",
+        "finish": "solid",
+        "hex": "#5E6D7B",
+        "rgb": [
+          94,
+          109,
+          123
+        ],
+        "r": 94,
+        "g": 109,
+        "b": 123
+      },
+      {
+        "code": "15253",
+        "sku": "80-15253",
+        "name": "Denim",
+        "finish": "solid",
+        "hex": "#4C6388",
+        "rgb": [
+          76,
+          99,
+          136
+        ],
+        "r": 76,
+        "g": 99,
+        "b": 136
+      },
+      {
+        "code": "15254",
+        "sku": "80-15254",
+        "name": "Sage",
+        "finish": "solid",
+        "hex": "#9AA98E",
+        "rgb": [
+          154,
+          169,
+          142
+        ],
+        "r": 154,
+        "g": 169,
+        "b": 142
+      },
+      {
+        "code": "15255",
+        "sku": "80-15255",
+        "name": "Orange Cream",
+        "finish": "solid",
+        "hex": "#EFB79B",
+        "rgb": [
+          239,
+          183,
+          155
+        ],
+        "r": 239,
+        "g": 183,
+        "b": 155
+      },
+      {
+        "code": "15256",
+        "sku": "80-15256",
+        "name": "Fruit Punch",
+        "finish": "solid",
+        "hex": "#CA3B65",
+        "rgb": [
+          202,
+          59,
+          101
+        ],
+        "r": 202,
+        "g": 59,
+        "b": 101
+      },
+      {
+        "code": "15257",
+        "sku": "80-15257",
+        "name": "Fuchsia",
+        "finish": "solid",
+        "hex": "#CB59B9",
+        "rgb": [
+          203,
+          89,
+          185
+        ],
+        "r": 203,
+        "g": 89,
+        "b": 185
+      },
+      {
+        "code": "15258",
+        "sku": "80-15258",
+        "name": "Mulberry",
+        "finish": "solid",
+        "hex": "#714875",
+        "rgb": [
+          113,
+          72,
+          117
+        ],
+        "r": 113,
+        "g": 72,
+        "b": 117
+      },
+      {
+        "code": "15259",
+        "sku": "80-15259",
+        "name": "Slime",
+        "finish": "solid",
+        "hex": "#C8C85C",
+        "rgb": [
+          200,
+          200,
+          92
+        ],
+        "r": 200,
+        "g": 200,
+        "b": 92
+      },
+      {
+        "code": "15260",
+        "sku": "80-15260",
+        "name": "Stone",
+        "finish": "solid",
+        "hex": "#988C8C",
+        "rgb": [
+          152,
+          140,
+          140
+        ],
+        "r": 152,
+        "g": 140,
+        "b": 140
+      },
+      {
+        "code": "15261",
+        "sku": "80-15261",
+        "name": "Dark Spruce",
+        "finish": "solid",
+        "hex": "#14313B",
+        "rgb": [
+          20,
+          49,
+          59
+        ],
+        "r": 20,
+        "g": 49,
+        "b": 59
+      },
+      {
+        "code": "15262",
+        "sku": "80-15262",
+        "name": "Cocoa",
+        "finish": "solid",
+        "hex": "#392928",
+        "rgb": [
+          57,
+          41,
+          40
+        ],
+        "r": 57,
+        "g": 41,
+        "b": 40
+      },
+      {
+        "code": "15263",
+        "sku": "80-15263",
+        "name": "Celery",
+        "finish": "solid",
+        "hex": "#BED4A6",
+        "rgb": [
+          190,
+          212,
+          166
+        ],
+        "r": 190,
+        "g": 212,
+        "b": 166
+      },
+      {
+        "code": "15265",
+        "sku": "80-15265",
+        "name": "Twilight Plum",
+        "finish": "solid",
+        "hex": "#C685B1",
+        "rgb": [
+          198,
+          133,
+          177
+        ],
+        "r": 198,
+        "g": 133,
+        "b": 177
+      },
+      {
+        "code": "15266",
+        "sku": "80-15266",
+        "name": "Caribbean Sea",
+        "finish": "solid",
+        "hex": "#6CC8AD",
+        "rgb": [
+          108,
+          200,
+          173
+        ],
+        "r": 108,
+        "g": 200,
+        "b": 173
+      },
+      {
+        "code": "15267",
+        "sku": "80-15267",
+        "name": "Frosted Lilac",
+        "finish": "solid",
+        "hex": "#CDB7C3",
+        "rgb": [
+          205,
+          183,
+          195
+        ],
+        "r": 205,
+        "g": 183,
+        "b": 195
+      },
+      {
+        "code": "15268",
+        "sku": "80-15268",
+        "name": "Sunflower",
+        "finish": "solid",
+        "hex": "#DEBA0B",
+        "rgb": [
+          222,
+          186,
+          11
+        ],
+        "r": 222,
+        "g": 186,
+        "b": 11
+      },
+      {
+        "code": "15269",
+        "sku": "80-15269",
+        "name": "Lemon",
+        "finish": "solid",
+        "hex": "#F6D901",
+        "rgb": [
+          246,
+          217,
+          1
+        ],
+        "r": 246,
+        "g": 217,
+        "b": 1
+      },
+      {
+        "code": "15272",
+        "sku": "80-15272",
+        "name": "Coral",
+        "finish": "solid",
+        "hex": "#FF9A8B",
+        "rgb": [
+          255,
+          154,
+          139
+        ],
+        "r": 255,
+        "g": 154,
+        "b": 139
+      },
+      {
+        "code": "15273",
+        "sku": "80-15273",
+        "name": "Brick",
+        "finish": "solid",
+        "hex": "#FC9574",
+        "rgb": [
+          252,
+          149,
+          116
+        ],
+        "r": 252,
+        "g": 149,
+        "b": 116
+      },
+      {
+        "code": "15274",
+        "sku": "80-15274",
+        "name": "Rich Butter",
+        "finish": "solid",
+        "hex": "#F6CA69",
+        "rgb": [
+          246,
+          202,
+          105
+        ],
+        "r": 246,
+        "g": 202,
+        "b": 105
+      },
+      {
+        "code": "15275",
+        "sku": "80-15275",
+        "name": "Peacock",
+        "finish": "solid",
+        "hex": "#0090AC",
+        "rgb": [
+          0,
+          144,
+          172
+        ],
+        "r": 0,
+        "g": 144,
+        "b": 172
+      },
+      {
+        "code": "15276",
+        "sku": "80-15276",
+        "name": "Carnation Pink",
+        "finish": "solid",
+        "hex": "#F8C7C9",
+        "rgb": [
+          248,
+          199,
+          201
+        ],
+        "r": 248,
+        "g": 199,
+        "b": 201
+      },
+      {
+        "code": "15961",
+        "sku": "80-15961",
+        "name": "Cherry",
+        "finish": "solid",
+        "hex": "#9D2B3A",
+        "rgb": [
+          157,
+          43,
+          58
+        ],
+        "r": 157,
+        "g": 43,
+        "b": 58
+      },
+      {
+        "code": "19001",
+        "sku": "80-19001",
+        "name": "White",
+        "finish": "solid",
+        "hex": "#EAEFEE",
+        "rgb": [
+          234,
+          239,
+          238
+        ],
+        "r": 234,
+        "g": 239,
+        "b": 238
+      },
+      {
+        "code": "19002",
+        "sku": "80-19002",
+        "name": "Creme",
+        "finish": "solid",
+        "hex": "#E1E2BB",
+        "rgb": [
+          225,
+          226,
+          187
+        ],
+        "r": 225,
+        "g": 226,
+        "b": 187
+      },
+      {
+        "code": "19003",
+        "sku": "80-19003",
+        "name": "Yellow",
+        "finish": "solid",
+        "hex": "#E7CE3E",
+        "rgb": [
+          231,
+          206,
+          62
+        ],
+        "r": 231,
+        "g": 206,
+        "b": 62
+      },
+      {
+        "code": "19004",
+        "sku": "80-19004",
+        "name": "Orange",
+        "finish": "solid",
+        "hex": "#EB7B31",
+        "rgb": [
+          235,
+          123,
+          49
+        ],
+        "r": 235,
+        "g": 123,
+        "b": 49
+      },
+      {
+        "code": "19005",
+        "sku": "80-19005",
+        "name": "Red",
+        "finish": "solid",
+        "hex": "#B0353C",
+        "rgb": [
+          176,
+          53,
+          60
+        ],
+        "r": 176,
+        "g": 53,
+        "b": 60
+      },
+      {
+        "code": "19006",
+        "sku": "80-19006",
+        "name": "Bubblegum",
+        "finish": "solid",
+        "hex": "#D8729A",
+        "rgb": [
+          216,
+          114,
+          154
+        ],
+        "r": 216,
+        "g": 114,
+        "b": 154
+      },
+      {
+        "code": "19007",
+        "sku": "80-19007",
+        "name": "Purple",
+        "finish": "solid",
+        "hex": "#684B86",
+        "rgb": [
+          104,
+          75,
+          134
+        ],
+        "r": 104,
+        "g": 75,
+        "b": 134
+      },
+      {
+        "code": "19008",
+        "sku": "80-19008",
+        "name": "Dark Blue",
+        "finish": "solid",
+        "hex": "#0E5092",
+        "rgb": [
+          14,
+          80,
+          146
+        ],
+        "r": 14,
+        "g": 80,
+        "b": 146
+      },
+      {
+        "code": "19009",
+        "sku": "80-19009",
+        "name": "Light Blue",
+        "finish": "solid",
+        "hex": "#278CC9",
+        "rgb": [
+          39,
+          140,
+          201
+        ],
+        "r": 39,
+        "g": 140,
+        "b": 201
+      },
+      {
+        "code": "19010",
+        "sku": "80-19010",
+        "name": "Dark Green",
+        "finish": "solid",
+        "hex": "#007B4E",
+        "rgb": [
+          0,
+          123,
+          78
+        ],
+        "r": 0,
+        "g": 123,
+        "b": 78
+      },
+      {
+        "code": "19011",
+        "sku": "80-19011",
+        "name": "Light Green",
+        "finish": "solid",
+        "hex": "#18C7B1",
+        "rgb": [
+          24,
+          199,
+          177
+        ],
+        "r": 24,
+        "g": 199,
+        "b": 177
+      },
+      {
+        "code": "19012",
+        "sku": "80-19012",
+        "name": "Brown",
+        "finish": "solid",
+        "hex": "#674C44",
+        "rgb": [
+          103,
+          76,
+          68
+        ],
+        "r": 103,
+        "g": 76,
+        "b": 68
+      },
+      {
+        "code": "19017",
+        "sku": "80-19017",
+        "name": "Grey",
+        "finish": "solid",
+        "hex": "#909497",
+        "rgb": [
+          144,
+          148,
+          151
+        ],
+        "r": 144,
+        "g": 148,
+        "b": 151
+      },
+      {
+        "code": "19018",
+        "sku": "80-19018",
+        "name": "Black",
+        "finish": "solid",
+        "hex": "#323234",
+        "rgb": [
+          50,
+          50,
+          52
+        ],
+        "r": 50,
+        "g": 50,
+        "b": 52
+      },
+      {
+        "code": "19020",
+        "sku": "80-19020",
+        "name": "Rust",
+        "finish": "solid",
+        "hex": "#995043",
+        "rgb": [
+          153,
+          80,
+          67
+        ],
+        "r": 153,
+        "g": 80,
+        "b": 67
+      },
+      {
+        "code": "19021",
+        "sku": "80-19021",
+        "name": "Light Brown",
+        "finish": "solid",
+        "hex": "#936848",
+        "rgb": [
+          147,
+          104,
+          72
+        ],
+        "r": 147,
+        "g": 104,
+        "b": 72
+      },
+      {
+        "code": "19033",
+        "sku": "80-19033",
+        "name": "Peach",
+        "finish": "solid",
+        "hex": "#E9BFB9",
+        "rgb": [
+          233,
+          191,
+          185
+        ],
+        "r": 233,
+        "g": 191,
+        "b": 185
+      },
+      {
+        "code": "19035",
+        "sku": "80-19035",
+        "name": "Tan",
+        "finish": "solid",
+        "hex": "#C5AC90",
+        "rgb": [
+          197,
+          172,
+          144
+        ],
+        "r": 197,
+        "g": 172,
+        "b": 144
+      },
+      {
+        "code": "19038",
+        "sku": "80-19038",
+        "name": "Magenta",
+        "finish": "solid",
+        "hex": "#E04284",
+        "rgb": [
+          224,
+          66,
+          132
+        ],
+        "r": 224,
+        "g": 66,
+        "b": 132
+      },
+      {
+        "code": "19052",
+        "sku": "80-19052",
+        "name": "Pastel Blue",
+        "finish": "solid",
+        "hex": "#4A9CCF",
+        "rgb": [
+          74,
+          156,
+          207
+        ],
+        "r": 74,
+        "g": 156,
+        "b": 207
+      },
+      {
+        "code": "19053",
+        "sku": "80-19053",
+        "name": "Pastel Green",
+        "finish": "solid",
+        "hex": "#6DCC94",
+        "rgb": [
+          109,
+          204,
+          148
+        ],
+        "r": 109,
+        "g": 204,
+        "b": 148
+      },
+      {
+        "code": "19054",
+        "sku": "80-19054",
+        "name": "Pastel Lavender",
+        "finish": "solid",
+        "hex": "#937FBF",
+        "rgb": [
+          147,
+          127,
+          191
+        ],
+        "r": 147,
+        "g": 127,
+        "b": 191
+      },
+      {
+        "code": "19056",
+        "sku": "80-19056",
+        "name": "Pastel Yellow",
+        "finish": "solid",
+        "hex": "#E9E290",
+        "rgb": [
+          233,
+          226,
+          144
+        ],
+        "r": 233,
+        "g": 226,
+        "b": 144
+      },
+      {
+        "code": "19057",
+        "sku": "80-19057",
+        "name": "Cheddar",
+        "finish": "solid",
+        "hex": "#FBB146",
+        "rgb": [
+          251,
+          177,
+          70
+        ],
+        "r": 251,
+        "g": 177,
+        "b": 70
+      },
+      {
+        "code": "19058",
+        "sku": "80-19058",
+        "name": "Toothpaste",
+        "finish": "solid",
+        "hex": "#96D1D4",
+        "rgb": [
+          150,
+          209,
+          212
+        ],
+        "r": 150,
+        "g": 209,
+        "b": 212
+      },
+      {
+        "code": "19059",
+        "sku": "80-19059",
+        "name": "Hot Coral",
+        "finish": "solid",
+        "hex": "#DD595B",
+        "rgb": [
+          221,
+          89,
+          91
+        ],
+        "r": 221,
+        "g": 89,
+        "b": 91
+      },
+      {
+        "code": "19060",
+        "sku": "80-19060",
+        "name": "Plum",
+        "finish": "solid",
+        "hex": "#A75D9D",
+        "rgb": [
+          167,
+          93,
+          157
+        ],
+        "r": 167,
+        "g": 93,
+        "b": 157
+      },
+      {
+        "code": "19061",
+        "sku": "80-19061",
+        "name": "Kiwi Lime",
+        "finish": "solid",
+        "hex": "#69B845",
+        "rgb": [
+          105,
+          184,
+          69
+        ],
+        "r": 105,
+        "g": 184,
+        "b": 69
+      },
+      {
+        "code": "19062",
+        "sku": "80-19062",
+        "name": "Turquoise",
+        "finish": "solid",
+        "hex": "#0098C5",
+        "rgb": [
+          0,
+          152,
+          197
+        ],
+        "r": 0,
+        "g": 152,
+        "b": 197
+      },
+      {
+        "code": "19063",
+        "sku": "80-19063",
+        "name": "Blush",
+        "finish": "solid",
+        "hex": "#F99297",
+        "rgb": [
+          249,
+          146,
+          151
+        ],
+        "r": 249,
+        "g": 146,
+        "b": 151
+      },
+      {
+        "code": "19070",
+        "sku": "80-19070",
+        "name": "Periwinkle Blue",
+        "finish": "solid",
+        "hex": "#6683B7",
+        "rgb": [
+          102,
+          131,
+          183
+        ],
+        "r": 102,
+        "g": 131,
+        "b": 183
+      },
+      {
+        "code": "19079",
+        "sku": "80-19079",
+        "name": "Light Pink",
+        "finish": "solid",
+        "hex": "#E1BCCE",
+        "rgb": [
+          225,
+          188,
+          206
+        ],
+        "r": 225,
+        "g": 188,
+        "b": 206
+      },
+      {
+        "code": "19080",
+        "sku": "80-19080",
+        "name": "Green",
+        "finish": "solid",
+        "hex": "#4DAB64",
+        "rgb": [
+          77,
+          171,
+          100
+        ],
+        "r": 77,
+        "g": 171,
+        "b": 100
+      },
+      {
+        "code": "19083",
+        "sku": "80-19083",
+        "name": "Pink",
+        "finish": "solid",
+        "hex": "#D45496",
+        "rgb": [
+          212,
+          84,
+          150
+        ],
+        "r": 212,
+        "g": 84,
+        "b": 150
+      },
+      {
+        "code": "19088",
+        "sku": "80-19088",
+        "name": "Raspberry",
+        "finish": "solid",
+        "hex": "#983864",
+        "rgb": [
+          152,
+          56,
+          100
+        ],
+        "r": 152,
+        "g": 56,
+        "b": 100
+      },
+      {
+        "code": "19090",
+        "sku": "80-19090",
+        "name": "Butterscotch",
+        "finish": "solid",
+        "hex": "#DA9964",
+        "rgb": [
+          218,
+          153,
+          100
+        ],
+        "r": 218,
+        "g": 153,
+        "b": 100
+      },
+      {
+        "code": "19091",
+        "sku": "80-19091",
+        "name": "Parrot Green",
+        "finish": "solid",
+        "hex": "#009188",
+        "rgb": [
+          0,
+          145,
+          136
+        ],
+        "r": 0,
+        "g": 145,
+        "b": 136
+      },
+      {
+        "code": "19092",
+        "sku": "80-19092",
+        "name": "Dark Grey",
+        "finish": "solid",
+        "hex": "#585C61",
+        "rgb": [
+          88,
+          92,
+          97
+        ],
+        "r": 88,
+        "g": 92,
+        "b": 97
+      },
+      {
+        "code": "19093",
+        "sku": "80-19093",
+        "name": "Blueberry Creme",
+        "finish": "solid",
+        "hex": "#85A8E3",
+        "rgb": [
+          133,
+          168,
+          227
+        ],
+        "r": 133,
+        "g": 168,
+        "b": 227
+      },
+      {
+        "code": "19096",
+        "sku": "80-19096",
+        "name": "Cranapple",
+        "finish": "solid",
+        "hex": "#843947",
+        "rgb": [
+          132,
+          57,
+          71
+        ],
+        "r": 132,
+        "g": 57,
+        "b": 71
+      },
+      {
+        "code": "19097",
+        "sku": "80-19097",
+        "name": "Prickly Pear",
+        "finish": "solid",
+        "hex": "#BBC938",
+        "rgb": [
+          187,
+          201,
+          56
+        ],
+        "r": 187,
+        "g": 201,
+        "b": 56
+      },
+      {
+        "code": "19098",
+        "sku": "80-19098",
+        "name": "Sand",
+        "finish": "solid",
+        "hex": "#E5BE9E",
+        "rgb": [
+          229,
+          190,
+          158
+        ],
+        "r": 229,
+        "g": 190,
+        "b": 158
+      }
+    ]
+  },
+  "HAMA": {
+    "brand": "HAMA",
+    "label": "Hama Midi (5.0mm)",
+    "default_mm": 5.0,
+    "count": 92,
+    "source": "maxcleme/beadcolors (MIT)",
+    "colors": [
+      {
+        "code": "H01",
+        "sku": "H01",
+        "name": "White",
+        "finish": "solid",
+        "hex": "#E5ECF1",
+        "rgb": [
+          229,
+          236,
+          241
+        ],
+        "r": 229,
+        "g": 236,
+        "b": 241
+      },
+      {
+        "code": "H02",
+        "sku": "H02",
+        "name": "Cream",
+        "finish": "solid",
+        "hex": "#E4E4C5",
+        "rgb": [
+          228,
+          228,
+          197
+        ],
+        "r": 228,
+        "g": 228,
+        "b": 197
+      },
+      {
+        "code": "H03",
+        "sku": "H03",
+        "name": "Yellow",
+        "finish": "solid",
+        "hex": "#E9C704",
+        "rgb": [
+          233,
+          199,
+          4
+        ],
+        "r": 233,
+        "g": 199,
+        "b": 4
+      },
+      {
+        "code": "H04",
+        "sku": "H04",
+        "name": "Orange",
+        "finish": "solid",
+        "hex": "#D14803",
+        "rgb": [
+          209,
+          72,
+          3
+        ],
+        "r": 209,
+        "g": 72,
+        "b": 3
+      },
+      {
+        "code": "H05",
+        "sku": "H05",
+        "name": "Red",
+        "finish": "solid",
+        "hex": "#B4060E",
+        "rgb": [
+          180,
+          6,
+          14
+        ],
+        "r": 180,
+        "g": 6,
+        "b": 14
+      },
+      {
+        "code": "H06",
+        "sku": "H06",
+        "name": "Pink",
+        "finish": "solid",
+        "hex": "#EA8AA5",
+        "rgb": [
+          234,
+          138,
+          165
+        ],
+        "r": 234,
+        "g": 138,
+        "b": 165
+      },
+      {
+        "code": "H07",
+        "sku": "H07",
+        "name": "Purple",
+        "finish": "solid",
+        "hex": "#712297",
+        "rgb": [
+          113,
+          34,
+          151
+        ],
+        "r": 113,
+        "g": 34,
+        "b": 151
+      },
+      {
+        "code": "H08",
+        "sku": "H08",
+        "name": "Blue",
+        "finish": "solid",
+        "hex": "#0239A3",
+        "rgb": [
+          2,
+          57,
+          163
+        ],
+        "r": 2,
+        "g": 57,
+        "b": 163
+      },
+      {
+        "code": "H09",
+        "sku": "H09",
+        "name": "Light Blue",
+        "finish": "solid",
+        "hex": "#025BC3",
+        "rgb": [
+          2,
+          91,
+          195
+        ],
+        "r": 2,
+        "g": 91,
+        "b": 195
+      },
+      {
+        "code": "H10",
+        "sku": "H10",
+        "name": "Green",
+        "finish": "solid",
+        "hex": "#027643",
+        "rgb": [
+          2,
+          118,
+          67
+        ],
+        "r": 2,
+        "g": 118,
+        "b": 67
+      },
+      {
+        "code": "H11",
+        "sku": "H11",
+        "name": "Light Green",
+        "finish": "solid",
+        "hex": "#19CDA7",
+        "rgb": [
+          25,
+          205,
+          167
+        ],
+        "r": 25,
+        "g": 205,
+        "b": 167
+      },
+      {
+        "code": "H12",
+        "sku": "H12",
+        "name": "Brown",
+        "finish": "solid",
+        "hex": "#3E271A",
+        "rgb": [
+          62,
+          39,
+          26
+        ],
+        "r": 62,
+        "g": 39,
+        "b": 26
+      },
+      {
+        "code": "H13",
+        "sku": "H13",
+        "name": "Transparent Red",
+        "finish": "translucent",
+        "hex": "#C02435",
+        "rgb": [
+          192,
+          36,
+          53
+        ],
+        "r": 192,
+        "g": 36,
+        "b": 53
+      },
+      {
+        "code": "H14",
+        "sku": "H14",
+        "name": "Transparent Yellow",
+        "finish": "translucent",
+        "hex": "#E4AA32",
+        "rgb": [
+          228,
+          170,
+          50
+        ],
+        "r": 228,
+        "g": 170,
+        "b": 50
+      },
+      {
+        "code": "H15",
+        "sku": "H15",
+        "name": "Transparent Blue",
+        "finish": "translucent",
+        "hex": "#487ED5",
+        "rgb": [
+          72,
+          126,
+          213
+        ],
+        "r": 72,
+        "g": 126,
+        "b": 213
+      },
+      {
+        "code": "H16",
+        "sku": "H16",
+        "name": "Transparent Green",
+        "finish": "translucent",
+        "hex": "#37B876",
+        "rgb": [
+          55,
+          184,
+          118
+        ],
+        "r": 55,
+        "g": 184,
+        "b": 118
+      },
+      {
+        "code": "H17",
+        "sku": "H17",
+        "name": "Grey",
+        "finish": "solid",
+        "hex": "#838F98",
+        "rgb": [
+          131,
+          143,
+          152
+        ],
+        "r": 131,
+        "g": 143,
+        "b": 152
+      },
+      {
+        "code": "H18",
+        "sku": "H18",
+        "name": "Black",
+        "finish": "solid",
+        "hex": "#141315",
+        "rgb": [
+          20,
+          19,
+          21
+        ],
+        "r": 20,
+        "g": 19,
+        "b": 21
+      },
+      {
+        "code": "H19",
+        "sku": "H19",
+        "name": "Clear",
+        "finish": "translucent",
+        "hex": "#D8D2CE",
+        "rgb": [
+          216,
+          210,
+          206
+        ],
+        "r": 216,
+        "g": 210,
+        "b": 206
+      },
+      {
+        "code": "H20",
+        "sku": "H20",
+        "name": "Reddish Brown",
+        "finish": "solid",
+        "hex": "#8D2A0F",
+        "rgb": [
+          141,
+          42,
+          15
+        ],
+        "r": 141,
+        "g": 42,
+        "b": 15
+      },
+      {
+        "code": "H21",
+        "sku": "H21",
+        "name": "Light Brown",
+        "finish": "solid",
+        "hex": "#BE6C21",
+        "rgb": [
+          190,
+          108,
+          33
+        ],
+        "r": 190,
+        "g": 108,
+        "b": 33
+      },
+      {
+        "code": "H22",
+        "sku": "H22",
+        "name": "Dark Red",
+        "finish": "solid",
+        "hex": "#91020A",
+        "rgb": [
+          145,
+          2,
+          10
+        ],
+        "r": 145,
+        "g": 2,
+        "b": 10
+      },
+      {
+        "code": "H24",
+        "sku": "H24",
+        "name": "Translucent Purple",
+        "finish": "translucent",
+        "hex": "#683E9A",
+        "rgb": [
+          104,
+          62,
+          154
+        ],
+        "r": 104,
+        "g": 62,
+        "b": 154
+      },
+      {
+        "code": "H25",
+        "sku": "H25",
+        "name": "Translucent Brown",
+        "finish": "translucent",
+        "hex": "#87593D",
+        "rgb": [
+          135,
+          89,
+          61
+        ],
+        "r": 135,
+        "g": 89,
+        "b": 61
+      },
+      {
+        "code": "H26",
+        "sku": "H26",
+        "name": "Matt Rose",
+        "finish": "solid",
+        "hex": "#E8A498",
+        "rgb": [
+          232,
+          164,
+          152
+        ],
+        "r": 232,
+        "g": 164,
+        "b": 152
+      },
+      {
+        "code": "H27",
+        "sku": "H27",
+        "name": "Beige",
+        "finish": "solid",
+        "hex": "#DCB18E",
+        "rgb": [
+          220,
+          177,
+          142
+        ],
+        "r": 220,
+        "g": 177,
+        "b": 142
+      },
+      {
+        "code": "H28",
+        "sku": "H28",
+        "name": "Dark Green",
+        "finish": "solid",
+        "hex": "#1E2C1C",
+        "rgb": [
+          30,
+          44,
+          28
+        ],
+        "r": 30,
+        "g": 44,
+        "b": 28
+      },
+      {
+        "code": "H29",
+        "sku": "H29",
+        "name": "Claret",
+        "finish": "solid",
+        "hex": "#BF0142",
+        "rgb": [
+          191,
+          1,
+          66
+        ],
+        "r": 191,
+        "g": 1,
+        "b": 66
+      },
+      {
+        "code": "H30",
+        "sku": "H30",
+        "name": "Burgundy",
+        "finish": "solid",
+        "hex": "#4E0C1B",
+        "rgb": [
+          78,
+          12,
+          27
+        ],
+        "r": 78,
+        "g": 12,
+        "b": 27
+      },
+      {
+        "code": "H31",
+        "sku": "H31",
+        "name": "Turquoise",
+        "finish": "solid",
+        "hex": "#489AB9",
+        "rgb": [
+          72,
+          154,
+          185
+        ],
+        "r": 72,
+        "g": 154,
+        "b": 185
+      },
+      {
+        "code": "H32",
+        "sku": "H32",
+        "name": "Neon Fuchsia",
+        "finish": "solid",
+        "hex": "#FF208D",
+        "rgb": [
+          255,
+          32,
+          141
+        ],
+        "r": 255,
+        "g": 32,
+        "b": 141
+      },
+      {
+        "code": "H33",
+        "sku": "H33",
+        "name": "Cerise",
+        "finish": "solid",
+        "hex": "#FF3956",
+        "rgb": [
+          255,
+          57,
+          86
+        ],
+        "r": 255,
+        "g": 57,
+        "b": 86
+      },
+      {
+        "code": "H34",
+        "sku": "H34",
+        "name": "Neon Yellow",
+        "finish": "solid",
+        "hex": "#E5EF13",
+        "rgb": [
+          229,
+          239,
+          19
+        ],
+        "r": 229,
+        "g": 239,
+        "b": 19
+      },
+      {
+        "code": "H35",
+        "sku": "H35",
+        "name": "Neon Red",
+        "finish": "solid",
+        "hex": "#FF2833",
+        "rgb": [
+          255,
+          40,
+          51
+        ],
+        "r": 255,
+        "g": 40,
+        "b": 51
+      },
+      {
+        "code": "H36",
+        "sku": "H36",
+        "name": "Neon Blue",
+        "finish": "solid",
+        "hex": "#2353B0",
+        "rgb": [
+          35,
+          83,
+          176
+        ],
+        "r": 35,
+        "g": 83,
+        "b": 176
+      },
+      {
+        "code": "H37",
+        "sku": "H37",
+        "name": "Neon Green",
+        "finish": "solid",
+        "hex": "#06B73C",
+        "rgb": [
+          6,
+          183,
+          60
+        ],
+        "r": 6,
+        "g": 183,
+        "b": 60
+      },
+      {
+        "code": "H38",
+        "sku": "H38",
+        "name": "Neon Orange",
+        "finish": "solid",
+        "hex": "#FD8600",
+        "rgb": [
+          253,
+          134,
+          0
+        ],
+        "r": 253,
+        "g": 134,
+        "b": 0
+      },
+      {
+        "code": "H39",
+        "sku": "H39",
+        "name": "Fluorescent Yellow",
+        "finish": "solid",
+        "hex": "#F1F21C",
+        "rgb": [
+          241,
+          242,
+          28
+        ],
+        "r": 241,
+        "g": 242,
+        "b": 28
+      },
+      {
+        "code": "H40",
+        "sku": "H40",
+        "name": "Fluorescent Orange",
+        "finish": "solid",
+        "hex": "#FE630B",
+        "rgb": [
+          254,
+          99,
+          11
+        ],
+        "r": 254,
+        "g": 99,
+        "b": 11
+      },
+      {
+        "code": "H41",
+        "sku": "H41",
+        "name": "Fluorescent Blue",
+        "finish": "solid",
+        "hex": "#2659B2",
+        "rgb": [
+          38,
+          89,
+          178
+        ],
+        "r": 38,
+        "g": 89,
+        "b": 178
+      },
+      {
+        "code": "H42",
+        "sku": "H42",
+        "name": "Fluorescent Green",
+        "finish": "solid",
+        "hex": "#0CBD51",
+        "rgb": [
+          12,
+          189,
+          81
+        ],
+        "r": 12,
+        "g": 189,
+        "b": 81
+      },
+      {
+        "code": "H43",
+        "sku": "H43",
+        "name": "Pastel Yellow",
+        "finish": "solid",
+        "hex": "#E7E45A",
+        "rgb": [
+          231,
+          228,
+          90
+        ],
+        "r": 231,
+        "g": 228,
+        "b": 90
+      },
+      {
+        "code": "H44",
+        "sku": "H44",
+        "name": "Pastel Red",
+        "finish": "solid",
+        "hex": "#F96160",
+        "rgb": [
+          249,
+          97,
+          96
+        ],
+        "r": 249,
+        "g": 97,
+        "b": 96
+      },
+      {
+        "code": "H45",
+        "sku": "H45",
+        "name": "Pastel Purple",
+        "finish": "solid",
+        "hex": "#8E69CD",
+        "rgb": [
+          142,
+          105,
+          205
+        ],
+        "r": 142,
+        "g": 105,
+        "b": 205
+      },
+      {
+        "code": "H46",
+        "sku": "H46",
+        "name": "Pastel Blue",
+        "finish": "solid",
+        "hex": "#51AEE4",
+        "rgb": [
+          81,
+          174,
+          228
+        ],
+        "r": 81,
+        "g": 174,
+        "b": 228
+      },
+      {
+        "code": "H47",
+        "sku": "H47",
+        "name": "Pastel Green",
+        "finish": "solid",
+        "hex": "#80DF96",
+        "rgb": [
+          128,
+          223,
+          150
+        ],
+        "r": 128,
+        "g": 223,
+        "b": 150
+      },
+      {
+        "code": "H48",
+        "sku": "H48",
+        "name": "Pastel Pink",
+        "finish": "solid",
+        "hex": "#D67AD1",
+        "rgb": [
+          214,
+          122,
+          209
+        ],
+        "r": 214,
+        "g": 122,
+        "b": 209
+      },
+      {
+        "code": "H49",
+        "sku": "H49",
+        "name": "Azure",
+        "finish": "solid",
+        "hex": "#0FACD1",
+        "rgb": [
+          15,
+          172,
+          209
+        ],
+        "r": 15,
+        "g": 172,
+        "b": 209
+      },
+      {
+        "code": "H55",
+        "sku": "H55",
+        "name": "Green (Glow in the Dark)",
+        "finish": "glow",
+        "hex": "#FAF8ED",
+        "rgb": [
+          250,
+          248,
+          237
+        ],
+        "r": 250,
+        "g": 248,
+        "b": 237
+      },
+      {
+        "code": "H56",
+        "sku": "H56",
+        "name": "Red (Glow in the Dark)",
+        "finish": "glow",
+        "hex": "#EDBF9F",
+        "rgb": [
+          237,
+          191,
+          159
+        ],
+        "r": 237,
+        "g": 191,
+        "b": 159
+      },
+      {
+        "code": "H57",
+        "sku": "H57",
+        "name": "Blue (Glow in the Dark)",
+        "finish": "glow",
+        "hex": "#C4D0E3",
+        "rgb": [
+          196,
+          208,
+          227
+        ],
+        "r": 196,
+        "g": 208,
+        "b": 227
+      },
+      {
+        "code": "H60",
+        "sku": "H60",
+        "name": "Teddybear Brown",
+        "finish": "solid",
+        "hex": "#F0981E",
+        "rgb": [
+          240,
+          152,
+          30
+        ],
+        "r": 240,
+        "g": 152,
+        "b": 30
+      },
+      {
+        "code": "H61",
+        "sku": "H61",
+        "name": "Gold",
+        "finish": "metallic",
+        "hex": "#D99350",
+        "rgb": [
+          217,
+          147,
+          80
+        ],
+        "r": 217,
+        "g": 147,
+        "b": 80
+      },
+      {
+        "code": "H62",
+        "sku": "H62",
+        "name": "Silver",
+        "finish": "metallic",
+        "hex": "#48474A",
+        "rgb": [
+          72,
+          71,
+          74
+        ],
+        "r": 72,
+        "g": 71,
+        "b": 74
+      },
+      {
+        "code": "H63",
+        "sku": "H63",
+        "name": "Bronze",
+        "finish": "metallic",
+        "hex": "#42312F",
+        "rgb": [
+          66,
+          49,
+          47
+        ],
+        "r": 66,
+        "g": 49,
+        "b": 47
+      },
+      {
+        "code": "H64",
+        "sku": "H64",
+        "name": "Pearl",
+        "finish": "pearl",
+        "hex": "#EFEBE4",
+        "rgb": [
+          239,
+          235,
+          228
+        ],
+        "r": 239,
+        "g": 235,
+        "b": 228
+      },
+      {
+        "code": "H70",
+        "sku": "H70",
+        "name": "Light Grey",
+        "finish": "solid",
+        "hex": "#A5B3C0",
+        "rgb": [
+          165,
+          179,
+          192
+        ],
+        "r": 165,
+        "g": 179,
+        "b": 192
+      },
+      {
+        "code": "H71",
+        "sku": "H71",
+        "name": "Dark Grey",
+        "finish": "solid",
+        "hex": "#445059",
+        "rgb": [
+          68,
+          80,
+          89
+        ],
+        "r": 68,
+        "g": 80,
+        "b": 89
+      },
+      {
+        "code": "H72",
+        "sku": "H72",
+        "name": "Translucent Pink",
+        "finish": "translucent",
+        "hex": "#F097B0",
+        "rgb": [
+          240,
+          151,
+          176
+        ],
+        "r": 240,
+        "g": 151,
+        "b": 176
+      },
+      {
+        "code": "H73",
+        "sku": "H73",
+        "name": "Translucent Aqua",
+        "finish": "translucent",
+        "hex": "#59AEF5",
+        "rgb": [
+          89,
+          174,
+          245
+        ],
+        "r": 89,
+        "g": 174,
+        "b": 245
+      },
+      {
+        "code": "H74",
+        "sku": "H74",
+        "name": "Translucent Lilac",
+        "finish": "translucent",
+        "hex": "#5B55BD",
+        "rgb": [
+          91,
+          85,
+          189
+        ],
+        "r": 91,
+        "g": 85,
+        "b": 189
+      },
+      {
+        "code": "H75",
+        "sku": "H75",
+        "name": "Tan",
+        "finish": "solid",
+        "hex": "#B78C6D",
+        "rgb": [
+          183,
+          140,
+          109
+        ],
+        "r": 183,
+        "g": 140,
+        "b": 109
+      },
+      {
+        "code": "H76",
+        "sku": "H76",
+        "name": "Nougat",
+        "finish": "solid",
+        "hex": "#8A5937",
+        "rgb": [
+          138,
+          89,
+          55
+        ],
+        "r": 138,
+        "g": 89,
+        "b": 55
+      },
+      {
+        "code": "H77",
+        "sku": "H77",
+        "name": "Cloudy White",
+        "finish": "solid",
+        "hex": "#CED1C8",
+        "rgb": [
+          206,
+          209,
+          200
+        ],
+        "r": 206,
+        "g": 209,
+        "b": 200
+      },
+      {
+        "code": "H78",
+        "sku": "H78",
+        "name": "Light Peach",
+        "finish": "solid",
+        "hex": "#F7C1AA",
+        "rgb": [
+          247,
+          193,
+          170
+        ],
+        "r": 247,
+        "g": 193,
+        "b": 170
+      },
+      {
+        "code": "H79",
+        "sku": "H79",
+        "name": "Apricot",
+        "finish": "solid",
+        "hex": "#F87633",
+        "rgb": [
+          248,
+          118,
+          51
+        ],
+        "r": 248,
+        "g": 118,
+        "b": 51
+      },
+      {
+        "code": "H82",
+        "sku": "H82",
+        "name": "Plum",
+        "finish": "solid",
+        "hex": "#91175A",
+        "rgb": [
+          145,
+          23,
+          90
+        ],
+        "r": 145,
+        "g": 23,
+        "b": 90
+      },
+      {
+        "code": "H83",
+        "sku": "H83",
+        "name": "Petrol Blue",
+        "finish": "solid",
+        "hex": "#037A9F",
+        "rgb": [
+          3,
+          122,
+          159
+        ],
+        "r": 3,
+        "g": 122,
+        "b": 159
+      },
+      {
+        "code": "H84",
+        "sku": "H84",
+        "name": "Olive Green",
+        "finish": "solid",
+        "hex": "#687836",
+        "rgb": [
+          104,
+          120,
+          54
+        ],
+        "r": 104,
+        "g": 120,
+        "b": 54
+      },
+      {
+        "code": "H95",
+        "sku": "H95",
+        "name": "Pastel Rose",
+        "finish": "solid",
+        "hex": "#DD9BA3",
+        "rgb": [
+          221,
+          155,
+          163
+        ],
+        "r": 221,
+        "g": 155,
+        "b": 163
+      },
+      {
+        "code": "H96",
+        "sku": "H96",
+        "name": "Pastel Lilac",
+        "finish": "solid",
+        "hex": "#B491AD",
+        "rgb": [
+          180,
+          145,
+          173
+        ],
+        "r": 180,
+        "g": 145,
+        "b": 173
+      },
+      {
+        "code": "H97",
+        "sku": "H97",
+        "name": "Pastel Ice Blue",
+        "finish": "solid",
+        "hex": "#8AAFC2",
+        "rgb": [
+          138,
+          175,
+          194
+        ],
+        "r": 138,
+        "g": 175,
+        "b": 194
+      },
+      {
+        "code": "H98",
+        "sku": "H98",
+        "name": "Pastel Mint",
+        "finish": "solid",
+        "hex": "#94CCA4",
+        "rgb": [
+          148,
+          204,
+          164
+        ],
+        "r": 148,
+        "g": 204,
+        "b": 164
+      },
+      {
+        "code": "H101",
+        "sku": "H101",
+        "name": "Eucalyptus",
+        "finish": "solid",
+        "hex": "#A9C39B",
+        "rgb": [
+          169,
+          195,
+          155
+        ],
+        "r": 169,
+        "g": 195,
+        "b": 155
+      },
+      {
+        "code": "H102",
+        "sku": "H102",
+        "name": "Forest Green",
+        "finish": "solid",
+        "hex": "#356B2D",
+        "rgb": [
+          53,
+          107,
+          45
+        ],
+        "r": 53,
+        "g": 107,
+        "b": 45
+      },
+      {
+        "code": "H103",
+        "sku": "H103",
+        "name": "Light Yellow",
+        "finish": "solid",
+        "hex": "#FFE660",
+        "rgb": [
+          255,
+          230,
+          96
+        ],
+        "r": 255,
+        "g": 230,
+        "b": 96
+      },
+      {
+        "code": "H104",
+        "sku": "H104",
+        "name": "Lime",
+        "finish": "solid",
+        "hex": "#BCD122",
+        "rgb": [
+          188,
+          209,
+          34
+        ],
+        "r": 188,
+        "g": 209,
+        "b": 34
+      },
+      {
+        "code": "H105",
+        "sku": "H105",
+        "name": "Light Apricot",
+        "finish": "solid",
+        "hex": "#FFAC78",
+        "rgb": [
+          255,
+          172,
+          120
+        ],
+        "r": 255,
+        "g": 172,
+        "b": 120
+      },
+      {
+        "code": "H106",
+        "sku": "H106",
+        "name": "Light Lavender",
+        "finish": "solid",
+        "hex": "#CCC5ED",
+        "rgb": [
+          204,
+          197,
+          237
+        ],
+        "r": 204,
+        "g": 197,
+        "b": 237
+      },
+      {
+        "code": "H107",
+        "sku": "H107",
+        "name": "Lavender",
+        "finish": "solid",
+        "hex": "#6A87C1",
+        "rgb": [
+          106,
+          135,
+          193
+        ],
+        "r": 106,
+        "g": 135,
+        "b": 193
+      },
+      {
+        "code": "H108",
+        "sku": "H108",
+        "name": "Aubergine",
+        "finish": "solid",
+        "hex": "#2A2536",
+        "rgb": [
+          42,
+          37,
+          54
+        ],
+        "r": 42,
+        "g": 37,
+        "b": 54
+      },
+      {
+        "code": "H109",
+        "sku": "H109",
+        "name": "Cloudy Grey",
+        "finish": "solid",
+        "hex": "#8A847F",
+        "rgb": [
+          138,
+          132,
+          127
+        ],
+        "r": 138,
+        "g": 132,
+        "b": 127
+      },
+      {
+        "code": "H110",
+        "sku": "H110",
+        "name": "Matcha",
+        "finish": "solid",
+        "hex": "#838956",
+        "rgb": [
+          131,
+          137,
+          86
+        ],
+        "r": 131,
+        "g": 137,
+        "b": 86
+      },
+      {
+        "code": "H111",
+        "sku": "H111",
+        "name": "Dark Blush",
+        "finish": "solid",
+        "hex": "#835854",
+        "rgb": [
+          131,
+          88,
+          84
+        ],
+        "r": 131,
+        "g": 88,
+        "b": 84
+      },
+      {
+        "code": "H112",
+        "sku": "H112",
+        "name": "Blush",
+        "finish": "solid",
+        "hex": "#AD8A82",
+        "rgb": [
+          173,
+          138,
+          130
+        ],
+        "r": 173,
+        "g": 138,
+        "b": 130
+      },
+      {
+        "code": "H113",
+        "sku": "H113",
+        "name": "Aqua",
+        "finish": "solid",
+        "hex": "#5F887B",
+        "rgb": [
+          95,
+          136,
+          123
+        ],
+        "r": 95,
+        "g": 136,
+        "b": 123
+      },
+      {
+        "code": "H114",
+        "sku": "H114",
+        "name": "Cherry Red",
+        "finish": "solid",
+        "hex": "#9A2C31",
+        "rgb": [
+          154,
+          44,
+          49
+        ],
+        "r": 154,
+        "g": 44,
+        "b": 49
+      },
+      {
+        "code": "H115",
+        "sku": "H115",
+        "name": "Bright Green",
+        "finish": "solid",
+        "hex": "#6E975F",
+        "rgb": [
+          110,
+          151,
+          95
+        ],
+        "r": 110,
+        "g": 151,
+        "b": 95
+      },
+      {
+        "code": "H116",
+        "sku": "H116",
+        "name": "Midnight Blue",
+        "finish": "solid",
+        "hex": "#222838",
+        "rgb": [
+          34,
+          40,
+          56
+        ],
+        "r": 34,
+        "g": 40,
+        "b": 56
+      },
+      {
+        "code": "H117",
+        "sku": "H117",
+        "name": "Taupe Grey",
+        "finish": "solid",
+        "hex": "#777169",
+        "rgb": [
+          119,
+          113,
+          105
+        ],
+        "r": 119,
+        "g": 113,
+        "b": 105
+      },
+      {
+        "code": "H118",
+        "sku": "H118",
+        "name": "Maroon Red",
+        "finish": "solid",
+        "hex": "#612932",
+        "rgb": [
+          97,
+          41,
+          50
+        ],
+        "r": 97,
+        "g": 41,
+        "b": 50
+      },
+      {
+        "code": "H119",
+        "sku": "H119",
+        "name": "Sky Blue",
+        "finish": "solid",
+        "hex": "#4167B4",
+        "rgb": [
+          65,
+          103,
+          180
+        ],
+        "r": 65,
+        "g": 103,
+        "b": 180
+      }
+    ]
+  },
+  "ARTKAL_C": {
+    "brand": "ARTKAL_C",
+    "label": "Artkal-C (2.6mm)",
+    "default_mm": 2.6,
+    "count": 174,
+    "source": "maxcleme/beadcolors (MIT)",
+    "colors": [
+      {
+        "code": "C01",
+        "sku": "C01",
+        "name": "White",
+        "finish": "solid",
+        "hex": "#EAEEF3",
+        "rgb": [
+          234,
+          238,
+          243
+        ],
+        "r": 234,
+        "g": 238,
+        "b": 243
+      },
+      {
+        "code": "C02",
+        "sku": "C02",
+        "name": "Black",
+        "finish": "solid",
+        "hex": "#292A2B",
+        "rgb": [
+          41,
+          42,
+          43
+        ],
+        "r": 41,
+        "g": 42,
+        "b": 43
+      },
+      {
+        "code": "C03",
+        "sku": "C03",
+        "name": "Tangerine",
+        "finish": "solid",
+        "hex": "#FFA630",
+        "rgb": [
+          255,
+          166,
+          48
+        ],
+        "r": 255,
+        "g": 166,
+        "b": 48
+      },
+      {
+        "code": "C04",
+        "sku": "C04",
+        "name": "Yellow Orange",
+        "finish": "solid",
+        "hex": "#E68739",
+        "rgb": [
+          230,
+          135,
+          57
+        ],
+        "r": 230,
+        "g": 135,
+        "b": 57
+      },
+      {
+        "code": "C05",
+        "sku": "C05",
+        "name": "Tall Poppy",
+        "finish": "solid",
+        "hex": "#CB3531",
+        "rgb": [
+          203,
+          53,
+          49
+        ],
+        "r": 203,
+        "g": 53,
+        "b": 49
+      },
+      {
+        "code": "C06",
+        "sku": "C06",
+        "name": "Red",
+        "finish": "solid",
+        "hex": "#B61927",
+        "rgb": [
+          182,
+          25,
+          39
+        ],
+        "r": 182,
+        "g": 25,
+        "b": 39
+      },
+      {
+        "code": "C07",
+        "sku": "C07",
+        "name": "Carnation Pink",
+        "finish": "solid",
+        "hex": "#E182B0",
+        "rgb": [
+          225,
+          130,
+          176
+        ],
+        "r": 225,
+        "g": 130,
+        "b": 176
+      },
+      {
+        "code": "C08",
+        "sku": "C08",
+        "name": "Hot Pink",
+        "finish": "solid",
+        "hex": "#DC519A",
+        "rgb": [
+          220,
+          81,
+          154
+        ],
+        "r": 220,
+        "g": 81,
+        "b": 154
+      },
+      {
+        "code": "C09",
+        "sku": "C09",
+        "name": "Magenta",
+        "finish": "solid",
+        "hex": "#DA4383",
+        "rgb": [
+          218,
+          67,
+          131
+        ],
+        "r": 218,
+        "g": 67,
+        "b": 131
+      },
+      {
+        "code": "C10",
+        "sku": "C10",
+        "name": "Picasso",
+        "finish": "solid",
+        "hex": "#EADE7F",
+        "rgb": [
+          234,
+          222,
+          127
+        ],
+        "r": 234,
+        "g": 222,
+        "b": 127
+      },
+      {
+        "code": "C11",
+        "sku": "C11",
+        "name": "Yellow",
+        "finish": "solid",
+        "hex": "#EAC125",
+        "rgb": [
+          234,
+          193,
+          37
+        ],
+        "r": 234,
+        "g": 193,
+        "b": 37
+      },
+      {
+        "code": "C12",
+        "sku": "C12",
+        "name": "Pistachio",
+        "finish": "solid",
+        "hex": "#97CF87",
+        "rgb": [
+          151,
+          207,
+          135
+        ],
+        "r": 151,
+        "g": 207,
+        "b": 135
+      },
+      {
+        "code": "C13",
+        "sku": "C13",
+        "name": "Pastel Green",
+        "finish": "solid",
+        "hex": "#8BB23A",
+        "rgb": [
+          139,
+          178,
+          58
+        ],
+        "r": 139,
+        "g": 178,
+        "b": 58
+      },
+      {
+        "code": "C14",
+        "sku": "C14",
+        "name": "Green",
+        "finish": "solid",
+        "hex": "#009053",
+        "rgb": [
+          0,
+          144,
+          83
+        ],
+        "r": 0,
+        "g": 144,
+        "b": 83
+      },
+      {
+        "code": "C15",
+        "sku": "C15",
+        "name": "Green Tea",
+        "finish": "solid",
+        "hex": "#00765F",
+        "rgb": [
+          0,
+          118,
+          95
+        ],
+        "r": 0,
+        "g": 118,
+        "b": 95
+      },
+      {
+        "code": "C16",
+        "sku": "C16",
+        "name": "Bright Carrot",
+        "finish": "solid",
+        "hex": "#F96F40",
+        "rgb": [
+          249,
+          111,
+          64
+        ],
+        "r": 249,
+        "g": 111,
+        "b": 64
+      },
+      {
+        "code": "C17",
+        "sku": "C17",
+        "name": "Orange",
+        "finish": "solid",
+        "hex": "#EB6027",
+        "rgb": [
+          235,
+          96,
+          39
+        ],
+        "r": 235,
+        "g": 96,
+        "b": 39
+      },
+      {
+        "code": "C18",
+        "sku": "C18",
+        "name": "Sky Blue",
+        "finish": "solid",
+        "hex": "#A7CDDE",
+        "rgb": [
+          167,
+          205,
+          222
+        ],
+        "r": 167,
+        "g": 205,
+        "b": 222
+      },
+      {
+        "code": "C19",
+        "sku": "C19",
+        "name": "Baby Blue",
+        "finish": "solid",
+        "hex": "#2EABD8",
+        "rgb": [
+          46,
+          171,
+          216
+        ],
+        "r": 46,
+        "g": 171,
+        "b": 216
+      },
+      {
+        "code": "C20",
+        "sku": "C20",
+        "name": "Light Blue",
+        "finish": "solid",
+        "hex": "#0084CE",
+        "rgb": [
+          0,
+          132,
+          206
+        ],
+        "r": 0,
+        "g": 132,
+        "b": 206
+      },
+      {
+        "code": "C21",
+        "sku": "C21",
+        "name": "Dark Blue",
+        "finish": "solid",
+        "hex": "#004FA4",
+        "rgb": [
+          0,
+          79,
+          164
+        ],
+        "r": 0,
+        "g": 79,
+        "b": 164
+      },
+      {
+        "code": "C22",
+        "sku": "C22",
+        "name": "Bubble Gun",
+        "finish": "solid",
+        "hex": "#F2BFB8",
+        "rgb": [
+          242,
+          191,
+          184
+        ],
+        "r": 242,
+        "g": 191,
+        "b": 184
+      },
+      {
+        "code": "C23",
+        "sku": "C23",
+        "name": "Sand",
+        "finish": "solid",
+        "hex": "#DCA384",
+        "rgb": [
+          220,
+          163,
+          132
+        ],
+        "r": 220,
+        "g": 163,
+        "b": 132
+      },
+      {
+        "code": "C24",
+        "sku": "C24",
+        "name": "Beeswax",
+        "finish": "solid",
+        "hex": "#EED39E",
+        "rgb": [
+          238,
+          211,
+          158
+        ],
+        "r": 238,
+        "g": 211,
+        "b": 158
+      },
+      {
+        "code": "C25",
+        "sku": "C25",
+        "name": "Lavender",
+        "finish": "solid",
+        "hex": "#8A7EC2",
+        "rgb": [
+          138,
+          126,
+          194
+        ],
+        "r": 138,
+        "g": 126,
+        "b": 194
+      },
+      {
+        "code": "C26",
+        "sku": "C26",
+        "name": "Pastel Lavender",
+        "finish": "solid",
+        "hex": "#9165B2",
+        "rgb": [
+          145,
+          101,
+          178
+        ],
+        "r": 145,
+        "g": 101,
+        "b": 178
+      },
+      {
+        "code": "C27",
+        "sku": "C27",
+        "name": "Purple",
+        "finish": "solid",
+        "hex": "#48337E",
+        "rgb": [
+          72,
+          51,
+          126
+        ],
+        "r": 72,
+        "g": 51,
+        "b": 126
+      },
+      {
+        "code": "C28",
+        "sku": "C28",
+        "name": "Marigold",
+        "finish": "solid",
+        "hex": "#B27938",
+        "rgb": [
+          178,
+          121,
+          56
+        ],
+        "r": 178,
+        "g": 121,
+        "b": 56
+      },
+      {
+        "code": "C29",
+        "sku": "C29",
+        "name": "Buccaneer",
+        "finish": "solid",
+        "hex": "#B35540",
+        "rgb": [
+          179,
+          85,
+          64
+        ],
+        "r": 179,
+        "g": 85,
+        "b": 64
+      },
+      {
+        "code": "C30",
+        "sku": "C30",
+        "name": "Redwood",
+        "finish": "solid",
+        "hex": "#9A4541",
+        "rgb": [
+          154,
+          69,
+          65
+        ],
+        "r": 154,
+        "g": 69,
+        "b": 65
+      },
+      {
+        "code": "C31",
+        "sku": "C31",
+        "name": "Light Brown",
+        "finish": "solid",
+        "hex": "#895D49",
+        "rgb": [
+          137,
+          93,
+          73
+        ],
+        "r": 137,
+        "g": 93,
+        "b": 73
+      },
+      {
+        "code": "C32",
+        "sku": "C32",
+        "name": "Brown",
+        "finish": "solid",
+        "hex": "#65463D",
+        "rgb": [
+          101,
+          70,
+          61
+        ],
+        "r": 101,
+        "g": 70,
+        "b": 61
+      },
+      {
+        "code": "C33",
+        "sku": "C33",
+        "name": "Gray",
+        "finish": "solid",
+        "hex": "#959698",
+        "rgb": [
+          149,
+          150,
+          152
+        ],
+        "r": 149,
+        "g": 150,
+        "b": 152
+      },
+      {
+        "code": "C34",
+        "sku": "C34",
+        "name": "Dark Gray",
+        "finish": "solid",
+        "hex": "#70757B",
+        "rgb": [
+          112,
+          117,
+          123
+        ],
+        "r": 112,
+        "g": 117,
+        "b": 123
+      },
+      {
+        "code": "C35",
+        "sku": "C35",
+        "name": "Silver",
+        "finish": "solid",
+        "hex": "#676B73",
+        "rgb": [
+          103,
+          107,
+          115
+        ],
+        "r": 103,
+        "g": 107,
+        "b": 115
+      },
+      {
+        "code": "C36",
+        "sku": "C36",
+        "name": "Old Pink",
+        "finish": "solid",
+        "hex": "#CE6D83",
+        "rgb": [
+          206,
+          109,
+          131
+        ],
+        "r": 206,
+        "g": 109,
+        "b": 131
+      },
+      {
+        "code": "C37",
+        "sku": "C37",
+        "name": "True Blue",
+        "finish": "solid",
+        "hex": "#0078BF",
+        "rgb": [
+          0,
+          120,
+          191
+        ],
+        "r": 0,
+        "g": 120,
+        "b": 191
+      },
+      {
+        "code": "C38",
+        "sku": "C38",
+        "name": "Turquoise",
+        "finish": "solid",
+        "hex": "#55A4D9",
+        "rgb": [
+          85,
+          164,
+          217
+        ],
+        "r": 85,
+        "g": 164,
+        "b": 217
+      },
+      {
+        "code": "C39",
+        "sku": "C39",
+        "name": "Shadow Green",
+        "finish": "solid",
+        "hex": "#9EC9CD",
+        "rgb": [
+          158,
+          201,
+          205
+        ],
+        "r": 158,
+        "g": 201,
+        "b": 205
+      },
+      {
+        "code": "C40",
+        "sku": "C40",
+        "name": "Key Lomen Pie",
+        "finish": "solid",
+        "hex": "#CDC03F",
+        "rgb": [
+          205,
+          192,
+          63
+        ],
+        "r": 205,
+        "g": 192,
+        "b": 63
+      },
+      {
+        "code": "C41",
+        "sku": "C41",
+        "name": "Pastel Yellow",
+        "finish": "solid",
+        "hex": "#E1D367",
+        "rgb": [
+          225,
+          211,
+          103
+        ],
+        "r": 225,
+        "g": 211,
+        "b": 103
+      },
+      {
+        "code": "C42",
+        "sku": "C42",
+        "name": "Sandstorm",
+        "finish": "solid",
+        "hex": "#E1C835",
+        "rgb": [
+          225,
+          200,
+          53
+        ],
+        "r": 225,
+        "g": 200,
+        "b": 53
+      },
+      {
+        "code": "C43",
+        "sku": "C43",
+        "name": "Paprika",
+        "finish": "solid",
+        "hex": "#B11836",
+        "rgb": [
+          177,
+          24,
+          54
+        ],
+        "r": 177,
+        "g": 24,
+        "b": 54
+      },
+      {
+        "code": "C44",
+        "sku": "C44",
+        "name": "Burning Sand",
+        "finish": "solid",
+        "hex": "#EE927C",
+        "rgb": [
+          238,
+          146,
+          124
+        ],
+        "r": 238,
+        "g": 146,
+        "b": 124
+      },
+      {
+        "code": "C45",
+        "sku": "C45",
+        "name": "Spring Green",
+        "finish": "solid",
+        "hex": "#5DDB5D",
+        "rgb": [
+          93,
+          219,
+          93
+        ],
+        "r": 93,
+        "g": 219,
+        "b": 93
+      },
+      {
+        "code": "C46",
+        "sku": "C46",
+        "name": "Canary",
+        "finish": "solid",
+        "hex": "#E2E65D",
+        "rgb": [
+          226,
+          230,
+          93
+        ],
+        "r": 226,
+        "g": 230,
+        "b": 93
+      },
+      {
+        "code": "C47",
+        "sku": "C47",
+        "name": "Vanilla",
+        "finish": "solid",
+        "hex": "#E9C1A6",
+        "rgb": [
+          233,
+          193,
+          166
+        ],
+        "r": 233,
+        "g": 193,
+        "b": 166
+      },
+      {
+        "code": "C48",
+        "sku": "C48",
+        "name": "Corn",
+        "finish": "solid",
+        "hex": "#ECC03D",
+        "rgb": [
+          236,
+          192,
+          61
+        ],
+        "r": 236,
+        "g": 192,
+        "b": 61
+      },
+      {
+        "code": "C49",
+        "sku": "C49",
+        "name": "Raspberry Pink",
+        "finish": "solid",
+        "hex": "#EF67B2",
+        "rgb": [
+          239,
+          103,
+          178
+        ],
+        "r": 239,
+        "g": 103,
+        "b": 178
+      },
+      {
+        "code": "C50",
+        "sku": "C50",
+        "name": "Maverick",
+        "finish": "solid",
+        "hex": "#C0B7D7",
+        "rgb": [
+          192,
+          183,
+          215
+        ],
+        "r": 192,
+        "g": 183,
+        "b": 215
+      },
+      {
+        "code": "C51",
+        "sku": "C51",
+        "name": "Spring Sun",
+        "finish": "solid",
+        "hex": "#DFDABD",
+        "rgb": [
+          223,
+          218,
+          189
+        ],
+        "r": 223,
+        "g": 218,
+        "b": 189
+      },
+      {
+        "code": "C52",
+        "sku": "C52",
+        "name": "Butterfly Bush",
+        "finish": "solid",
+        "hex": "#4F3989",
+        "rgb": [
+          79,
+          57,
+          137
+        ],
+        "r": 79,
+        "g": 57,
+        "b": 137
+      },
+      {
+        "code": "C53",
+        "sku": "C53",
+        "name": "Bright Green",
+        "finish": "solid",
+        "hex": "#8EC324",
+        "rgb": [
+          142,
+          195,
+          36
+        ],
+        "r": 142,
+        "g": 195,
+        "b": 36
+      },
+      {
+        "code": "C54",
+        "sku": "C54",
+        "name": "Medium Turquoise",
+        "finish": "solid",
+        "hex": "#00A5A1",
+        "rgb": [
+          0,
+          165,
+          161
+        ],
+        "r": 0,
+        "g": 165,
+        "b": 161
+      },
+      {
+        "code": "C55",
+        "sku": "C55",
+        "name": "Conifer",
+        "finish": "solid",
+        "hex": "#6CC24A",
+        "rgb": [
+          108,
+          194,
+          74
+        ],
+        "r": 108,
+        "g": 194,
+        "b": 74
+      },
+      {
+        "code": "C56",
+        "sku": "C56",
+        "name": "Oslo Gray",
+        "finish": "solid",
+        "hex": "#82878B",
+        "rgb": [
+          130,
+          135,
+          139
+        ],
+        "r": 130,
+        "g": 135,
+        "b": 139
+      },
+      {
+        "code": "C57",
+        "sku": "C57",
+        "name": "Fresh Red",
+        "finish": "solid",
+        "hex": "#BC0423",
+        "rgb": [
+          188,
+          4,
+          35
+        ],
+        "r": 188,
+        "g": 4,
+        "b": 35
+      },
+      {
+        "code": "C58",
+        "sku": "C58",
+        "name": "Black Rock",
+        "finish": "solid",
+        "hex": "#36384D",
+        "rgb": [
+          54,
+          56,
+          77
+        ],
+        "r": 54,
+        "g": 56,
+        "b": 77
+      },
+      {
+        "code": "C59",
+        "sku": "C59",
+        "name": "Scarlett",
+        "finish": "solid",
+        "hex": "#531A23",
+        "rgb": [
+          83,
+          26,
+          35
+        ],
+        "r": 83,
+        "g": 26,
+        "b": 35
+      },
+      {
+        "code": "C60",
+        "sku": "C60",
+        "name": "Sea Mist",
+        "finish": "solid",
+        "hex": "#B2D7CE",
+        "rgb": [
+          178,
+          215,
+          206
+        ],
+        "r": 178,
+        "g": 215,
+        "b": 206
+      },
+      {
+        "code": "C61",
+        "sku": "C61",
+        "name": "Feta",
+        "finish": "solid",
+        "hex": "#F1EB9C",
+        "rgb": [
+          241,
+          235,
+          156
+        ],
+        "r": 241,
+        "g": 235,
+        "b": 156
+      },
+      {
+        "code": "C62",
+        "sku": "C62",
+        "name": "Carnation",
+        "finish": "solid",
+        "hex": "#FC3F3F",
+        "rgb": [
+          252,
+          63,
+          63
+        ],
+        "r": 252,
+        "g": 63,
+        "b": 63
+      },
+      {
+        "code": "C63",
+        "sku": "C63",
+        "name": "Pink Pearl",
+        "finish": "pearl",
+        "hex": "#EABEDB",
+        "rgb": [
+          234,
+          190,
+          219
+        ],
+        "r": 234,
+        "g": 190,
+        "b": 219
+      },
+      {
+        "code": "C64",
+        "sku": "C64",
+        "name": "Rose",
+        "finish": "solid",
+        "hex": "#A50050",
+        "rgb": [
+          165,
+          0,
+          80
+        ],
+        "r": 165,
+        "g": 0,
+        "b": 80
+      },
+      {
+        "code": "C65",
+        "sku": "C65",
+        "name": "Mango",
+        "finish": "solid",
+        "hex": "#EF7E2E",
+        "rgb": [
+          239,
+          126,
+          46
+        ],
+        "r": 239,
+        "g": 126,
+        "b": 46
+      },
+      {
+        "code": "C66",
+        "sku": "C66",
+        "name": "Wild Watermelon",
+        "finish": "solid",
+        "hex": "#FC6C85",
+        "rgb": [
+          252,
+          108,
+          133
+        ],
+        "r": 252,
+        "g": 108,
+        "b": 133
+      },
+      {
+        "code": "C67",
+        "sku": "C67",
+        "name": "Orchid",
+        "finish": "solid",
+        "hex": "#B14EB5",
+        "rgb": [
+          177,
+          78,
+          181
+        ],
+        "r": 177,
+        "g": 78,
+        "b": 181
+      },
+      {
+        "code": "C68",
+        "sku": "C68",
+        "name": "Toothpaste Blue",
+        "finish": "solid",
+        "hex": "#69C2EE",
+        "rgb": [
+          105,
+          194,
+          238
+        ],
+        "r": 105,
+        "g": 194,
+        "b": 238
+      },
+      {
+        "code": "C69",
+        "sku": "C69",
+        "name": "Mine Shaft",
+        "finish": "solid",
+        "hex": "#383E44",
+        "rgb": [
+          56,
+          62,
+          68
+        ],
+        "r": 56,
+        "g": 62,
+        "b": 68
+      },
+      {
+        "code": "C70",
+        "sku": "C70",
+        "name": "Brunswick Green",
+        "finish": "solid",
+        "hex": "#153838",
+        "rgb": [
+          21,
+          56,
+          56
+        ],
+        "r": 21,
+        "g": 56,
+        "b": 56
+      },
+      {
+        "code": "C71",
+        "sku": "C71",
+        "name": "Goldenrod",
+        "finish": "solid",
+        "hex": "#E8AE00",
+        "rgb": [
+          232,
+          174,
+          0
+        ],
+        "r": 232,
+        "g": 174,
+        "b": 0
+      },
+      {
+        "code": "C72",
+        "sku": "C72",
+        "name": "Pastel Orange",
+        "finish": "solid",
+        "hex": "#D9B35E",
+        "rgb": [
+          217,
+          179,
+          94
+        ],
+        "r": 217,
+        "g": 179,
+        "b": 94
+      },
+      {
+        "code": "C73",
+        "sku": "C73",
+        "name": "Sienna",
+        "finish": "solid",
+        "hex": "#BB6833",
+        "rgb": [
+          187,
+          104,
+          51
+        ],
+        "r": 187,
+        "g": 104,
+        "b": 51
+      },
+      {
+        "code": "C74",
+        "sku": "C74",
+        "name": "Deer",
+        "finish": "solid",
+        "hex": "#CDB277",
+        "rgb": [
+          205,
+          178,
+          119
+        ],
+        "r": 205,
+        "g": 178,
+        "b": 119
+      },
+      {
+        "code": "C75",
+        "sku": "C75",
+        "name": "Clay",
+        "finish": "solid",
+        "hex": "#AA744E",
+        "rgb": [
+          170,
+          116,
+          78
+        ],
+        "r": 170,
+        "g": 116,
+        "b": 78
+      },
+      {
+        "code": "C76",
+        "sku": "C76",
+        "name": "Coral Red",
+        "finish": "solid",
+        "hex": "#EC625E",
+        "rgb": [
+          236,
+          98,
+          94
+        ],
+        "r": 236,
+        "g": 98,
+        "b": 94
+      },
+      {
+        "code": "C77",
+        "sku": "C77",
+        "name": "Deep Chestnut",
+        "finish": "solid",
+        "hex": "#BE5D65",
+        "rgb": [
+          190,
+          93,
+          101
+        ],
+        "r": 190,
+        "g": 93,
+        "b": 101
+      },
+      {
+        "code": "C78",
+        "sku": "C78",
+        "name": "Red Wine",
+        "finish": "solid",
+        "hex": "#99323A",
+        "rgb": [
+          153,
+          50,
+          58
+        ],
+        "r": 153,
+        "g": 50,
+        "b": 58
+      },
+      {
+        "code": "C79",
+        "sku": "C79",
+        "name": "Light Sea Blue",
+        "finish": "solid",
+        "hex": "#68C4D2",
+        "rgb": [
+          104,
+          196,
+          210
+        ],
+        "r": 104,
+        "g": 196,
+        "b": 210
+      },
+      {
+        "code": "C80",
+        "sku": "C80",
+        "name": "Sea Blue",
+        "finish": "solid",
+        "hex": "#0093A9",
+        "rgb": [
+          0,
+          147,
+          169
+        ],
+        "r": 0,
+        "g": 147,
+        "b": 169
+      },
+      {
+        "code": "C81",
+        "sku": "C81",
+        "name": "Steel Blue",
+        "finish": "solid",
+        "hex": "#5AB0BF",
+        "rgb": [
+          90,
+          176,
+          191
+        ],
+        "r": 90,
+        "g": 176,
+        "b": 191
+      },
+      {
+        "code": "C82",
+        "sku": "C82",
+        "name": "Azure",
+        "finish": "solid",
+        "hex": "#009EC2",
+        "rgb": [
+          0,
+          158,
+          194
+        ],
+        "r": 0,
+        "g": 158,
+        "b": 194
+      },
+      {
+        "code": "C83",
+        "sku": "C83",
+        "name": "Dark Steel Blue",
+        "finish": "solid",
+        "hex": "#0084B2",
+        "rgb": [
+          0,
+          132,
+          178
+        ],
+        "r": 0,
+        "g": 132,
+        "b": 178
+      },
+      {
+        "code": "C84",
+        "sku": "C84",
+        "name": "Drark Algae",
+        "finish": "solid",
+        "hex": "#ADAD29",
+        "rgb": [
+          173,
+          173,
+          41
+        ],
+        "r": 173,
+        "g": 173,
+        "b": 41
+      },
+      {
+        "code": "C85",
+        "sku": "C85",
+        "name": "Dark Olive",
+        "finish": "solid",
+        "hex": "#8F8E3C",
+        "rgb": [
+          143,
+          142,
+          60
+        ],
+        "r": 143,
+        "g": 142,
+        "b": 60
+      },
+      {
+        "code": "C86",
+        "sku": "C86",
+        "name": "Jade Green",
+        "finish": "solid",
+        "hex": "#007D2B",
+        "rgb": [
+          0,
+          125,
+          43
+        ],
+        "r": 0,
+        "g": 125,
+        "b": 43
+      },
+      {
+        "code": "C87",
+        "sku": "C87",
+        "name": "Ghost While",
+        "finish": "solid",
+        "hex": "#D4D8D3",
+        "rgb": [
+          212,
+          216,
+          211
+        ],
+        "r": 212,
+        "g": 216,
+        "b": 211
+      },
+      {
+        "code": "C88",
+        "sku": "C88",
+        "name": "Ash Grey",
+        "finish": "solid",
+        "hex": "#C2C4C2",
+        "rgb": [
+          194,
+          196,
+          194
+        ],
+        "r": 194,
+        "g": 196,
+        "b": 194
+      },
+      {
+        "code": "C89",
+        "sku": "C89",
+        "name": "Light Gray",
+        "finish": "solid",
+        "hex": "#A7ACAD",
+        "rgb": [
+          167,
+          172,
+          173
+        ],
+        "r": 167,
+        "g": 172,
+        "b": 173
+      },
+      {
+        "code": "C90",
+        "sku": "C90",
+        "name": "Charcoal Gray",
+        "finish": "solid",
+        "hex": "#565A5E",
+        "rgb": [
+          86,
+          90,
+          94
+        ],
+        "r": 86,
+        "g": 90,
+        "b": 94
+      },
+      {
+        "code": "C91",
+        "sku": "C91",
+        "name": "Dandelion",
+        "finish": "solid",
+        "hex": "#CEA433",
+        "rgb": [
+          206,
+          164,
+          51
+        ],
+        "r": 206,
+        "g": 164,
+        "b": 51
+      },
+      {
+        "code": "C92",
+        "sku": "C92",
+        "name": "Pale Skin",
+        "finish": "solid",
+        "hex": "#DCB794",
+        "rgb": [
+          220,
+          183,
+          148
+        ],
+        "r": 220,
+        "g": 183,
+        "b": 148
+      },
+      {
+        "code": "C93",
+        "sku": "C93",
+        "name": "Warm Blush",
+        "finish": "solid",
+        "hex": "#DD9285",
+        "rgb": [
+          221,
+          146,
+          133
+        ],
+        "r": 221,
+        "g": 146,
+        "b": 133
+      },
+      {
+        "code": "C94",
+        "sku": "C94",
+        "name": "Salmon",
+        "finish": "solid",
+        "hex": "#E07B69",
+        "rgb": [
+          224,
+          123,
+          105
+        ],
+        "r": 224,
+        "g": 123,
+        "b": 105
+      },
+      {
+        "code": "C95",
+        "sku": "C95",
+        "name": "Apricot",
+        "finish": "solid",
+        "hex": "#EF7F61",
+        "rgb": [
+          239,
+          127,
+          97
+        ],
+        "r": 239,
+        "g": 127,
+        "b": 97
+      },
+      {
+        "code": "C96",
+        "sku": "C96",
+        "name": "Papaya",
+        "finish": "solid",
+        "hex": "#DC772B",
+        "rgb": [
+          220,
+          119,
+          43
+        ],
+        "r": 220,
+        "g": 119,
+        "b": 43
+      },
+      {
+        "code": "C97",
+        "sku": "C97",
+        "name": "Himalaya Blue",
+        "finish": "solid",
+        "hex": "#6AAEDB",
+        "rgb": [
+          106,
+          174,
+          219
+        ],
+        "r": 106,
+        "g": 174,
+        "b": 219
+      },
+      {
+        "code": "C98",
+        "sku": "C98",
+        "name": "Waterfall",
+        "finish": "solid",
+        "hex": "#61BBD3",
+        "rgb": [
+          97,
+          187,
+          211
+        ],
+        "r": 97,
+        "g": 187,
+        "b": 211
+      },
+      {
+        "code": "C99",
+        "sku": "C99",
+        "name": "Lagoon",
+        "finish": "solid",
+        "hex": "#279BBE",
+        "rgb": [
+          39,
+          155,
+          190
+        ],
+        "r": 39,
+        "g": 155,
+        "b": 190
+      },
+      {
+        "code": "C100",
+        "sku": "C100",
+        "name": "Electric Blue",
+        "finish": "solid",
+        "hex": "#00A7E3",
+        "rgb": [
+          0,
+          167,
+          227
+        ],
+        "r": 0,
+        "g": 167,
+        "b": 227
+      },
+      {
+        "code": "C101",
+        "sku": "C101",
+        "name": "Pool Blue",
+        "finish": "solid",
+        "hex": "#0077CA",
+        "rgb": [
+          0,
+          119,
+          202
+        ],
+        "r": 0,
+        "g": 119,
+        "b": 202
+      },
+      {
+        "code": "C102",
+        "sku": "C102",
+        "name": "Caribbian Blue",
+        "finish": "solid",
+        "hex": "#005AA9",
+        "rgb": [
+          0,
+          90,
+          169
+        ],
+        "r": 0,
+        "g": 90,
+        "b": 169
+      },
+      {
+        "code": "C103",
+        "sku": "C103",
+        "name": "Deep Water",
+        "finish": "solid",
+        "hex": "#007F9E",
+        "rgb": [
+          0,
+          127,
+          158
+        ],
+        "r": 0,
+        "g": 127,
+        "b": 158
+      },
+      {
+        "code": "C104",
+        "sku": "C104",
+        "name": "Petrol Blue",
+        "finish": "solid",
+        "hex": "#007D91",
+        "rgb": [
+          0,
+          125,
+          145
+        ],
+        "r": 0,
+        "g": 125,
+        "b": 145
+      },
+      {
+        "code": "C105",
+        "sku": "C105",
+        "name": "Wegdewood Blue",
+        "finish": "solid",
+        "hex": "#00649A",
+        "rgb": [
+          0,
+          100,
+          154
+        ],
+        "r": 0,
+        "g": 100,
+        "b": 154
+      },
+      {
+        "code": "C106",
+        "sku": "C106",
+        "name": "Pond Blue",
+        "finish": "solid",
+        "hex": "#006C9F",
+        "rgb": [
+          0,
+          108,
+          159
+        ],
+        "r": 0,
+        "g": 108,
+        "b": 159
+      },
+      {
+        "code": "C107",
+        "sku": "C107",
+        "name": "Seashell Beige",
+        "finish": "solid",
+        "hex": "#CFC179",
+        "rgb": [
+          207,
+          193,
+          121
+        ],
+        "r": 207,
+        "g": 193,
+        "b": 121
+      },
+      {
+        "code": "C108",
+        "sku": "C108",
+        "name": "Beige",
+        "finish": "solid",
+        "hex": "#C4AE64",
+        "rgb": [
+          196,
+          174,
+          100
+        ],
+        "r": 196,
+        "g": 174,
+        "b": 100
+      },
+      {
+        "code": "C109",
+        "sku": "C109",
+        "name": "Beach Beige",
+        "finish": "solid",
+        "hex": "#AB9745",
+        "rgb": [
+          171,
+          151,
+          69
+        ],
+        "r": 171,
+        "g": 151,
+        "b": 69
+      },
+      {
+        "code": "C110",
+        "sku": "C110",
+        "name": "Caffe Latté",
+        "finish": "solid",
+        "hex": "#978138",
+        "rgb": [
+          151,
+          129,
+          56
+        ],
+        "r": 151,
+        "g": 129,
+        "b": 56
+      },
+      {
+        "code": "C111",
+        "sku": "C111",
+        "name": "Oaktree Brown",
+        "finish": "solid",
+        "hex": "#907C41",
+        "rgb": [
+          144,
+          124,
+          65
+        ],
+        "r": 144,
+        "g": 124,
+        "b": 65
+      },
+      {
+        "code": "C112",
+        "sku": "C112",
+        "name": "Khaki",
+        "finish": "solid",
+        "hex": "#B6AE84",
+        "rgb": [
+          182,
+          174,
+          132
+        ],
+        "r": 182,
+        "g": 174,
+        "b": 132
+      },
+      {
+        "code": "C113",
+        "sku": "C113",
+        "name": "Light Greengray",
+        "finish": "solid",
+        "hex": "#A59F65",
+        "rgb": [
+          165,
+          159,
+          101
+        ],
+        "r": 165,
+        "g": 159,
+        "b": 101
+      },
+      {
+        "code": "C114",
+        "sku": "C114",
+        "name": "Mossy Green",
+        "finish": "solid",
+        "hex": "#938D54",
+        "rgb": [
+          147,
+          141,
+          84
+        ],
+        "r": 147,
+        "g": 141,
+        "b": 84
+      },
+      {
+        "code": "C115",
+        "sku": "C115",
+        "name": "Earth Green",
+        "finish": "solid",
+        "hex": "#8D8B51",
+        "rgb": [
+          141,
+          139,
+          81
+        ],
+        "r": 141,
+        "g": 139,
+        "b": 81
+      },
+      {
+        "code": "C116",
+        "sku": "C116",
+        "name": "Sage Green",
+        "finish": "solid",
+        "hex": "#7F7E49",
+        "rgb": [
+          127,
+          126,
+          73
+        ],
+        "r": 127,
+        "g": 126,
+        "b": 73
+      },
+      {
+        "code": "C117",
+        "sku": "C117",
+        "name": "Pinetree Green",
+        "finish": "solid",
+        "hex": "#5B6E35",
+        "rgb": [
+          91,
+          110,
+          53
+        ],
+        "r": 91,
+        "g": 110,
+        "b": 53
+      },
+      {
+        "code": "C118",
+        "sku": "C118",
+        "name": "Frosty Blue",
+        "finish": "solid",
+        "hex": "#8AD5C9",
+        "rgb": [
+          138,
+          213,
+          201
+        ],
+        "r": 138,
+        "g": 213,
+        "b": 201
+      },
+      {
+        "code": "C119",
+        "sku": "C119",
+        "name": "Polar Mint",
+        "finish": "solid",
+        "hex": "#7CD2A5",
+        "rgb": [
+          124,
+          210,
+          165
+        ],
+        "r": 124,
+        "g": 210,
+        "b": 165
+      },
+      {
+        "code": "C120",
+        "sku": "C120",
+        "name": "Celadon Green",
+        "finish": "solid",
+        "hex": "#72AC9A",
+        "rgb": [
+          114,
+          172,
+          154
+        ],
+        "r": 114,
+        "g": 172,
+        "b": 154
+      },
+      {
+        "code": "C121",
+        "sku": "C121",
+        "name": "Eucalyptus",
+        "finish": "solid",
+        "hex": "#00B26F",
+        "rgb": [
+          0,
+          178,
+          111
+        ],
+        "r": 0,
+        "g": 178,
+        "b": 111
+      },
+      {
+        "code": "C122",
+        "sku": "C122",
+        "name": "Clover Field",
+        "finish": "solid",
+        "hex": "#3EB724",
+        "rgb": [
+          62,
+          183,
+          36
+        ],
+        "r": 62,
+        "g": 183,
+        "b": 36
+      },
+      {
+        "code": "C123",
+        "sku": "C123",
+        "name": "Pooltable Felt",
+        "finish": "solid",
+        "hex": "#0D7535",
+        "rgb": [
+          13,
+          117,
+          53
+        ],
+        "r": 13,
+        "g": 117,
+        "b": 53
+      },
+      {
+        "code": "C124",
+        "sku": "C124",
+        "name": "Snake Green",
+        "finish": "solid",
+        "hex": "#007D6E",
+        "rgb": [
+          0,
+          125,
+          110
+        ],
+        "r": 0,
+        "g": 125,
+        "b": 110
+      },
+      {
+        "code": "C125",
+        "sku": "C125",
+        "name": "Dark Eucalyptus",
+        "finish": "solid",
+        "hex": "#006E69",
+        "rgb": [
+          0,
+          110,
+          105
+        ],
+        "r": 0,
+        "g": 110,
+        "b": 105
+      },
+      {
+        "code": "C126",
+        "sku": "C126",
+        "name": "Marsmallow Rose",
+        "finish": "solid",
+        "hex": "#DFC3E1",
+        "rgb": [
+          223,
+          195,
+          225
+        ],
+        "r": 223,
+        "g": 195,
+        "b": 225
+      },
+      {
+        "code": "C127",
+        "sku": "C127",
+        "name": "Light Grape",
+        "finish": "solid",
+        "hex": "#D38ED4",
+        "rgb": [
+          211,
+          142,
+          212
+        ],
+        "r": 211,
+        "g": 142,
+        "b": 212
+      },
+      {
+        "code": "C128",
+        "sku": "C128",
+        "name": "Rosebud Pink",
+        "finish": "solid",
+        "hex": "#D5A6BA",
+        "rgb": [
+          213,
+          166,
+          186
+        ],
+        "r": 213,
+        "g": 166,
+        "b": 186
+      },
+      {
+        "code": "C129",
+        "sku": "C129",
+        "name": "Fuschia",
+        "finish": "solid",
+        "hex": "#D6668E",
+        "rgb": [
+          214,
+          102,
+          142
+        ],
+        "r": 214,
+        "g": 102,
+        "b": 142
+      },
+      {
+        "code": "C130",
+        "sku": "C130",
+        "name": "Candy Violet",
+        "finish": "solid",
+        "hex": "#B8AAD9",
+        "rgb": [
+          184,
+          170,
+          217
+        ],
+        "r": 184,
+        "g": 170,
+        "b": 217
+      },
+      {
+        "code": "C131",
+        "sku": "C131",
+        "name": "Flamingo",
+        "finish": "solid",
+        "hex": "#DF486D",
+        "rgb": [
+          223,
+          72,
+          109
+        ],
+        "r": 223,
+        "g": 72,
+        "b": 109
+      },
+      {
+        "code": "C132",
+        "sku": "C132",
+        "name": "Pink Plum",
+        "finish": "solid",
+        "hex": "#BC3CA6",
+        "rgb": [
+          188,
+          60,
+          166
+        ],
+        "r": 188,
+        "g": 60,
+        "b": 166
+      },
+      {
+        "code": "C133",
+        "sku": "C133",
+        "name": "Amethyst",
+        "finish": "solid",
+        "hex": "#803897",
+        "rgb": [
+          128,
+          56,
+          151
+        ],
+        "r": 128,
+        "g": 56,
+        "b": 151
+      },
+      {
+        "code": "C134",
+        "sku": "C134",
+        "name": "Moonlight Blue",
+        "finish": "solid",
+        "hex": "#A7BAE1",
+        "rgb": [
+          167,
+          186,
+          225
+        ],
+        "r": 167,
+        "g": 186,
+        "b": 225
+      },
+      {
+        "code": "C135",
+        "sku": "C135",
+        "name": "Summer Rain",
+        "finish": "solid",
+        "hex": "#AFB8DF",
+        "rgb": [
+          175,
+          184,
+          223
+        ],
+        "r": 175,
+        "g": 184,
+        "b": 223
+      },
+      {
+        "code": "C136",
+        "sku": "C136",
+        "name": "Azur Blue",
+        "finish": "solid",
+        "hex": "#6B9AD4",
+        "rgb": [
+          107,
+          154,
+          212
+        ],
+        "r": 107,
+        "g": 154,
+        "b": 212
+      },
+      {
+        "code": "C137",
+        "sku": "C137",
+        "name": "Cornflower Blue",
+        "finish": "solid",
+        "hex": "#5A89CE",
+        "rgb": [
+          90,
+          137,
+          206
+        ],
+        "r": 90,
+        "g": 137,
+        "b": 206
+      },
+      {
+        "code": "C138",
+        "sku": "C138",
+        "name": "Forget Me Not",
+        "finish": "solid",
+        "hex": "#658AD0",
+        "rgb": [
+          101,
+          138,
+          208
+        ],
+        "r": 101,
+        "g": 138,
+        "b": 208
+      },
+      {
+        "code": "C139",
+        "sku": "C139",
+        "name": "Indigo",
+        "finish": "solid",
+        "hex": "#566CBD",
+        "rgb": [
+          86,
+          108,
+          189
+        ],
+        "r": 86,
+        "g": 108,
+        "b": 189
+      },
+      {
+        "code": "C140",
+        "sku": "C140",
+        "name": "Horizon Blue",
+        "finish": "solid",
+        "hex": "#4D74C6",
+        "rgb": [
+          77,
+          116,
+          198
+        ],
+        "r": 77,
+        "g": 116,
+        "b": 198
+      },
+      {
+        "code": "C141",
+        "sku": "C141",
+        "name": "Cobolt",
+        "finish": "solid",
+        "hex": "#416DBE",
+        "rgb": [
+          65,
+          109,
+          190
+        ],
+        "r": 65,
+        "g": 109,
+        "b": 190
+      },
+      {
+        "code": "C142",
+        "sku": "C142",
+        "name": "Royal Blue",
+        "finish": "solid",
+        "hex": "#30429E",
+        "rgb": [
+          48,
+          66,
+          158
+        ],
+        "r": 48,
+        "g": 66,
+        "b": 158
+      },
+      {
+        "code": "C143",
+        "sku": "C143",
+        "name": "Marine",
+        "finish": "solid",
+        "hex": "#024288",
+        "rgb": [
+          2,
+          66,
+          136
+        ],
+        "r": 2,
+        "g": 66,
+        "b": 136
+      },
+      {
+        "code": "C144",
+        "sku": "C144",
+        "name": "Pale Yellow Moss",
+        "finish": "solid",
+        "hex": "#D6CA6A",
+        "rgb": [
+          214,
+          202,
+          106
+        ],
+        "r": 214,
+        "g": 202,
+        "b": 106
+      },
+      {
+        "code": "C145",
+        "sku": "C145",
+        "name": "Bloodrose Red",
+        "finish": "solid",
+        "hex": "#9D1A38",
+        "rgb": [
+          157,
+          26,
+          56
+        ],
+        "r": 157,
+        "g": 26,
+        "b": 56
+      },
+      {
+        "code": "C146",
+        "sku": "C146",
+        "name": "Spearmint",
+        "finish": "solid",
+        "hex": "#80B7A1",
+        "rgb": [
+          128,
+          183,
+          161
+        ],
+        "r": 128,
+        "g": 183,
+        "b": 161
+      },
+      {
+        "code": "C147",
+        "sku": "C147",
+        "name": "Mocha",
+        "finish": "solid",
+        "hex": "#7A594F",
+        "rgb": [
+          122,
+          89,
+          79
+        ],
+        "r": 122,
+        "g": 89,
+        "b": 79
+      },
+      {
+        "code": "C148",
+        "sku": "C148",
+        "name": "Creme",
+        "finish": "solid",
+        "hex": "#EFDBA1",
+        "rgb": [
+          239,
+          219,
+          161
+        ],
+        "r": 239,
+        "g": 219,
+        "b": 161
+      },
+      {
+        "code": "C149",
+        "sku": "C149",
+        "name": "Iris Violet",
+        "finish": "solid",
+        "hex": "#8884D0",
+        "rgb": [
+          136,
+          132,
+          208
+        ],
+        "r": 136,
+        "g": 132,
+        "b": 208
+      },
+      {
+        "code": "C150",
+        "sku": "C150",
+        "name": "Forrest Green",
+        "finish": "solid",
+        "hex": "#345621",
+        "rgb": [
+          52,
+          86,
+          33
+        ],
+        "r": 52,
+        "g": 86,
+        "b": 33
+      },
+      {
+        "code": "C151",
+        "sku": "C151",
+        "name": "Lilac",
+        "finish": "solid",
+        "hex": "#AEADDC",
+        "rgb": [
+          174,
+          173,
+          220
+        ],
+        "r": 174,
+        "g": 173,
+        "b": 220
+      },
+      {
+        "code": "C152",
+        "sku": "C152",
+        "name": "Pale Lilac",
+        "finish": "solid",
+        "hex": "#BCC3E1",
+        "rgb": [
+          188,
+          195,
+          225
+        ],
+        "r": 188,
+        "g": 195,
+        "b": 225
+      },
+      {
+        "code": "C153",
+        "sku": "C153",
+        "name": "Sahara Sand",
+        "finish": "solid",
+        "hex": "#E3C09A",
+        "rgb": [
+          227,
+          192,
+          154
+        ],
+        "r": 227,
+        "g": 192,
+        "b": 154
+      },
+      {
+        "code": "C154",
+        "sku": "C154",
+        "name": "Sunkissed Teint",
+        "finish": "solid",
+        "hex": "#C58B60",
+        "rgb": [
+          197,
+          139,
+          96
+        ],
+        "r": 197,
+        "g": 139,
+        "b": 96
+      },
+      {
+        "code": "C155",
+        "sku": "C155",
+        "name": "Steel Grey",
+        "finish": "solid",
+        "hex": "#5A5F65",
+        "rgb": [
+          90,
+          95,
+          101
+        ],
+        "r": 90,
+        "g": 95,
+        "b": 101
+      },
+      {
+        "code": "C156",
+        "sku": "C156",
+        "name": "Iron Grey",
+        "finish": "solid",
+        "hex": "#4C5156",
+        "rgb": [
+          76,
+          81,
+          86
+        ],
+        "r": 76,
+        "g": 81,
+        "b": 86
+      },
+      {
+        "code": "C157",
+        "sku": "C157",
+        "name": "Pepper",
+        "finish": "solid",
+        "hex": "#3A3E42",
+        "rgb": [
+          58,
+          62,
+          66
+        ],
+        "r": 58,
+        "g": 62,
+        "b": 66
+      },
+      {
+        "code": "CE01",
+        "sku": "CE01",
+        "name": "Columbia Blue",
+        "finish": "solid",
+        "hex": "#C3CED6",
+        "rgb": [
+          195,
+          206,
+          214
+        ],
+        "r": 195,
+        "g": 206,
+        "b": 214
+      },
+      {
+        "code": "CE02",
+        "sku": "CE02",
+        "name": "Pale Cerulean",
+        "finish": "solid",
+        "hex": "#9AB2DB",
+        "rgb": [
+          154,
+          178,
+          219
+        ],
+        "r": 154,
+        "g": 178,
+        "b": 219
+      },
+      {
+        "code": "CE03",
+        "sku": "CE03",
+        "name": "Silver Lake Blue",
+        "finish": "solid",
+        "hex": "#5D88B2",
+        "rgb": [
+          93,
+          136,
+          178
+        ],
+        "r": 93,
+        "g": 136,
+        "b": 178
+      },
+      {
+        "code": "CE04",
+        "sku": "CE04",
+        "name": "Sky Blue (Crayola)",
+        "finish": "solid",
+        "hex": "#02BDD1",
+        "rgb": [
+          2,
+          189,
+          209
+        ],
+        "r": 2,
+        "g": 189,
+        "b": 209
+      },
+      {
+        "code": "CE05",
+        "sku": "CE05",
+        "name": "Maximum Blue Green",
+        "finish": "solid",
+        "hex": "#52CAAC",
+        "rgb": [
+          82,
+          202,
+          172
+        ],
+        "r": 82,
+        "g": 202,
+        "b": 172
+      },
+      {
+        "code": "CE06",
+        "sku": "CE06",
+        "name": "Bright Navy Blue",
+        "finish": "solid",
+        "hex": "#2D6DB2",
+        "rgb": [
+          45,
+          109,
+          178
+        ],
+        "r": 45,
+        "g": 109,
+        "b": 178
+      },
+      {
+        "code": "CE07",
+        "sku": "CE07",
+        "name": "Black Shadows",
+        "finish": "solid",
+        "hex": "#C2A3B7",
+        "rgb": [
+          194,
+          163,
+          183
+        ],
+        "r": 194,
+        "g": 163,
+        "b": 183
+      },
+      {
+        "code": "CE08",
+        "sku": "CE08",
+        "name": "Mountbatten Pink",
+        "finish": "solid",
+        "hex": "#8A5877",
+        "rgb": [
+          138,
+          88,
+          119
+        ],
+        "r": 138,
+        "g": 88,
+        "b": 119
+      },
+      {
+        "code": "CE09",
+        "sku": "CE09",
+        "name": "Halayà Úbe",
+        "finish": "solid",
+        "hex": "#68355D",
+        "rgb": [
+          104,
+          53,
+          93
+        ],
+        "r": 104,
+        "g": 53,
+        "b": 93
+      },
+      {
+        "code": "CE10",
+        "sku": "CE10",
+        "name": "Deep Mauve",
+        "finish": "solid",
+        "hex": "#B84FA8",
+        "rgb": [
+          184,
+          79,
+          168
+        ],
+        "r": 184,
+        "g": 79,
+        "b": 168
+      },
+      {
+        "code": "CE11",
+        "sku": "CE11",
+        "name": "Heliotrope Magenta",
+        "finish": "solid",
+        "hex": "#B02FA4",
+        "rgb": [
+          176,
+          47,
+          164
+        ],
+        "r": 176,
+        "g": 47,
+        "b": 164
+      },
+      {
+        "code": "CE12",
+        "sku": "CE12",
+        "name": "Rajah",
+        "finish": "solid",
+        "hex": "#E2A365",
+        "rgb": [
+          226,
+          163,
+          101
+        ],
+        "r": 226,
+        "g": 163,
+        "b": 101
+      },
+      {
+        "code": "CE13",
+        "sku": "CE13",
+        "name": "Earth Yellow",
+        "finish": "solid",
+        "hex": "#BE8E59",
+        "rgb": [
+          190,
+          142,
+          89
+        ],
+        "r": 190,
+        "g": 142,
+        "b": 89
+      },
+      {
+        "code": "CE14",
+        "sku": "CE14",
+        "name": "Chinese Bronze",
+        "finish": "solid",
+        "hex": "#A87443",
+        "rgb": [
+          168,
+          116,
+          67
+        ],
+        "r": 168,
+        "g": 116,
+        "b": 67
+      },
+      {
+        "code": "CE15",
+        "sku": "CE15",
+        "name": "Alloy Orange",
+        "finish": "solid",
+        "hex": "#A06E52",
+        "rgb": [
+          160,
+          110,
+          82
+        ],
+        "r": 160,
+        "g": 110,
+        "b": 82
+      },
+      {
+        "code": "CE16",
+        "sku": "CE16",
+        "name": "Orchid Pink",
+        "finish": "solid",
+        "hex": "#F9C1D7",
+        "rgb": [
+          249,
+          193,
+          215
+        ],
+        "r": 249,
+        "g": 193,
+        "b": 215
+      },
+      {
+        "code": "CE17",
+        "sku": "CE17",
+        "name": "Caput Mortuum",
+        "finish": "solid",
+        "hex": "#59292B",
+        "rgb": [
+          89,
+          41,
+          43
+        ],
+        "r": 89,
+        "g": 41,
+        "b": 43
+      }
+    ]
+  },
+  "ARTKAL_S": {
+    "brand": "ARTKAL_S",
+    "label": "Artkal-S (5.0mm)",
+    "default_mm": 5.0,
+    "count": 199,
+    "source": "maxcleme/beadcolors (MIT)",
+    "colors": [
+      {
+        "code": "S01",
+        "sku": "S01",
+        "name": "White",
+        "finish": "solid",
+        "hex": "#EAEEF3",
+        "rgb": [
+          234,
+          238,
+          243
+        ],
+        "r": 234,
+        "g": 238,
+        "b": 243
+      },
+      {
+        "code": "S02",
+        "sku": "S02",
+        "name": "Burning Sand",
+        "finish": "solid",
+        "hex": "#EE927C",
+        "rgb": [
+          238,
+          146,
+          124
+        ],
+        "r": 238,
+        "g": 146,
+        "b": 124
+      },
+      {
+        "code": "S03",
+        "sku": "S03",
+        "name": "Tangerine",
+        "finish": "solid",
+        "hex": "#FFA630",
+        "rgb": [
+          255,
+          166,
+          48
+        ],
+        "r": 255,
+        "g": 166,
+        "b": 48
+      },
+      {
+        "code": "S04",
+        "sku": "S04",
+        "name": "Orange",
+        "finish": "solid",
+        "hex": "#EB6027",
+        "rgb": [
+          235,
+          96,
+          39
+        ],
+        "r": 235,
+        "g": 96,
+        "b": 39
+      },
+      {
+        "code": "S05",
+        "sku": "S05",
+        "name": "Tall Poppy",
+        "finish": "solid",
+        "hex": "#CB3531",
+        "rgb": [
+          203,
+          53,
+          49
+        ],
+        "r": 203,
+        "g": 53,
+        "b": 49
+      },
+      {
+        "code": "S06",
+        "sku": "S06",
+        "name": "Raspberry Pink",
+        "finish": "solid",
+        "hex": "#EF67B2",
+        "rgb": [
+          239,
+          103,
+          178
+        ],
+        "r": 239,
+        "g": 103,
+        "b": 178
+      },
+      {
+        "code": "S07",
+        "sku": "S07",
+        "name": "Gray",
+        "finish": "solid",
+        "hex": "#959698",
+        "rgb": [
+          149,
+          150,
+          152
+        ],
+        "r": 149,
+        "g": 150,
+        "b": 152
+      },
+      {
+        "code": "S08",
+        "sku": "S08",
+        "name": "Emerald",
+        "finish": "solid",
+        "hex": "#1FC467",
+        "rgb": [
+          31,
+          196,
+          103
+        ],
+        "r": 31,
+        "g": 196,
+        "b": 103
+      },
+      {
+        "code": "S09",
+        "sku": "S09",
+        "name": "Dark Green",
+        "finish": "solid",
+        "hex": "#00685E",
+        "rgb": [
+          0,
+          104,
+          94
+        ],
+        "r": 0,
+        "g": 104,
+        "b": 94
+      },
+      {
+        "code": "S10",
+        "sku": "S10",
+        "name": "Baby Blue",
+        "finish": "solid",
+        "hex": "#2EABD8",
+        "rgb": [
+          46,
+          171,
+          216
+        ],
+        "r": 46,
+        "g": 171,
+        "b": 216
+      },
+      {
+        "code": "S11",
+        "sku": "S11",
+        "name": "Dark Blue",
+        "finish": "solid",
+        "hex": "#004FA4",
+        "rgb": [
+          0,
+          79,
+          164
+        ],
+        "r": 0,
+        "g": 79,
+        "b": 164
+      },
+      {
+        "code": "S12",
+        "sku": "S12",
+        "name": "Pastel Lavender",
+        "finish": "solid",
+        "hex": "#9165B2",
+        "rgb": [
+          145,
+          101,
+          178
+        ],
+        "r": 145,
+        "g": 101,
+        "b": 178
+      },
+      {
+        "code": "S13",
+        "sku": "S13",
+        "name": "Black",
+        "finish": "solid",
+        "hex": "#292A2B",
+        "rgb": [
+          41,
+          42,
+          43
+        ],
+        "r": 41,
+        "g": 42,
+        "b": 43
+      },
+      {
+        "code": "S14",
+        "sku": "S14",
+        "name": "Sandstorm",
+        "finish": "solid",
+        "hex": "#E1C835",
+        "rgb": [
+          225,
+          200,
+          53
+        ],
+        "r": 225,
+        "g": 200,
+        "b": 53
+      },
+      {
+        "code": "S15",
+        "sku": "S15",
+        "name": "Redwood",
+        "finish": "solid",
+        "hex": "#9A4541",
+        "rgb": [
+          154,
+          69,
+          65
+        ],
+        "r": 154,
+        "g": 69,
+        "b": 65
+      },
+      {
+        "code": "S16",
+        "sku": "S16",
+        "name": "Brown",
+        "finish": "solid",
+        "hex": "#65463D",
+        "rgb": [
+          101,
+          70,
+          61
+        ],
+        "r": 101,
+        "g": 70,
+        "b": 61
+      },
+      {
+        "code": "S17",
+        "sku": "S17",
+        "name": "Light Brown",
+        "finish": "solid",
+        "hex": "#895D49",
+        "rgb": [
+          137,
+          93,
+          73
+        ],
+        "r": 137,
+        "g": 93,
+        "b": 73
+      },
+      {
+        "code": "S18",
+        "sku": "S18",
+        "name": "Sand",
+        "finish": "solid",
+        "hex": "#DCA384",
+        "rgb": [
+          220,
+          163,
+          132
+        ],
+        "r": 220,
+        "g": 163,
+        "b": 132
+      },
+      {
+        "code": "S19",
+        "sku": "S19",
+        "name": "Bubble Gun",
+        "finish": "solid",
+        "hex": "#F2BFB8",
+        "rgb": [
+          242,
+          191,
+          184
+        ],
+        "r": 242,
+        "g": 191,
+        "b": 184
+      },
+      {
+        "code": "S20",
+        "sku": "S20",
+        "name": "Green",
+        "finish": "solid",
+        "hex": "#009053",
+        "rgb": [
+          0,
+          144,
+          83
+        ],
+        "r": 0,
+        "g": 144,
+        "b": 83
+      },
+      {
+        "code": "S21",
+        "sku": "S21",
+        "name": "Pastel Green",
+        "finish": "solid",
+        "hex": "#8BB23A",
+        "rgb": [
+          139,
+          178,
+          58
+        ],
+        "r": 139,
+        "g": 178,
+        "b": 58
+      },
+      {
+        "code": "S22",
+        "sku": "S22",
+        "name": "Purple",
+        "finish": "solid",
+        "hex": "#48337E",
+        "rgb": [
+          72,
+          51,
+          126
+        ],
+        "r": 72,
+        "g": 51,
+        "b": 126
+      },
+      {
+        "code": "S23",
+        "sku": "S23",
+        "name": "Royal Purple",
+        "finish": "solid",
+        "hex": "#644FA4",
+        "rgb": [
+          100,
+          79,
+          164
+        ],
+        "r": 100,
+        "g": 79,
+        "b": 164
+      },
+      {
+        "code": "S24",
+        "sku": "S24",
+        "name": "True Blue",
+        "finish": "solid",
+        "hex": "#0078BF",
+        "rgb": [
+          0,
+          120,
+          191
+        ],
+        "r": 0,
+        "g": 120,
+        "b": 191
+      },
+      {
+        "code": "S25",
+        "sku": "S25",
+        "name": "Hot Pink",
+        "finish": "solid",
+        "hex": "#DC519A",
+        "rgb": [
+          220,
+          81,
+          154
+        ],
+        "r": 220,
+        "g": 81,
+        "b": 154
+      },
+      {
+        "code": "S26",
+        "sku": "S26",
+        "name": "Magenta",
+        "finish": "solid",
+        "hex": "#DA4383",
+        "rgb": [
+          218,
+          67,
+          131
+        ],
+        "r": 218,
+        "g": 67,
+        "b": 131
+      },
+      {
+        "code": "S27",
+        "sku": "S27",
+        "name": "Yellow",
+        "finish": "solid",
+        "hex": "#EAC125",
+        "rgb": [
+          234,
+          193,
+          37
+        ],
+        "r": 234,
+        "g": 193,
+        "b": 37
+      },
+      {
+        "code": "S28",
+        "sku": "S28",
+        "name": "Lily Pink",
+        "finish": "solid",
+        "hex": "#DDA1CC",
+        "rgb": [
+          221,
+          161,
+          204
+        ],
+        "r": 221,
+        "g": 161,
+        "b": 204
+      },
+      {
+        "code": "S29",
+        "sku": "S29",
+        "name": "Pastel Yellow",
+        "finish": "solid",
+        "hex": "#E1D367",
+        "rgb": [
+          225,
+          211,
+          103
+        ],
+        "r": 225,
+        "g": 211,
+        "b": 103
+      },
+      {
+        "code": "S30",
+        "sku": "S30",
+        "name": "Shadow Green",
+        "finish": "solid",
+        "hex": "#9EC9CD",
+        "rgb": [
+          158,
+          201,
+          205
+        ],
+        "r": 158,
+        "g": 201,
+        "b": 205
+      },
+      {
+        "code": "S31",
+        "sku": "S31",
+        "name": "Sea Mist",
+        "finish": "solid",
+        "hex": "#B2D7CE",
+        "rgb": [
+          178,
+          215,
+          206
+        ],
+        "r": 178,
+        "g": 215,
+        "b": 206
+      },
+      {
+        "code": "S32",
+        "sku": "S32",
+        "name": "Beeswax",
+        "finish": "solid",
+        "hex": "#EED39E",
+        "rgb": [
+          238,
+          211,
+          158
+        ],
+        "r": 238,
+        "g": 211,
+        "b": 158
+      },
+      {
+        "code": "S33",
+        "sku": "S33",
+        "name": "Maverick",
+        "finish": "solid",
+        "hex": "#C0B7D7",
+        "rgb": [
+          192,
+          183,
+          215
+        ],
+        "r": 192,
+        "g": 183,
+        "b": 215
+      },
+      {
+        "code": "S34",
+        "sku": "S34",
+        "name": "Red",
+        "finish": "solid",
+        "hex": "#B61927",
+        "rgb": [
+          182,
+          25,
+          39
+        ],
+        "r": 182,
+        "g": 25,
+        "b": 39
+      },
+      {
+        "code": "S35",
+        "sku": "S35",
+        "name": "Mona Lisa",
+        "finish": "solid",
+        "hex": "#E1CCD2",
+        "rgb": [
+          225,
+          204,
+          210
+        ],
+        "r": 225,
+        "g": 204,
+        "b": 210
+      },
+      {
+        "code": "S36",
+        "sku": "S36",
+        "name": "Old Pink",
+        "finish": "solid",
+        "hex": "#CE6D83",
+        "rgb": [
+          206,
+          109,
+          131
+        ],
+        "r": 206,
+        "g": 109,
+        "b": 131
+      },
+      {
+        "code": "S37",
+        "sku": "S37",
+        "name": "Blue-Green",
+        "finish": "solid",
+        "hex": "#60BFCB",
+        "rgb": [
+          96,
+          191,
+          203
+        ],
+        "r": 96,
+        "g": 191,
+        "b": 203
+      },
+      {
+        "code": "S38",
+        "sku": "S38",
+        "name": "Burgundy",
+        "finish": "solid",
+        "hex": "#A3134A",
+        "rgb": [
+          163,
+          19,
+          74
+        ],
+        "r": 163,
+        "g": 19,
+        "b": 74
+      },
+      {
+        "code": "S39",
+        "sku": "S39",
+        "name": "Yellow Orange",
+        "finish": "solid",
+        "hex": "#E68739",
+        "rgb": [
+          230,
+          135,
+          57
+        ],
+        "r": 230,
+        "g": 135,
+        "b": 57
+      },
+      {
+        "code": "S40",
+        "sku": "S40",
+        "name": "Carnation Pink",
+        "finish": "solid",
+        "hex": "#E182B0",
+        "rgb": [
+          225,
+          130,
+          176
+        ],
+        "r": 225,
+        "g": 130,
+        "b": 176
+      },
+      {
+        "code": "S41",
+        "sku": "S41",
+        "name": "Copper",
+        "finish": "solid",
+        "hex": "#9D5B2E",
+        "rgb": [
+          157,
+          91,
+          46
+        ],
+        "r": 157,
+        "g": 91,
+        "b": 46
+      },
+      {
+        "code": "S42",
+        "sku": "S42",
+        "name": "Silver",
+        "finish": "solid",
+        "hex": "#676B73",
+        "rgb": [
+          103,
+          107,
+          115
+        ],
+        "r": 103,
+        "g": 107,
+        "b": 115
+      },
+      {
+        "code": "S43",
+        "sku": "S43",
+        "name": "Dark Gray",
+        "finish": "solid",
+        "hex": "#70757B",
+        "rgb": [
+          112,
+          117,
+          123
+        ],
+        "r": 112,
+        "g": 117,
+        "b": 123
+      },
+      {
+        "code": "S44",
+        "sku": "S44",
+        "name": "Sky Blue",
+        "finish": "solid",
+        "hex": "#A7CDDE",
+        "rgb": [
+          167,
+          205,
+          222
+        ],
+        "r": 167,
+        "g": 205,
+        "b": 222
+      },
+      {
+        "code": "S45",
+        "sku": "S45",
+        "name": "Medium Turquoise",
+        "finish": "solid",
+        "hex": "#00A5A1",
+        "rgb": [
+          0,
+          165,
+          161
+        ],
+        "r": 0,
+        "g": 165,
+        "b": 161
+      },
+      {
+        "code": "S46",
+        "sku": "S46",
+        "name": "Bright Green",
+        "finish": "solid",
+        "hex": "#8EC324",
+        "rgb": [
+          142,
+          195,
+          36
+        ],
+        "r": 142,
+        "g": 195,
+        "b": 36
+      },
+      {
+        "code": "S47",
+        "sku": "S47",
+        "name": "Marigold",
+        "finish": "solid",
+        "hex": "#B27938",
+        "rgb": [
+          178,
+          121,
+          56
+        ],
+        "r": 178,
+        "g": 121,
+        "b": 56
+      },
+      {
+        "code": "S48",
+        "sku": "S48",
+        "name": "Corn",
+        "finish": "solid",
+        "hex": "#ECC03D",
+        "rgb": [
+          236,
+          192,
+          61
+        ],
+        "r": 236,
+        "g": 192,
+        "b": 61
+      },
+      {
+        "code": "S49",
+        "sku": "S49",
+        "name": "Mulberry Wood",
+        "finish": "solid",
+        "hex": "#921E5D",
+        "rgb": [
+          146,
+          30,
+          93
+        ],
+        "r": 146,
+        "g": 30,
+        "b": 93
+      },
+      {
+        "code": "S50",
+        "sku": "S50",
+        "name": "Mandys Pink",
+        "finish": "solid",
+        "hex": "#E2A488",
+        "rgb": [
+          226,
+          164,
+          136
+        ],
+        "r": 226,
+        "g": 164,
+        "b": 136
+      },
+      {
+        "code": "S51",
+        "sku": "S51",
+        "name": "Spring Sun",
+        "finish": "solid",
+        "hex": "#DFDABD",
+        "rgb": [
+          223,
+          218,
+          189
+        ],
+        "r": 223,
+        "g": 218,
+        "b": 189
+      },
+      {
+        "code": "S52",
+        "sku": "S52",
+        "name": "Picasso",
+        "finish": "solid",
+        "hex": "#EADE7F",
+        "rgb": [
+          234,
+          222,
+          127
+        ],
+        "r": 234,
+        "g": 222,
+        "b": 127
+      },
+      {
+        "code": "S53",
+        "sku": "S53",
+        "name": "Turquoise",
+        "finish": "solid",
+        "hex": "#55A4D9",
+        "rgb": [
+          85,
+          164,
+          217
+        ],
+        "r": 85,
+        "g": 164,
+        "b": 217
+      },
+      {
+        "code": "S54",
+        "sku": "S54",
+        "name": "Light Blue",
+        "finish": "solid",
+        "hex": "#0084CE",
+        "rgb": [
+          0,
+          132,
+          206
+        ],
+        "r": 0,
+        "g": 132,
+        "b": 206
+      },
+      {
+        "code": "S55",
+        "sku": "S55",
+        "name": "Pistachio",
+        "finish": "solid",
+        "hex": "#97CF87",
+        "rgb": [
+          151,
+          207,
+          135
+        ],
+        "r": 151,
+        "g": 207,
+        "b": 135
+      },
+      {
+        "code": "S56",
+        "sku": "S56",
+        "name": "Bright Carrot",
+        "finish": "solid",
+        "hex": "#F96F40",
+        "rgb": [
+          249,
+          111,
+          64
+        ],
+        "r": 249,
+        "g": 111,
+        "b": 64
+      },
+      {
+        "code": "S57",
+        "sku": "S57",
+        "name": "Buccaneer",
+        "finish": "solid",
+        "hex": "#B35540",
+        "rgb": [
+          179,
+          85,
+          64
+        ],
+        "r": 179,
+        "g": 85,
+        "b": 64
+      },
+      {
+        "code": "S58",
+        "sku": "S58",
+        "name": "Paprika",
+        "finish": "solid",
+        "hex": "#B11836",
+        "rgb": [
+          177,
+          24,
+          54
+        ],
+        "r": 177,
+        "g": 24,
+        "b": 54
+      },
+      {
+        "code": "S59",
+        "sku": "S59",
+        "name": "Butterfly Bush",
+        "finish": "solid",
+        "hex": "#4F3989",
+        "rgb": [
+          79,
+          57,
+          137
+        ],
+        "r": 79,
+        "g": 57,
+        "b": 137
+      },
+      {
+        "code": "S60",
+        "sku": "S60",
+        "name": "Lavender",
+        "finish": "solid",
+        "hex": "#8A7EC2",
+        "rgb": [
+          138,
+          126,
+          194
+        ],
+        "r": 138,
+        "g": 126,
+        "b": 194
+      },
+      {
+        "code": "S61",
+        "sku": "S61",
+        "name": "Key Lomen Pie",
+        "finish": "solid",
+        "hex": "#CDC03F",
+        "rgb": [
+          205,
+          192,
+          63
+        ],
+        "r": 205,
+        "g": 192,
+        "b": 63
+      },
+      {
+        "code": "S62",
+        "sku": "S62",
+        "name": "Green Tea",
+        "finish": "solid",
+        "hex": "#00765F",
+        "rgb": [
+          0,
+          118,
+          95
+        ],
+        "r": 0,
+        "g": 118,
+        "b": 95
+      },
+      {
+        "code": "S63",
+        "sku": "S63",
+        "name": "Metallic Gold",
+        "finish": "metallic",
+        "hex": "#696046",
+        "rgb": [
+          105,
+          96,
+          70
+        ],
+        "r": 105,
+        "g": 96,
+        "b": 70
+      },
+      {
+        "code": "S64",
+        "sku": "S64",
+        "name": "Black Rock",
+        "finish": "solid",
+        "hex": "#36384D",
+        "rgb": [
+          54,
+          56,
+          77
+        ],
+        "r": 54,
+        "g": 56,
+        "b": 77
+      },
+      {
+        "code": "S65",
+        "sku": "S65",
+        "name": "Canary",
+        "finish": "solid",
+        "hex": "#E2E65D",
+        "rgb": [
+          226,
+          230,
+          93
+        ],
+        "r": 226,
+        "g": 230,
+        "b": 93
+      },
+      {
+        "code": "S66",
+        "sku": "S66",
+        "name": "Blaze Orange",
+        "finish": "solid",
+        "hex": "#E5533C",
+        "rgb": [
+          229,
+          83,
+          60
+        ],
+        "r": 229,
+        "g": 83,
+        "b": 60
+      },
+      {
+        "code": "S67",
+        "sku": "S67",
+        "name": "Vanilla",
+        "finish": "solid",
+        "hex": "#E9C1A6",
+        "rgb": [
+          233,
+          193,
+          166
+        ],
+        "r": 233,
+        "g": 193,
+        "b": 166
+      },
+      {
+        "code": "S68",
+        "sku": "S68",
+        "name": "Tan",
+        "finish": "solid",
+        "hex": "#CC9B74",
+        "rgb": [
+          204,
+          155,
+          116
+        ],
+        "r": 204,
+        "g": 155,
+        "b": 116
+      },
+      {
+        "code": "S69",
+        "sku": "S69",
+        "name": "Mine Shaft",
+        "finish": "solid",
+        "hex": "#383E44",
+        "rgb": [
+          56,
+          62,
+          68
+        ],
+        "r": 56,
+        "g": 62,
+        "b": 68
+      },
+      {
+        "code": "S70",
+        "sku": "S70",
+        "name": "Drark Algae",
+        "finish": "solid",
+        "hex": "#ADAD29",
+        "rgb": [
+          173,
+          173,
+          41
+        ],
+        "r": 173,
+        "g": 173,
+        "b": 41
+      },
+      {
+        "code": "S71",
+        "sku": "S71",
+        "name": "Jade Green",
+        "finish": "solid",
+        "hex": "#007D2B",
+        "rgb": [
+          0,
+          125,
+          43
+        ],
+        "r": 0,
+        "g": 125,
+        "b": 43
+      },
+      {
+        "code": "S72",
+        "sku": "S72",
+        "name": "Light Sea Blue",
+        "finish": "solid",
+        "hex": "#68C4D2",
+        "rgb": [
+          104,
+          196,
+          210
+        ],
+        "r": 104,
+        "g": 196,
+        "b": 210
+      },
+      {
+        "code": "S73",
+        "sku": "S73",
+        "name": "Steel Blue",
+        "finish": "solid",
+        "hex": "#5AB0BF",
+        "rgb": [
+          90,
+          176,
+          191
+        ],
+        "r": 90,
+        "g": 176,
+        "b": 191
+      },
+      {
+        "code": "S74",
+        "sku": "S74",
+        "name": "Azure",
+        "finish": "solid",
+        "hex": "#009EC2",
+        "rgb": [
+          0,
+          158,
+          194
+        ],
+        "r": 0,
+        "g": 158,
+        "b": 194
+      },
+      {
+        "code": "S75",
+        "sku": "S75",
+        "name": "Dark Steel Blue",
+        "finish": "solid",
+        "hex": "#0084B2",
+        "rgb": [
+          0,
+          132,
+          178
+        ],
+        "r": 0,
+        "g": 132,
+        "b": 178
+      },
+      {
+        "code": "S76",
+        "sku": "S76",
+        "name": "Sea Blue",
+        "finish": "solid",
+        "hex": "#0093A9",
+        "rgb": [
+          0,
+          147,
+          169
+        ],
+        "r": 0,
+        "g": 147,
+        "b": 169
+      },
+      {
+        "code": "S77",
+        "sku": "S77",
+        "name": "Ghost While",
+        "finish": "solid",
+        "hex": "#D4D8D3",
+        "rgb": [
+          212,
+          216,
+          211
+        ],
+        "r": 212,
+        "g": 216,
+        "b": 211
+      },
+      {
+        "code": "S78",
+        "sku": "S78",
+        "name": "Ash Grey",
+        "finish": "solid",
+        "hex": "#C2C4C2",
+        "rgb": [
+          194,
+          196,
+          194
+        ],
+        "r": 194,
+        "g": 196,
+        "b": 194
+      },
+      {
+        "code": "S79",
+        "sku": "S79",
+        "name": "Light Gray",
+        "finish": "solid",
+        "hex": "#A7ACAD",
+        "rgb": [
+          167,
+          172,
+          173
+        ],
+        "r": 167,
+        "g": 172,
+        "b": 173
+      },
+      {
+        "code": "S80",
+        "sku": "S80",
+        "name": "Dark Olive",
+        "finish": "solid",
+        "hex": "#8F8E3C",
+        "rgb": [
+          143,
+          142,
+          60
+        ],
+        "r": 143,
+        "g": 142,
+        "b": 60
+      },
+      {
+        "code": "S81",
+        "sku": "S81",
+        "name": "Deer",
+        "finish": "solid",
+        "hex": "#BF9168",
+        "rgb": [
+          191,
+          145,
+          104
+        ],
+        "r": 191,
+        "g": 145,
+        "b": 104
+      },
+      {
+        "code": "S82",
+        "sku": "S82",
+        "name": "Clay",
+        "finish": "solid",
+        "hex": "#AA744E",
+        "rgb": [
+          170,
+          116,
+          78
+        ],
+        "r": 170,
+        "g": 116,
+        "b": 78
+      },
+      {
+        "code": "S83",
+        "sku": "S83",
+        "name": "Sienna",
+        "finish": "solid",
+        "hex": "#BB6833",
+        "rgb": [
+          187,
+          104,
+          51
+        ],
+        "r": 187,
+        "g": 104,
+        "b": 51
+      },
+      {
+        "code": "S84",
+        "sku": "S84",
+        "name": "Deep Chestnut",
+        "finish": "solid",
+        "hex": "#BE5D65",
+        "rgb": [
+          190,
+          93,
+          101
+        ],
+        "r": 190,
+        "g": 93,
+        "b": 101
+      },
+      {
+        "code": "S85",
+        "sku": "S85",
+        "name": "Red Wine",
+        "finish": "solid",
+        "hex": "#99323A",
+        "rgb": [
+          153,
+          50,
+          58
+        ],
+        "r": 153,
+        "g": 50,
+        "b": 58
+      },
+      {
+        "code": "S86",
+        "sku": "S86",
+        "name": "Goldenrod",
+        "finish": "solid",
+        "hex": "#E8AE00",
+        "rgb": [
+          232,
+          174,
+          0
+        ],
+        "r": 232,
+        "g": 174,
+        "b": 0
+      },
+      {
+        "code": "S87",
+        "sku": "S87",
+        "name": "Coral Red",
+        "finish": "solid",
+        "hex": "#EC625E",
+        "rgb": [
+          236,
+          98,
+          94
+        ],
+        "r": 236,
+        "g": 98,
+        "b": 94
+      },
+      {
+        "code": "S88",
+        "sku": "S88",
+        "name": "Dark Pink",
+        "finish": "solid",
+        "hex": "#D62779",
+        "rgb": [
+          214,
+          39,
+          121
+        ],
+        "r": 214,
+        "g": 39,
+        "b": 121
+      },
+      {
+        "code": "S89",
+        "sku": "S89",
+        "name": "Charcoal Gray",
+        "finish": "solid",
+        "hex": "#565A5E",
+        "rgb": [
+          86,
+          90,
+          94
+        ],
+        "r": 86,
+        "g": 90,
+        "b": 94
+      },
+      {
+        "code": "S90",
+        "sku": "S90",
+        "name": "Pastel Orange",
+        "finish": "solid",
+        "hex": "#D9B35E",
+        "rgb": [
+          217,
+          179,
+          94
+        ],
+        "r": 217,
+        "g": 179,
+        "b": 94
+      },
+      {
+        "code": "S91",
+        "sku": "S91",
+        "name": "Brunswick Green",
+        "finish": "solid",
+        "hex": "#153838",
+        "rgb": [
+          21,
+          56,
+          56
+        ],
+        "r": 21,
+        "g": 56,
+        "b": 56
+      },
+      {
+        "code": "S92",
+        "sku": "S92",
+        "name": "Dandelion",
+        "finish": "solid",
+        "hex": "#CEA433",
+        "rgb": [
+          206,
+          164,
+          51
+        ],
+        "r": 206,
+        "g": 164,
+        "b": 51
+      },
+      {
+        "code": "S93",
+        "sku": "S93",
+        "name": "Pale Skin",
+        "finish": "solid",
+        "hex": "#DCB794",
+        "rgb": [
+          220,
+          183,
+          148
+        ],
+        "r": 220,
+        "g": 183,
+        "b": 148
+      },
+      {
+        "code": "S94",
+        "sku": "S94",
+        "name": "Warm Blush",
+        "finish": "solid",
+        "hex": "#DD9285",
+        "rgb": [
+          221,
+          146,
+          133
+        ],
+        "r": 221,
+        "g": 146,
+        "b": 133
+      },
+      {
+        "code": "S95",
+        "sku": "S95",
+        "name": "Salmon",
+        "finish": "solid",
+        "hex": "#E07B69",
+        "rgb": [
+          224,
+          123,
+          105
+        ],
+        "r": 224,
+        "g": 123,
+        "b": 105
+      },
+      {
+        "code": "S96",
+        "sku": "S96",
+        "name": "Apricot",
+        "finish": "solid",
+        "hex": "#EF7F61",
+        "rgb": [
+          239,
+          127,
+          97
+        ],
+        "r": 239,
+        "g": 127,
+        "b": 97
+      },
+      {
+        "code": "S97",
+        "sku": "S97",
+        "name": "Papaya",
+        "finish": "solid",
+        "hex": "#DC772B",
+        "rgb": [
+          220,
+          119,
+          43
+        ],
+        "r": 220,
+        "g": 119,
+        "b": 43
+      },
+      {
+        "code": "S98",
+        "sku": "S98",
+        "name": "Himalaya Blue",
+        "finish": "solid",
+        "hex": "#6AAEDB",
+        "rgb": [
+          106,
+          174,
+          219
+        ],
+        "r": 106,
+        "g": 174,
+        "b": 219
+      },
+      {
+        "code": "S99",
+        "sku": "S99",
+        "name": "Waterfall",
+        "finish": "solid",
+        "hex": "#61BBD3",
+        "rgb": [
+          97,
+          187,
+          211
+        ],
+        "r": 97,
+        "g": 187,
+        "b": 211
+      },
+      {
+        "code": "S100",
+        "sku": "S100",
+        "name": "Lagoon",
+        "finish": "solid",
+        "hex": "#279BBE",
+        "rgb": [
+          39,
+          155,
+          190
+        ],
+        "r": 39,
+        "g": 155,
+        "b": 190
+      },
+      {
+        "code": "S101",
+        "sku": "S101",
+        "name": "Electric Blue",
+        "finish": "solid",
+        "hex": "#00A7E3",
+        "rgb": [
+          0,
+          167,
+          227
+        ],
+        "r": 0,
+        "g": 167,
+        "b": 227
+      },
+      {
+        "code": "S102",
+        "sku": "S102",
+        "name": "Pool Blue",
+        "finish": "solid",
+        "hex": "#0077CA",
+        "rgb": [
+          0,
+          119,
+          202
+        ],
+        "r": 0,
+        "g": 119,
+        "b": 202
+      },
+      {
+        "code": "S103",
+        "sku": "S103",
+        "name": "Caribbian Blue",
+        "finish": "solid",
+        "hex": "#005AA9",
+        "rgb": [
+          0,
+          90,
+          169
+        ],
+        "r": 0,
+        "g": 90,
+        "b": 169
+      },
+      {
+        "code": "S104",
+        "sku": "S104",
+        "name": "Deep Water",
+        "finish": "solid",
+        "hex": "#007F9E",
+        "rgb": [
+          0,
+          127,
+          158
+        ],
+        "r": 0,
+        "g": 127,
+        "b": 158
+      },
+      {
+        "code": "S105",
+        "sku": "S105",
+        "name": "Petrol Blue",
+        "finish": "solid",
+        "hex": "#007D91",
+        "rgb": [
+          0,
+          125,
+          145
+        ],
+        "r": 0,
+        "g": 125,
+        "b": 145
+      },
+      {
+        "code": "S106",
+        "sku": "S106",
+        "name": "Wegdewood Blue",
+        "finish": "solid",
+        "hex": "#00649A",
+        "rgb": [
+          0,
+          100,
+          154
+        ],
+        "r": 0,
+        "g": 100,
+        "b": 154
+      },
+      {
+        "code": "S107",
+        "sku": "S107",
+        "name": "Pond Blue",
+        "finish": "solid",
+        "hex": "#006C9F",
+        "rgb": [
+          0,
+          108,
+          159
+        ],
+        "r": 0,
+        "g": 108,
+        "b": 159
+      },
+      {
+        "code": "S108",
+        "sku": "S108",
+        "name": "Seashell Beige",
+        "finish": "solid",
+        "hex": "#CFC179",
+        "rgb": [
+          207,
+          193,
+          121
+        ],
+        "r": 207,
+        "g": 193,
+        "b": 121
+      },
+      {
+        "code": "S109",
+        "sku": "S109",
+        "name": "Beige",
+        "finish": "solid",
+        "hex": "#C4AE64",
+        "rgb": [
+          196,
+          174,
+          100
+        ],
+        "r": 196,
+        "g": 174,
+        "b": 100
+      },
+      {
+        "code": "S110",
+        "sku": "S110",
+        "name": "Beach Beige",
+        "finish": "solid",
+        "hex": "#AB9745",
+        "rgb": [
+          171,
+          151,
+          69
+        ],
+        "r": 171,
+        "g": 151,
+        "b": 69
+      },
+      {
+        "code": "S111",
+        "sku": "S111",
+        "name": "Caffe Latté",
+        "finish": "solid",
+        "hex": "#978138",
+        "rgb": [
+          151,
+          129,
+          56
+        ],
+        "r": 151,
+        "g": 129,
+        "b": 56
+      },
+      {
+        "code": "S112",
+        "sku": "S112",
+        "name": "Oaktree Brown",
+        "finish": "solid",
+        "hex": "#907C41",
+        "rgb": [
+          144,
+          124,
+          65
+        ],
+        "r": 144,
+        "g": 124,
+        "b": 65
+      },
+      {
+        "code": "S113",
+        "sku": "S113",
+        "name": "Khaki",
+        "finish": "solid",
+        "hex": "#B6AE84",
+        "rgb": [
+          182,
+          174,
+          132
+        ],
+        "r": 182,
+        "g": 174,
+        "b": 132
+      },
+      {
+        "code": "S114",
+        "sku": "S114",
+        "name": "Light Greengray",
+        "finish": "solid",
+        "hex": "#A59F65",
+        "rgb": [
+          165,
+          159,
+          101
+        ],
+        "r": 165,
+        "g": 159,
+        "b": 101
+      },
+      {
+        "code": "S115",
+        "sku": "S115",
+        "name": "Mossy Green",
+        "finish": "solid",
+        "hex": "#938D54",
+        "rgb": [
+          147,
+          141,
+          84
+        ],
+        "r": 147,
+        "g": 141,
+        "b": 84
+      },
+      {
+        "code": "S116",
+        "sku": "S116",
+        "name": "Earth Green",
+        "finish": "solid",
+        "hex": "#8D8B51",
+        "rgb": [
+          141,
+          139,
+          81
+        ],
+        "r": 141,
+        "g": 139,
+        "b": 81
+      },
+      {
+        "code": "S117",
+        "sku": "S117",
+        "name": "Sage Green",
+        "finish": "solid",
+        "hex": "#7F7E49",
+        "rgb": [
+          127,
+          126,
+          73
+        ],
+        "r": 127,
+        "g": 126,
+        "b": 73
+      },
+      {
+        "code": "S118",
+        "sku": "S118",
+        "name": "Pinetree Green",
+        "finish": "solid",
+        "hex": "#5B6E35",
+        "rgb": [
+          91,
+          110,
+          53
+        ],
+        "r": 91,
+        "g": 110,
+        "b": 53
+      },
+      {
+        "code": "S119",
+        "sku": "S119",
+        "name": "Frosty Blue",
+        "finish": "solid",
+        "hex": "#8AD5C9",
+        "rgb": [
+          138,
+          213,
+          201
+        ],
+        "r": 138,
+        "g": 213,
+        "b": 201
+      },
+      {
+        "code": "S120",
+        "sku": "S120",
+        "name": "Polar Mint",
+        "finish": "solid",
+        "hex": "#7CD2A5",
+        "rgb": [
+          124,
+          210,
+          165
+        ],
+        "r": 124,
+        "g": 210,
+        "b": 165
+      },
+      {
+        "code": "S121",
+        "sku": "S121",
+        "name": "Celadon Green",
+        "finish": "solid",
+        "hex": "#72AC9A",
+        "rgb": [
+          114,
+          172,
+          154
+        ],
+        "r": 114,
+        "g": 172,
+        "b": 154
+      },
+      {
+        "code": "S122",
+        "sku": "S122",
+        "name": "Eucalyptus",
+        "finish": "solid",
+        "hex": "#00B26F",
+        "rgb": [
+          0,
+          178,
+          111
+        ],
+        "r": 0,
+        "g": 178,
+        "b": 111
+      },
+      {
+        "code": "S123",
+        "sku": "S123",
+        "name": "Clover Field",
+        "finish": "solid",
+        "hex": "#3EB724",
+        "rgb": [
+          62,
+          183,
+          36
+        ],
+        "r": 62,
+        "g": 183,
+        "b": 36
+      },
+      {
+        "code": "S124",
+        "sku": "S124",
+        "name": "Pooltable Felt",
+        "finish": "solid",
+        "hex": "#0D7535",
+        "rgb": [
+          13,
+          117,
+          53
+        ],
+        "r": 13,
+        "g": 117,
+        "b": 53
+      },
+      {
+        "code": "S125",
+        "sku": "S125",
+        "name": "Snake Green",
+        "finish": "solid",
+        "hex": "#007D6E",
+        "rgb": [
+          0,
+          125,
+          110
+        ],
+        "r": 0,
+        "g": 125,
+        "b": 110
+      },
+      {
+        "code": "S126",
+        "sku": "S126",
+        "name": "Dark Eucalyptus",
+        "finish": "solid",
+        "hex": "#006E69",
+        "rgb": [
+          0,
+          110,
+          105
+        ],
+        "r": 0,
+        "g": 110,
+        "b": 105
+      },
+      {
+        "code": "S127",
+        "sku": "S127",
+        "name": "Marsmallow Rose",
+        "finish": "solid",
+        "hex": "#DFC3E1",
+        "rgb": [
+          223,
+          195,
+          225
+        ],
+        "r": 223,
+        "g": 195,
+        "b": 225
+      },
+      {
+        "code": "S128",
+        "sku": "S128",
+        "name": "Light Grape",
+        "finish": "solid",
+        "hex": "#D38ED4",
+        "rgb": [
+          211,
+          142,
+          212
+        ],
+        "r": 211,
+        "g": 142,
+        "b": 212
+      },
+      {
+        "code": "S129",
+        "sku": "S129",
+        "name": "Rosebud Pink",
+        "finish": "solid",
+        "hex": "#D5A6BA",
+        "rgb": [
+          213,
+          166,
+          186
+        ],
+        "r": 213,
+        "g": 166,
+        "b": 186
+      },
+      {
+        "code": "S130",
+        "sku": "S130",
+        "name": "Fuschia",
+        "finish": "solid",
+        "hex": "#D6668E",
+        "rgb": [
+          214,
+          102,
+          142
+        ],
+        "r": 214,
+        "g": 102,
+        "b": 142
+      },
+      {
+        "code": "S131",
+        "sku": "S131",
+        "name": "Candy Violet",
+        "finish": "solid",
+        "hex": "#B8AAD9",
+        "rgb": [
+          184,
+          170,
+          217
+        ],
+        "r": 184,
+        "g": 170,
+        "b": 217
+      },
+      {
+        "code": "S132",
+        "sku": "S132",
+        "name": "Flamingo",
+        "finish": "solid",
+        "hex": "#DF486D",
+        "rgb": [
+          223,
+          72,
+          109
+        ],
+        "r": 223,
+        "g": 72,
+        "b": 109
+      },
+      {
+        "code": "S133",
+        "sku": "S133",
+        "name": "Pink Plum",
+        "finish": "solid",
+        "hex": "#BC3CA6",
+        "rgb": [
+          188,
+          60,
+          166
+        ],
+        "r": 188,
+        "g": 60,
+        "b": 166
+      },
+      {
+        "code": "S134",
+        "sku": "S134",
+        "name": "Amethyst",
+        "finish": "solid",
+        "hex": "#803897",
+        "rgb": [
+          128,
+          56,
+          151
+        ],
+        "r": 128,
+        "g": 56,
+        "b": 151
+      },
+      {
+        "code": "S135",
+        "sku": "S135",
+        "name": "Moonlight Blue",
+        "finish": "solid",
+        "hex": "#A7BAE1",
+        "rgb": [
+          167,
+          186,
+          225
+        ],
+        "r": 167,
+        "g": 186,
+        "b": 225
+      },
+      {
+        "code": "S136",
+        "sku": "S136",
+        "name": "Summer Rain",
+        "finish": "solid",
+        "hex": "#AFB8DF",
+        "rgb": [
+          175,
+          184,
+          223
+        ],
+        "r": 175,
+        "g": 184,
+        "b": 223
+      },
+      {
+        "code": "S137",
+        "sku": "S137",
+        "name": "Azur Blue",
+        "finish": "solid",
+        "hex": "#6B9AD4",
+        "rgb": [
+          107,
+          154,
+          212
+        ],
+        "r": 107,
+        "g": 154,
+        "b": 212
+      },
+      {
+        "code": "S138",
+        "sku": "S138",
+        "name": "Cornflower Blue",
+        "finish": "solid",
+        "hex": "#5A89CE",
+        "rgb": [
+          90,
+          137,
+          206
+        ],
+        "r": 90,
+        "g": 137,
+        "b": 206
+      },
+      {
+        "code": "S139",
+        "sku": "S139",
+        "name": "Forget Me Not",
+        "finish": "solid",
+        "hex": "#658AD0",
+        "rgb": [
+          101,
+          138,
+          208
+        ],
+        "r": 101,
+        "g": 138,
+        "b": 208
+      },
+      {
+        "code": "S140",
+        "sku": "S140",
+        "name": "Indigo",
+        "finish": "solid",
+        "hex": "#566CBD",
+        "rgb": [
+          86,
+          108,
+          189
+        ],
+        "r": 86,
+        "g": 108,
+        "b": 189
+      },
+      {
+        "code": "S141",
+        "sku": "S141",
+        "name": "Horizon Blue",
+        "finish": "solid",
+        "hex": "#4D74C6",
+        "rgb": [
+          77,
+          116,
+          198
+        ],
+        "r": 77,
+        "g": 116,
+        "b": 198
+      },
+      {
+        "code": "S142",
+        "sku": "S142",
+        "name": "Cobolt",
+        "finish": "solid",
+        "hex": "#416DBE",
+        "rgb": [
+          65,
+          109,
+          190
+        ],
+        "r": 65,
+        "g": 109,
+        "b": 190
+      },
+      {
+        "code": "S143",
+        "sku": "S143",
+        "name": "Royal Blue",
+        "finish": "solid",
+        "hex": "#30429E",
+        "rgb": [
+          48,
+          66,
+          158
+        ],
+        "r": 48,
+        "g": 66,
+        "b": 158
+      },
+      {
+        "code": "S144",
+        "sku": "S144",
+        "name": "Marine",
+        "finish": "solid",
+        "hex": "#024288",
+        "rgb": [
+          2,
+          66,
+          136
+        ],
+        "r": 2,
+        "g": 66,
+        "b": 136
+      },
+      {
+        "code": "S145",
+        "sku": "S145",
+        "name": "Pale Yellow Moss",
+        "finish": "solid",
+        "hex": "#D6CA6A",
+        "rgb": [
+          214,
+          202,
+          106
+        ],
+        "r": 214,
+        "g": 202,
+        "b": 106
+      },
+      {
+        "code": "S146",
+        "sku": "S146",
+        "name": "Bloodrose Red",
+        "finish": "solid",
+        "hex": "#9D1A38",
+        "rgb": [
+          157,
+          26,
+          56
+        ],
+        "r": 157,
+        "g": 26,
+        "b": 56
+      },
+      {
+        "code": "S147",
+        "sku": "S147",
+        "name": "Spearmint",
+        "finish": "solid",
+        "hex": "#80B7A1",
+        "rgb": [
+          128,
+          183,
+          161
+        ],
+        "r": 128,
+        "g": 183,
+        "b": 161
+      },
+      {
+        "code": "S148",
+        "sku": "S148",
+        "name": "Mocha",
+        "finish": "solid",
+        "hex": "#7A594F",
+        "rgb": [
+          122,
+          89,
+          79
+        ],
+        "r": 122,
+        "g": 89,
+        "b": 79
+      },
+      {
+        "code": "S149",
+        "sku": "S149",
+        "name": "Creme",
+        "finish": "solid",
+        "hex": "#EFDBA1",
+        "rgb": [
+          239,
+          219,
+          161
+        ],
+        "r": 239,
+        "g": 219,
+        "b": 161
+      },
+      {
+        "code": "S150",
+        "sku": "S150",
+        "name": "Iris Violet",
+        "finish": "solid",
+        "hex": "#8884D0",
+        "rgb": [
+          136,
+          132,
+          208
+        ],
+        "r": 136,
+        "g": 132,
+        "b": 208
+      },
+      {
+        "code": "S151",
+        "sku": "S151",
+        "name": "Forrest Green",
+        "finish": "solid",
+        "hex": "#345621",
+        "rgb": [
+          52,
+          86,
+          33
+        ],
+        "r": 52,
+        "g": 86,
+        "b": 33
+      },
+      {
+        "code": "S152",
+        "sku": "S152",
+        "name": "Lilac",
+        "finish": "solid",
+        "hex": "#AEADDC",
+        "rgb": [
+          174,
+          173,
+          220
+        ],
+        "r": 174,
+        "g": 173,
+        "b": 220
+      },
+      {
+        "code": "S153",
+        "sku": "S153",
+        "name": "Pale Lilac",
+        "finish": "solid",
+        "hex": "#BCC3E1",
+        "rgb": [
+          188,
+          195,
+          225
+        ],
+        "r": 188,
+        "g": 195,
+        "b": 225
+      },
+      {
+        "code": "S154",
+        "sku": "S154",
+        "name": "Sahara Sand",
+        "finish": "solid",
+        "hex": "#E3C09A",
+        "rgb": [
+          227,
+          192,
+          154
+        ],
+        "r": 227,
+        "g": 192,
+        "b": 154
+      },
+      {
+        "code": "S155",
+        "sku": "S155",
+        "name": "Sunkissed Teint",
+        "finish": "solid",
+        "hex": "#C58B60",
+        "rgb": [
+          197,
+          139,
+          96
+        ],
+        "r": 197,
+        "g": 139,
+        "b": 96
+      },
+      {
+        "code": "S156",
+        "sku": "S156",
+        "name": "Steel Grey",
+        "finish": "solid",
+        "hex": "#5A5F65",
+        "rgb": [
+          90,
+          95,
+          101
+        ],
+        "r": 90,
+        "g": 95,
+        "b": 101
+      },
+      {
+        "code": "S157",
+        "sku": "S157",
+        "name": "Iron Grey",
+        "finish": "solid",
+        "hex": "#4C5156",
+        "rgb": [
+          76,
+          81,
+          86
+        ],
+        "r": 76,
+        "g": 81,
+        "b": 86
+      },
+      {
+        "code": "S158",
+        "sku": "S158",
+        "name": "Pepper",
+        "finish": "solid",
+        "hex": "#3A3E42",
+        "rgb": [
+          58,
+          62,
+          66
+        ],
+        "r": 58,
+        "g": 62,
+        "b": 66
+      },
+      {
+        "code": "S159",
+        "sku": "S159",
+        "name": "Oslo Gray",
+        "finish": "solid",
+        "hex": "#82878B",
+        "rgb": [
+          130,
+          135,
+          139
+        ],
+        "r": 130,
+        "g": 135,
+        "b": 139
+      },
+      {
+        "code": "SE1",
+        "sku": "SE1",
+        "name": "Moon",
+        "finish": "pastel_ext",
+        "hex": "#F1F4FA",
+        "rgb": [
+          241,
+          244,
+          250
+        ],
+        "r": 241,
+        "g": 244,
+        "b": 250
+      },
+      {
+        "code": "SE2",
+        "sku": "SE2",
+        "name": "Raincloud",
+        "finish": "pastel_ext",
+        "hex": "#A2B2D3",
+        "rgb": [
+          162,
+          178,
+          211
+        ],
+        "r": 162,
+        "g": 178,
+        "b": 211
+      },
+      {
+        "code": "SE3",
+        "sku": "SE3",
+        "name": "Winter",
+        "finish": "pastel_ext",
+        "hex": "#83A6DC",
+        "rgb": [
+          131,
+          166,
+          220
+        ],
+        "r": 131,
+        "g": 166,
+        "b": 220
+      },
+      {
+        "code": "SE4",
+        "sku": "SE4",
+        "name": "Tide",
+        "finish": "pastel_ext",
+        "hex": "#70D8ED",
+        "rgb": [
+          112,
+          216,
+          237
+        ],
+        "r": 112,
+        "g": 216,
+        "b": 237
+      },
+      {
+        "code": "SE5",
+        "sku": "SE5",
+        "name": "Aquamarine",
+        "finish": "pastel_ext",
+        "hex": "#69E3D5",
+        "rgb": [
+          105,
+          227,
+          213
+        ],
+        "r": 105,
+        "g": 227,
+        "b": 213
+      },
+      {
+        "code": "SE6",
+        "sku": "SE6",
+        "name": "Neptune",
+        "finish": "pastel_ext",
+        "hex": "#2A63C8",
+        "rgb": [
+          42,
+          99,
+          200
+        ],
+        "r": 42,
+        "g": 99,
+        "b": 200
+      },
+      {
+        "code": "SE7",
+        "sku": "SE7",
+        "name": "Rose Quartz",
+        "finish": "pastel_ext",
+        "hex": "#D5AEC9",
+        "rgb": [
+          213,
+          174,
+          201
+        ],
+        "r": 213,
+        "g": 174,
+        "b": 201
+      },
+      {
+        "code": "SE8",
+        "sku": "SE8",
+        "name": "Mauve",
+        "finish": "pastel_ext",
+        "hex": "#AF739A",
+        "rgb": [
+          175,
+          115,
+          154
+        ],
+        "r": 175,
+        "g": 115,
+        "b": 154
+      },
+      {
+        "code": "SE9",
+        "sku": "SE9",
+        "name": "Dark Mauve",
+        "finish": "pastel_ext",
+        "hex": "#704B6D",
+        "rgb": [
+          112,
+          75,
+          109
+        ],
+        "r": 112,
+        "g": 75,
+        "b": 109
+      },
+      {
+        "code": "SE10",
+        "sku": "SE10",
+        "name": "Wild Berry",
+        "finish": "pastel_ext",
+        "hex": "#D977CD",
+        "rgb": [
+          217,
+          119,
+          205
+        ],
+        "r": 217,
+        "g": 119,
+        "b": 205
+      },
+      {
+        "code": "SE11",
+        "sku": "SE11",
+        "name": "Sugar Plum",
+        "finish": "pastel_ext",
+        "hex": "#B643AC",
+        "rgb": [
+          182,
+          67,
+          172
+        ],
+        "r": 182,
+        "g": 67,
+        "b": 172
+      },
+      {
+        "code": "SE12",
+        "sku": "SE12",
+        "name": "Desert",
+        "finish": "pastel_ext",
+        "hex": "#DEB181",
+        "rgb": [
+          222,
+          177,
+          129
+        ],
+        "r": 222,
+        "g": 177,
+        "b": 129
+      },
+      {
+        "code": "SE13",
+        "sku": "SE13",
+        "name": "Peanut",
+        "finish": "pastel_ext",
+        "hex": "#BC9D77",
+        "rgb": [
+          188,
+          157,
+          119
+        ],
+        "r": 188,
+        "g": 157,
+        "b": 119
+      },
+      {
+        "code": "SE14",
+        "sku": "SE14",
+        "name": "Toffee",
+        "finish": "pastel_ext",
+        "hex": "#AC7F5D",
+        "rgb": [
+          172,
+          127,
+          93
+        ],
+        "r": 172,
+        "g": 127,
+        "b": 93
+      },
+      {
+        "code": "SE15",
+        "sku": "SE15",
+        "name": "Bark",
+        "finish": "pastel_ext",
+        "hex": "#A37E66",
+        "rgb": [
+          163,
+          126,
+          102
+        ],
+        "r": 163,
+        "g": 126,
+        "b": 102
+      },
+      {
+        "code": "SG1",
+        "sku": "SG1",
+        "name": "Glow Yellow",
+        "finish": "glow",
+        "hex": "#C6C0B4",
+        "rgb": [
+          198,
+          192,
+          180
+        ],
+        "r": 198,
+        "g": 192,
+        "b": 180
+      },
+      {
+        "code": "SG2",
+        "sku": "SG2",
+        "name": "Glow Pink",
+        "finish": "glow",
+        "hex": "#DFABBC",
+        "rgb": [
+          223,
+          171,
+          188
+        ],
+        "r": 223,
+        "g": 171,
+        "b": 188
+      },
+      {
+        "code": "SG3",
+        "sku": "SG3",
+        "name": "Glow Blue",
+        "finish": "glow",
+        "hex": "#6FADC1",
+        "rgb": [
+          111,
+          173,
+          193
+        ],
+        "r": 111,
+        "g": 173,
+        "b": 193
+      },
+      {
+        "code": "SL1",
+        "sku": "SL1",
+        "name": "Glitter Blue",
+        "finish": "glitter",
+        "hex": "#3687B2",
+        "rgb": [
+          54,
+          135,
+          178
+        ],
+        "r": 54,
+        "g": 135,
+        "b": 178
+      },
+      {
+        "code": "SL2",
+        "sku": "SL2",
+        "name": "Glitter Green",
+        "finish": "glitter",
+        "hex": "#117C52",
+        "rgb": [
+          17,
+          124,
+          82
+        ],
+        "r": 17,
+        "g": 124,
+        "b": 82
+      },
+      {
+        "code": "SL3",
+        "sku": "SL3",
+        "name": "Glitter Red",
+        "finish": "glitter",
+        "hex": "#C22933",
+        "rgb": [
+          194,
+          41,
+          51
+        ],
+        "r": 194,
+        "g": 41,
+        "b": 51
+      },
+      {
+        "code": "SL4",
+        "sku": "SL4",
+        "name": "Glitter Yellow",
+        "finish": "glitter",
+        "hex": "#CDBD00",
+        "rgb": [
+          205,
+          189,
+          0
+        ],
+        "r": 205,
+        "g": 189,
+        "b": 0
+      },
+      {
+        "code": "SN1",
+        "sku": "SN1",
+        "name": "Neon Orange",
+        "finish": "neon",
+        "hex": "#FF7405",
+        "rgb": [
+          255,
+          116,
+          5
+        ],
+        "r": 255,
+        "g": 116,
+        "b": 5
+      },
+      {
+        "code": "SN2",
+        "sku": "SN2",
+        "name": "Neon Green",
+        "finish": "neon",
+        "hex": "#01C63E",
+        "rgb": [
+          1,
+          198,
+          62
+        ],
+        "r": 1,
+        "g": 198,
+        "b": 62
+      },
+      {
+        "code": "SN3",
+        "sku": "SN3",
+        "name": "Neon Yellow",
+        "finish": "neon",
+        "hex": "#F2F33C",
+        "rgb": [
+          242,
+          243,
+          60
+        ],
+        "r": 242,
+        "g": 243,
+        "b": 60
+      },
+      {
+        "code": "SN4",
+        "sku": "SN4",
+        "name": "Neon Rose",
+        "finish": "neon",
+        "hex": "#FF477A",
+        "rgb": [
+          255,
+          71,
+          122
+        ],
+        "r": 255,
+        "g": 71,
+        "b": 122
+      },
+      {
+        "code": "SP1",
+        "sku": "SP1",
+        "name": "Pearlescent Green",
+        "finish": "pearl",
+        "hex": "#93CA87",
+        "rgb": [
+          147,
+          202,
+          135
+        ],
+        "r": 147,
+        "g": 202,
+        "b": 135
+      },
+      {
+        "code": "SP2",
+        "sku": "SP2",
+        "name": "Pearlescent Tangerine",
+        "finish": "pearl",
+        "hex": "#FE7F54",
+        "rgb": [
+          254,
+          127,
+          84
+        ],
+        "r": 254,
+        "g": 127,
+        "b": 84
+      },
+      {
+        "code": "SP3",
+        "sku": "SP3",
+        "name": "Pearlescent Orange",
+        "finish": "pearl",
+        "hex": "#F0A149",
+        "rgb": [
+          240,
+          161,
+          73
+        ],
+        "r": 240,
+        "g": 161,
+        "b": 73
+      },
+      {
+        "code": "SP4",
+        "sku": "SP4",
+        "name": "Pearlescent Pink",
+        "finish": "pearl",
+        "hex": "#DC9EA9",
+        "rgb": [
+          220,
+          158,
+          169
+        ],
+        "r": 220,
+        "g": 158,
+        "b": 169
+      },
+      {
+        "code": "SP5",
+        "sku": "SP5",
+        "name": "Pearlescent Red",
+        "finish": "pearl",
+        "hex": "#D63C53",
+        "rgb": [
+          214,
+          60,
+          83
+        ],
+        "r": 214,
+        "g": 60,
+        "b": 83
+      },
+      {
+        "code": "SP6",
+        "sku": "SP6",
+        "name": "Pearlescent Blue",
+        "finish": "pearl",
+        "hex": "#2C4E97",
+        "rgb": [
+          44,
+          78,
+          151
+        ],
+        "r": 44,
+        "g": 78,
+        "b": 151
+      },
+      {
+        "code": "SP7",
+        "sku": "SP7",
+        "name": "Pearlescent Purple",
+        "finish": "pearl",
+        "hex": "#64427E",
+        "rgb": [
+          100,
+          66,
+          126
+        ],
+        "r": 100,
+        "g": 66,
+        "b": 126
+      },
+      {
+        "code": "SP8",
+        "sku": "SP8",
+        "name": "Pearlescent White",
+        "finish": "pearl",
+        "hex": "#E0DBCA",
+        "rgb": [
+          224,
+          219,
+          202
+        ],
+        "r": 224,
+        "g": 219,
+        "b": 202
+      },
+      {
+        "code": "ST1",
+        "sku": "ST1",
+        "name": "Transparent",
+        "finish": "translucent",
+        "hex": "#C7BCB8",
+        "rgb": [
+          199,
+          188,
+          184
+        ],
+        "r": 199,
+        "g": 188,
+        "b": 184
+      },
+      {
+        "code": "ST2",
+        "sku": "ST2",
+        "name": "Transparent Pink",
+        "finish": "translucent",
+        "hex": "#F95498",
+        "rgb": [
+          249,
+          84,
+          152
+        ],
+        "r": 249,
+        "g": 84,
+        "b": 152
+      },
+      {
+        "code": "ST3",
+        "sku": "ST3",
+        "name": "Transparent Tangering",
+        "finish": "translucent",
+        "hex": "#FF7C45",
+        "rgb": [
+          255,
+          124,
+          69
+        ],
+        "r": 255,
+        "g": 124,
+        "b": 69
+      },
+      {
+        "code": "ST4",
+        "sku": "ST4",
+        "name": "Transparent Yellow",
+        "finish": "translucent",
+        "hex": "#DADF3D",
+        "rgb": [
+          218,
+          223,
+          61
+        ],
+        "r": 218,
+        "g": 223,
+        "b": 61
+      },
+      {
+        "code": "ST5",
+        "sku": "ST5",
+        "name": "Transparent Green",
+        "finish": "translucent",
+        "hex": "#0FAE58",
+        "rgb": [
+          15,
+          174,
+          88
+        ],
+        "r": 15,
+        "g": 174,
+        "b": 88
+      },
+      {
+        "code": "ST6",
+        "sku": "ST6",
+        "name": "Transparent Purple",
+        "finish": "translucent",
+        "hex": "#8477B3",
+        "rgb": [
+          132,
+          119,
+          179
+        ],
+        "r": 132,
+        "g": 119,
+        "b": 179
+      }
+    ]
+  }
+}

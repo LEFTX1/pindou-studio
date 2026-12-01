@@ -591,6 +591,7 @@ def convert_image(
     seed: int = 42,
     style: str = "photo_refined",
     auto_detect_grid: bool = False,
+    brand: str | None = None,
 ) -> dict[str, Any]:
     """
     统一图像转拼豆网格入口：返回标准化的 MARD 221 网格 (`grid[r][c]`) 及统计信息。
@@ -605,6 +606,7 @@ def convert_image(
             remove_bg=remove_bg,
             add_outline=add_outline,
             outline_code=outline_code,
+            brand=brand,
         )
 
     tw = max(12, min(128, int(target_w)))
@@ -614,7 +616,7 @@ def convert_image(
     clean_mode = mode if mode in valid_modes else "photo_fusion"
 
     full_pal, code_to_entry, full_code_to_idx, full_pal_lab, _ = get_palette_maps()
-    sub_pal_raw, sub_pal_lab, sub_de_mat = filter_palette_subset(suppress_green_cast=suppress_green_cast)
+    sub_pal_raw, sub_pal_lab, sub_de_mat = filter_palette_subset(suppress_green_cast=suppress_green_cast, brand=brand)
     # 兼容 legacy 量化函数（其内部会调用 entry["rgb"].astype(int)）
     sub_pal = [{**e, "rgb": np.array(e["rgb"], dtype=np.int16)} for e in sub_pal_raw]
 

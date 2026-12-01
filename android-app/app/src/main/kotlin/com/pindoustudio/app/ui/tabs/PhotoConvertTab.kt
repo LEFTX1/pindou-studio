@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pindoustudio.app.engine.ExternalImportHint
 import com.pindoustudio.app.engine.ai.ConvertPipelineRoute
+import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.ConvertMode
 import com.pindoustudio.app.model.ConvertStyle
 import com.pindoustudio.app.model.DOMESTIC_BOARD_PRESETS
@@ -62,6 +63,7 @@ import com.pindoustudio.app.ui.PindouViewModel
 import com.pindoustudio.app.ui.ai.AiRedrawFreedomStudio
 import com.pindoustudio.app.ui.ai.AiSettingsDialog
 import com.pindoustudio.app.ui.ai.PipelineRouteSelector
+import com.pindoustudio.app.ui.i18n.AppStrings
 import com.pindoustudio.app.ui.theme.CraftSurface
 import com.pindoustudio.app.ui.theme.HairlineBorder
 import com.pindoustudio.app.ui.theme.InkCharcoal
@@ -85,6 +87,7 @@ internal fun PhotoConvertTab(
         if (uri != null) viewModel.setConvertSourceUri(uri)
     }
     val aiState by viewModel.aiState.collectAsState()
+    val isEn = state.language == AppLanguage.EN
 
     Column(
         modifier = Modifier
@@ -107,18 +110,18 @@ internal fun PhotoConvertTab(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "已有拼豆图纸 / AI 像素画 / 成品照？",
+                        if (isEn) "Have an existing Pattern Sheet / AI Pixel Image?" else "已有拼豆图纸 / AI 像素画 / 成品照？",
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
                         color = SageCompletion
                     )
                     Text(
-                        "自动识别网格与无网格像素节距 · 1:1 精准落格 →",
+                        if (isEn) "Auto-detect grid & ungridded pixel pitch → 1:1 grid lock" else "自动识别网格与无网格像素节距 · 1:1 精准落格 →",
                         fontSize = 11.5.sp,
                         color = InkCharcoal
                     )
                 }
-                Text("去识别", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = SageCompletion)
+                Text(if (isEn) "Import" else "去识别", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = SageCompletion)
             }
         }
 
@@ -143,7 +146,7 @@ internal fun PhotoConvertTab(
                     ) {
                         Image(
                             bitmap = bmp.asImageBitmap(),
-                            contentDescription = "待转换原图",
+                            contentDescription = "Source Preview",
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -155,7 +158,11 @@ internal fun PhotoConvertTab(
                             color = InkCharcoal.copy(alpha = 0.78f)
                         ) {
                             Text(
-                                if (state.isConvertCropped) "已框选 ${bmp.width}×${bmp.height} · 调整" else "点击放大框选区域",
+                                if (state.isConvertCropped) {
+                                    if (isEn) "Cropped ${bmp.width}×${bmp.height} · Adjust" else "已框选 ${bmp.width}×${bmp.height} · 调整"
+                                } else {
+                                    if (isEn) "Tap to crop region" else "点击放大框选区域"
+                                },
                                 color = Color.White,
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -174,7 +181,7 @@ internal fun PhotoConvertTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "当前图片：${state.convertSourceName}",
+                            "${if (isEn) "Photo" else "当前图片"}：${state.convertSourceName}",
                             fontSize = 12.sp,
                             color = InkMuted,
                             maxLines = 1,
@@ -186,7 +193,7 @@ internal fun PhotoConvertTab(
                                 onClick = viewModel::resetConvertCropToOriginal,
                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                             ) {
-                                Text("恢复原图", fontSize = 11.5.sp, color = TerracottaAccent)
+                                Text(if (isEn) "Reset Crop" else "恢复原图", fontSize = 11.5.sp, color = TerracottaAccent)
                             }
                         }
                     }
@@ -199,21 +206,21 @@ internal fun PhotoConvertTab(
                             modifier = Modifier.weight(1f),
                             border = BorderStroke(1.dp, TerracottaAccent)
                         ) {
-                            Text("放大框选", color = TerracottaAccent, fontWeight = FontWeight.SemiBold)
+                            Text(if (isEn) "Zoom Crop" else "放大框选", color = TerracottaAccent, fontWeight = FontWeight.SemiBold)
                         }
                         OutlinedButton(
                             onClick = { photoPicker.launch(Unit) },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("从相册换图")
+                            Text(if (isEn) "Pick Photo" else "从相册换图")
                         }
                     }
                 }
                 OutlinedTextField(
                     value = state.convertWorkTitle,
                     onValueChange = viewModel::updateConvertWorkTitle,
-                    label = { Text("作品名称（选填）") },
-                    placeholder = { Text("例如：蓝床单小白猫") },
+                    label = { Text(if (isEn) "Pattern Name (optional)" else "作品名称（选填）") },
+                    placeholder = { Text(if (isEn) "e.g. Chibi Box Cat" else "例如：蓝床单小白猫") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -222,6 +229,7 @@ internal fun PhotoConvertTab(
 
         PipelineRouteSelector(
             activeRoute = aiState.route,
+            isEn = isEn,
             onSelect = viewModel.ai::selectRoute
         )
 
@@ -230,6 +238,8 @@ internal fun PhotoConvertTab(
                 AiRedrawFreedomStudio(
                     aiState = aiState,
                     diameter = state.diameter,
+                    brand = state.brand,
+                    isEn = isEn,
                     sourceBmpProvider = { state.convertPreviewBmp },
                     onSelectLongestEdge = viewModel::selectLongestEdgePreset,
                     onDecodeAiUri = { uri -> viewModel.ai.importExternalAiBitmapFromUri(uri, state.convertWorkTitle) },
@@ -240,7 +250,7 @@ internal fun PhotoConvertTab(
                     },
                     onCopyPrompt = viewModel.ai::copyPromptToClipboard,
                     onUpdateCust = viewModel.ai::updateCustomization,
-                    onUpdateStage2 = { opts -> viewModel.ai.updateStage2Options(opts, state.convertWorkTitle) },
+                    onUpdateStage2 = { opts -> viewModel.ai.updateStage2Options(opts.copy(brand = state.brand), state.convertWorkTitle) },
                     onCommitToCanvas = { viewModel.ai.applyStage2PatternToCanvas(state.convertPreviewBmp) }
                 )
             }
@@ -250,8 +260,18 @@ internal fun PhotoConvertTab(
                     border = BorderStroke(1.dp, SageCompletion.copy(alpha = 0.55f))
                 ) {
                     Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("已有 AI / 无网格像素画 · 1:1 节距无损入格", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = SageCompletion)
-                        Text("自动用 FFT 频谱与亚节距相位扫描还原原生像素网格（如 90×50 / 100×100），支持自定改格数、自由控色与一键去白底。", fontSize = 12.sp, color = InkCharcoal)
+                        Text(
+                            if (isEn) "Import AI / Ungridded Pixel Art · 1:1 Pitch Lock" else "已有 AI / 无网格像素画 · 1:1 节距无损入格",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = SageCompletion
+                        )
+                        Text(
+                            if (isEn) "FFT spectral pitch & sub-pixel phase scanner recovers exact sprites (e.g. 90×50 / 80×60) with free resize, color cap & backdrop strip."
+                            else "自动用 FFT 频谱与亚节距相位扫描还原原生像素网格（如 90×50 / 100×100），支持自定改格数、自由控色与一键去白底。",
+                            fontSize = 12.sp,
+                            color = InkCharcoal
+                        )
                         val externalAiPicker = rememberLauncherForActivityResult(
                             contract = GalleryImagePickerContract()
                         ) { uri ->
@@ -266,20 +286,20 @@ internal fun PhotoConvertTab(
                                 colors = ButtonDefaults.buttonColors(containerColor = SageCompletion),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("从相册导入像素图精调", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                                Text(if (isEn) "Pick Pixel Image" else "从相册导入像素图精调", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                             }
                             OutlinedButton(
                                 onClick = { viewModel.openExternalImportDialog(ExternalImportHint.PIXEL_ART) },
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("历史图纸识别弹窗", fontSize = 12.5.sp)
+                                Text(if (isEn) "Chart OCR Dialog" else "历史图纸识别弹窗", fontSize = 12.5.sp)
                             }
                         }
                     }
                 }
             }
             ConvertPipelineRoute.OFFLINE_FALLBACK -> {
-                Text("转换算法模式", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(if (isEn) "Offline Conversion Mode" else "转换算法模式", fontWeight = FontWeight.Bold, fontSize = 13.sp)
         ConvertMode.entries.forEach { mode ->
             val active = state.convertMode == mode
             Card(
@@ -293,13 +313,13 @@ internal fun PhotoConvertTab(
                 border = BorderStroke(1.dp, if (active) TerracottaAccent else HairlineBorder)
             ) {
                 Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-                    Text(mode.label, fontWeight = FontWeight.Bold, color = if (active) TerracottaAccent else InkCharcoal)
-                    Text(mode.desc, fontSize = 12.sp, color = InkMuted)
+                    Text(AppStrings.convModeLabel(mode, isEn), fontWeight = FontWeight.Bold, color = if (active) TerracottaAccent else InkCharcoal)
+                    Text(AppStrings.convModeDesc(mode, isEn), fontSize = 12.sp, color = InkMuted)
                 }
             }
         }
 
-        Text("量化与像素抽象引擎", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(if (isEn) "Quantization & Abstraction Engine" else "量化与像素抽象引擎", fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -311,11 +331,11 @@ internal fun PhotoConvertTab(
                 FilterChip(
                     selected = active,
                     onClick = { viewModel.updateConvertSettings(style = style) },
-                    label = { Text(style.label, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium) }
+                    label = { Text(AppStrings.convStyleLabel(style, isEn), fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium) }
                 )
             }
         }
-        Text(state.convertStyle.desc, fontSize = 11.5.sp, color = InkMuted)
+        Text(AppStrings.convStyleDesc(state.convertStyle, isEn), fontSize = 11.5.sp, color = InkMuted)
 
         val targetSpec = calcPhysicalSpec(state.targetWidth, state.targetHeight, state.diameter)
         Row(
@@ -323,10 +343,10 @@ internal fun PhotoConvertTab(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("目标拼豆尺寸", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(if (isEn) "Target Bead Grid" else "目标拼豆尺寸", fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Text(
-                "${state.targetWidth}×${state.targetHeight}格 · 约 ${targetSpec.widthCm}×${targetSpec.heightCm}cm",
-                fontSize = 11.5.sp,
+                "${state.targetWidth}×${state.targetHeight} · ${AppStrings.formatPhysicalHeadline(targetSpec, isEn)}",
+                fontSize = 11.sp,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.SemiBold,
                 color = TerracottaAccent
@@ -345,7 +365,9 @@ internal fun PhotoConvertTab(
                     onClick = { viewModel.selectLongestEdgePreset(p.width) },
                     label = {
                         Text(
-                            if (state.lockConvertAspect) "最长边 ${p.width}格" else "${p.width}×${p.height}",
+                            if (state.lockConvertAspect) {
+                                if (isEn) "Edge ${p.width}" else "最长边 ${p.width}格"
+                            } else "${p.width}×${p.height}",
                             fontFamily = FontFamily.Monospace
                         )
                     }
@@ -363,15 +385,15 @@ internal fun PhotoConvertTab(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("按裁剪比例自适应长方形格数", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (isEn) "Lock Aspect Ratio to Crop" else "按裁剪比例自适应长方形格数", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
                     Switch(
                         checked = state.lockConvertAspect,
                         onCheckedChange = viewModel::toggleLockConvertAspect
                     )
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("宽度格数", fontSize = 12.sp, color = InkMuted)
-                    Text("${state.targetWidth} 格", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = InkCharcoal)
+                    Text(if (isEn) "Grid Width" else "宽度格数", fontSize = 12.sp, color = InkMuted)
+                    Text("${state.targetWidth}", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = InkCharcoal)
                 }
                 Slider(
                     value = state.targetWidth.toFloat(),
@@ -379,8 +401,8 @@ internal fun PhotoConvertTab(
                     valueRange = 12f..128f
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("高度格数", fontSize = 12.sp, color = InkMuted)
-                    Text("${state.targetHeight} 格", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = InkCharcoal)
+                    Text(if (isEn) "Grid Height" else "高度格数", fontSize = 12.sp, color = InkMuted)
+                    Text("${state.targetHeight}", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = InkCharcoal)
                 }
                 Slider(
                     value = state.targetHeight.toFloat(),
@@ -389,8 +411,8 @@ internal fun PhotoConvertTab(
                 )
                 HorizontalDivider(color = HairlineBorder)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("最大用色上限", fontWeight = FontWeight.SemiBold)
-                    Text("${state.maxColors} 色", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = TerracottaAccent)
+                    Text(if (isEn) "Max Colors" else "最大用色上限", fontWeight = FontWeight.SemiBold)
+                    Text("${state.maxColors}", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = TerracottaAccent)
                 }
                 Slider(
                     value = state.maxColors.toFloat(),
@@ -398,14 +420,14 @@ internal fun PhotoConvertTab(
                     valueRange = 6f..28f
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("抑制白毛偏绿 (排除 G15/H18/M1-7)", fontSize = 12.5.sp)
+                    Text(if (isEn) "Protect Whites (Avoid Green/Olive Cast)" else "抑制白毛偏绿 (排除 G15/H18/M1-7)", fontSize = 12.5.sp)
                     Switch(
                         checked = state.suppressGreenCast,
                         onCheckedChange = { viewModel.updateConvertSettings(suppressGreenCast = it) }
                     )
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("灵动大眼优化（纯黑瞳孔+眼神高光）", fontSize = 12.5.sp)
+                    Text(if (isEn) "Bright Eyes (Black Pupil + White Glint)" else "灵动大眼优化（纯黑瞳孔+眼神高光）", fontSize = 12.5.sp)
                     Switch(
                         checked = state.smoothEyes,
                         onCheckedChange = { viewModel.updateConvertSettings(smoothEyes = it) }
@@ -413,8 +435,8 @@ internal fun PhotoConvertTab(
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                        Text("柔光阶梯抖动 (OKLab Atkinson 75%)", fontSize = 12.5.sp)
-                        Text("低色数下平滑渐变与发丝光影，默认关闭以保色块利落", fontSize = 11.sp, color = InkMuted)
+                        Text(if (isEn) "Soft OKLab Dither (Atkinson 75%)" else "柔光阶梯抖动 (OKLab Atkinson 75%)", fontSize = 12.5.sp)
+                        Text(if (isEn) "Off by default for crisp flat bead blocks" else "低色数下平滑渐变与发丝光影，默认关闭以保色块利落", fontSize = 11.sp, color = InkMuted)
                     }
                     Switch(
                         checked = state.ditherAtkinson,
@@ -422,7 +444,7 @@ internal fun PhotoConvertTab(
                     )
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("外圈加 1 格 H5 炭灰描边", fontSize = 12.5.sp)
+                    Text(if (isEn) "Add 1-Bead Charcoal Outline" else "外圈加 1 格 H5 炭灰描边", fontSize = 12.5.sp)
                     Switch(
                         checked = state.addOutline,
                         onCheckedChange = { viewModel.updateConvertSettings(addOutline = it) }
@@ -431,8 +453,8 @@ internal fun PhotoConvertTab(
                 if (state.convertMode == ConvertMode.CUTOUT_OUTLINE) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text("深度去底（只留萌宠/纯主体）", fontSize = 12.5.sp)
-                            Text("开启后自动剥离纸箱/床单边角，保留悬空贴纸", fontSize = 11.sp, color = InkMuted)
+                            Text(if (isEn) "Deep Subject Cutout" else "深度去底（只留萌宠/纯主体）", fontSize = 12.5.sp)
+                            Text(if (isEn) "Strips secondary floor/bed corners for charms" else "开启后自动剥离纸箱/床单边角，保留悬空贴纸", fontSize = 11.sp, color = InkMuted)
                         }
                         Switch(
                             checked = state.stripSecondaryBg,
@@ -454,9 +476,12 @@ internal fun PhotoConvertTab(
             if (state.isConverting) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), color = CraftSurface, strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
-                Text("正在离线量化生成…")
+                Text(if (isEn) "Generating Offline Pattern…" else "正在离线量化生成…")
             } else {
-                Text("开始离线生成拼豆图纸", fontWeight = FontWeight.Bold)
+                Text(
+                    if (isEn) "Generate ${state.brand.localizedLabel(true)} Pattern Offline" else "开始离线生成 ${state.brand.label} 拼豆图纸",
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
             }
@@ -466,6 +491,7 @@ internal fun PhotoConvertTab(
     if (aiState.showSettingsDialog) {
         AiSettingsDialog(
             state = aiState,
+            isEn = isEn,
             onSave = viewModel.ai::saveEndpointConfig,
             onTest = viewModel.ai::testEndpointConfig,
             onDismiss = viewModel.ai::dismissSettingsDialog
@@ -476,7 +502,7 @@ internal fun PhotoConvertTab(
     if (state.showConvertCropDialog && cropSrc != null) {
         ImageCropDialog(
             sourceBitmap = cropSrc,
-            title = "放大框选目标区域",
+            title = if (isEn) "Crop Target Area" else "放大框选目标区域",
             onConfirmCrop = viewModel::applyConvertCrop,
             onUseOriginal = viewModel::resetConvertCropToOriginal,
             onDismiss = viewModel::dismissConvertCropDialog

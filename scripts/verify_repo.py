@@ -226,10 +226,41 @@ def _check_kotlin_cleanliness(errors: list[str]) -> None:
                     errors.append(f"[kotlin] Unused private symbol {sym} in {rel}:{i}")
 
 
+def _check_overseas_palette_parity(errors: list[str]) -> None:
+    android_ovs = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "overseas_palettes.json"
+    web_ovs = ROOT / "web-studio" / "pindou_core" / "data" / "overseas_palettes.json"
+    for p in (android_ovs, web_ovs):
+        if not p.is_file():
+            errors.append(f"[palette] Missing overseas SSOT JSON: {p.relative_to(ROOT)}")
+            return
+    if hashlib.sha256(android_ovs.read_bytes()).hexdigest() != hashlib.sha256(web_ovs.read_bytes()).hexdigest():
+        errors.append("[palette] overseas_palettes.json drift between Android assets and Web data")
+        return
+    try:
+        ovs = json.loads(web_ovs.read_text(encoding="utf-8"))
+        for bk, expected_min in (("PERLER", 95), ("HAMA", 85), ("ARTKAL_C", 160), ("ARTKAL_S", 180)):
+            colors = (ovs.get(bk) or {}).get("colors") or []
+            if len(colors) < expected_min:
+                errors.append(f"[palette] Overseas chart {bk} has only {len(colors)} entries (expected >= {expected_min})")
+        dom = json.loads((ROOT / "web-studio" / "pindou_core" / "data" / "domestic_standard_palette.json").read_text(encoding="utf-8"))
+        for entry in dom:
+            if not str(entry.get("name_en", "")).strip():
+                errors.append(f"[palette] Missing name_en for {entry.get('code')}")
+                break
+            brands = entry.get("brands") or {}
+            for bk in ("PERLER", "HAMA", "ARTKAL_C", "ARTKAL_S"):
+                if not str(brands.get(bk, "")).strip():
+                    errors.append(f"[palette] Missing {bk} brand mapping on {entry.get('code')}")
+                    break
+    except Exception as exc:
+        errors.append(f"[palette] Failed parsing overseas/domestic SSOT: {exc}")
+
+
 def run_all_checks() -> list[str]:
     errors: list[str] = []
     _check_git_hygiene(errors)
     _check_palette_parity(errors)
+    _check_overseas_palette_parity(errors)
     _check_deliveries_sync(errors)
     _check_manifest_alignment(errors)
     _check_python_quality(errors)

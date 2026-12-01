@@ -14,6 +14,7 @@ import com.pindoustudio.app.engine.converter.argbGreen
 import com.pindoustudio.app.engine.converter.argbRed
 import com.pindoustudio.app.engine.converter.percentileDouble
 import com.pindoustudio.app.engine.converter.pickNearestCode
+import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadPattern
 import com.pindoustudio.app.model.ConvertMode
 import com.pindoustudio.app.model.ConvertStyle
@@ -42,12 +43,13 @@ object NativeBeadConverter {
         addOutline: Boolean,
         stripSecondaryBg: Boolean = false,
         style: ConvertStyle = ConvertStyle.PHOTO_REFINED,
-        ditherAtkinson: Boolean = false
+        ditherAtkinson: Boolean = false,
+        brand: BeadBrand = BeadBrand.MARD
     ): BeadPattern {
         val tw = targetW.coerceIn(12, 128)
         val th = targetH.coerceIn(12, 128)
         val cap = maxColors.coerceIn(4, 32)
-        val subPal = paletteRepo.filteredPalette(suppressGreenCast)
+        val subPal = paletteRepo.filteredPalette(suppressGreenCast, brand)
 
         val sampledRgb = IntArray(tw * th)
         val rawCellRgb = IntArray(tw * th)

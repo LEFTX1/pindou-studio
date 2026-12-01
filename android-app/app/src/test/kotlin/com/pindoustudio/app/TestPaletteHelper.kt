@@ -26,7 +26,8 @@ internal object TestPaletteHelper {
                 val b = extractInt(block, "b")
                 val series = extractStr(block, "series").ifEmpty { "A" }
                 val nameZh = extractStr(block, "name_zh")
-                val brands = HashMap<String, String>(5)
+                val nameEn = extractStr(block, "name_en")
+                val brands = HashMap<String, String>(BeadBrand.entries.size)
                 for (brand in BeadBrand.entries) {
                     brands[brand.key] = extractStr(block, brand.key).ifEmpty { code }
                 }
@@ -44,7 +45,8 @@ internal object TestPaletteHelper {
                     brands = brands,
                     labL = lab[0],
                     labA = lab[1],
-                    labB = lab[2]
+                    labB = lab[2],
+                    nameEn = nameEn
                 )
             }
         return PaletteRepository.fromEntries(entries)

@@ -68,7 +68,11 @@ internal object AiPromptBuilder {
         }
     }
 
-    fun summarizeTag(cust: AiRedrawCustomization): String {
-        return "${cust.stylePreset.label} · ${cust.targetW}×${cust.targetH} · ${cust.maxColors}色 · ${cust.contourMode.label} · ${cust.bgStrategy.label}"
+    fun summarizeTag(cust: AiRedrawCustomization, isEn: Boolean = false): String {
+        return if (isEn) {
+            "${cust.stylePreset.labelEn} · ${cust.targetW}×${cust.targetH} · ${cust.maxColors} colors · ${cust.contourMode.labelEn} · ${cust.bgStrategy.labelEn}"
+        } else {
+            "${cust.stylePreset.label} · ${cust.targetW}×${cust.targetH} · ${cust.maxColors}色 · ${cust.contourMode.label} · ${cust.bgStrategy.label}"
+        }
     }
 }

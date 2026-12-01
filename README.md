@@ -5,8 +5,8 @@
 <h1 align="center">豆绘工坊 · Pindou Studio</h1>
 
 <p align="center">
-  <strong>专为国内拼豆玩家打造的免费开源纯离线工坊</strong><br />
-  拍照抠图转图纸 · 长方形自由拉伸框选 · 历史图纸 / 成品智能识别 · 五大品牌色号实时互转
+  <strong>专为国内与全球拼豆玩家打造的免费开源纯离线工坊（App + Web 双端对等）</strong><br />
+  AI 像素风精绘 · 拍照抠图转图纸 · 历史图纸 / 成品智能识别 · 全球 9 大品牌色号实时互转 · EN / 中文双语
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/License-MIT-4B7A5A" alt="MIT License" />
   <img src="https://img.shields.io/badge/100%25%20%E5%85%8D%E8%B4%B9%E7%A6%BB%E7%BA%BF-%E9%9B%B6%E5%B9%BF%E5%91%8A%20%C2%B7%20%E9%9B%B6%E4%BC%9A%E5%91%98-D97757" alt="免费无广告" />
-  <img src="https://img.shields.io/badge/MARD%20221-%E4%BA%94%E5%93%81%E7%89%8C%E5%AE%9E%E6%97%B6%E4%BA%92%E8%BD%AC-6B5B53" alt="MARD 221 五品牌" />
+  <img src="https://img.shields.io/badge/9%20Global%20Brands-MARD%20%C2%B7%20Perler%20%C2%B7%20Hama%20%C2%B7%20Artkal-6B5B53" alt="9大国内外品牌互通" />
 </p>
 
 <p align="center">
@@ -92,9 +92,9 @@
 - **🧩 历史外部图纸、AI 像素画 & 成品照一键对齐还原**
   - 在小红书、AI 生图或拼豆工具保存的无网格像素画 / 带字码网格图 / 拼好烫好实物照，均可一键识别导入：
   - 离线通过 **FFT 频谱分析 + 亚节距相位扫描** 自动锁定无网格 AI 像素画原生节距（如 `90×50` / `100×100`）并 1:1 无损入格；对于带字码图纸则自动剥离标尺并**避让色号文字内环中位采色**，导入画布即可精修导出。
-- **🏷️ 国内五大品牌 221 色互转、缺豆平替 & 1:1 真实尺寸 PDF 垫板**
-  - 内置国内标准 221 基准色卡，一键在 **MARD / COCO / 漫漫 / 盼盼 / 咪小窝** 间实时切换；支持基于 **CIEDE2000** 为缺货色号推荐 Top-4 平替并一键全局换色（可撤销）；
-  - 支持 `2.6mm`（52 板）/ `5.0mm`（29 板）尺寸与厘米换算，一键导出 **1:1 物理尺寸 A4 打印垫板 PDF（自带 2.0cm 校准尺及分块接缝）**、高清 PNG 施工图、JPG 热熨效果图、五品牌 CSV 采购清单及 `.pindou.json` 可编辑工程。
+- **🏷️ 全球 9 大品牌色卡互通、EN/ZH 双语界面 & 1:1 A4/Letter 真实尺寸 PDF 垫板**
+  - 内置 221 基准中英双语色卡与全球 **9 大品牌**实时互转：**MARD / COCO / 漫漫 / 盼盼 / 咪小窝**（国内主流）+ **Perler (103 色) / Hama Midi (92 色) / Artkal-C (174 色) / Artkal-S (199 色)**（严格过滤实心常规豆），海外同 SKU 自动合并去重计数，支持基于 **CIEDE2000** 缺豆平替与一键全局换色；
+  - App 与 Web Studio 均支持 **EN / 中文** 一键切换与英寸（`in`）/ 厘米（`cm`）双单位物理规格，支持 `2.6mm`（52 板）/ `5.0mm`（29 板）换算，一键导出 **1:1 真实尺寸 A4 / US Letter (`8.5×11"`) 分页打印 PDF（自带 2.0cm 校准尺）**、高清 PNG 施工图、JPG 热熨效果图、9 品牌 CSV 清单及 `.pindou.json` 可编辑工程。
 - **🏆 作品馆四图档案与成就统计盘**
   - 每件作品支持选填关联【参考图 / 拼豆图纸 / 拼好的图 / 烫好的图】4 个过程槽位并支持点击大图对照；
   - 自动累计总拼豆数、完工面积与豆链长度，解锁 **6 大成就勋章**，生成专属配色指纹环形图与用豆量排行，支持随时重命名。
@@ -108,8 +108,8 @@
 
 | 下载渠道 | 适用网络 | 直达链接 |
 | :--- | :--- | :--- |
-| 🚀 **国内加速镜像 1（推荐）** | 国内直连 | [立即下载 v2.0.0 正式签名 APK (ghfast)](https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v2.0.0/PindouStudio-v2.0.0-release.apk) |
-| ⚡ **国内加速镜像 2（备用）** | 国内直连 | [立即下载 v2.0.0 正式签名 APK (gh-proxy)](https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v2.0.0/PindouStudio-v2.0.0-release.apk) |
+| 🚀 **国内加速镜像 1（推荐）** | 国内直连 | [立即下载 v2.1.0 正式签名 APK (ghfast)](https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v2.1.0/PindouStudio-v2.1.0-release.apk) |
+| ⚡ **国内加速镜像 2（备用）** | 国内直连 | [立即下载 v2.1.0 正式签名 APK (gh-proxy)](https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v2.1.0/PindouStudio-v2.1.0-release.apk) |
 | 🌐 **GitHub Releases 官方发布页** | 全部版本与更新日志 | [前往 Releases 页面](https://github.com/LEFTX1/pindou-studio/releases/latest) |
 
 ---

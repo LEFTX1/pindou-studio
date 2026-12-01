@@ -258,6 +258,11 @@ fun BeadCanvasView(
             val aoShadowBase = Color(0xFF211B17)
             val holeFillBase = Color(0xFFEAE2D4)
             val holeInnerBore = Color(0xFF28221E)
+            val highlightDisplay = if (highlightCode != null && brand.isOverseas) {
+                paletteRepo.findByMardCode(highlightCode)?.codeFor(brand)
+            } else {
+                null
+            }
 
             for (r in 0 until pattern.height) {
                 val cy = panY + r * cellPx
@@ -281,7 +286,11 @@ fun BeadCanvasView(
                     }
 
                     val entry = paletteRepo.findByMardCode(code) ?: continue
-                    val codeAlpha = if (highlightCode != null && highlightCode != entry.code) 0.14f else 1f
+                    val dispCode = entry.codeFor(brand)
+                    val isMatchedHighlight = highlightCode != null && (
+                        highlightCode == entry.code || (highlightDisplay != null && dispCode == highlightDisplay)
+                    )
+                    val codeAlpha = if (highlightCode != null && !isMatchedHighlight) 0.14f else 1f
                     val guideAlpha = if (rowDimmed) 0.24f else 1f
                     val alpha = min(codeAlpha, guideAlpha)
                     val beadCol = Color(entry.argb).copy(alpha = alpha)
@@ -338,7 +347,7 @@ fun BeadCanvasView(
                         )
                     }
 
-                    if (highlightCode != null && highlightCode == entry.code) {
+                    if (isMatchedHighlight) {
                         drawRect(
                             color = TerracottaAccent,
                             topLeft = Offset(cx + 1f, cy + 1f),
@@ -355,17 +364,20 @@ fun BeadCanvasView(
                         )
                     }
                     if (drawCodes) {
-                        val disp = entry.codeFor(brand)
                         // Exact WCAG 2.1 linearized contrast selection ensures crisp legibility on yellow/cyan/neon beads.
                         codeTextPaint.color = if (entry.prefersDarkText) {
                             android.graphics.Color.argb((alpha * 255).toInt(), 25, 22, 20)
                         } else {
                             android.graphics.Color.argb((alpha * 255).toInt(), 255, 255, 255)
                         }
-                        codeTextPaint.textSize = (cellPx * if (disp.length > 3) 0.27f else 0.34f).coerceAtLeast(10f)
+                        codeTextPaint.textSize = (cellPx * when {
+                            dispCode.length >= 5 -> 0.18f
+                            dispCode.length == 4 -> 0.23f
+                            else -> 0.34f
+                        }).coerceAtLeast(8f)
                         val fm = codeTextPaint.fontMetrics
                         val ty = cy + cellPx / 2f - (fm.ascent + fm.descent) / 2f
-                        drawContext.canvas.nativeCanvas.drawText(disp, cx + cellPx / 2f, ty, codeTextPaint)
+                        drawContext.canvas.nativeCanvas.drawText(dispCode, cx + cellPx / 2f, ty, codeTextPaint)
                     }
                 }
             }

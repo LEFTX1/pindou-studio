@@ -39,12 +39,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.DrawTool
 import com.pindoustudio.app.model.ViewMode
+import com.pindoustudio.app.model.localizedLabel
 import com.pindoustudio.app.ui.BeadCanvasView
 import com.pindoustudio.app.ui.PindouUiState
 import com.pindoustudio.app.ui.PindouViewModel
+import com.pindoustudio.app.ui.i18n.AppStrings
 import com.pindoustudio.app.ui.theme.CraftSurface
 import com.pindoustudio.app.ui.theme.HairlineBorder
 import com.pindoustudio.app.ui.theme.InkCharcoal
@@ -96,6 +99,7 @@ internal fun CanvasWorkspaceTab(
     onOpenPalette: () -> Unit
 ) {
     var showBrandMenu by remember { mutableStateOf(false) }
+    val isEn = state.language == AppLanguage.EN
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -110,7 +114,7 @@ internal fun CanvasWorkspaceTab(
                 ViewMode.entries.forEach { vm ->
                     val selected = state.viewMode == vm
                     CompactPillAction(
-                        label = vm.label,
+                        label = vm.localizedLabel(isEn),
                         onClick = { viewModel.selectViewMode(vm) },
                         containerColor = if (selected) InkCharcoal else ParchmentBg,
                         contentColor = if (selected) CraftSurface else InkCharcoal,
@@ -126,7 +130,7 @@ internal fun CanvasWorkspaceTab(
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box {
                     CompactPillAction(
-                        label = "${state.brand.label} ▾",
+                        label = "${state.brand.localizedLabel(isEn)} ▾",
                         onClick = { showBrandMenu = true },
                         contentColor = TerracottaAccent,
                         fontWeight = FontWeight.SemiBold,
@@ -135,9 +139,26 @@ internal fun CanvasWorkspaceTab(
                         verticalPadDp = 5
                     )
                     DropdownMenu(expanded = showBrandMenu, onDismissRequest = { showBrandMenu = false }) {
-                        BeadBrand.entries.forEach { b ->
+                        DropdownMenuItem(
+                            text = { Text(AppStrings.brandSectionHeader(isEn, false), fontSize = 11.sp, color = InkMuted, fontWeight = FontWeight.Bold) },
+                            enabled = false,
+                            onClick = {}
+                        )
+                        BeadBrand.entries.filter { !it.isOverseas }.forEach { b ->
                             DropdownMenuItem(
-                                text = { Text(b.label, fontWeight = if (b == state.brand) FontWeight.Bold else FontWeight.Normal) },
+                                text = { Text(b.localizedLabel(isEn), fontWeight = if (b == state.brand) FontWeight.Bold else FontWeight.Normal) },
+                                onClick = { showBrandMenu = false; viewModel.selectBrand(b) }
+                            )
+                        }
+                        HorizontalDivider(color = HairlineBorder)
+                        DropdownMenuItem(
+                            text = { Text(AppStrings.brandSectionHeader(isEn, true), fontSize = 11.sp, color = SageCompletion, fontWeight = FontWeight.Bold) },
+                            enabled = false,
+                            onClick = {}
+                        )
+                        BeadBrand.entries.filter { it.isOverseas }.forEach { b ->
+                            DropdownMenuItem(
+                                text = { Text(b.detailLabel(isEn), fontWeight = if (b == state.brand) FontWeight.Bold else FontWeight.Normal, color = if (b == state.brand) SageCompletion else InkCharcoal) },
                                 onClick = { showBrandMenu = false; viewModel.selectBrand(b) }
                             )
                         }
@@ -145,7 +166,7 @@ internal fun CanvasWorkspaceTab(
                 }
                 if (state.viewMode == ViewMode.GRID) {
                     CompactPillAction(
-                        label = if (state.showCodes) "隐号" else "显号",
+                        label = if (state.showCodes) (if (isEn) "Hide" else "隐号") else (if (isEn) "Codes" else "显号"),
                         onClick = viewModel::toggleShowCodes,
                         fontWeight = FontWeight.Normal,
                         fontSizeSp = 12f,
@@ -154,7 +175,7 @@ internal fun CanvasWorkspaceTab(
                     )
                 }
                 CompactPillAction(
-                    label = "居中",
+                    label = if (isEn) "Fit" else "居中",
                     onClick = onFitClick,
                     fontWeight = FontWeight.Normal,
                     fontSizeSp = 12f,
@@ -175,7 +196,7 @@ internal fun CanvasWorkspaceTab(
             verticalAlignment = Alignment.CenterVertically
         ) {
             CompactPillAction(
-                label = if (state.mirrored) "镜像:已开" else "镜像",
+                label = if (state.mirrored) (if (isEn) "Mirror:ON" else "镜像:已开") else (if (isEn) "Mirror" else "镜像"),
                 onClick = viewModel::toggleMirrored,
                 containerColor = if (state.mirrored) TerracottaSoft else ParchmentBg,
                 contentColor = if (state.mirrored) TerracottaAccent else InkCharcoal,
@@ -183,7 +204,7 @@ internal fun CanvasWorkspaceTab(
             )
             if (state.viewMode == ViewMode.GRID) {
                 CompactPillAction(
-                    label = if (state.cylindricalBeads) "立体豆" else "色块图",
+                    label = if (state.cylindricalBeads) (if (isEn) "3D Bead" else "立体豆") else (if (isEn) "Blocks" else "色块图"),
                     onClick = viewModel::toggleCylindricalBeads,
                     containerColor = if (state.cylindricalBeads) SageSoft else ParchmentBg,
                     contentColor = if (state.cylindricalBeads) SageCompletion else InkCharcoal,
@@ -191,7 +212,7 @@ internal fun CanvasWorkspaceTab(
                     fontWeight = FontWeight.SemiBold
                 )
                 CompactPillAction(
-                    label = if (state.showGuidedMode) "跟拼 R${state.guidedRow + 1}" else "跟拼",
+                    label = if (state.showGuidedMode) (if (isEn) "Guide R${state.guidedRow + 1}" else "跟拼 R${state.guidedRow + 1}") else (if (isEn) "Guide" else "跟拼"),
                     onClick = viewModel::toggleGuidedMode,
                     containerColor = if (state.showGuidedMode) TerracottaSoft else ParchmentBg,
                     contentColor = if (state.showGuidedMode) TerracottaAccent else InkCharcoal,
@@ -199,7 +220,7 @@ internal fun CanvasWorkspaceTab(
                 )
                 val riskCount = state.integrityReport.riskCount
                 CompactPillAction(
-                    label = if (riskCount > 0) "体检:易断${riskCount}处" else "体检:稳固✓",
+                    label = if (riskCount > 0) (if (isEn) "Weak:$riskCount" else "体检:易断${riskCount}处") else (if (isEn) "Solid✓" else "体检:稳固✓"),
                     onClick = viewModel::toggleHighlightRisks,
                     containerColor = when {
                         state.highlightRisks -> TerracottaSoft
@@ -218,7 +239,7 @@ internal fun CanvasWorkspaceTab(
                 )
                 if (riskCount > 0) {
                     CompactPillAction(
-                        label = "加固(H2)",
+                        label = if (isEn) "Reinforce" else "加固(H2)",
                         onClick = viewModel::reinforceWeakBeads,
                         containerColor = TerracottaAccent,
                         contentColor = CraftSurface,
@@ -239,7 +260,7 @@ internal fun CanvasWorkspaceTab(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 CompactPillAction(
-                    label = "上行",
+                    label = if (isEn) "Prev" else "上行",
                     onClick = { viewModel.stepGuidedRow(-1) },
                     containerColor = CraftSurface,
                     border = BorderStroke(1.dp, HairlineBorder),
@@ -257,7 +278,7 @@ internal fun CanvasWorkspaceTab(
                     softWrap = false
                 )
                 CompactPillAction(
-                    label = "下行",
+                    label = if (isEn) "Next" else "下行",
                     onClick = { viewModel.stepGuidedRow(1) },
                     containerColor = TerracottaAccent,
                     contentColor = CraftSurface,
@@ -290,7 +311,8 @@ internal fun CanvasWorkspaceTab(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "正在单独高亮：${state.brand.label} ${viewModel.paletteRepo.translateCode(state.highlightCode, state.brand)}",
+                    if (isEn) "Focus: ${state.brand.localizedLabel(true)} ${viewModel.paletteRepo.translateCode(state.highlightCode, state.brand)}"
+                    else "正在单独高亮：${state.brand.label} ${viewModel.paletteRepo.translateCode(state.highlightCode, state.brand)}",
                     color = TerracottaAccent,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 12.sp,
@@ -299,7 +321,7 @@ internal fun CanvasWorkspaceTab(
                     modifier = Modifier.weight(1f)
                 )
                 CompactPillAction(
-                    label = "取消高亮",
+                    label = if (isEn) "Clear" else "取消高亮",
                     onClick = viewModel::clearHighlight,
                     contentColor = TerracottaAccent,
                     fontWeight = FontWeight.SemiBold,
@@ -343,8 +365,11 @@ internal fun CanvasWorkspaceTab(
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
+                val coordDisplay = if (state.lastTappedCoord == "轻点网格涂色 · 双指缩放拖拽") {
+                    if (isEn) "Tap grid to paint · Pinch to zoom & pan" else state.lastTappedCoord
+                } else state.lastTappedCoord
                 Text(
-                    state.lastTappedCoord,
+                    coordDisplay,
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
                     color = InkMuted,
@@ -365,7 +390,7 @@ internal fun CanvasWorkspaceTab(
                         DrawTool.entries.forEach { tool ->
                             val active = state.drawTool == tool
                             CompactPillAction(
-                                label = tool.label,
+                                label = tool.localizedLabel(isEn),
                                 onClick = { viewModel.selectDrawTool(tool) },
                                 containerColor = if (active) TerracottaAccent else ParchmentBg,
                                 contentColor = if (active) CraftSurface else InkCharcoal,
@@ -374,7 +399,7 @@ internal fun CanvasWorkspaceTab(
                             )
                         }
                         CompactPillAction(
-                            label = if (state.continuousDraw) "连涂:开" else "连涂",
+                            label = if (state.continuousDraw) (if (isEn) "Drag:ON" else "连涂:开") else (if (isEn) "Drag" else "连涂"),
                             onClick = viewModel::toggleContinuousDraw,
                             containerColor = if (state.continuousDraw) SageSoft else ParchmentBg,
                             contentColor = if (state.continuousDraw) SageCompletion else InkCharcoal,
@@ -383,14 +408,14 @@ internal fun CanvasWorkspaceTab(
                             verticalPadDp = 5
                         )
                         CompactPillAction(
-                            label = "撤销",
+                            label = if (isEn) "Undo" else "撤销",
                             onClick = { if (state.canUndo) viewModel.undo() },
                             contentColor = if (state.canUndo) InkCharcoal else InkMuted.copy(alpha = 0.45f),
                             horizontalPadDp = 6,
                             verticalPadDp = 5
                         )
                         CompactPillAction(
-                            label = "重做",
+                            label = if (isEn) "Redo" else "重做",
                             onClick = { if (state.canRedo) viewModel.redo() },
                             contentColor = if (state.canRedo) InkCharcoal else InkMuted.copy(alpha = 0.45f),
                             horizontalPadDp = 6,
@@ -444,7 +469,7 @@ internal fun CanvasWorkspaceTab(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        "熨烫火候实时预览（未熨 ↔ 满熨）",
+                        if (isEn) "Ironing Heat Preview (Raw ↔ Melted)" else "熨烫火候实时预览（未熨 ↔ 满熨）",
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Medium,
                         color = InkCharcoal,

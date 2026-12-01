@@ -41,9 +41,15 @@ class PaletteRepository private constructor(val palette: List<PaletteColor>) {
         return entry.codeFor(brand)
     }
 
-    fun filteredPalette(suppressGreenCast: Boolean): List<PaletteColor> {
-        if (!suppressGreenCast) return palette
-        return palette.filter { it.code !in GREEN_CAST_TRAP_CODES }
+    fun filteredPalette(suppressGreenCast: Boolean, brand: BeadBrand = BeadBrand.MARD): List<PaletteColor> {
+        val base = if (!suppressGreenCast) palette else palette.filter { it.code !in GREEN_CAST_TRAP_CODES }
+        if (!brand.isOverseas) return base
+        val seen = HashSet<String>(base.size)
+        val unique = ArrayList<PaletteColor>(base.size)
+        for (c in base) {
+            if (seen.add(c.codeFor(brand))) unique.add(c)
+        }
+        return unique
     }
 
     fun computeBom(
@@ -58,20 +64,36 @@ class PaletteRepository private constructor(val palette: List<PaletteColor>) {
                 counts[norm] = (counts[norm] ?: 0) + 1
             }
         }
+        val mergeByBrand = brand.isOverseas
+        data class Acc(val primaryMard: String, val color: PaletteColor, var count: Int, val mards: MutableList<String>)
+        val grouped = LinkedHashMap<String, Acc>()
+        for ((code, cnt) in counts.entries.sortedByDescending { it.value }) {
+            val color = codeMap[code] ?: continue
+            val disp = color.codeFor(brand)
+            val key = if (mergeByBrand) disp else code
+            val bucket = grouped[key]
+            if (bucket == null) {
+                grouped[key] = Acc(code, color, cnt, mutableListOf(code))
+            } else {
+                bucket.count += cnt
+                bucket.mards.add(code)
+            }
+        }
         var totalBeads = 0
         var totalSpare = 0
-        val items = counts.entries
-            .mapNotNull { (code, cnt) ->
-                val color = codeMap[code] ?: return@mapNotNull null
-                val spare = cnt + max(2, ceil(cnt * 0.10).toInt())
-                totalBeads += cnt
+        val items = grouped.entries
+            .map { (key, acc) ->
+                val disp = if (mergeByBrand) key else acc.color.codeFor(brand)
+                val spare = acc.count + max(2, ceil(acc.count * 0.10).toInt())
+                totalBeads += acc.count
                 totalSpare += spare
                 BomItem(
-                    mardCode = code,
-                    displayCode = color.codeFor(brand),
-                    color = color,
-                    count = cnt,
-                    spareCount = spare
+                    mardCode = acc.primaryMard,
+                    displayCode = disp,
+                    color = acc.color,
+                    count = acc.count,
+                    spareCount = spare,
+                    mergedMardCodes = acc.mards.toList()
                 )
             }
             .sortedByDescending { it.count }
@@ -121,7 +143,7 @@ class PaletteRepository private constructor(val palette: List<PaletteColor>) {
                 val g = obj.getInt("g")
                 val b = obj.getInt("b")
                 val brandsObj = obj.getJSONObject("brands")
-                val brands = HashMap<String, String>(5)
+                val brands = HashMap<String, String>(BeadBrand.entries.size)
                 for (brand in BeadBrand.entries) {
                     brands[brand.key] = brandsObj.optString(brand.key, obj.getString("code"))
                 }
@@ -137,6 +159,7 @@ class PaletteRepository private constructor(val palette: List<PaletteColor>) {
                         argb = (0xFF shl 24) or ((r and 0xFF) shl 16) or ((g and 0xFF) shl 8) or (b and 0xFF),
                         series = obj.optString("series", "A"),
                         nameZh = obj.optString("name_zh", ""),
+                        nameEn = obj.optString("name_en", ""),
                         brands = brands,
                         labL = lab[0],
                         labA = lab[1],

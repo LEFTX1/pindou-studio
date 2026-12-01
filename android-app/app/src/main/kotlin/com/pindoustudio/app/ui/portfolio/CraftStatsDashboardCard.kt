@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.pindoustudio.app.data.CraftAchievement
 import com.pindoustudio.app.data.PortfolioStats
 import com.pindoustudio.app.model.BeadBrand
+import com.pindoustudio.app.model.localizedLabel
 import com.pindoustudio.app.ui.PindouViewModel
 import com.pindoustudio.app.ui.theme.CraftSurface
 import com.pindoustudio.app.ui.theme.HairlineBorder
@@ -52,11 +53,33 @@ import com.pindoustudio.app.ui.theme.TerracottaSoft
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+private fun localizedRankTitle(zhTitle: String, isEn: Boolean): String = if (!isEn) zhTitle else when (zhTitle) {
+    "殿堂级拼豆宗师" -> "Grandmaster"
+    "全能拼豆师" -> "Master Crafter"
+    "高产手作人" -> "Pro Builder"
+    "熟练豆匠" -> "Skilled Crafter"
+    "入坑豆友" -> "Hobbyist"
+    else -> "Bead Novice"
+}
+
+private fun localizedAchievement(badge: CraftAchievement, isEn: Boolean): Pair<String, String> = if (!isEn) {
+    badge.title to badge.desc
+} else when (badge.id) {
+    "first_work" -> "First Pattern" to "Archive 1st chart"
+    "first_done" -> "First Finish" to "Finish 1st build"
+    "kilo_beads" -> "1K Beads" to "Place 1,000 beads"
+    "color_hunter" -> "Colorist" to "Use ≥18 shades"
+    "photo_album" -> "Archivist" to "Save ≥6 photos"
+    "master_5k" -> "5K Master" to "Place 5,000 beads"
+    else -> badge.title to badge.desc
+}
+
 @Composable
 internal fun CraftStatsDashboardCard(
     stats: PortfolioStats,
     brand: BeadBrand,
-    viewModel: PindouViewModel
+    viewModel: PindouViewModel,
+    isEn: Boolean = false
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = CraftSurface),
@@ -74,12 +97,17 @@ internal fun CraftStatsDashboardCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("我的拼豆战绩统计盘", fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = InkCharcoal)
+                    Text(
+                        if (isEn) "My Bead Craft Dashboard" else "我的拼豆战绩统计盘",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.5.sp,
+                        color = InkCharcoal
+                    )
                     Text(
                         if (stats.totalBeads < stats.rankNextGoal) {
-                            "距下一称号还差 ${stats.rankNextGoal - stats.totalBeads} 颗豆"
+                            if (isEn) "${stats.rankNextGoal - stats.totalBeads} beads to next rank" else "距下一称号还差 ${stats.rankNextGoal - stats.totalBeads} 颗豆"
                         } else {
-                            "已登顶最高手作里程碑！"
+                            if (isEn) "Top Craft Milestone Unlocked!" else "已登顶最高手作里程碑！"
                         },
                         fontSize = 11.5.sp,
                         color = InkMuted
@@ -87,7 +115,7 @@ internal fun CraftStatsDashboardCard(
                 }
                 Surface(color = TerracottaSoft, shape = RoundedCornerShape(99.dp)) {
                     Text(
-                        "★ ${stats.rankTitle}",
+                        "★ ${localizedRankTitle(stats.rankTitle, isEn)}",
                         color = TerracottaAccent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
@@ -108,25 +136,25 @@ internal fun CraftStatsDashboardCard(
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatKpiBox(
-                    label = "总规划 / 已完工拼豆",
-                    value = "${stats.totalBeads} / ${stats.completedBeads} 颗",
+                    label = if (isEn) "Planned / Completed" else "总规划 / 已完工拼豆",
+                    value = if (isEn) "${stats.totalBeads} / ${stats.completedBeads}" else "${stats.totalBeads} / ${stats.completedBeads} 颗",
                     modifier = Modifier.weight(1f)
                 )
                 StatKpiBox(
-                    label = "收录作品 / 已完工",
-                    value = "${stats.totalWorks} / ${stats.completedWorks} 件",
+                    label = if (isEn) "Saved / Finished" else "收录作品 / 已完工",
+                    value = if (isEn) "${stats.totalWorks} / ${stats.completedWorks}" else "${stats.totalWorks} / ${stats.completedWorks} 件",
                     modifier = Modifier.weight(1f)
                 )
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatKpiBox(
-                    label = "累计面积 / 豆链总长",
-                    value = "${stats.totalAreaCm2}cm² · ${stats.chainMeters}米",
+                    label = if (isEn) "Area / Bead Chain" else "累计面积 / 豆链总长",
+                    value = if (isEn) "${stats.totalAreaCm2}cm² · ${stats.chainMeters}m" else "${stats.totalAreaCm2}cm² · ${stats.chainMeters}米",
                     modifier = Modifier.weight(1f)
                 )
                 StatKpiBox(
-                    label = "驾驭色号 / 过程图集",
-                    value = "${stats.uniqueColorsUsed} 色 · ${stats.documentedPhotos} 张",
+                    label = if (isEn) "Colors / Photos" else "驾驭色号 / 过程图集",
+                    value = if (isEn) "${stats.uniqueColorsUsed} shades · ${stats.documentedPhotos}" else "${stats.uniqueColorsUsed} 色 · ${stats.documentedPhotos} 张",
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -145,7 +173,8 @@ internal fun CraftStatsDashboardCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "排成一排长达 ${stats.chainMeters} 米 · 约占 ${stats.equivalentBoards52} 块 52×52 标准拼板",
+                            if (isEn) "${stats.chainMeters}m bead chain · ≈${stats.equivalentBoards52} 52×52 pegboards"
+                            else "排成一排长达 ${stats.chainMeters} 米 · 约占 ${stats.equivalentBoards52} 块 52×52 标准拼板",
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = SageCompletion
@@ -161,9 +190,9 @@ internal fun CraftStatsDashboardCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("拼豆成就勋章墙", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = InkCharcoal)
+                Text(if (isEn) "Achievement Badges" else "拼豆成就勋章墙", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = InkCharcoal)
                 Text(
-                    "已点亮 $unlockedCount / ${stats.achievements.size}",
+                    if (isEn) "Unlocked $unlockedCount / ${stats.achievements.size}" else "已点亮 $unlockedCount / ${stats.achievements.size}",
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
                     color = TerracottaAccent,
@@ -174,7 +203,7 @@ internal fun CraftStatsDashboardCard(
                 stats.achievements.chunked(3).forEach { rowBadges ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         rowBadges.forEach { badge ->
-                            AchievementBadgeTile(badge = badge, modifier = Modifier.weight(1f))
+                            AchievementBadgeTile(badge = badge, isEn = isEn, modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -182,7 +211,7 @@ internal fun CraftStatsDashboardCard(
 
             if (stats.seriesStats.isNotEmpty() && stats.totalBeads > 0L) {
                 HorizontalDivider(color = HairlineBorder)
-                Text("个人配色指纹环形图", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = InkCharcoal)
+                Text(if (isEn) "Color Fingerprint Ring" else "个人配色指纹环形图", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = InkCharcoal)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -214,8 +243,8 @@ internal fun CraftStatsDashboardCard(
                             }
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("${stats.uniqueColorsUsed}色", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = InkCharcoal)
-                            Text("配色指纹", fontSize = 9.5.sp, color = InkMuted)
+                            Text(if (isEn) "${stats.uniqueColorsUsed}" else "${stats.uniqueColorsUsed}色", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = InkCharcoal)
+                            Text(if (isEn) "Shades" else "配色指纹", fontSize = 9.5.sp, color = InkMuted)
                         }
                     }
 
@@ -253,7 +282,7 @@ internal fun CraftStatsDashboardCard(
 
             if (stats.workBars.isNotEmpty()) {
                 HorizontalDivider(color = HairlineBorder)
-                Text("作品用豆量排行对比（绿=已完工 · 橙=待拼豆）", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = InkCharcoal)
+                Text(if (isEn) "Bead Usage Ranking (Green=Done)" else "作品用豆量排行对比（绿=已完工 · 橙=待拼豆）", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = InkCharcoal)
                 val maxWorkBeads = max(1, stats.workBars.maxOf { it.beads })
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     stats.workBars.forEach { wb ->
@@ -287,7 +316,7 @@ internal fun CraftStatsDashboardCard(
                                 )
                             }
                             Text(
-                                "${wb.beads}颗",
+                                if (isEn) "${wb.beads}" else "${wb.beads}颗",
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
@@ -300,7 +329,7 @@ internal fun CraftStatsDashboardCard(
 
             if (stats.topColors.isNotEmpty()) {
                 HorizontalDivider(color = HairlineBorder)
-                Text("最爱神仙色号排行（${brand.label} 对照）", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = InkCharcoal)
+                Text(if (isEn) "Top Shades (${brand.localizedLabel(true)})" else "最爱神仙色号排行（${brand.label} 对照）", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = InkCharcoal)
                 val maxCnt = max(1, stats.topColors.first().count)
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     stats.topColors.take(6).forEach { c ->
@@ -365,7 +394,8 @@ internal fun CraftStatsDashboardCard(
 }
 
 @Composable
-private fun AchievementBadgeTile(badge: CraftAchievement, modifier: Modifier = Modifier) {
+private fun AchievementBadgeTile(badge: CraftAchievement, isEn: Boolean = false, modifier: Modifier = Modifier) {
+    val (title, desc) = localizedAchievement(badge, isEn)
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(10.dp),
@@ -378,15 +408,15 @@ private fun AchievementBadgeTile(badge: CraftAchievement, modifier: Modifier = M
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
-                if (badge.unlocked) "★ ${badge.title}" else badge.title,
+                if (badge.unlocked) "★ $title" else title,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (badge.unlocked) TerracottaAccent else InkMuted,
                 maxLines = 1
             )
-            Text(badge.desc, fontSize = 9.5.sp, color = InkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(desc, fontSize = 9.5.sp, color = InkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                if (badge.unlocked) "已解锁" else badge.progressText,
+                if (badge.unlocked) (if (isEn) "Unlocked" else "已解锁") else badge.progressText,
                 fontSize = 9.5.sp,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,

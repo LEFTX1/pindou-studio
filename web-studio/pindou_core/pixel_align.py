@@ -263,6 +263,7 @@ def align_pixel_art_to_grid(
     add_outline: bool = False,
     outline_code: str = "H5",
     denoise_level: int = 1,
+    brand: str | None = None,
 ) -> dict[str, Any]:
     """
     Auto-detect pixel-art pitch (unless target_w/target_h are explicitly overridden) and
@@ -310,7 +311,7 @@ def align_pixel_art_to_grid(
                         q.append((nr, nc))
 
     full_pal, _, full_code_to_idx, _, _ = get_palette_maps()
-    sub_pal_raw, sub_lab, sub_de = filter_palette_subset(suppress_green_cast=suppress_green_cast)
+    sub_pal_raw, sub_lab, sub_de = filter_palette_subset(suppress_green_cast=suppress_green_cast, brand=brand)
     sub_pal = [{**e, "rgb": np.array(e["rgb"], dtype=np.int16)} for e in sub_pal_raw]
 
     idx_sub = np.zeros((gh, gw), dtype=np.int32)

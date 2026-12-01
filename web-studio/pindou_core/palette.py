@@ -15,10 +15,11 @@ from typing import Any
 import numpy as np
 from skimage import color as skcolor
 
-from .standards import DEFAULT_BRAND, DOMESTIC_BRANDS, PROJECT_ROOT
+from .standards import ALL_BRANDS, DEFAULT_BRAND, DOMESTIC_BRANDS, OVERSEAS_BRANDS, PROJECT_ROOT
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 PALETTE_JSON_PATH = DATA_DIR / "domestic_standard_palette.json"
+OVERSEAS_JSON_PATH = DATA_DIR / "overseas_palettes.json"
 MARD_CSV_PATH = PROJECT_ROOT / "repos" / "pindou-skill" / "palettes" / "mard_221.csv"
 ZIPPLAND_MAP_PATH = PROJECT_ROOT / "repos" / "Zippland_perler-beads" / "src" / "app" / "colorSystemMapping.json"
 
@@ -126,14 +127,64 @@ def get_palette_maps() -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]],
     return pal, code_to_entry, code_to_idx, pal_lab, pal_de_mat
 
 
+@lru_cache(maxsize=1)
+def load_overseas_palettes() -> dict[str, Any]:
+    """加载海外官方标准色卡对照数据（Perler / Hama / Artkal-C / Artkal-S）。"""
+    if OVERSEAS_JSON_PATH.exists():
+        data = json.loads(OVERSEAS_JSON_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    return {}
+
+
+@lru_cache(maxsize=1)
+def _overseas_code_lookup() -> dict[tuple[str, str], dict[str, Any]]:
+    lookup: dict[tuple[str, str], dict[str, Any]] = {}
+    for brand_key, meta in load_overseas_palettes().items():
+        for c in meta.get("colors") or []:
+            lookup[(brand_key, str(c["code"]).upper())] = c
+    return lookup
+
+
+def get_overseas_entry(brand: str, code: str) -> dict[str, Any] | None:
+    """根据海外品牌与短色号（如 PERLER + 19001）获取完整海外 SKU 与官方英文色名。"""
+    clean = str(code or "").strip().upper()
+    if brand == "PERLER" and clean.startswith("80-"):
+        clean = clean[3:]
+    return _overseas_code_lookup().get((brand, clean))
+
+
 def filter_palette_subset(
     suppress_green_cast: bool = False,
+    brand: str | None = None,
 ) -> tuple[list[dict[str, Any]], np.ndarray, np.ndarray]:
-    """根据是否启用白毛防偏绿过滤，返回可用色卡子集及对应 Lab 与 CIEDE2000 矩阵。"""
+    """根据白毛防偏绿过滤及目标品牌约束，返回可用色卡子集及对应 Lab 与 CIEDE2000 矩阵。"""
     pal, _, _, pal_lab, pal_de_mat = get_palette_maps()
-    if not suppress_green_cast:
-        return pal, pal_lab, pal_de_mat
-    keep_indices = [i for i, e in enumerate(pal) if e["code"] not in GREEN_CAST_TRAP_CODES]
+    keep_indices = [
+        i for i, e in enumerate(pal)
+        if not (suppress_green_cast and e["code"] in GREEN_CAST_TRAP_CODES)
+    ]
+    if brand in OVERSEAS_BRANDS:
+        # For narrower overseas palettes (e.g., Perler 103 / Hama 92), pick 1 closest MARD representative
+        # per distinct overseas SKU so quantizer color slots are never wasted on colliding shades.
+        ovs = (load_overseas_palettes().get(brand) or {}).get("colors") or []
+        ovs_by_code = {str(c["code"]): c for c in ovs}
+        best_for_sku: dict[str, tuple[float, int]] = {}
+        for i in keep_indices:
+            b_code = str(pal[i]["brands"].get(brand, pal[i]["code"]))
+            target = ovs_by_code.get(b_code)
+            if target:
+                dr = float(pal[i]["r"] - target["r"])
+                dg = float(pal[i]["g"] - target["g"])
+                db = float(pal[i]["b"] - target["b"])
+                dist = dr * dr + dg * dg + db * db
+            else:
+                dist = 0.0
+            prev = best_for_sku.get(b_code)
+            if prev is None or dist < prev[0]:
+                best_for_sku[b_code] = (dist, i)
+        keep_indices = sorted(pos for _, pos in best_for_sku.values())
+
     sub_pal = [pal[i] for i in keep_indices]
     sub_lab = pal_lab[keep_indices]
     sub_de = pal_de_mat[np.ix_(keep_indices, keep_indices)]
@@ -141,7 +192,7 @@ def filter_palette_subset(
 
 
 def translate_code(mard_code: str, brand: str = DEFAULT_BRAND) -> str:
-    """将 MARD 基准色号转换为目标国内品牌色号。"""
+    """将 MARD 基准色号转换为目标国内外品牌色号（MARD/COCO/漫漫/盼盼/咪小窝/Perler/Hama/Artkal）。"""
     norm = normalize_mard_code(mard_code)
     if not norm:
         return ""
@@ -149,12 +200,12 @@ def translate_code(mard_code: str, brand: str = DEFAULT_BRAND) -> str:
     entry = code_to_entry.get(norm)
     if not entry:
         return norm
-    target_brand = brand if brand in DOMESTIC_BRANDS else DEFAULT_BRAND
+    target_brand = brand if brand in ALL_BRANDS else DEFAULT_BRAND
     return entry["brands"].get(target_brand, norm)
 
 
 def lookup_color_brands(code_query: str) -> dict[str, Any] | None:
-    """支持输入任意品牌色号或 MARD 色号，反查完整 5 品牌对照色卡记录。"""
+    """支持输入任意国内外品牌色号或 MARD 色号，反查完整 9 品牌对照色卡记录。"""
     q = str(code_query or "").strip()
     if not q:
         return None
@@ -163,8 +214,10 @@ def lookup_color_brands(code_query: str) -> dict[str, Any] | None:
     if norm in code_to_entry:
         return code_to_entry[norm]
     q_upper = q.upper()
+    q_short = q_upper[3:] if q_upper.startswith("80-") else q_upper
     for entry in pal:
         for b_code in entry["brands"].values():
-            if b_code.upper() == q_upper or normalize_mard_code(b_code) == norm:
+            bc_up = b_code.upper()
+            if bc_up in (q_upper, q_short) or normalize_mard_code(b_code) == norm:
                 return entry
     return None

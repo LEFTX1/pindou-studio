@@ -136,7 +136,9 @@ class TestPindouCoreAndApp(unittest.TestCase):
         self.assertEqual(r_std.status_code, 200)
         std = r_std.json()
         self.assertEqual(len(std["palette"]), 221)
-        self.assertEqual(std["brands"], list(DOMESTIC_BRANDS))
+        self.assertEqual(std["domestic_brands"], list(DOMESTIC_BRANDS))
+        self.assertGreaterEqual(len(std["overseas_brands"]), 4)
+        self.assertEqual(std["brands"], list(DOMESTIC_BRANDS) + list(std["overseas_brands"]))
 
         r_gal = self.client.get("/api/gallery")
         self.assertEqual(r_gal.status_code, 200)
@@ -279,6 +281,67 @@ class TestPindouCoreAndApp(unittest.TestCase):
         self.assertEqual(realigned["width"], 42)
         self.assertEqual(realigned["height"], 34)
         self.assertLessEqual(realigned["bom"]["color_count"], 12)
+
+
+    def test_overseas_palettes_bom_dedup_and_i18n_exports(self) -> None:
+        from pindou_core import (
+            ALL_BRANDS,
+            OVERSEAS_BRANDS,
+            export_1to1_pdf_bytes,
+            filter_palette_subset,
+            load_overseas_palettes,
+            lookup_color_brands,
+            translate_code,
+        )
+
+        ovs = load_overseas_palettes()
+        self.assertEqual(len(ovs["PERLER"]["colors"]), 103)
+        self.assertEqual(len(ovs["HAMA"]["colors"]), 92)
+        self.assertEqual(len(ovs["ARTKAL_C"]["colors"]), 174)
+        self.assertEqual(len(ovs["ARTKAL_S"]["colors"]), 199)
+
+        self.assertEqual(translate_code("H1", "PERLER"), "19001")
+        self.assertEqual(translate_code("H1", "HAMA"), "H01")
+        self.assertEqual(translate_code("H1", "ARTKAL_C"), "C01")
+        self.assertEqual(translate_code("H1", "ARTKAL_S"), "S01")
+        self.assertEqual(translate_code("H7", "PERLER"), "19018")
+        self.assertEqual(translate_code("H7", "HAMA"), "H18")
+        self.assertEqual(((lookup_color_brands("80-19001") or {}).get("brands") or {}).get("PERLER"), "19001")
+
+        # Verify colliding shades (H1 + H2 both -> Perler 19001) merge cleanly in BOM without duplicates
+        grid = [["H1", "H2", "H7"], ["H1", "F15", None]]
+        bom_perler = compute_bom(grid, brand="PERLER", bead_mm=5.0)
+        codes = [it["display_code"] for it in bom_perler["items"]]
+        self.assertEqual(len(codes), len(set(codes)))
+        self.assertEqual(bom_perler["total_beads"], 5)
+        self.assertIn("width_in", bom_perler["physical"])
+        self.assertIn("height_in", bom_perler["physical"])
+        self.assertGreater(bom_perler["physical"]["width_in"], 0.0)
+
+        for bk in OVERSEAS_BRANDS:
+            sub_pal, _, _ = filter_palette_subset(suppress_green_cast=True, brand=bk)
+            self.assertEqual(len({e["brands"][bk] for e in sub_pal}), len(sub_pal))
+
+        # English PNG + CSV (9 brands) + A4 & Letter 1:1 PDF
+        png_en = render_brand_sheet_png(grid, title="Overseas Cat", brand="PERLER", bead_mm=5.0, lang="en")
+        self.assertEqual(Image.open(io.BytesIO(png_en)).format, "PNG")
+
+        csv_en = export_bom_csv_bytes(grid, brand="PERLER", lang="en").decode("utf-8-sig")
+        self.assertIn("English Name", csv_en)
+        for b in ("Perler", "Hama", "Artkal-C", "Artkal-S"):
+            self.assertIn(b, csv_en)
+
+        pdf_letter = export_1to1_pdf_bytes(grid, title="US Letter Mat", brand="PERLER", bead_mm=5.0, paper_format="LETTER", lang="en")
+        self.assertTrue(pdf_letter.startswith(b"%PDF-"))
+        self.assertEqual(len(ALL_BRANDS), 9)
+
+        r_pdf = self.client.post(
+            "/api/export/pdf",
+            json={"grid": grid, "title": "API Letter Test", "brand": "PERLER", "bead_mm": 5.0, "paper_format": "LETTER", "lang": "en"},
+        )
+        self.assertEqual(r_pdf.status_code, 200)
+        self.assertEqual(r_pdf.headers["content-type"], "application/pdf")
+        self.assertTrue(r_pdf.content.startswith(b"%PDF-"))
 
 
 if __name__ == "__main__":

@@ -74,5 +74,18 @@ class TestRepoScriptsAndInvariants(unittest.TestCase):
             self.assertEqual([h["versionCode"] for h in written["releaseHistory"]], [13, 12])
 
 
+    def test_overseas_ssot_palette_parity(self) -> None:
+        web_ovs = verify_repo.ROOT / "web-studio" / "pindou_core" / "data" / "overseas_palettes.json"
+        android_ovs = verify_repo.ROOT / "android-app" / "app" / "src" / "main" / "assets" / "overseas_palettes.json"
+        self.assertTrue(web_ovs.is_file())
+        self.assertTrue(android_ovs.is_file())
+        self.assertEqual(web_ovs.read_bytes(), android_ovs.read_bytes())
+
+        data = json.loads(web_ovs.read_text(encoding="utf-8"))
+        for bk in ("PERLER", "HAMA", "ARTKAL_C", "ARTKAL_S"):
+            self.assertIn(bk, data)
+            self.assertGreater(len(data[bk]["colors"]), 85)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

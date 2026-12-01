@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadDiameter
 import com.pindoustudio.app.ui.PindouUiState
@@ -59,6 +60,7 @@ internal fun DomesticStandardStrip(
     selectedBrand: BeadBrand,
     selectedDiameter: BeadDiameter,
     bomSummaryText: String,
+    isEn: Boolean = false,
     onSelectBrand: (BeadBrand) -> Unit,
     onSelectDiameter: (BeadDiameter) -> Unit
 ) {
@@ -80,10 +82,10 @@ internal fun DomesticStandardStrip(
                 FilterChip(
                     selected = selectedBrand == b,
                     onClick = { onSelectBrand(b) },
-                    label = { Text(b.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
+                    label = { Text(b.localizedLabel(isEn), fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = TerracottaSoft,
-                        selectedLabelColor = TerracottaAccent
+                        selectedContainerColor = if (b.isOverseas) SageSoft else TerracottaSoft,
+                        selectedLabelColor = if (b.isOverseas) SageCompletion else TerracottaAccent
                     )
                 )
             }
@@ -118,7 +120,16 @@ internal fun KpiCard(label: String, value: String, modifier: Modifier = Modifier
     ) {
         Column(modifier = Modifier.padding(10.dp)) {
             Text(label, fontSize = 11.sp, color = InkMuted)
-            Text(value, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = InkCharcoal)
+            Text(
+                value,
+                fontSize = 12.5.sp,
+                lineHeight = 16.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                color = InkCharcoal,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -130,6 +141,7 @@ internal fun PalettePickerSheet(
     viewModel: PindouViewModel,
     onDismiss: () -> Unit
 ) {
+    val isEn = state.language == AppLanguage.EN
     var query by remember { mutableStateOf("") }
     var series by remember { mutableStateOf("ALL") }
     val filtered = remember(query, series) { viewModel.searchPalette(series, query) }
@@ -142,11 +154,21 @@ internal fun PalettePickerSheet(
                 .padding(horizontal = 14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("MARD 221 基准全色卡（当前品牌：${state.brand.label}）", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text(
+                if (isEn) "Universal 221-Shade Chart (Brand: ${state.brand.localizedLabel(true)})"
+                else "MARD 221 基准全色卡（当前品牌：${state.brand.label}）",
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp
+            )
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("输入任意品牌色号或中文色名（如 H1 / 橙棕）") },
+                placeholder = {
+                    Text(
+                        if (isEn) "Search SKU or EN/CN color (e.g. 19001, H01, White, Peach)"
+                        else "输入 9 品牌色号或中英文色名（如 19001 / H1 / White / 橙棕）"
+                    )
+                },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -154,10 +176,14 @@ internal fun PalettePickerSheet(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                listOf(
+                val tabs = if (isEn) listOf(
+                    "ALL" to "All", "A" to "A Warm", "B" to "B Green", "C" to "C Blue", "D" to "D Purple",
+                    "E" to "E Pink", "F" to "F Red", "G" to "G Earth", "H" to "H Neutral", "M" to "M Muted"
+                ) else listOf(
                     "ALL" to "全部", "A" to "A黄橙", "B" to "B绿", "C" to "C蓝", "D" to "D紫",
                     "E" to "E粉", "F" to "F红", "G" to "G棕肤", "H" to "H黑白灰", "M" to "M灰阶"
-                ).forEach { (sKey, sLabel) ->
+                )
+                tabs.forEach { (sKey, sLabel) ->
                     FilterChip(
                         selected = series == sKey,
                         onClick = { series = sKey },
@@ -194,7 +220,7 @@ internal fun PalettePickerSheet(
                                 fontSize = 12.sp,
                                 maxLines = 1
                             )
-                            Text(entry.nameZh, fontSize = 11.sp, color = InkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(entry.localizedName(isEn), fontSize = 11.sp, color = InkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

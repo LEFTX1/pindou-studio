@@ -32,7 +32,6 @@ from .standards import (
     DEFAULT_BEAD_MM,
     DEFAULT_BRAND,
     DEFAULT_SPARE_RATIO,
-    DOMESTIC_BRANDS,
     calc_physical_spec,
 )
 
@@ -218,8 +217,12 @@ def compute_bom(
     bead_mm: float = DEFAULT_BEAD_MM,
     board_size: int | None = None,
 ) -> dict[str, Any]:
-    """统计任意二维网格的用豆清单、+10% 建议备豆量、5大品牌对照与物理尺寸规格。"""
-    target_brand = brand if brand in DOMESTIC_BRANDS else DEFAULT_BRAND
+    """统计任意二维网格的用豆清单、+10% 建议备豆量、9大国内外品牌对照与物理尺寸规格。"""
+    from .palette import get_overseas_entry
+    from .standards import ALL_BRANDS, BRAND_DISPLAY_NAMES, OVERSEAS_BRANDS
+
+    target_brand = brand if brand in ALL_BRANDS else DEFAULT_BRAND
+    is_overseas = target_brand in OVERSEAS_BRANDS
     _, code_to_entry, _, _, _ = get_palette_maps()
     h = len(grid)
     w = len(grid[0]) if h > 0 else 0
@@ -230,33 +233,52 @@ def compute_bom(
             if cell is not None and str(cell).strip() != "":
                 counts[normalize_mard_code(str(cell))] += 1
 
-    items: list[dict[str, Any]] = []
-    total_beads = 0
-    total_spare_beads = 0
+    # When mapping onto narrower overseas palettes (e.g. Perler 103 / Hama 92),
+    # merge duplicate translated SKUs cleanly while retaining canonical representative MARD key.
+    grouped: dict[str, dict[str, Any]] = {}
     for mard_code, cnt in counts.most_common():
         entry = code_to_entry.get(mard_code)
         if not entry:
             continue
-        spare = cnt + max(2, math.ceil(cnt * DEFAULT_SPARE_RATIO))
-        total_beads += cnt
-        total_spare_beads += spare
-        items.append(
-            {
+        disp = entry["brands"].get(target_brand, mard_code)
+        group_key = disp if is_overseas else mard_code
+        bucket = grouped.get(group_key)
+        if bucket is None:
+            ovs_entry = get_overseas_entry(target_brand, disp) if is_overseas else None
+            grouped[group_key] = {
                 "mard_code": mard_code,
-                "display_code": entry["brands"].get(target_brand, mard_code),
+                "merged_mard_codes": [mard_code],
+                "display_code": disp,
                 "brand": target_brand,
-                "hex": entry["hex"],
-                "rgb": entry["rgb"],
+                "hex": (ovs_entry["hex"] if ovs_entry else entry["hex"]),
+                "rgb": (ovs_entry["rgb"] if ovs_entry else entry["rgb"]),
                 "series": entry["series"],
                 "name_zh": entry["name_zh"],
+                "name_en": (ovs_entry["name"] if ovs_entry else (entry.get("name_en") or entry["name_zh"])),
+                "sku": (ovs_entry["sku"] if ovs_entry else disp),
                 "count": cnt,
-                "spare_count": spare,
                 "brands": entry["brands"],
             }
-        )
+        else:
+            bucket["count"] += cnt
+            bucket["merged_mard_codes"].append(mard_code)
 
+    items = sorted(grouped.values(), key=lambda x: x["count"], reverse=True)
+    total_beads = 0
+    total_spare_beads = 0
+    for item in items:
+        cnt = item["count"]
+        spare = cnt + max(2, math.ceil(cnt * DEFAULT_SPARE_RATIO))
+        item["spare_count"] = spare
+        total_beads += cnt
+        total_spare_beads += spare
+
+    brand_names = BRAND_DISPLAY_NAMES.get(target_brand, {"zh": target_brand, "en": target_brand})
     return {
         "brand": target_brand,
+        "brand_label_zh": brand_names["zh"],
+        "brand_label_en": brand_names["en"],
+        "is_overseas": is_overseas,
         "total_beads": total_beads,
         "total_spare_beads": total_spare_beads,
         "color_count": len(items),
@@ -272,17 +294,17 @@ def render_brand_sheet_png(
     bead_mm: float = DEFAULT_BEAD_MM,
     board_size: int | None = None,
     out_path: str | Path | None = None,
+    lang: str = "zh",
 ) -> bytes:
     """
-    渲染支持国内 5 大品牌直接标的施工高清图 PNG：
-    - 顶栏展示标题、选中品牌、网格尺寸、实拼颗数、2.6mm/5mm成品厘米与拼板数量；
-    - 四周行列标尺 + 每格居中高对比品牌色号 + 每5/10格加粗辅助线；
-    - 右侧清单栏带色块、当前品牌色号（非MARD时附注MARD基准）、中文色名、实拼颗数与备豆建议。
+    渲染支持国内 5 大品牌与海外 Perler / Hama / Artkal 品牌直标的施工高清图 PNG。
     """
+    is_en = str(lang).lower().startswith("en")
     bom = compute_bom(grid, brand=brand, bead_mm=bead_mm, board_size=board_size)
     phys = bom["physical"]
     w, h = phys["width"], phys["height"]
     target_brand = bom["brand"]
+    brand_title = bom["brand_label_en"] if is_en else bom["brand_label_zh"]
     _, code_to_entry, _, _, _ = get_palette_maps()
 
     max_dim = max(w, h, 1)
@@ -292,7 +314,7 @@ def render_brand_sheet_png(
     margin_l = 24
     margin_b = 24
     legend_gap = 28
-    legend_w = 345
+    legend_w = 375 if is_en or bom["is_overseas"] else 345
     grid_px_w = w * cell_px
     grid_px_h = h * cell_px
 
@@ -308,16 +330,26 @@ def render_brand_sheet_png(
     f_sub = _load_font(13, bold=False)
     f_axis = _load_font(11, bold=True, mono=True)
     f_cell = _load_font(max(9, int(cell_px * 0.34)), bold=True, mono=True)
+    f_cell_4 = _load_font(max(8, int(cell_px * 0.27)), bold=True, mono=True)
+    f_cell_5 = _load_font(max(7, int(cell_px * 0.21)), bold=True, mono=True)
     f_leg_hdr = _load_font(15, bold=True)
     f_leg = _load_font(12, bold=False)
     f_leg_b = _load_font(12, bold=True, mono=True)
 
-    # 顶栏标题与国内标准信息
+    # 顶栏标题与物理尺寸（兼顾国内 cm 与海外 inches）
     draw.text((margin_l, 16), title, fill=(35, 31, 29), font=f_title)
-    subtitle = (
-        f"品牌色卡: {target_brand}  |  规格: {w}×{h} 格  |  实拼: {bom['total_beads']} 颗 ({bom['color_count']} 色)  |  "
-        f"{phys['bead_mm']}mm 成品约 {phys['width_cm']}×{phys['height_cm']} cm  |  {phys['board_size']}×{phys['board_size']} 拼板 {phys['boards_x']}×{phys['boards_y']} 块"
-    )
+    if is_en:
+        subtitle = (
+            f"Brand: {brand_title}  |  Grid: {w}x{h}  |  Beads: {bom['total_beads']} ({bom['color_count']} colors)  |  "
+            f"{phys['bead_mm']}mm: {phys['width_in']}x{phys['height_in']} in ({phys['width_cm']}x{phys['height_cm']} cm)  |  "
+            f"{phys['board_size']}x{phys['board_size']} Boards: {phys['boards_x']}x{phys['boards_y']}"
+        )
+    else:
+        subtitle = (
+            f"品牌色卡: {brand_title}  |  规格: {w}×{h} 格  |  实拼: {bom['total_beads']} 颗 ({bom['color_count']} 色)  |  "
+            f"{phys['bead_mm']}mm 约 {phys['width_cm']}×{phys['height_cm']} cm ({phys['width_in']}×{phys['height_in']} in)  |  "
+            f"{phys['board_size']}×{phys['board_size']} 拼板 {phys['boards_x']}×{phys['boards_y']} 块"
+        )
     draw.text((margin_l, 48), subtitle, fill=(107, 98, 91), font=f_sub)
 
     gx0 = margin_l + ruler
@@ -347,8 +379,7 @@ def render_brand_sheet_png(
             disp = entry["brands"].get(target_brand, mard_code)
             lum = 0.299 * cr + 0.587 * cg + 0.114 * cb
             ink = (25, 22, 20) if lum > 142 else (255, 255, 255)
-            # 若目标品牌色号较长（如 4 位字符），适当缩小字号居中绘制
-            cell_font = f_cell if len(disp) <= 3 else _load_font(max(8, int(cell_px * 0.27)), bold=True, mono=True)
+            cell_font = f_cell if len(disp) <= 3 else (f_cell_4 if len(disp) == 4 else f_cell_5)
             draw.text((x0 + cell_px / 2, y0 + cell_px / 2), disp, fill=ink, font=cell_font, anchor="mm")
 
     # 网格线（1格浅灰 / 5格中灰 / 10格加粗）
@@ -397,13 +428,16 @@ def render_brand_sheet_png(
         outline=(225, 216, 204),
         width=1,
     )
-    draw.text((lx0 + 16, ly0 + 16), f"{target_brand} 采购清单（{bom['color_count']} 色）", fill=(35, 31, 29), font=f_leg_hdr)
-    draw.text(
-        (lx0 + 16, ly0 + 38),
-        f"实拼 {bom['total_beads']} 颗 · 含10%备豆建议 {bom['total_spare_beads']} 颗",
-        fill=(107, 98, 91),
-        font=_load_font(11),
+    leg_hdr = (
+        f"{brand_title} BOM ({bom['color_count']} Colors)"
+        if is_en else f"{brand_title} 采购清单（{bom['color_count']} 色）"
     )
+    leg_sub = (
+        f"{bom['total_beads']} beads · +10% Spare Rec: {bom['total_spare_beads']}"
+        if is_en else f"实拼 {bom['total_beads']} 颗 · 含10%备豆建议 {bom['total_spare_beads']} 颗"
+    )
+    draw.text((lx0 + 16, ly0 + 16), leg_hdr, fill=(35, 31, 29), font=f_leg_hdr)
+    draw.text((lx0 + 16, ly0 + 38), leg_sub, fill=(107, 98, 91), font=_load_font(11))
 
     for i, item in enumerate(bom["items"]):
         iy = ly0 + 64 + i * row_h
@@ -418,10 +452,12 @@ def render_brand_sheet_png(
         if target_brand != "MARD":
             code_txt = f"{code_txt} ({item['mard_code']})"
         draw.text((lx0 + 44, iy + row_h / 2), code_txt, fill=(35, 31, 29), font=f_leg_b, anchor="lm")
-        draw.text((lx0 + 148, iy + row_h / 2), item["name_zh"][:7], fill=(107, 98, 91), font=f_leg, anchor="lm")
+        color_name = (item.get("name_en") or item["name_zh"])[:14] if is_en else item["name_zh"][:7]
+        draw.text((lx0 + 160, iy + row_h / 2), color_name, fill=(107, 98, 91), font=f_leg, anchor="lm")
+        qty_txt = f"{item['count']} (+{item['spare_count']})" if is_en else f"{item['count']} 颗 (备{item['spare_count']})"
         draw.text(
             (lx0 + legend_w - 16, iy + row_h / 2),
-            f"{item['count']} 颗 (备{item['spare_count']})",
+            qty_txt,
             fill=(35, 31, 29),
             font=f_leg_b,
             anchor="rm",
@@ -457,28 +493,61 @@ def render_baked_preview_jpg(
     return data
 
 
-def export_bom_csv_bytes(grid: list[list[str | None]], brand: str = DEFAULT_BRAND) -> bytes:
-    """导出包含当前品牌、MARD基准与全五大品牌对照的 UTF-8-SIG 采购清单 CSV。"""
+def export_bom_csv_bytes(
+    grid: list[list[str | None]],
+    brand: str = DEFAULT_BRAND,
+    lang: str = "zh",
+) -> bytes:
+    """导出包含当前品牌、MARD基准与全 9 大国内外品牌对照的 UTF-8-SIG 采购清单 CSV。"""
+    is_en = str(lang).lower().startswith("en")
     bom = compute_bom(grid, brand=brand)
     target_brand = bom["brand"]
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(
-        [
-            f"当前品牌({target_brand})色号",
-            "MARD基准色号",
-            "色系",
-            "中文色名",
-            "HEX",
-            "实拼颗数",
-            "建议采购含10%备豆",
-            "MARD",
-            "COCO",
-            "漫漫",
-            "盼盼",
-            "咪小窝",
-        ]
-    )
+    if is_en:
+        writer.writerow(
+            [
+                f"Active Code ({target_brand})",
+                "MARD Canonical",
+                "Series",
+                "English Name",
+                "Chinese Name",
+                "HEX",
+                "Bead Count",
+                "Spare +10%",
+                "MARD",
+                "COCO",
+                "Manman",
+                "Panpan",
+                "Mixiaowo",
+                "Perler",
+                "Hama",
+                "Artkal-C",
+                "Artkal-S",
+            ]
+        )
+    else:
+        writer.writerow(
+            [
+                f"当前品牌({target_brand})色号",
+                "MARD基准色号",
+                "色系",
+                "中文色名",
+                "英文色名",
+                "HEX",
+                "实拼颗数",
+                "建议采购含10%备豆",
+                "MARD",
+                "COCO",
+                "漫漫",
+                "盼盼",
+                "咪小窝",
+                "Perler",
+                "Hama",
+                "Artkal-C",
+                "Artkal-S",
+            ]
+        )
     for item in bom["items"]:
         b = item["brands"]
         writer.writerow(
@@ -486,7 +555,8 @@ def export_bom_csv_bytes(grid: list[list[str | None]], brand: str = DEFAULT_BRAN
                 item["display_code"],
                 item["mard_code"],
                 item["series"],
-                item["name_zh"],
+                item.get("name_en", "") if is_en else item["name_zh"],
+                item["name_zh"] if is_en else item.get("name_en", ""),
                 item["hex"],
                 item["count"],
                 item["spare_count"],
@@ -495,6 +565,134 @@ def export_bom_csv_bytes(grid: list[list[str | None]], brand: str = DEFAULT_BRAN
                 b.get("漫漫", ""),
                 b.get("盼盼", ""),
                 b.get("咪小窝", ""),
+                b.get("PERLER", ""),
+                b.get("HAMA", ""),
+                b.get("ARTKAL_C", ""),
+                b.get("ARTKAL_S", ""),
             ]
         )
     return buf.getvalue().encode("utf-8-sig")
+
+
+def export_1to1_pdf_bytes(
+    grid: list[list[str | None]],
+    title: str = "豆绘工坊拼豆图纸",
+    brand: str = DEFAULT_BRAND,
+    bead_mm: float = DEFAULT_BEAD_MM,
+    paper_format: str = "A4",
+    lang: str = "zh",
+) -> bytes:
+    """生成支持 A4 (210×297mm) 与美规 US Letter (8.5×11\") 的 1:1 物理原比例可打印垫板 PDF。"""
+    from .standards import PAPER_FORMATS
+
+    is_en = str(lang).lower().startswith("en")
+    fmt_key = str(paper_format).upper()
+    fmt = PAPER_FORMATS.get(fmt_key, PAPER_FORMATS["A4"])
+    # Render at 150 DPI so 1mm = 150 / 25.4 px -> crisp edges & fast browser PDF generation
+    dpi = 150.0
+    px_per_pt = dpi / 72.0
+    px_per_mm = dpi / 25.4
+    page_w = int(round(fmt["width_pt"] * px_per_pt))
+    page_h = int(round(fmt["height_pt"] * px_per_pt))
+    pitch_px = float(bead_mm) * px_per_mm
+    margin_px = int(round(28 * px_per_pt))
+    header_px = int(round(44 * px_per_pt))
+
+    bom = compute_bom(grid, brand=brand, bead_mm=bead_mm)
+    phys = bom["physical"]
+    w, h = phys["width"], phys["height"]
+    target_brand = bom["brand"]
+    _, code_to_entry, _, _, _ = get_palette_maps()
+
+    cols_per_page = max(10, int((page_w - margin_px * 2) / pitch_px))
+    rows_per_page = max(10, int((page_h - margin_px * 2 - header_px) / pitch_px))
+    pages_x = max(1, math.ceil(w / cols_per_page))
+    pages_y = max(1, math.ceil(h / rows_per_page))
+
+    f_title = _load_font(22, bold=True)
+    f_sub = _load_font(15, bold=False)
+    f_code = _load_font(max(7, int(pitch_px * 0.30)), bold=True, mono=True)
+    f_code_sm = _load_font(max(6, int(pitch_px * 0.21)), bold=True, mono=True)
+
+    pages: list[Image.Image] = []
+    board_span = phys["board_size"]
+    for py in range(pages_y):
+        for px_i in range(pages_x):
+            page = Image.new("RGB", (page_w, page_h), (255, 255, 255))
+            draw = ImageDraw.Draw(page)
+            c0 = px_i * cols_per_page
+            c1 = min(w, c0 + cols_per_page)
+            r0 = py * rows_per_page
+            r1 = min(h, r0 + rows_per_page)
+            hdr = (
+                f"{title} · 1:1 Mat ({bead_mm}mm / {target_brand} / {fmt['key']}) [Tile {py + 1}-{px_i + 1}]"
+                if is_en
+                else f"{title} · 1:1 真尺寸垫板 ({bead_mm}mm / {target_brand} / {fmt['key']}) [分块 {py + 1}-{px_i + 1}]"
+            )
+            sub = (
+                f"Print 100% Actual Size · Rows {r0 + 1}-{r1}, Cols {c0 + 1}-{c1} · Seam = {board_span}x{board_span} board"
+                if is_en
+                else f"打印选「100%原比例/实际大小」· 第{r0 + 1}~{r1}行 / 第{c0 + 1}~{c1}列 · 红线为{board_span}×{board_span}拼板接缝"
+            )
+            draw.text((margin_px, margin_px), hdr, fill=(35, 31, 29), font=f_title)
+            draw.text((margin_px, margin_px + 28), sub, fill=(107, 98, 91), font=f_sub)
+
+            gx0 = float(margin_px)
+            gy0 = float(margin_px + header_px)
+            span_w = (c1 - c0) * pitch_px
+            span_h = (r1 - r0) * pitch_px
+            for r in range(r0, r1):
+                y = gy0 + (r - r0) * pitch_px
+                for c in range(c0, c1):
+                    x = gx0 + (c - c0) * pitch_px
+                    cell = grid[r][c] if c < len(grid[r]) else None
+                    if not cell:
+                        continue
+                    entry = code_to_entry.get(normalize_mard_code(str(cell)))
+                    if not entry:
+                        continue
+                    cr, cg, cb = entry["rgb"]
+                    draw.rectangle([x, y, x + pitch_px, y + pitch_px], fill=(cr, cg, cb))
+                    disp = entry["brands"].get(target_brand, entry["code"])
+                    ink = (25, 22, 20) if (0.299 * cr + 0.587 * cg + 0.114 * cb) > 142 else (255, 255, 255)
+                    draw.text(
+                        (x + pitch_px / 2, y + pitch_px / 2),
+                        disp,
+                        fill=ink,
+                        font=f_code if len(disp) <= 3 else f_code_sm,
+                        anchor="mm",
+                    )
+
+            for c in range(c0, c1 + 1):
+                x = gx0 + (c - c0) * pitch_px
+                if 0 < c < w and c % board_span == 0:
+                    draw.line([(x, gy0), (x, gy0 + span_h)], fill=(201, 90, 58), width=3)
+                elif c % 10 == 0:
+                    draw.line([(x, gy0), (x, gy0 + span_h)], fill=(65, 58, 53), width=2)
+                else:
+                    draw.line([(x, gy0), (x, gy0 + span_h)], fill=(210, 204, 198), width=1)
+            for r in range(r0, r1 + 1):
+                y = gy0 + (r - r0) * pitch_px
+                if 0 < r < h and r % board_span == 0:
+                    draw.line([(gx0, y), (gx0 + span_w, y)], fill=(201, 90, 58), width=3)
+                elif r % 10 == 0:
+                    draw.line([(gx0, y), (gx0 + span_w, y)], fill=(65, 58, 53), width=2)
+                else:
+                    draw.line([(gx0, y), (gx0 + span_w, y)], fill=(210, 204, 198), width=1)
+
+            cal_y = min(float(page_h - 30), gy0 + span_h + 22.0)
+            two_cm = 20.0 * px_per_mm
+            draw.line([(gx0, cal_y), (gx0 + two_cm, cal_y)], fill=(35, 31, 29), width=2)
+            draw.line([(gx0, cal_y - 6), (gx0, cal_y + 6)], fill=(35, 31, 29), width=2)
+            draw.line([(gx0 + two_cm, cal_y - 6), (gx0 + two_cm, cal_y + 6)], fill=(35, 31, 29), width=2)
+            cal_lbl = (
+                f"2.0 cm Scale Check ({bom['total_beads']} beads)"
+                if is_en
+                else f"2.0 cm 打印校准尺 · 共 {bom['total_beads']} 颗"
+            )
+            draw.text((gx0 + two_cm + 10, cal_y - 8), cal_lbl, fill=(35, 31, 29), font=f_sub)
+            pages.append(page)
+
+    pdf_buf = io.BytesIO()
+    pages[0].save(pdf_buf, format="PDF", resolution=dpi, save_all=True, append_images=pages[1:])
+    return pdf_buf.getvalue()

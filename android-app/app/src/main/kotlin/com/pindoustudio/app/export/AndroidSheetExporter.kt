@@ -18,7 +18,9 @@ import androidx.core.content.FileProvider
 import com.pindoustudio.app.data.PaletteRepository
 import com.pindoustudio.app.data.PindouJsonCodec
 import com.pindoustudio.app.engine.BakedPhysicsRenderer
+import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.BeadBrand
+import com.pindoustudio.app.model.PaperFormat
 import com.pindoustudio.app.model.BeadDiameter
 import com.pindoustudio.app.model.BeadPattern
 import com.pindoustudio.app.model.calcPhysicalSpec
@@ -38,8 +40,10 @@ object AndroidSheetExporter {
         pattern: BeadPattern,
         paletteRepo: PaletteRepository,
         brand: BeadBrand,
-        diameter: BeadDiameter
+        diameter: BeadDiameter,
+        lang: AppLanguage = AppLanguage.ZH
     ): Bitmap {
+        val isEn = lang == AppLanguage.EN
         val bom = paletteRepo.computeBom(pattern, brand, diameter)
         val phys = bom.physical
         val w = pattern.width
@@ -70,13 +74,18 @@ object AndroidSheetExporter {
             color = Color.rgb(107, 98, 91)
             textSize = 18f
         }
-        canvas.drawText("${pattern.name} · ${brand.label} 施工图纸", pad.toFloat(), 40f, titlePaint)
-        canvas.drawText(
-            "规格 ${w}×${h}格 | 实拼 ${bom.totalBeads}颗 (${bom.colorCount}色) | ${phys.beadMm}mm成品 ${phys.widthCm}×${phys.heightCm}cm | ${phys.boardSize}板 ${phys.boardsX}×${phys.boardsY}块",
-            pad.toFloat(),
-            70f,
-            subPaint
-        )
+        val sheetTitle = if (isEn) {
+            "${pattern.name} · ${brand.localizedLabel(true)} Pattern Sheet"
+        } else {
+            "${pattern.name} · ${brand.label} 施工图纸"
+        }
+        val sheetSub = if (isEn) {
+            "Grid ${w}×${h} | Beads ${bom.totalBeads} (${bom.colorCount} colors) | ${phys.beadMm}mm ≈ ${phys.widthIn}×${phys.heightIn}\" (${phys.widthCm}×${phys.heightCm}cm) | ${phys.boardSize}×${phys.boardSize} boards: ${phys.boardsX}×${phys.boardsY}"
+        } else {
+            "规格 ${w}×${h}格 | 实拼 ${bom.totalBeads}颗 (${bom.colorCount}色) | ${phys.beadMm}mm成品 ${phys.widthCm}×${phys.heightCm}cm (${phys.widthIn}×${phys.heightIn}\") | ${phys.boardSize}板 ${phys.boardsX}×${phys.boardsY}块"
+        }
+        canvas.drawText(sheetTitle, pad.toFloat(), 40f, titlePaint)
+        canvas.drawText(sheetSub, pad.toFloat(), 70f, subPaint)
 
         val gx0 = ((canvasW - gridPxW) / 2f)
         val gy0 = (headerH + ruler).toFloat()
@@ -102,6 +111,11 @@ object AndroidSheetExporter {
                     fillPaint.color = entry.argb
                     canvas.drawRect(x, y, x + cellPx, y + cellPx, fillPaint)
                     val disp = entry.codeFor(brand)
+                    cellTextPaint.textSize = (cellPx * when {
+                        disp.length >= 5 -> 0.21f
+                        disp.length == 4 -> 0.26f
+                        else -> 0.34f
+                    }).coerceAtLeast(7f)
                     cellTextPaint.color = if (entry.prefersDarkText) Color.rgb(25, 22, 20) else Color.WHITE
                     val fm = cellTextPaint.fontMetrics
                     val cy = y + cellPx / 2f - (fm.ascent + fm.descent) / 2f
@@ -152,8 +166,13 @@ object AndroidSheetExporter {
         }
 
         val ly0 = gy0 + gridPxH + ruler + 18f
+        val legTitle = if (isEn) {
+            "${brand.localizedLabel(true)} BOM (incl. +10% spare: ${bom.totalSpareBeads} beads)"
+        } else {
+            "${brand.label} 采购清单（含10%备豆建议共 ${bom.totalSpareBeads} 颗）"
+        }
         canvas.drawText(
-            "${brand.label} 采购清单（含10%备豆建议共 ${bom.totalSpareBeads} 颗）",
+            legTitle,
             pad.toFloat(),
             ly0 + 18f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(35, 31, 29); textSize = 22f; typeface = Typeface.DEFAULT_BOLD }
@@ -168,8 +187,10 @@ object AndroidSheetExporter {
             fillPaint.color = item.color.argb
             canvas.drawRoundRect(RectF(ix, iy - 18f, ix + 24f, iy + 6f), 5f, 5f, fillPaint)
             val mardNote = if (brand != BeadBrand.MARD) " (${item.mardCode})" else ""
+            val nameTxt = item.color.localizedName(isEn)
+            val countUnit = if (isEn) "${item.count} (+${item.spareCount})" else "×${item.count}颗 (备${item.spareCount})"
             canvas.drawText(
-                "${item.displayCode}$mardNote ${item.color.nameZh}  ×${item.count}颗 (备${item.spareCount})",
+                "${item.displayCode}$mardNote $nameTxt  $countUnit",
                 ix + 34f,
                 iy,
                 legPaint
@@ -181,8 +202,10 @@ object AndroidSheetExporter {
     fun renderBakedBitmap(
         pattern: BeadPattern,
         paletteRepo: PaletteRepository,
-        diameter: BeadDiameter = BeadDiameter.MM_26
+        diameter: BeadDiameter = BeadDiameter.MM_26,
+        lang: AppLanguage = AppLanguage.ZH
     ): Bitmap {
+        val isEn = lang == AppLanguage.EN
         val rendered = BakedPhysicsRenderer.render(
             pattern = pattern,
             paletteRepo = paletteRepo,
@@ -200,7 +223,11 @@ object AndroidSheetExporter {
             textSize = 20f
             textAlign = Paint.Align.CENTER
         }
-        val tag = "${pattern.name} · ${diameter.shortLabel} 成品实寸约 ${phys.widthCm}×${phys.heightCm} cm"
+        val tag = if (isEn) {
+            "${pattern.name} · ${diameter.shortLabel} approx ${phys.widthIn}×${phys.heightIn} in (${phys.widthCm}×${phys.heightCm} cm)"
+        } else {
+            "${pattern.name} · ${diameter.shortLabel} 成品实寸约 ${phys.widthCm}×${phys.heightCm} cm"
+        }
         canvas.drawText(tag, out.width / 2f, out.height - 16f, capPaint)
         return out
     }
@@ -276,10 +303,12 @@ object AndroidSheetExporter {
         pattern: BeadPattern,
         repo: PaletteRepository,
         brand: BeadBrand,
-        diameter: BeadDiameter
+        diameter: BeadDiameter,
+        lang: AppLanguage = AppLanguage.ZH
     ): String {
-        val bmp = renderSheetBitmap(pattern, repo, brand, diameter)
-        val filename = "${pattern.name}_${brand.key}_施工图_${timestampSuffix()}.png"
+        val bmp = renderSheetBitmap(pattern, repo, brand, diameter, lang)
+        val tag = if (lang == AppLanguage.EN) "Sheet" else "施工图"
+        val filename = "${pattern.name}_${brand.key}_${tag}_${timestampSuffix()}.png"
         return try {
             saveBitmapToGallery(context, bmp, filename, "image/png", Bitmap.CompressFormat.PNG, 100)
         } finally {
@@ -291,10 +320,12 @@ object AndroidSheetExporter {
         context: Context,
         pattern: BeadPattern,
         repo: PaletteRepository,
-        diameter: BeadDiameter = BeadDiameter.MM_26
+        diameter: BeadDiameter = BeadDiameter.MM_26,
+        lang: AppLanguage = AppLanguage.ZH
     ): String {
-        val bmp = renderBakedBitmap(pattern, repo, diameter)
-        val filename = "${pattern.name}_成品效果图_${timestampSuffix()}.jpg"
+        val bmp = renderBakedBitmap(pattern, repo, diameter, lang)
+        val tag = if (lang == AppLanguage.EN) "Baked" else "成品效果图"
+        val filename = "${pattern.name}_${tag}_${timestampSuffix()}.jpg"
         return try {
             saveBitmapToGallery(context, bmp, filename, "image/jpeg", Bitmap.CompressFormat.JPEG, 95)
         } finally {
@@ -307,11 +338,12 @@ object AndroidSheetExporter {
         pattern: BeadPattern,
         repo: PaletteRepository,
         brand: BeadBrand,
-        diameter: BeadDiameter
+        diameter: BeadDiameter,
+        lang: AppLanguage = AppLanguage.ZH
     ): String {
-        val bmp = renderSheetBitmap(pattern, repo, brand, diameter)
+        val bmp = renderSheetBitmap(pattern, repo, brand, diameter, lang)
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val file = File(dir, "${pattern.name}_${brand.key}_图纸.png")
+        val file = File(dir, "${pattern.name}_${brand.key}_sheet.png")
         FileOutputStream(file).use { fos -> bmp.compress(Bitmap.CompressFormat.PNG, 100, fos) }
         bmp.recycle()
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -320,7 +352,8 @@ object AndroidSheetExporter {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        val chooser = Intent.createChooser(intent, "分享拼豆施工图").apply {
+        val chooserTitle = if (lang == AppLanguage.EN) "Share Bead Pattern Sheet" else "分享拼豆施工图"
+        val chooser = Intent.createChooser(intent, chooserTitle).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(chooser)
@@ -332,11 +365,17 @@ object AndroidSheetExporter {
         pattern: BeadPattern,
         repo: PaletteRepository,
         brand: BeadBrand,
-        diameter: BeadDiameter
+        diameter: BeadDiameter,
+        lang: AppLanguage = AppLanguage.ZH
     ): String {
+        val isEn = lang == AppLanguage.EN
         val bom = repo.computeBom(pattern, brand, diameter)
         val sb = StringBuilder("\uFEFF")
-        sb.appendLine("当前品牌(${brand.key})色号,MARD基准色号,色系,中文色名,HEX,实拼颗数,建议采购含10%备豆,MARD,COCO,漫漫,盼盼,咪小窝")
+        if (isEn) {
+            sb.appendLine("Active(${brand.key}),MARD,Series,English Name,Chinese Name,HEX,Count,Spare +10%,MARD,COCO,Manman,Panpan,Mixiaowo,Perler,Hama,Artkal-C,Artkal-S")
+        } else {
+            sb.appendLine("当前品牌(${brand.key})色号,MARD基准色号,色系,中文色名,英文色名,HEX,实拼颗数,建议采购含10%备豆,MARD,COCO,漫漫,盼盼,咪小窝,Perler,Hama,Artkal-C,Artkal-S")
+        }
         for (item in bom.items) {
             val b = item.color.brands
             sb.appendLine(
@@ -344,7 +383,8 @@ object AndroidSheetExporter {
                     item.displayCode,
                     item.mardCode,
                     item.color.series,
-                    item.color.nameZh,
+                    if (isEn) item.color.localizedName(true) else item.color.nameZh,
+                    if (isEn) item.color.nameZh else item.color.nameEn,
                     item.color.hex,
                     item.count,
                     item.spareCount,
@@ -352,11 +392,16 @@ object AndroidSheetExporter {
                     b["COCO"].orEmpty(),
                     b["漫漫"].orEmpty(),
                     b["盼盼"].orEmpty(),
-                    b["咪小窝"].orEmpty()
+                    b["咪小窝"].orEmpty(),
+                    b["PERLER"].orEmpty(),
+                    b["HAMA"].orEmpty(),
+                    b["ARTKAL_C"].orEmpty(),
+                    b["ARTKAL_S"].orEmpty()
                 ).joinToString(",")
             )
         }
-        val filename = "${pattern.name}_${brand.key}_五品牌采购清单_${timestampSuffix()}.csv"
+        val tag = if (isEn) "MultiBrand_BOM" else "多品牌采购清单"
+        val filename = "${pattern.name}_${brand.key}_${tag}_${timestampSuffix()}.csv"
         return saveBytesToDownloads(context, sb.toString().toByteArray(Charsets.UTF_8), filename, "text/csv")
     }
 
@@ -371,20 +416,23 @@ object AndroidSheetExporter {
     }
 
     /**
-     * 导出 1:1 真实物理尺寸可打印 PDF 垫板图纸（100% 缩放打印 A4 后可直接将透明拼豆板压在图纸上透视对齐，附多板拼接虚线）。
+     * 导出 1:1 真实物理尺寸可打印 PDF 垫板图纸（支持 A4 与美规 US Letter；100% 原比例打印后可将透明拼豆板压在图纸上透视对齐）。
      */
     fun export1To1PdfToDownloads(
         context: Context,
         pattern: BeadPattern,
         repo: PaletteRepository,
         brand: BeadBrand,
-        diameter: BeadDiameter
+        diameter: BeadDiameter,
+        lang: AppLanguage = AppLanguage.ZH,
+        paperFormat: PaperFormat = PaperFormat.A4
     ): String {
+        val isEn = lang == AppLanguage.EN
         val bom = repo.computeBom(pattern, brand, diameter)
         val ptPerMm = 72f / 25.4f
         val pitchPt = diameter.mm * ptPerMm
-        val pageW = 595 // A4 width in PostScript points (210mm)
-        val pageH = 842 // A4 height in PostScript points (297mm)
+        val pageW = paperFormat.widthPt
+        val pageH = paperFormat.heightPt
         val marginPt = 28f
         val headerPt = 44f
         val availW = pageW - marginPt * 2f
@@ -435,18 +483,18 @@ object AndroidSheetExporter {
                 val r0 = py * rowsPerPage
                 val r1 = minOf(pattern.height, r0 + rowsPerPage)
 
-                canvas.drawText(
-                    "${pattern.name} · 1:1 真尺寸打印垫板 (${diameter.shortLabel} / ${brand.label}) [分块 ${py + 1}-${px + 1}]",
-                    marginPt,
-                    marginPt + 10f,
-                    titlePaint
-                )
-                canvas.drawText(
-                    "打印请选「100% 原比例/实际大小」· 当前覆盖 第${r0 + 1}~${r1}行 / 第${c0 + 1}~${c1}列 · 橙色虚线为 ${boardSize}×${boardSize} 拼板接缝",
-                    marginPt,
-                    marginPt + 24f,
-                    subPaint
-                )
+                val titleStr = if (isEn) {
+                    "${pattern.name} · 1:1 True-Scale Mat (${diameter.shortLabel} / ${brand.localizedLabel(true)} / ${paperFormat.key}) [Tile ${py + 1}-${px + 1}]"
+                } else {
+                    "${pattern.name} · 1:1 真尺寸打印垫板 (${diameter.shortLabel} / ${brand.label} / ${paperFormat.key}) [分块 ${py + 1}-${px + 1}]"
+                }
+                val subStr = if (isEn) {
+                    "Print at 100% Actual Size (no fit-to-page) · Rows ${r0 + 1}-${r1}, Cols ${c0 + 1}-${c1} · Orange dashed = ${boardSize}x${boardSize} pegboard seam"
+                } else {
+                    "打印请选「100% 原比例/实际大小」· 当前覆盖 第${r0 + 1}~${r1}行 / 第${c0 + 1}~${c1}列 · 橙色虚线为 ${boardSize}×${boardSize} 拼板接缝"
+                }
+                canvas.drawText(titleStr, marginPt, marginPt + 10f, titlePaint)
+                canvas.drawText(subStr, marginPt, marginPt + 24f, subPaint)
 
                 val gx0 = marginPt
                 val gy0 = marginPt + headerPt
@@ -462,6 +510,11 @@ object AndroidSheetExporter {
                         fillPaint.color = entry.argb
                         canvas.drawRect(x, y, x + pitchPt, y + pitchPt, fillPaint)
                         val disp = entry.codeFor(brand)
+                        codePaint.textSize = (pitchPt * when {
+                            disp.length >= 5 -> 0.21f
+                            disp.length == 4 -> 0.26f
+                            else -> 0.34f
+                        }).coerceIn(2.2f, 6.2f)
                         codePaint.color = if (entry.luminance > 142) Color.rgb(25, 22, 20) else Color.WHITE
                         val fm = codePaint.fontMetrics
                         val cy = y + pitchPt / 2f - (fm.ascent + fm.descent) / 2f
@@ -512,7 +565,16 @@ object AndroidSheetExporter {
                 canvas.drawLine(gx0, calY, gx0 + twoCmPt, calY, gridPaint)
                 canvas.drawLine(gx0, calY - 3f, gx0, calY + 3f, gridPaint)
                 canvas.drawLine(gx0 + twoCmPt, calY - 3f, gx0 + twoCmPt, calY + 3f, gridPaint)
-                canvas.drawText("2.0 cm 打印校准尺（实量等于 2cm 即严丝合缝） · 共 ${bom.totalBeads} 颗", gx0 + twoCmPt + 6f, calY + 3f, subPaint)
+                canvas.drawText(
+                    if (isEn) {
+                        "2.0 cm Scale Ruler (verify 20mm with physical ruler = 1:1 true scale) · Total ${bom.totalBeads} beads"
+                    } else {
+                        "2.0 cm 打印校准尺（实量等于 2cm 即严丝合缝） · 共 ${bom.totalBeads} 颗"
+                    },
+                    gx0 + twoCmPt + 6f,
+                    calY + 3f,
+                    subPaint
+                )
 
                 doc.finishPage(page)
             }
@@ -521,7 +583,8 @@ object AndroidSheetExporter {
         val bos = java.io.ByteArrayOutputStream()
         doc.writeTo(bos)
         doc.close()
-        val filename = "${pattern.name}_1比1真尺寸打印垫板_${diameter.shortLabel}_${timestampSuffix()}.pdf"
+        val tag = if (isEn) "TrueScaleMat" else "1比1真尺寸打印垫板"
+        val filename = "${pattern.name}_${tag}_${paperFormat.key}_${diameter.shortLabel}_${timestampSuffix()}.pdf"
         return saveBytesToDownloads(context, bos.toByteArray(), filename, "application/pdf")
     }
 }

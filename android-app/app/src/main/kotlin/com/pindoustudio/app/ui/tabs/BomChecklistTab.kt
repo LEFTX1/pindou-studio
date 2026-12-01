@@ -31,11 +31,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadDiameter
 import com.pindoustudio.app.ui.PindouUiState
 import com.pindoustudio.app.ui.components.DomesticStandardStrip
 import com.pindoustudio.app.ui.components.KpiCard
+import com.pindoustudio.app.ui.i18n.AppStrings
 import com.pindoustudio.app.ui.theme.CraftSurface
 import com.pindoustudio.app.ui.theme.HairlineBorder
 import com.pindoustudio.app.ui.theme.InkCharcoal
@@ -56,6 +58,7 @@ internal fun BomChecklistTab(
     onSubstituteClick: (String) -> Unit
 ) {
     val phys = state.bom.physical
+    val isEn = state.language == AppLanguage.EN
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(12.dp),
@@ -65,19 +68,36 @@ internal fun BomChecklistTab(
             DomesticStandardStrip(
                 selectedBrand = state.brand,
                 selectedDiameter = state.diameter,
-                bomSummaryText = "国内 5 品牌色号实时转换 · ${phys.width}×${phys.height}格",
+                bomSummaryText = AppStrings.bomHeaderSummary(phys, isEn),
+                isEn = isEn,
                 onSelectBrand = onSelectBrand,
                 onSelectDiameter = onSelectDiameter
             )
             Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KpiCard("网格尺寸", "${phys.width}×${phys.height} 格", Modifier.weight(1f))
-                KpiCard("实拼 / 备豆", "${state.bom.totalBeads} / ${state.bom.totalSpareBeads}", Modifier.weight(1f))
+                KpiCard(
+                    if (isEn) "Peg Grid" else "网格尺寸",
+                    if (isEn) "${phys.width}×${phys.height} pegs" else "${phys.width}×${phys.height} 格",
+                    Modifier.weight(1f)
+                )
+                KpiCard(
+                    if (isEn) "Beads / +10%" else "实拼 / 备豆",
+                    "${state.bom.totalBeads} / ${state.bom.totalSpareBeads}",
+                    Modifier.weight(1f)
+                )
             }
             Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KpiCard("${phys.beadMm}mm 成品", "${phys.widthCm}×${phys.heightCm} cm", Modifier.weight(1f))
-                KpiCard("${phys.boardSize}×${phys.boardSize} 拼板", "${phys.boardsX}×${phys.boardsY} (${phys.totalBoards}块)", Modifier.weight(1f))
+                KpiCard(
+                    if (isEn) "${phys.beadMm}mm Size" else "${phys.beadMm}mm 成品",
+                    AppStrings.formatPhysicalHeadline(phys, isEn),
+                    Modifier.weight(1f)
+                )
+                KpiCard(
+                    if (isEn) "${phys.boardSize}×${phys.boardSize} Board" else "${phys.boardSize}×${phys.boardSize} 拼板",
+                    if (isEn) "${phys.boardsX}×${phys.boardsY} (${phys.totalBoards})" else "${phys.boardsX}×${phys.boardsY} (${phys.totalBoards}块)",
+                    Modifier.weight(1f)
+                )
             }
             Spacer(Modifier.height(10.dp))
             Row(
@@ -86,7 +106,7 @@ internal fun BomChecklistTab(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "共 ${state.bom.colorCount} 色 · 点击定位",
+                    if (isEn) "${state.bom.colorCount} Colors · Tap to highlight" else "共 ${state.bom.colorCount} 色 · 点击定位",
                     fontSize = 12.sp,
                     color = InkMuted,
                     maxLines = 1,
@@ -101,7 +121,7 @@ internal fun BomChecklistTab(
                             color = Color.Transparent
                         ) {
                             Text(
-                                "取消高亮",
+                                if (isEn) "Clear" else "取消高亮",
                                 fontSize = 12.sp,
                                 color = InkCharcoal,
                                 maxLines = 1,
@@ -116,7 +136,7 @@ internal fun BomChecklistTab(
                         color = TerracottaSoft
                     ) {
                         Text(
-                            "复制清单",
+                            if (isEn) "Copy BOM" else "复制清单",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = TerracottaAccent,
@@ -131,7 +151,7 @@ internal fun BomChecklistTab(
                         color = Color.Transparent
                     ) {
                         Text(
-                            "全色卡",
+                            if (isEn) "Palette" else "全色卡",
                             fontSize = 12.sp,
                             color = InkCharcoal,
                             maxLines = 1,
@@ -144,7 +164,7 @@ internal fun BomChecklistTab(
         }
 
         items(state.bom.items, key = { it.mardCode }) { item ->
-            val isolated = state.highlightCode == item.mardCode
+            val isolated = state.highlightCode != null && (state.highlightCode == item.mardCode || item.mergedMardCodes.contains(state.highlightCode))
             Card(
                 onClick = { onColorClick(item.mardCode) },
                 colors = CardDefaults.cardColors(containerColor = if (isolated) TerracottaSoft else CraftSurface),
@@ -168,11 +188,17 @@ internal fun BomChecklistTab(
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(item.displayCode, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             if (state.brand != BeadBrand.MARD) {
-                                Text("MARD ${item.mardCode}", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = InkMuted)
+                                val mardRef = if (item.mergedMardCodes.size > 1) item.mergedMardCodes.joinToString("+") else item.mardCode
+                                Text("MARD $mardRef", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = InkMuted)
                             }
                         }
+                        val crossRef = if (isEn || state.brand.isOverseas) {
+                            "Perler:${item.color.brands["PERLER"]} · Hama:${item.color.brands["HAMA"]} · C:${item.color.brands["ARTKAL_C"]}"
+                        } else {
+                            "COCO:${item.color.brands["COCO"]} · 漫漫:${item.color.brands["漫漫"]} · Perler:${item.color.brands["PERLER"]}"
+                        }
                         Text(
-                            "${item.color.nameZh} · COCO:${item.color.brands["COCO"]} · 漫漫:${item.color.brands["漫漫"]} · 盼盼:${item.color.brands["盼盼"]}",
+                            "${item.color.localizedName(isEn)} · $crossRef",
                             fontSize = 11.sp,
                             color = InkMuted,
                             maxLines = 1,
@@ -180,8 +206,8 @@ internal fun BomChecklistTab(
                         )
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("${item.count} 颗", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
-                        Text("备 ${item.spareCount}", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = InkMuted)
+                        Text(if (isEn) "${item.count}" else "${item.count} 颗", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                        Text(if (isEn) "+${item.spareCount}" else "备 ${item.spareCount}", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = InkMuted)
                     }
                     Surface(
                         onClick = { onSubstituteClick(item.mardCode) },
@@ -190,7 +216,7 @@ internal fun BomChecklistTab(
                         border = BorderStroke(1.dp, HairlineBorder)
                     ) {
                         Text(
-                            "平替",
+                            if (isEn) "Swap" else "平替",
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = TerracottaAccent,

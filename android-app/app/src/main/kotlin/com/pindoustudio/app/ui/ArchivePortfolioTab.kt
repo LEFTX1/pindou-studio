@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pindoustudio.app.data.PortfolioWork
+import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.PhotoSlot
 import com.pindoustudio.app.ui.portfolio.CraftStatsDashboardCard
 import com.pindoustudio.app.ui.portfolio.PhotoSlotLightboxDialog
@@ -56,6 +57,7 @@ fun ArchivePortfolioTab(
     var pendingPickTarget by remember { mutableStateOf<Pair<String, PhotoSlot>?>(null) }
     var lightboxTarget by remember { mutableStateOf<Pair<PortfolioWork, PhotoSlot>?>(null) }
     var renameTarget by remember { mutableStateOf<PortfolioWork?>(null) }
+    val isEn = state.language == AppLanguage.EN
 
     val slotPhotoPicker = rememberLauncherForActivityResult(
         contract = GalleryImagePickerContract()
@@ -76,7 +78,8 @@ fun ArchivePortfolioTab(
             CraftStatsDashboardCard(
                 stats = state.portfolioStats,
                 brand = state.brand,
-                viewModel = viewModel
+                viewModel = viewModel,
+                isEn = isEn
             )
         }
 
@@ -98,13 +101,13 @@ fun ArchivePortfolioTab(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "收录当前图纸到作品馆",
+                                if (isEn) "Save Current Pattern to Portfolio" else "收录当前图纸到作品馆",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.5.sp,
                                 color = InkCharcoal
                             )
                             Text(
-                                "《${state.pattern.name}》· ${state.bom.totalBeads}颗 (${state.bom.colorCount}色) · 自动记入统计盘",
+                                if (isEn) "${state.pattern.name} · ${state.bom.totalBeads} beads (${state.bom.colorCount} colors)" else "《${state.pattern.name}》· ${state.bom.totalBeads}颗 (${state.bom.colorCount}色) · 自动记入统计盘",
                                 fontSize = 11.5.sp,
                                 color = InkMuted,
                                 maxLines = 1,
@@ -117,7 +120,7 @@ fun ArchivePortfolioTab(
                             colors = ButtonDefaults.buttonColors(containerColor = TerracottaAccent),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
-                            Text("+ 收录", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                            Text(if (isEn) "+ Save" else "+ 收录", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                         }
                     }
 
@@ -130,13 +133,13 @@ fun ArchivePortfolioTab(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "导入历史外部图纸 / 成品照",
+                                if (isEn) "Import External Sheet / Finished Photo" else "导入历史外部图纸 / 成品照",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
                                 color = InkCharcoal
                             )
                             Text(
-                                "小红书图纸 / 实拍成品自动识别格数与色号",
+                                if (isEn) "OCR gridded charts or pegboard photos to editable patterns" else "小红书图纸 / 实拍成品自动识别格数与色号",
                                 fontSize = 11.sp,
                                 color = InkMuted,
                                 maxLines = 1,
@@ -149,7 +152,7 @@ fun ArchivePortfolioTab(
                             border = BorderStroke(1.dp, SageCompletion),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
-                            Text("智能识别", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = SageCompletion)
+                            Text(if (isEn) "OCR Scan" else "智能识别", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = SageCompletion)
                         }
                     }
                 }
@@ -169,9 +172,9 @@ fun ArchivePortfolioTab(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text("还没有收录的拼豆作品", fontWeight = FontWeight.Bold, color = InkCharcoal)
+                        Text(if (isEn) "No saved patterns yet" else "还没有收录的拼豆作品", fontWeight = FontWeight.Bold, color = InkCharcoal)
                         Text(
-                            "点击上方「+ 收录」，即可把当前图纸连同【参考图 / 拼豆图纸 / 拼好的图 / 烫好的图】存成组合档案（4张图均为选填），点亮你的专属拼豆成就统计盘。",
+                            if (isEn) "Tap '+ Save' above to archive the pattern plus Reference / Sheet / Pegged / Ironed photos." else "点击上方「+ 收录」，即可把当前图纸连同【参考图 / 拼豆图纸 / 拼好的图 / 烫好的图】存成组合档案（4张图均为选填），点亮你的专属拼豆成就统计盘。",
                             fontSize = 12.sp,
                             color = InkMuted
                         )
@@ -216,7 +219,7 @@ fun ArchivePortfolioTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "关于豆绘工坊 · 版本与开源主页",
+                            if (isEn) "About Bead Studio · Open Source" else "关于豆绘工坊 · 版本与开源主页",
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.5.sp,
                             color = InkCharcoal
@@ -230,7 +233,7 @@ fun ArchivePortfolioTab(
                         )
                     }
                     Text(
-                        "GitHub：${AppUpdater.GITHUB_REPO_URL}",
+                        "GitHub: ${AppUpdater.GITHUB_REPO_URL}",
                         fontSize = 11.5.sp,
                         fontFamily = FontFamily.Monospace,
                         color = InkMuted,
@@ -256,7 +259,9 @@ fun ArchivePortfolioTab(
                             contentPadding = PaddingValues(vertical = 8.dp)
                         ) {
                             Text(
-                                if (state.isCheckingUpdate) "正在检测…" else if (state.hasAvailableUpdate) "立即更新" else "检查更新",
+                                if (state.isCheckingUpdate) (if (isEn) "Checking…" else "正在检测…")
+                                else if (state.hasAvailableUpdate) (if (isEn) "Update Now" else "立即更新")
+                                else (if (isEn) "Check Update" else "检查更新"),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.5.sp
                             )
@@ -267,7 +272,7 @@ fun ArchivePortfolioTab(
                             border = BorderStroke(1.dp, TerracottaAccent),
                             contentPadding = PaddingValues(vertical = 8.dp)
                         ) {
-                            Text("打开 GitHub", color = TerracottaAccent, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
+                            Text(if (isEn) "Open GitHub" else "打开 GitHub", color = TerracottaAccent, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
                         }
                     }
                 }

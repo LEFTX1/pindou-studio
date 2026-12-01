@@ -47,12 +47,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.pindoustudio.app.model.AppLanguage
+import com.pindoustudio.app.model.PaperFormat
+import com.pindoustudio.app.ui.i18n.AppStrings
 import kotlin.math.roundToInt
 
 data class PindouUiState(
     val activeTab: MainTab = MainTab.CANVAS,
     val brand: BeadBrand = BeadBrand.MARD,
     val diameter: BeadDiameter = BeadDiameter.MM_26,
+    val language: AppLanguage = AppLanguage.ZH,
+    val paperFormat: PaperFormat = PaperFormat.A4,
     val viewMode: ViewMode = ViewMode.GRID,
     val drawTool: DrawTool = DrawTool.BRUSH,
     val brushCode: String = "H1",
@@ -197,12 +202,24 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
 
     fun selectBrand(brand: BeadBrand) {
         _uiState.update { st ->
+            val msg = if (st.language == AppLanguage.EN) "Brand: ${brand.localizedLabel(true)}" else "已切换为 ${brand.label}"
             st.copy(
                 brand = brand,
                 bom = paletteRepo.computeBom(st.pattern, brand, st.diameter),
-                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(st.pattern, st.guidedRow, brand, paletteRepo, st.mirrored)
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(st.pattern, st.guidedRow, brand, paletteRepo, st.mirrored),
+                toastMessage = msg
             )
         }
+    }
+
+    fun toggleLanguage() = _uiState.update { st ->
+        val next = if (st.language == AppLanguage.ZH) AppLanguage.EN else AppLanguage.ZH
+        st.copy(language = next, toastMessage = AppStrings.langSwitchedToast(next))
+    }
+
+    fun togglePaperFormat() = _uiState.update { st ->
+        val next = if (st.paperFormat == PaperFormat.A4) PaperFormat.LETTER else PaperFormat.A4
+        st.copy(paperFormat = next, toastMessage = AppStrings.paperSwitchedToast(next, st.language == AppLanguage.EN))
     }
 
     fun selectDiameter(diameter: BeadDiameter) {
@@ -225,10 +242,11 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
     fun toggleMirrored() {
         _uiState.update { st ->
             val nextMirror = !st.mirrored
+            val isEn = st.language == AppLanguage.EN
             st.copy(
                 mirrored = nextMirror,
                 guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(st.pattern, st.guidedRow, st.brand, paletteRepo, nextMirror),
-                toastMessage = if (nextMirror) "已切换背面镜像模式（适配胶带反面拼法）" else "已切回正面视角"
+                toastMessage = if (isEn) (if (nextMirror) "Back-tape mirror ON" else "Front view restored") else if (nextMirror) "已切换背面镜像模式（适配胶带反面拼法）" else "已切回正面视角"
             )
         }
     }
@@ -423,8 +441,9 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
         val idx = r * pat.width + c
-        val disp = if (nextCode != null) "${st.brand.label} ${paletteRepo.translateCode(nextCode, st.brand)}" else "清空"
-        val coordLabel = "R${r + 1} C${c + 1} · 连涂 $disp"
+        val isEn = st.language == AppLanguage.EN
+        val disp = if (nextCode != null) "${st.brand.localizedLabel(isEn)} ${paletteRepo.translateCode(nextCode, st.brand)}" else (if (isEn) "Clear" else "清空")
+        val coordLabel = "R${r + 1} C${c + 1} · ${if (isEn) "Drag" else "连涂"} $disp"
         if (pat.cells[idx] == nextCode) {
             _uiState.update { it.copy(lastTappedCoord = coordLabel) }
             return
@@ -453,11 +472,12 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         if (r !in 0 until pat.height || c !in 0 until pat.width) return
 
         val currentCode = pat.get(r, c)
+        val isEn = st.language == AppLanguage.EN
         val entry = paletteRepo.findByMardCode(currentCode)
         val coordLabel = if (entry != null) {
-            "R${r + 1} C${c + 1} · ${st.brand.label} ${entry.codeFor(st.brand)} (${entry.nameZh})"
+            "R${r + 1} C${c + 1} · ${st.brand.localizedLabel(isEn)} ${entry.codeFor(st.brand)} (${entry.localizedName(isEn)})"
         } else {
-            "R${r + 1} C${c + 1} · 空孔位"
+            "R${r + 1} C${c + 1} · ${if (isEn) "Empty peg" else "空孔位"}"
         }
 
         when (st.drawTool) {
@@ -469,7 +489,7 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                             brushCode = currentCode,
                             drawTool = DrawTool.BRUSH,
                             lastTappedCoord = coordLabel,
-                            toastMessage = "已吸取 ${st.brand.label} $disp"
+                            toastMessage = if (isEn) "Picked ${st.brand.localizedLabel(true)} $disp" else "已吸取 ${st.brand.label} $disp"
                         )
                     }
                 } else {
@@ -770,7 +790,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                     addOutline = st.addOutline,
                     stripSecondaryBg = st.stripSecondaryBg,
                     style = st.convertStyle,
-                    ditherAtkinson = st.ditherAtkinson
+                    ditherAtkinson = st.ditherAtkinson,
+                    brand = st.brand
                 )
             }
             _uiState.update { it.copy(isConverting = false) }
@@ -799,26 +820,26 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
     fun exportSheetPng() {
         val st = _uiState.value
         runIoExportAction("已保存到系统相册：", "保存失败：") {
-            AndroidSheetExporter.exportPngToGallery(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
+            AndroidSheetExporter.exportPngToGallery(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter, st.language)
         }
     }
 
     fun exportBakedJpg() {
         val st = _uiState.value
         runIoExportAction("已保存成品效果图到相册：", "保存失败：") {
-            AndroidSheetExporter.exportBakedJpgToGallery(getApplication(), st.pattern, paletteRepo, st.diameter)
+            AndroidSheetExporter.exportBakedJpgToGallery(getApplication(), st.pattern, paletteRepo, st.diameter, st.language)
         }
     }
 
     fun shareSheetPng() {
         val st = _uiState.value
-        AndroidSheetExporter.sharePng(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
+        AndroidSheetExporter.sharePng(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter, st.language)
     }
 
     fun exportCsv() {
         val st = _uiState.value
         runIoExportAction("已保存到文件下载：", "导出失败：") {
-            AndroidSheetExporter.exportCsvToDownloads(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
+            AndroidSheetExporter.exportCsvToDownloads(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter, st.language)
         }
     }
 
@@ -832,24 +853,19 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
     fun export1To1Pdf() {
         val st = _uiState.value
         runIoExportAction("已导出 1:1 物理打印垫板 PDF：", "PDF 导出失败：") {
-            AndroidSheetExporter.export1To1PdfToDownloads(getApplication(), st.pattern, paletteRepo, st.brand, st.diameter)
+            AndroidSheetExporter.export1To1PdfToDownloads(
+                getApplication(), st.pattern, paletteRepo, st.brand, st.diameter, st.language, st.paperFormat
+            )
         }
     }
 
     fun copyBomToClipboard() {
         val st = _uiState.value
-        val phys = st.bom.physical
-        val lines = buildList {
-            add("【${st.pattern.name}】${st.pattern.width}×${st.pattern.height}格 · ${phys.beadMm}mm 成品约 ${phys.widthCm}×${phys.heightCm}cm · 共 ${st.bom.totalBeads} 颗（${st.bom.colorCount} 色）")
-            add("主选品牌：${st.brand.label}")
-            st.bom.items.forEach { item ->
-                val b = item.color.brands
-                add("${item.displayCode} (${item.color.nameZh}) ×${item.count}颗 [备${item.spareCount}] | MARD:${item.mardCode} COCO:${b["COCO"]} 漫漫:${b["漫漫"]} 盼盼:${b["盼盼"]} 咪小窝:${b["咪小窝"]}")
-            }
-        }
+        val isEn = st.language == AppLanguage.EN
+        val text = AppStrings.buildBomClipboardText(st.pattern.name, st.pattern.width, st.pattern.height, st.bom, isEn)
         val cm = getApplication<Application>().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("豆绘工坊用豆清单", lines.joinToString("\n")))
-        showToast("已复制 ${st.brand.label} 采购清单（含五品牌对照）")
+        cm.setPrimaryClip(ClipData.newPlainText("Pindou BOM", text))
+        showToast(if (isEn) "Copied ${st.brand.localizedLabel(true)} 9-brand BOM" else "已复制 ${st.brand.label} 采购清单（含 9 品牌对照）")
     }
 
     fun checkForUpdate(manual: Boolean = true, overrideManifestUrl: String? = null) {
@@ -1317,6 +1333,7 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                 (q.isEmpty() ||
                     entry.code.contains(q) ||
                     entry.nameZh.uppercase().contains(q) ||
+                    entry.nameEn.uppercase().contains(q) ||
                     entry.brands.values.any { it.uppercase().contains(q) })
         }
     }

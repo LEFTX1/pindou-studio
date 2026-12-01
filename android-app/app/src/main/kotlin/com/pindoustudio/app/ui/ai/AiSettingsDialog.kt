@@ -42,6 +42,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.pindoustudio.app.engine.ai.AiApiProtocol
 import com.pindoustudio.app.engine.ai.AiEndpointConfig
 import com.pindoustudio.app.engine.ai.AiStudioState
+import com.pindoustudio.app.ui.i18n.AppStrings
 import com.pindoustudio.app.ui.theme.CraftSurface
 import com.pindoustudio.app.ui.theme.HairlineBorder
 import com.pindoustudio.app.ui.theme.InkCharcoal
@@ -55,6 +56,7 @@ import com.pindoustudio.app.ui.theme.TerracottaSoft
 @Composable
 internal fun AiSettingsDialog(
     state: AiStudioState,
+    isEn: Boolean = false,
     onSave: (AiEndpointConfig) -> Unit,
     onTest: (AiEndpointConfig) -> Unit,
     onDismiss: () -> Unit
@@ -89,13 +91,18 @@ internal fun AiSettingsDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("AI 生图接口配置 (BYOK)", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = InkCharcoal)
-                        Text("密钥通过系统 KeyStore AES 加密仅存于本机 · 不经过任何第三方作者服务器", fontSize = 11.5.sp, color = InkMuted)
+                        Text(if (isEn) "AI Pixel Redraw API (BYOK)" else "AI 生图接口配置 (BYOK)", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = InkCharcoal)
+                        Text(
+                            if (isEn) "Keys stay AES-encrypted on your device via Android Keystore"
+                            else "密钥通过系统 KeyStore AES 加密仅存于本机 · 不经过任何第三方作者服务器",
+                            fontSize = 11.5.sp,
+                            color = InkMuted
+                        )
                     }
-                    TextButton(onClick = onDismiss) { Text("关闭", color = TerracottaAccent) }
+                    TextButton(onClick = onDismiss) { Text(if (isEn) "Close" else "关闭", color = TerracottaAccent) }
                 }
 
-                Text("接入协议", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                Text(if (isEn) "Protocol" else "接入协议", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -110,7 +117,7 @@ internal fun AiSettingsDialog(
                                 baseUrl = item.defaultBaseUrl
                                 model = item.defaultModel
                             },
-                            label = { Text(item.label, fontSize = 12.sp) }
+                            label = { Text(AppStrings.protoLabel(item, isEn), fontSize = 12.sp) }
                         )
                     }
                 }
@@ -118,7 +125,7 @@ internal fun AiSettingsDialog(
                 OutlinedTextField(
                     value = baseUrl,
                     onValueChange = { baseUrl = it },
-                    label = { Text("Base URL（如中转站需包含 /v1）") },
+                    label = { Text(if (isEn) "Base URL (include /v1 for proxy relays)" else "Base URL（如中转站需包含 /v1）") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -126,12 +133,12 @@ internal fun AiSettingsDialog(
                 OutlinedTextField(
                     value = apiKey,
                     onValueChange = { apiKey = it },
-                    label = { Text("API Key（留空则退回到纯本地/手动导入模式）") },
+                    label = { Text(if (isEn) "API Key (leave blank to use free external mode)" else "API Key（留空则退回到纯本地/手动导入模式）") },
                     singleLine = true,
                     visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
                         TextButton(onClick = { showKey = !showKey }) {
-                            Text(if (showKey) "隐藏" else "显示", fontSize = 11.5.sp)
+                            Text(if (showKey) (if (isEn) "Hide" else "隐藏") else (if (isEn) "Show" else "显示"), fontSize = 11.5.sp)
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
@@ -140,7 +147,7 @@ internal fun AiSettingsDialog(
                 OutlinedTextField(
                     value = model,
                     onValueChange = { model = it },
-                    label = { Text("模型 ID") },
+                    label = { Text(if (isEn) "Model ID" else "模型 ID") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -181,7 +188,8 @@ internal fun AiSettingsDialog(
                     border = BorderStroke(1.dp, HairlineBorder)
                 ) {
                     Text(
-                        "零成本免费方案：若不想配 Key，可直接关闭此窗口，在「AI 像素精绘」中点击「复制定制 Prompt」，发给豆包/即梦/Gemini/ChatGPT 免费生成像素图后，点击「导入 AI 图入格」同样 1:1 无损出图纸！",
+                        if (isEn) "Zero-cost Option: Close this dialog, click Copy Prompt in Step 2, run it in Gemini / ChatGPT / Midjourney for free, and import the pixel art in Step 3 for exact 1:1 grid mapping."
+                        else "零成本免费方案：若不想配 Key，可直接关闭此窗口，在「AI 像素精绘」中点击「复制定制 Prompt」，发给豆包/即梦/Gemini/ChatGPT 免费生成像素图后，点击「导入 AI 图入格」同样 1:1 无损出图纸！",
                         fontSize = 11.5.sp,
                         color = InkMuted,
                         modifier = Modifier.padding(10.dp)
@@ -201,14 +209,14 @@ internal fun AiSettingsDialog(
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(6.dp))
                         }
-                        Text("测试连通性")
+                        Text(if (isEn) "Test Connection" else "测试连通性")
                     }
                     Button(
                         onClick = { onSave(AiEndpointConfig(proto, baseUrl, apiKey, model)) },
                         colors = ButtonDefaults.buttonColors(containerColor = TerracottaAccent),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("保存配置", fontWeight = FontWeight.Bold)
+                        Text(if (isEn) "Save Config" else "保存配置", fontWeight = FontWeight.Bold)
                     }
                 }
             }

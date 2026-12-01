@@ -229,7 +229,7 @@ internal object PixelArtGridAligner {
             stripUniformBackdropFromBorder(sampledRgb, mask, gw, gh)
         }
 
-        val subPal = paletteRepo.filteredPalette(suppressGreenCast = options.suppressGreenCast)
+        val subPal = paletteRepo.filteredPalette(suppressGreenCast = options.suppressGreenCast, brand = options.brand)
         val palSize = subPal.size
         val table = OklabQuantizer.PaletteLookupTable(subPal)
         val cellLabL = DoubleArray(nCells)

@@ -2,11 +2,26 @@
 (() => {
   "use strict";
 
+  const OVERSEAS_BRANDS = new Set(["PERLER", "HAMA", "ARTKAL_C", "ARTKAL_S"]);
+  const BRAND_LABELS = {
+    MARD: { zh: "MARD", en: "MARD" },
+    COCO: { zh: "COCO", en: "COCO" },
+    "漫漫": { zh: "漫漫", en: "Manman" },
+    "盼盼": { zh: "盼盼", en: "Panpan" },
+    "咪小窝": { zh: "咪小窝", en: "Mixiaowo" },
+    PERLER: { zh: "Perler", en: "Perler" },
+    HAMA: { zh: "Hama", en: "Hama" },
+    ARTKAL_C: { zh: "Artkal-C", en: "Artkal-C" },
+    ARTKAL_S: { zh: "Artkal-S", en: "Artkal-S" },
+  };
+
   const state = {
-    brands: ["MARD", "COCO", "漫漫", "盼盼", "咪小窝"],
+    lang: window.PindouI18n ? window.PindouI18n.getLang() : "zh",
+    brands: ["MARD", "COCO", "漫漫", "盼盼", "咪小窝", "PERLER", "HAMA", "ARTKAL_C", "ARTKAL_S"],
     brand: "MARD",
     beadMm: 2.6,
     boardSize: 52,
+    paperFormat: "A4",
     palette: [],
     paletteByCode: new Map(),
     gallery: [],
@@ -56,10 +71,13 @@
     gallerySelect: document.getElementById("gallerySelect"),
     brandSwitcher: document.getElementById("brandSwitcher"),
     beadSpecSwitcher: document.getElementById("beadSpecSwitcher"),
+    paperFormatSwitcher: document.getElementById("paperFormatSwitcher"),
     btnExportSheet: document.getElementById("btnExportSheet"),
     btnExportBaked: document.getElementById("btnExportBaked"),
     btnExportCsv: document.getElementById("btnExportCsv"),
+    btnExportPdf: document.getElementById("btnExportPdf"),
     btnExportPindou: document.getElementById("btnExportPindou"),
+    btnToggleLang: document.getElementById("btnToggleLang"),
 
     uploadDropzone: document.getElementById("uploadDropzone"),
     imageFileInput: document.getElementById("imageFileInput"),
@@ -179,6 +197,17 @@
     refreshUI();
   }
 
+  function colorLabel(entry) {
+    if (!entry) return "";
+    return state.lang === "en" ? (entry.name_en || entry.name_zh || entry.code) : (entry.name_zh || entry.name_en || entry.code);
+  }
+
+  function brandDisplay(brand = state.brand) {
+    const pack = BRAND_LABELS[brand];
+    if (!pack) return brand;
+    return state.lang === "en" ? pack.en : pack.zh;
+  }
+
   function computeLocalBom() {
     const counts = new Map();
     for (let r = 0; r < state.height; r++) {
@@ -188,31 +217,48 @@
         if (code) counts.set(code, (counts.get(code) || 0) + 1);
       }
     }
-    const items = [];
-    let totalBeads = 0;
-    let totalSpare = 0;
+    const isOverseas = OVERSEAS_BRANDS.has(state.brand);
+    const grouped = new Map();
     for (const [mardCode, count] of counts.entries()) {
       const entry = state.paletteByCode.get(mardCode);
       if (!entry) continue;
-      const spare = count + Math.max(2, Math.ceil(count * 0.1));
-      totalBeads += count;
+      const disp = translateCode(mardCode, state.brand);
+      const key = isOverseas ? disp : mardCode;
+      const existing = grouped.get(key);
+      if (!existing) {
+        grouped.set(key, {
+          mardCode,
+          mardCodes: [mardCode],
+          displayCode: disp,
+          hex: entry.hex,
+          rgb: entry.rgb,
+          nameZh: entry.name_zh,
+          nameEn: entry.name_en || entry.name_zh,
+          series: entry.series,
+          count,
+          brands: entry.brands,
+        });
+      } else {
+        existing.count += count;
+        if (!existing.mardCodes.includes(mardCode)) existing.mardCodes.push(mardCode);
+      }
+    }
+
+    const items = [];
+    let totalBeads = 0;
+    let totalSpare = 0;
+    for (const bucket of grouped.values()) {
+      const spare = bucket.count + Math.max(2, Math.ceil(bucket.count * 0.1));
+      totalBeads += bucket.count;
       totalSpare += spare;
-      items.push({
-        mardCode,
-        displayCode: translateCode(mardCode, state.brand),
-        hex: entry.hex,
-        rgb: entry.rgb,
-        nameZh: entry.name_zh,
-        series: entry.series,
-        count,
-        spareCount: spare,
-        brands: entry.brands,
-      });
+      items.push({ ...bucket, spareCount: spare });
     }
     items.sort((a, b) => b.count - a.count);
 
     const wCm = ((state.width * state.beadMm) / 10).toFixed(1);
     const hCm = ((state.height * state.beadMm) / 10).toFixed(1);
+    const wIn = ((state.width * state.beadMm) / 25.4).toFixed(2);
+    const hIn = ((state.height * state.beadMm) / 25.4).toFixed(2);
     const board = state.beadMm > 4.0 ? 29 : 52;
     const bx = Math.ceil(state.width / board);
     const by = Math.ceil(state.height / board);
@@ -224,6 +270,8 @@
       colorCount: items.length,
       wCm,
       hCm,
+      wIn,
+      hIn,
       board,
       bx,
       by,
@@ -234,42 +282,61 @@
     const entry = state.paletteByCode.get(state.brushCode);
     if (!entry) return;
     const disp = translateCode(entry.code, state.brand);
+    const name = colorLabel(entry);
+    const bLbl = brandDisplay(state.brand);
     els.activeBrushSwatch.style.backgroundColor = entry.hex;
     els.activeBrushCode.textContent = disp;
     els.activeBrushMard.textContent = state.brand !== "MARD" ? `(MARD ${entry.code})` : "";
-    els.activeBrushName.textContent = `${entry.name_zh} · ${entry.hex}`;
-    els.statusBrush.textContent = `当前画笔：${state.brand} ${disp}${state.brand !== "MARD" ? ` / MARD ${entry.code}` : ""} (${entry.name_zh})`;
+    els.activeBrushName.textContent = `${name} · ${entry.hex}`;
+    const prefix = state.lang === "en" ? "Brush:" : "当前画笔：";
+    els.statusBrush.textContent = `${prefix} ${bLbl} ${disp}${state.brand !== "MARD" ? ` / MARD ${entry.code}` : ""} (${name})`;
   }
 
   function refreshBomPanel() {
     const bom = computeLocalBom();
-    els.bomBrandBadge.textContent = state.brand;
-    els.kpiGridSize.textContent = `${state.width}×${state.height} 格`;
+    const isEn = state.lang === "en";
+    els.bomBrandBadge.textContent = brandDisplay(state.brand);
+    els.kpiGridSize.textContent = isEn ? `${state.width}×${state.height} pegs` : `${state.width}×${state.height} 格`;
     els.kpiBeadCount.textContent = `${bom.totalBeads} / ${bom.totalSpare}`;
-    els.kpiPhysicalCm.textContent = `${bom.wCm}×${bom.hCm} cm`;
-    els.kpiBoardLabel.textContent = `${bom.board}×${bom.board} 拼板`;
-    els.kpiBoardCount.textContent = `${bom.bx}×${bom.by} 块 (${bom.bx * bom.by}块)`;
-    els.bomCountTitle.textContent = `当前用色清单 (${bom.colorCount} 色)`;
+    els.kpiPhysicalCm.textContent = isEn
+      ? `${bom.wIn}×${bom.hIn} in (${bom.wCm}×${bom.hCm}cm)`
+      : `${bom.wCm}×${bom.hCm} cm (${bom.wIn}×${bom.hIn}")`;
+    els.kpiBoardLabel.textContent = isEn ? `${bom.board}×${bom.board} Pegboard` : `${bom.board}×${bom.board} 拼板`;
+    const totalBoards = bom.bx * bom.by;
+    els.kpiBoardCount.textContent = isEn
+      ? `${bom.bx}×${bom.by} (${totalBoards} ${totalBoards === 1 ? "board" : "boards"})`
+      : `${bom.bx}×${bom.by} 块 (${totalBoards}块)`;
+    els.bomCountTitle.textContent = isEn
+      ? `Bead BOM (${bom.colorCount} colors)`
+      : `当前用色清单 (${bom.colorCount} 色)`;
     els.btnClearHighlight.classList.toggle("hidden", !state.highlightCode);
 
     els.bomList.innerHTML = "";
     const frag = document.createDocumentFragment();
     for (const item of bom.items) {
       const row = document.createElement("div");
-      row.className = "bom-row" + (state.highlightCode === item.mardCode ? " isolated" : "");
+      const hlDisp = state.highlightCode ? translateCode(state.highlightCode, state.brand) : null;
+      const isIsolated = state.highlightCode && (
+        state.highlightCode === item.mardCode || (OVERSEAS_BRANDS.has(state.brand) && item.displayCode === hlDisp)
+      );
+      row.className = "bom-row" + (isIsolated ? " isolated" : "");
       row.dataset.mard = item.mardCode;
+      const itemName = isEn ? item.nameEn : item.nameZh;
+      const cntTxt = isEn ? `${item.count} pcs` : `${item.count} 颗`;
+      const spareTxt = isEn ? `+spare ${item.spareCount}` : `备 ${item.spareCount}`;
+      const mardRef = (item.mardCodes && item.mardCodes.length > 1) ? item.mardCodes.join("+") : item.mardCode;
       row.innerHTML = `
         <span class="bom-swatch" style="background:${item.hex}"></span>
         <div class="bom-meta">
           <div class="bom-code-line">
             <strong>${item.displayCode}</strong>
-            ${state.brand !== "MARD" ? `<span class="bom-mard-ref">MARD ${item.mardCode}</span>` : ""}
+            ${state.brand !== "MARD" ? `<span class="bom-mard-ref">MARD ${mardRef}</span>` : ""}
           </div>
-          <div class="bom-zh">${item.nameZh}</div>
+          <div class="bom-zh">${itemName}</div>
         </div>
         <div class="bom-counts">
-          <strong>${item.count} 颗</strong>
-          <span>备 ${item.spareCount}</span>
+          <strong>${cntTxt}</strong>
+          <span>${spareTxt}</span>
         </div>
       `;
       row.addEventListener("click", () => {
@@ -362,7 +429,7 @@
         ctx.font = '600 13px "Noto Sans SC", sans-serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("正在渲染实物成品效果…", x0 + gridW / 2, y0 + gridH / 2);
+        ctx.fillText(state.lang === "en" ? "Rendering melted preview…" : "正在渲染实物成品效果…", x0 + gridW / 2, y0 + gridH / 2);
         ctx.restore();
       }
       return;
@@ -395,7 +462,12 @@
         const entry = state.paletteByCode.get(code);
         if (!entry) continue;
 
-        const alpha = state.highlightCode && state.highlightCode !== code ? 0.14 : 1.0;
+        const disp = translateCode(code, state.brand);
+        const hlDisp = state.highlightCode ? translateCode(state.highlightCode, state.brand) : null;
+        const isMatchedHl = state.highlightCode && (
+          state.highlightCode === code || (OVERSEAS_BRANDS.has(state.brand) && disp === hlDisp)
+        );
+        const alpha = state.highlightCode && !isMatchedHl ? 0.14 : 1.0;
 
         ctx.globalAlpha = alpha;
         ctx.fillStyle = entry.hex;
@@ -404,15 +476,15 @@
         if (showCodes) {
           const lum = 0.299 * entry.r + 0.587 * entry.g + 0.114 * entry.b;
           ctx.fillStyle = lum > 145 ? "#1F1C1A" : "#FFFFFF";
-          const disp = translateCode(code, state.brand);
-          const fSize = Math.max(7, Math.floor(cellPx * (disp.length > 3 ? 0.28 : 0.36)));
+          const ratio = disp.length >= 5 ? 0.21 : (disp.length === 4 ? 0.26 : 0.36);
+          const fSize = Math.max(6, Math.floor(cellPx * ratio));
           ctx.font = `700 ${fSize}px "JetBrains Mono", Consolas, monospace`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(disp, cx + cellPx / 2, cy + cellPx / 2);
         }
 
-        if (state.highlightCode && state.highlightCode === code) {
+        if (isMatchedHl) {
           ctx.strokeStyle = "#C95B3C";
           ctx.lineWidth = Math.max(1.2, cellPx * 0.09);
           ctx.strokeRect(cx + 0.5, cy + 0.5, cellPx - 1, cellPx - 1);
@@ -491,8 +563,96 @@
     }
   }
 
+  function applyWebLanguage(lang) {
+    state.lang = lang === "en" ? "en" : "zh";
+    try { window.localStorage.setItem("pindou_lang", state.lang); } catch (_) {}
+    if (window.PindouI18n) {
+      window.PindouI18n.applyStaticDom(state.lang);
+    }
+    const isEn = state.lang === "en";
+    const setText = (sel, text) => {
+      const node = document.querySelector(sel);
+      if (node) node.textContent = text;
+    };
+    setText('#viewModeTabs .view-tab[data-view="grid"]', isEn ? "Code Grid" : "网格色号图");
+    setText('#viewModeTabs .view-tab[data-view="baked"]', isEn ? "Melted View" : "成品效果预览");
+    setText('#drawToolGroup .tool-btn[data-tool="brush"]', isEn ? "Brush" : "画笔");
+    setText('#drawToolGroup .tool-btn[data-tool="eraser"]', isEn ? "Eraser" : "橡皮");
+    setText('#drawToolGroup .tool-btn[data-tool="eyedropper"]', isEn ? "Picker" : "吸管");
+    setText('#drawToolGroup .tool-btn[data-tool="fill"]', isEn ? "Fill" : "填充");
+    if (els.btnUndo) els.btnUndo.textContent = isEn ? "Undo" : "撤销";
+    if (els.btnRedo) els.btnRedo.textContent = isEn ? "Redo" : "重做";
+    if (els.btnFitView) els.btnFitView.textContent = isEn ? "Fit" : "居中";
+    if (els.chkShowCodes && els.chkShowCodes.nextSibling) {
+      els.chkShowCodes.parentElement.lastChild.textContent = isEn ? " Codes" : " 显色号";
+    }
+    if (els.chkShowGrid && els.chkShowGrid.nextSibling) {
+      els.chkShowGrid.parentElement.lastChild.textContent = isEn ? " Gridlines" : " 辅助线";
+    }
+    setText('#btnConvert', isEn ? "Generate Bead Pattern" : "生成拼豆图纸");
+    setText('#btnImportPindou', isEn ? "Open .pindou.json" : "导入 .pindou.json");
+    setText('#btnNewBlank', isEn ? "Blank Pegboard" : "新建空白板");
+    setText('#btnCopyAiPrompt', isEn ? "Copy Custom Prompt" : "复制定制 Prompt");
+    setText('#btnImportAiImage', isEn ? "Import AI Pixel Art" : "导入 AI 像素图");
+    setText('#btnRunAiRedraw', isEn ? "One-Click AI Pixel Art" : "一键 AI 生成像素图");
+
+    // Translate right-panel KPI labels & left-panel mode cards cleanly
+    const kpiLabels = document.querySelectorAll(".kpi-grid .kpi-card .kpi-label");
+    if (kpiLabels.length >= 3) {
+      kpiLabels[0].textContent = isEn ? "Peg Grid" : "网格规格";
+      kpiLabels[1].textContent = isEn ? "Beads / +10%" : "实拼 / 备豆";
+      kpiLabels[2].textContent = isEn ? "Finished Size" : "成品尺寸";
+    }
+    const modeCards = {
+      pixel_art_cel: isEn ? ["Cel Pixel Art (Offline)", "OKLab flat shading · clean block edges"] : ["像素画风精绘（纯离线旗舰）", "OKLab平坦色彩 + 轮廓分层"],
+      pixel_art_align: isEn ? ["Align AI / Pixel Art (1:1)", "FFT pitch lock · custom resize & colors"] : ["AI / 像素图节距对齐直转", "FFT节距对齐 · 还原格子"],
+      photo_fusion: isEn ? ["Studio Photo Blend", "Keep full scene · balanced tones & eyes"] : ["写真双边精修（保留背景）", "演播室调色 + 灵动大眼"],
+      cutout_outline: isEn ? ["Cutout + 1-Bead Outline", "Strip outer bg + crisp charm contour"] : ["异形抠图描边（自动去底）", "去除外围背景 + H5描边"],
+      grid_extract: isEn ? ["Extract Grid Reference", "Read existing gridded pattern chart"] : ["参考网格图纸直提", "格内精准采样导入"],
+    };
+    for (const [m, pair] of Object.entries(modeCards)) {
+      const c = document.querySelector(`#convertModeGroup .mode-card[data-mode="${m}"]`);
+      if (c) {
+        const strong = c.querySelector("strong");
+        const span = c.querySelector("span");
+        if (strong) strong.textContent = pair[0];
+        if (span) span.textContent = pair[1];
+      }
+    }
+    if (els.maxColorsLabel && els.inputMaxColors) {
+      els.maxColorsLabel.textContent = `${els.inputMaxColors.value} ${isEn ? "colors" : "色"}`;
+    }
+    if (els.brandSwitcher) {
+      for (const b of els.brandSwitcher.querySelectorAll(".seg-btn[data-brand]")) {
+        b.textContent = brandDisplay(b.dataset.brand);
+      }
+    }
+    if (els.gallerySelect && state.gallery.length) {
+      const selVal = els.gallerySelect.value;
+      for (const opt of els.gallerySelect.options) {
+        const item = state.gallery.find((x) => x.id === opt.value);
+        if (item) {
+          opt.textContent = isEn
+            ? `${item.name} (${item.width}×${item.height} · ${item.bead_count} beads)`
+            : `${item.name} (${item.width}×${item.height} · ${item.bead_count}颗)`;
+        }
+      }
+      if (selVal) els.gallerySelect.value = selVal;
+    }
+    if (!state.hoverCell && els.statusCoords) {
+      els.statusCoords.textContent = isEn
+        ? "Coords: hover grid to inspect 9-brand SKUs"
+        : "坐标：移入网格查看行列与 9 品牌色号";
+    }
+    if (window.PindouAiStudio && typeof window.PindouAiStudio.refreshLang === "function") {
+      window.PindouAiStudio.refreshLang(state.lang);
+    }
+    refreshUI();
+  }
+
   function refreshUI() {
-    els.projectNameDisplay.textContent = `${state.projectName} · ${state.width}×${state.height} 格`;
+    const unit = state.lang === "en" ? "pegs" : "格";
+    els.projectNameDisplay.textContent = `${state.projectName} · ${state.width}×${state.height} ${unit}`;
     refreshBrushCard();
     refreshBomPanel();
     renderCanvas();
@@ -587,6 +747,7 @@
         const matchFields = [
           entry.code,
           entry.name_zh,
+          entry.name_en || "",
           ...Object.values(entry.brands || {}),
         ].join(" ").toUpperCase();
         if (!matchFields.includes(query)) continue;
@@ -598,7 +759,7 @@
       tile.innerHTML = `
         <span class="pal-tile-swatch" style="background:${entry.hex}"></span>
         <strong>${disp}${state.brand !== "MARD" ? ` · ${entry.code}` : ""}</strong>
-        <span>${entry.name_zh}</span>
+        <span>${colorLabel(entry)}</span>
       `;
       tile.addEventListener("click", () => {
         state.brushCode = entry.code;
@@ -606,7 +767,7 @@
         syncToolButtons();
         refreshBrushCard();
         els.paletteModal.classList.add("hidden");
-        showToast(`画笔已设为 ${state.brand} ${disp} (${entry.name_zh})`);
+        showToast(`${brandDisplay(state.brand)} ${disp} (${colorLabel(entry)})`);
       });
       frag.appendChild(tile);
     }
@@ -638,9 +799,11 @@
           brand: state.brand,
           bead_mm: state.beadMm,
           board_size: state.beadMm > 4.0 ? 29 : 52,
+          lang: state.lang,
+          paper_format: state.paperFormat,
         }),
       });
-      if (!resp.ok) throw new Error("导出请求失败");
+      if (!resp.ok) throw new Error(state.lang === "en" ? "Export failed" : "导出请求失败");
       const blob = await resp.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -650,9 +813,9 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`已导出：${filename}`);
+      showToast(state.lang === "en" ? `Exported: ${filename}` : `已导出：${filename}`);
     } catch (err) {
-      showToast(err.message || "导出失败");
+      showToast(err.message || (state.lang === "en" ? "Export failed" : "导出失败"));
     }
   }
 
@@ -718,8 +881,28 @@
         b.classList.toggle("active", b === btn);
       }
       refreshUI();
-      showToast(`已切换为 ${state.brand} 色号标准`);
+      showToast(state.lang === "en" ? `Switched brand to ${brandDisplay(state.brand)}` : `已切换为 ${brandDisplay(state.brand)} 色号标准`);
     });
+
+    if (els.paperFormatSwitcher) {
+      els.paperFormatSwitcher.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn[data-paper]");
+        if (!btn) return;
+        state.paperFormat = btn.dataset.paper;
+        for (const b of els.paperFormatSwitcher.querySelectorAll(".seg-btn")) {
+          b.classList.toggle("active", b === btn);
+        }
+        showToast(state.lang === "en" ? `Print paper: ${state.paperFormat}` : `1:1 打印纸张已设为 ${state.paperFormat}`);
+      });
+    }
+
+    if (els.btnToggleLang) {
+      els.btnToggleLang.addEventListener("click", () => {
+        const next = state.lang === "en" ? "zh" : "en";
+        applyWebLanguage(next);
+        showToast(next === "en" ? "Switched UI to English" : "已切换为简体中文界面");
+      });
+    }
 
     // 豆径切换
     els.beadSpecSwitcher.addEventListener("click", (e) => {
@@ -739,14 +922,25 @@
 
     // 导出按钮组
     els.btnExportSheet.addEventListener("click", () =>
-      triggerExport("/api/export/sheet", `${state.projectName}_${state.brand}版_施工图.png`)
+      triggerExport(
+        "/api/export/sheet",
+        state.lang === "en" ? `${state.projectName}_${state.brand}_sheet.png` : `${state.projectName}_${state.brand}版_施工图.png`
+      )
     );
     els.btnExportBaked.addEventListener("click", () =>
-      triggerExport("/api/export/baked", `${state.projectName}_2.6mm熨烫平融预览.jpg`)
+      triggerExport("/api/export/baked", `${state.projectName}_${state.beadMm}mm_baked.jpg`)
     );
     els.btnExportCsv.addEventListener("click", () =>
-      triggerExport("/api/export/csv", `${state.projectName}_${state.brand}版_五品牌采购清单.csv`)
+      triggerExport(
+        "/api/export/csv",
+        state.lang === "en" ? `${state.projectName}_${state.brand}_BOM.csv` : `${state.projectName}_${state.brand}版_多品牌清单.csv`
+      )
     );
+    if (els.btnExportPdf) {
+      els.btnExportPdf.addEventListener("click", () =>
+        triggerExport("/api/export/pdf", `${state.projectName}_1to1_${state.paperFormat}_${state.beadMm}mm.pdf`)
+      );
+    }
     els.btnExportPindou.addEventListener("click", () =>
       triggerExport("/api/export/pindou", `${state.projectName}.pindou.json`)
     );
@@ -792,7 +986,7 @@
     }
 
     els.inputMaxColors.addEventListener("input", () => {
-      els.maxColorsLabel.textContent = `${els.inputMaxColors.value} 色`;
+      els.maxColorsLabel.textContent = `${els.inputMaxColors.value} ${state.lang === "en" ? "colors" : "色"}`;
     });
 
     // 生成图纸
@@ -835,7 +1029,7 @@
         showToast(err.message || "转换出错");
       } finally {
         els.btnConvert.disabled = false;
-        els.btnConvert.textContent = "生成拼豆图纸";
+        els.btnConvert.textContent = state.lang === "en" ? "Generate Bead Pattern" : "立即转为拼豆图纸";
       }
     });
 
@@ -915,19 +1109,23 @@
 
     els.btnCopyBom.addEventListener("click", async () => {
       const bom = computeLocalBom();
+      const isEn = state.lang === "en";
+      const header = isEn
+        ? `[${state.projectName}] ${state.width}x${state.height} · ${state.beadMm}mm approx ${bom.wIn}x${bom.hIn} in (${bom.wCm}x${bom.hCm} cm) · ${bom.totalBeads} beads (${bom.colorCount} colors) | Brand: ${brandDisplay(state.brand)}`
+        : `【${state.projectName}】${state.width}×${state.height}格 · ${state.beadMm}mm成品约${bom.wCm}×${bom.hCm}cm (${bom.wIn}×${bom.hIn}") · ${bom.totalBeads}颗(${bom.colorCount}色) | 品牌: ${brandDisplay(state.brand)}`;
       const lines = [
-        `【${state.projectName}】${state.width}×${state.height}格 · ${state.beadMm}mm成品约${bom.wCm}×${bom.hCm}cm · ${bom.totalBeads}颗(${bom.colorCount}色)`,
-        `当前视图品牌: ${state.brand}`,
-        ...bom.items.map(
-          (i) =>
-            `${i.displayCode} (MARD:${i.mardCode} | COCO:${i.brands.COCO} | 漫漫:${i.brands["漫漫"]} | 盼盼:${i.brands["盼盼"]} | 咪小窝:${i.brands["咪小窝"]}) ${i.nameZh} ×${i.count}颗 (备豆:${i.spareCount})`
-        ),
+        header,
+        ...bom.items.map((i) => {
+          const b = i.brands || {};
+          const cname = isEn ? i.nameEn : i.nameZh;
+          return `${i.displayCode} (MARD:${i.mardCode} | Perler:${b.PERLER || ""} | Hama:${b.HAMA || ""} | Artkal-C:${b.ARTKAL_C || ""} | Artkal-S:${b.ARTKAL_S || ""} | COCO:${b.COCO || ""}) ${cname} ×${i.count} (+${i.spareCount})`;
+        }),
       ];
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
-        showToast("已复制 5 品牌采购清单到剪贴板");
+        showToast(isEn ? "Copied 9-brand BOM to clipboard" : "已复制 9 品牌采购清单到剪贴板");
       } catch {
-        showToast("剪贴板不可用，请直接使用顶部『清单 CSV』导出");
+        showToast(isEn ? "Clipboard unavailable — use BOM CSV export" : "剪贴板不可用，请直接使用顶部『清单 CSV』导出");
       }
     });
 
@@ -984,31 +1182,39 @@
       state.hoverCell = cell ? { r: cell.r, c: cell.c } : null;
       if (!cell) {
         els.hoverTooltip.classList.add("hidden");
-        els.statusCoords.textContent = "坐标：移入网格查看行列与 5 品牌色号";
+        els.statusCoords.textContent = state.lang === "en" ? "Coords: hover grid to inspect 9-brand SKUs" : "坐标：移入网格查看行列与 9 品牌色号";
         renderCanvas();
         return;
       }
       const code = state.grid[cell.r][cell.c];
       const entry = code ? state.paletteByCode.get(code) : null;
+      const isEn = state.lang === "en";
       if (entry) {
         const b = entry.brands || {};
-        els.statusCoords.textContent = `坐标：第 ${cell.r + 1} 行, 第 ${cell.c + 1} 列 | ${state.brand} ${translateCode(code)} (${entry.name_zh})`;
+        const cname = colorLabel(entry);
+        els.statusCoords.textContent = isEn
+          ? `R${cell.r + 1} C${cell.c + 1} | ${brandDisplay(state.brand)} ${translateCode(code)} (${cname})`
+          : `坐标：第 ${cell.r + 1} 行, 第 ${cell.c + 1} 列 | ${brandDisplay(state.brand)} ${translateCode(code)} (${cname})`;
         els.hoverTooltip.innerHTML = `
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
             <span style="width:12px;height:12px;border-radius:3px;background:${entry.hex};border:1px solid rgba(255,255,255,0.4);"></span>
-            <strong>R${cell.r + 1} C${cell.c + 1} · ${entry.name_zh}</strong>
+            <strong>R${cell.r + 1} C${cell.c + 1} · ${cname}</strong>
           </div>
-          <div style="font-family:var(--font-mono);font-size:11px;line-height:1.45;opacity:0.92;">
-            MARD:${b.MARD} · COCO:${b.COCO}<br/>
-            漫漫:${b["漫漫"]} · 盼盼:${b["盼盼"]} · 咪小窝:${b["咪小窝"]}
+          <div style="font-family:var(--font-mono);font-size:11px;line-height:1.45;opacity:0.94;">
+            MARD:${b.MARD} · Perler:${b.PERLER || "-"} · Hama:${b.HAMA || "-"} · Artkal-C:${b.ARTKAL_C || "-"} · Artkal-S:${b.ARTKAL_S || "-"}<br/>
+            COCO:${b.COCO || "-"} · ${isEn ? "Manman" : "漫漫"}:${b["漫漫"] || "-"} · ${isEn ? "Panpan" : "盼盼"}:${b["盼盼"] || "-"} · ${isEn ? "Mixiaowo" : "咪小窝"}:${b["咪小窝"] || "-"}
           </div>
         `;
       } else {
-        els.statusCoords.textContent = `坐标：第 ${cell.r + 1} 行, 第 ${cell.c + 1} 列 | 空孔位`;
-        els.hoverTooltip.innerHTML = `<strong>R${cell.r + 1} C${cell.c + 1}</strong> · 空孔位（未放豆）`;
+        els.statusCoords.textContent = isEn
+          ? `R${cell.r + 1} C${cell.c + 1} | Empty peg`
+          : `坐标：第 ${cell.r + 1} 行, 第 ${cell.c + 1} 列 | 空孔位`;
+        els.hoverTooltip.innerHTML = isEn
+          ? `<strong>R${cell.r + 1} C${cell.c + 1}</strong> · Empty peg`
+          : `<strong>R${cell.r + 1} C${cell.c + 1}</strong> · 空孔位（未放豆）`;
       }
-      const tx = Math.min(cell.trayW - 210, Math.max(8, cell.x + 16));
-      const ty = Math.min(cell.trayH - 76, Math.max(8, cell.y + 16));
+      const tx = Math.min(cell.trayW - 295, Math.max(8, cell.x + 16));
+      const ty = Math.min(cell.trayH - 84, Math.max(8, cell.y + 16));
       els.hoverTooltip.style.left = `${tx}px`;
       els.hoverTooltip.style.top = `${ty}px`;
       els.hoverTooltip.classList.remove("hidden");
@@ -1129,8 +1335,9 @@
         els.gallerySelect.value = preferred.id;
         await loadGalleryProject(preferred.id);
       }
+      applyWebLanguage(state.lang);
     } catch (err) {
-      showToast("初始化数据失败：" + (err.message || err));
+      showToast((state.lang === "en" ? "Init failed: " : "初始化数据失败：") + (err.message || err));
     }
   }
 

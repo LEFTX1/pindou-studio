@@ -1,5 +1,74 @@
 [
   {
+    "id": "v2.1.0",
+    "version": "v2.1.0",
+    "build": "21",
+    "date": "2026-12-02 04:55",
+    "title": "全球 9 大品牌色卡互通 · App+Web 双语国际化 & 1:1 A4/Letter 打印",
+    "commit": "tag v2.1.0",
+    "apkInfo": "PindouStudio-v2.1.0-release.apk · 4.34 MB (4,550,284 B) · API 26+",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v2.1.0",
+    "directions": [
+      "SSOT 扩展全球 9 大拼豆品牌色卡：在 MARD / COCO / 漫漫 / 盼盼 / 咪小窝基础上新增 Perler (103色) / Hama Midi (92色) / Artkal-C (174色) / Artkal-S (199色) 严格过滤实心常规豆色卡，并为 221 基准补充完整英文色名，Android assets 与 Web pindou_core/data 保持 SHA-256 字节级一致。",
+      "App + Web 双端实时 BOM 去重合并与选色隔离：切换海外品牌（如 Perler 19001 合并 MARD H1+E16）时画布同 SKU 同步高亮、清单自动合并计数并标明 MARD 映射（如 MARD H1+E16），同时自动计算英寸 (in) 与厘米 (cm) 双单位成品尺寸。",
+      "App + Web 一键 EN / 中文无缝切换：覆盖工作台、画布坐标提示、9 品牌悬浮/BOM 对照、AI 像素精绘工作室参数及作品馆成就统计盘，长色号（4-5 位如 19001）画布内字体自适应缩放且零溢出错位。",
+      "打印与导出全面出海：新增 1:1 真实尺寸垫板 PDF 的 A4 (210×297mm) / US Letter (8.5×11\") 双规格切换与 150-DPI 分页导出，Web 端与 Android 端实测均输出标准 %PDF- 物理校准图纸。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · Android 工作台对照（中文 MARD 221 默认平铺色块 vs 英文 Perler 5 位 SKU）",
+        "tag": "EN/ZH + 9 品牌画布",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeLabel": "中文默认 · MARD 221 基准色块图",
+        "beforeImg": "assets/v2.1.0/v210_android_zh_canvas.png",
+        "afterLabel": "英文出海 · Perler 5 位色号自适应缩放",
+        "afterImg": "assets/v2.1.0/v210_android_en_perler_canvas.png",
+        "note": "默认严格保留平面纯色块画风（cylindricalBeads=false），顶栏一键切换 EN / 中文后，Perler 19001/19018 等 5 位长色号在单元格内自适应缩放清晰排布，底部坐标提示同步英文刷新。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · Web Studio 端到端实测（英文 9 品牌悬浮对照 vs 窄屏适配 + US Letter 1:1 PDF）",
+        "tag": "Web 双端对等 + PDF",
+        "beforeLabel": "Web 桌面 · Perler 合并 BOM + 9 品牌 Tooltip",
+        "beforeImg": "assets/v2.1.0/v210_web_en_perler_tooltip.png",
+        "afterLabel": "Web 窄屏 · 工具栏无裁剪 + US Letter PDF 导出",
+        "afterImg": "assets/v2.1.0/v210_web_narrow_letter_pdf.png",
+        "note": "Web 工坊实测 0 控制台报错：悬停单元格可同时预览全部 9 大品牌色号，Perler 模式将 13 项 MARD 色自动合并为 10 项 SKU，并支持 A4 / Letter 1:1 打印 PDF 即点下载。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "Android 英文 Perler BOM 清单：自动合并 MARD H1+E16 与双单位 in/cm 物理尺寸",
+        "img": "assets/v2.1.0/v210_android_en_perler_bom.png"
+      },
+      {
+        "code": "S02",
+        "title": "Android 导出菜单：A4 ⇄ US Letter (8.5×11\") 实时切换与 1:1 真实尺寸 PDF",
+        "img": "assets/v2.1.0/v210_android_en_letter_export.png"
+      },
+      {
+        "code": "S03",
+        "title": "Android 英文 AI 像素精绘工作室：英文参数拨盘与实时标定 Prompt 摘要",
+        "img": "assets/v2.1.0/v210_android_en_ai_studio.png"
+      },
+      {
+        "code": "S04",
+        "title": "Android 英文作品馆战绩盘：6 大成就勋章与手作统计全英文对齐",
+        "img": "assets/v2.1.0/v210_android_en_gallery.png"
+      }
+    ],
+    "pros": [
+      "实现 App + Web 双端 9 品牌色卡 SSOT 字节级统一、同 SKU BOM 自动合并与 4-5 位长色号清晰落格，彻底解决海外用户买豆、看图与打印单位（in / Letter）的痛点。",
+      "经 Playwright 真实浏览器与 Android emulator-5554 真机全流程验收，修复了 Web 端局部汉化遗漏、窄屏工具栏溢出及 Android 端 KPI 截断、作品馆统计盘未汉英切换等细节问题。"
+    ],
+    "cons": [
+      "内置示例作品名（如「胖圆脸猫」）与历史相册样本文件名仍沿用中文名称，后续版本可为内置样本库补齐英文别名映射。",
+      "海外品牌目前聚焦实心常规豆（solid）以保障拼豆色相准确，夜光/珠光/半透特殊豆系列可在后续专项版本中按材质分组扩展。"
+    ]
+  },
+  {
     "id": "v2.0.0",
     "version": "v2.0.0",
     "build": "20",

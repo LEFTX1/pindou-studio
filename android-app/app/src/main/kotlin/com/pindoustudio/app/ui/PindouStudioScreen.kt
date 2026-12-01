@@ -46,13 +46,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pindoustudio.app.R
+import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.MainTab
+import com.pindoustudio.app.model.localizedLabel
 import com.pindoustudio.app.ui.components.AboutUpdateDialog
 import com.pindoustudio.app.ui.components.ColorSubstituteDialog
 import com.pindoustudio.app.ui.components.PalettePickerSheet
 import com.pindoustudio.app.ui.components.RenameCurrentWorkDialog
 import com.pindoustudio.app.ui.components.SamplesLibraryDialog
 import com.pindoustudio.app.ui.components.UpdateDownloadDialog
+import com.pindoustudio.app.ui.i18n.AppStrings
 import com.pindoustudio.app.ui.tabs.BomChecklistTab
 import com.pindoustudio.app.ui.tabs.CanvasWorkspaceTab
 import com.pindoustudio.app.ui.tabs.PhotoConvertTab
@@ -69,6 +72,7 @@ import com.pindoustudio.app.ui.theme.TerracottaSoft
 @Composable
 fun PindouStudioScreen(viewModel: PindouViewModel) {
     val state by viewModel.uiState.collectAsState()
+    val isEn = state.language == AppLanguage.EN
     val snackbarHostState = remember { SnackbarHostState() }
 
     var showSamplesDialog by remember { mutableStateOf(false) }
@@ -111,9 +115,9 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                                     .border(1.dp, HairlineBorder, RoundedCornerShape(6.dp))
                             )
                             Text(
-                                "豆绘工坊",
+                                AppStrings.appTitle(isEn),
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 17.sp,
+                                fontSize = 16.5.sp,
                                 color = InkCharcoal,
                                 maxLines = 1,
                                 softWrap = false,
@@ -127,7 +131,7 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                         ) {
                             Surface(color = TerracottaSoft, shape = RoundedCornerShape(99.dp)) {
                                 Text(
-                                    "${state.diameter.shortLabel}·${state.brand.label}",
+                                    "${state.diameter.shortLabel}·${state.brand.localizedLabel(isEn)}",
                                     color = TerracottaAccent,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -137,7 +141,7 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                                 )
                             }
                             Text(
-                                "✎ ${state.pattern.name} · ${state.pattern.width}×${state.pattern.height}格",
+                                "✎ ${state.pattern.name} · ${state.pattern.width}×${state.pattern.height}${if (isEn) "" else "格"}",
                                 fontSize = 10.5.sp,
                                 color = InkMuted,
                                 maxLines = 1,
@@ -157,6 +161,21 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                         modifier = Modifier.padding(end = 6.dp)
                     ) {
                         Surface(
+                            onClick = viewModel::toggleLanguage,
+                            shape = RoundedCornerShape(7.dp),
+                            color = ParchmentBg
+                        ) {
+                            Text(
+                                if (isEn) "中" else "EN",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.5.sp,
+                                color = InkCharcoal,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
+                            )
+                        }
+                        Surface(
                             onClick = viewModel::openAboutUpdateDialog,
                             shape = RoundedCornerShape(7.dp),
                             color = Color.Transparent
@@ -164,12 +183,12 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 6.dp)
                             ) {
                                 Text(
-                                    "更新",
+                                    AppStrings.updateAction(isEn),
                                     fontWeight = FontWeight.SemiBold,
-                                    fontSize = 12.5.sp,
+                                    fontSize = 12.sp,
                                     color = TerracottaAccent,
                                     maxLines = 1,
                                     softWrap = false
@@ -190,13 +209,13 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                             color = Color.Transparent
                         ) {
                             Text(
-                                "作品库",
+                                AppStrings.samplesAction(isEn),
                                 fontWeight = FontWeight.SemiBold,
-                                fontSize = 12.5.sp,
+                                fontSize = 12.sp,
                                 color = InkCharcoal,
                                 maxLines = 1,
                                 softWrap = false,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 6.dp)
                             )
                         }
                         Box {
@@ -206,47 +225,51 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                                 color = TerracottaSoft
                             ) {
                                 Text(
-                                    "导出",
+                                    AppStrings.exportAction(isEn),
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 12.5.sp,
+                                    fontSize = 12.sp,
                                     color = TerracottaAccent,
                                     maxLines = 1,
                                     softWrap = false,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp)
                                 )
                             }
                             DropdownMenu(expanded = showExportMenu, onDismissRequest = { showExportMenu = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("重命名当前作品", fontWeight = FontWeight.SemiBold, color = InkCharcoal) },
+                                    text = { Text(AppStrings.menuRename(isEn), fontWeight = FontWeight.SemiBold, color = InkCharcoal) },
                                     onClick = { showExportMenu = false; showRenameCurrentDialog = true }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("收录到作品馆（存图纸/实物对照）", fontWeight = FontWeight.SemiBold, color = TerracottaAccent) },
+                                    text = { Text(AppStrings.menuSaveArchive(isEn), fontWeight = FontWeight.SemiBold, color = TerracottaAccent) },
                                     onClick = { showExportMenu = false; viewModel.saveCurrentWorkToPortfolio() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(AppStrings.menuPaperPrefix(isEn, state.paperFormat), fontSize = 12.5.sp, color = InkMuted) },
+                                    onClick = { viewModel.togglePaperFormat() }
                                 )
                                 HorizontalDivider(color = HairlineBorder)
                                 DropdownMenuItem(
-                                    text = { Text("保存 ${state.brand.label} 施工图到相册 (PNG)") },
+                                    text = { Text(AppStrings.menuExportPng(isEn, state.brand)) },
                                     onClick = { showExportMenu = false; viewModel.exportSheetPng() }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("保存 2.6mm 熨烫图到相册 (JPG)") },
+                                    text = { Text(AppStrings.menuExportBaked(isEn, state.diameter.mm)) },
                                     onClick = { showExportMenu = false; viewModel.exportBakedJpg() }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("保存五品牌清单到下载 (CSV)") },
+                                    text = { Text(AppStrings.menuExportCsv(isEn)) },
                                     onClick = { showExportMenu = false; viewModel.exportCsv() }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("保存 .pindou.json 工程到下载") },
+                                    text = { Text(AppStrings.menuExportJson(isEn)) },
                                     onClick = { showExportMenu = false; viewModel.exportPindouJson() }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("导出 1:1 真实尺寸垫板 (A4 PDF)", fontWeight = FontWeight.SemiBold, color = TerracottaAccent) },
+                                    text = { Text(AppStrings.menuExportPdf(isEn, state.paperFormat), fontWeight = FontWeight.SemiBold, color = TerracottaAccent) },
                                     onClick = { showExportMenu = false; viewModel.export1To1Pdf() }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("分享施工图给其他应用…") },
+                                    text = { Text(AppStrings.menuSharePng(isEn)) },
                                     onClick = { showExportMenu = false; viewModel.shareSheetPng() }
                                 )
                             }
@@ -263,9 +286,9 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                         onClick = { viewModel.selectTab(tab) },
                         icon = {
                             val badge = when (tab) {
-                                MainTab.CANVAS -> "拼"
+                                MainTab.CANVAS -> if (isEn) "S" else "拼"
                                 MainTab.BOM -> "${state.bom.colorCount}"
-                                MainTab.CONVERT -> "图"
+                                MainTab.CONVERT -> if (isEn) "AI" else "图"
                                 MainTab.ARCHIVE -> "${state.portfolioWorks.size}"
                             }
                             Box(
@@ -277,13 +300,13 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                             ) {
                                 Text(
                                     badge,
-                                    fontSize = 12.sp,
+                                    fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (state.activeTab == tab) TerracottaAccent else InkMuted
                                 )
                             }
                         },
-                        label = { Text(tab.label, fontSize = 11.sp, maxLines = 1, fontWeight = FontWeight.SemiBold) }
+                        label = { Text(tab.localizedLabel(isEn), fontSize = 11.sp, maxLines = 1, fontWeight = FontWeight.SemiBold) }
                     )
                 }
             }
