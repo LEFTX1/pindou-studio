@@ -2,6 +2,8 @@ package com.pindoustudio.app.engine.converter
 
 import android.graphics.Bitmap
 import com.pindoustudio.app.data.PaletteRepository
+import com.pindoustudio.app.model.ConvertStyle
+import com.pindoustudio.app.model.PaletteColor
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -28,6 +30,9 @@ internal object BeadGridSampler {
         tw: Int,
         th: Int,
         suppressGreen: Boolean,
+        style: ConvertStyle = ConvertStyle.PHOTO_REFINED,
+        subPal: List<PaletteColor> = emptyList(),
+        cap: Int = 14,
         outRgb: IntArray,
         outRawRgb: IntArray,
         outMask: BooleanArray,
@@ -47,6 +52,9 @@ internal object BeadGridSampler {
             tw = tw,
             th = th,
             suppressGreen = suppressGreen,
+            style = style,
+            subPal = subPal,
+            cap = cap,
             outRgb = outRgb,
             outRawRgb = outRawRgb,
             outMask = outMask,
@@ -64,6 +72,9 @@ internal object BeadGridSampler {
         tw: Int,
         th: Int,
         suppressGreen: Boolean,
+        style: ConvertStyle = ConvertStyle.PHOTO_REFINED,
+        subPal: List<PaletteColor> = emptyList(),
+        cap: Int = 14,
         outRgb: IntArray,
         outRawRgb: IntArray,
         outMask: BooleanArray,
@@ -73,7 +84,7 @@ internal object BeadGridSampler {
         outIsFrontal: BooleanArray,
         scaleArgb: (IntArray, Int, Int, Int, Int) -> IntArray = ::scaleBitmapArgb
     ) {
-        val maxHiDim = 512f
+        val maxHiDim = if (style == ConvertStyle.SLIC_ABSTRACTION) 300f else 512f
         val hiRatio = min(1f, maxHiDim / max(srcW, srcH))
         val ew = max(tw * 2, (srcW * hiRatio).roundToInt().coerceAtLeast(32))
         val eh = max(th * 2, (srcH * hiRatio).roundToInt().coerceAtLeast(32))
@@ -88,19 +99,25 @@ internal object BeadGridSampler {
         val cw: Int
         val ch: Int
         val px: IntArray
-        if (pxPerCell >= 4.2) {
+        val activeEyes: List<RawEyeCand>
+        if (pxPerCell >= 4.2 || style == ConvertStyle.SLIC_ABSTRACTION) {
             cw = ew
             ch = eh
+            activeEyes = rawEyes
             val enh = ColorPhotoEnhancer.finishStudioEnhance(wb, rawPx, ew, eh, fgMask = null, rawEyes = rawEyes, suppressGreen = suppressGreen)
-            px = ColorPhotoEnhancer.kuwaharaSmoothRgb(enh, cw, ch, radius = if (pxPerCell < 6.5) 1 else 2, blend = 0.38f)
+            px = when (style) {
+                ConvertStyle.CARTOON_MODE -> ColorPhotoEnhancer.unsharpMaskRgb(enh, cw, ch, amount = 0.42f, rawEyes = rawEyes)
+                ConvertStyle.SLIC_ABSTRACTION -> enh
+                ConvertStyle.PHOTO_REFINED -> ColorPhotoEnhancer.oklabBilateralFilterRgb(enh, cw, ch, rawEyes = rawEyes)
+            }
         } else {
             cw = tw * 4
             ch = th * 4
             val upRaw = if (cw == srcW && ch == srcH) srcPx.copyOf() else scaleArgb(srcPx, srcW, srcH, cw, ch)
             val upWb = ColorPhotoEnhancer.autoWbAndExposure(upRaw, cw, ch, fgMask = null)
-            val eyesCw = ColorPhotoEnhancer.rescaleRawEyes(rawEyes, ew, eh, cw, ch)
-            val enhUp = ColorPhotoEnhancer.finishStudioEnhance(upWb, upRaw, cw, ch, fgMask = null, rawEyes = eyesCw, suppressGreen = suppressGreen)
-            px = ColorPhotoEnhancer.unsharpMaskRgb(enhUp, cw, ch, amount = 0.52f, rawEyes = eyesCw)
+            activeEyes = ColorPhotoEnhancer.rescaleRawEyes(rawEyes, ew, eh, cw, ch)
+            val enhUp = ColorPhotoEnhancer.finishStudioEnhance(upWb, upRaw, cw, ch, fgMask = null, rawEyes = activeEyes, suppressGreen = suppressGreen)
+            px = ColorPhotoEnhancer.unsharpMaskRgb(enhUp, cw, ch, amount = 0.52f, rawEyes = activeEyes)
         }
 
         val escaleX = tw.toDouble() / ew
@@ -130,6 +147,20 @@ internal object BeadGridSampler {
                 resolveSocketCell(acc, r, c, i, outEyes, pxPerCell, isDarkMaskMode, outEyeBoost, outRgb, outRawRgb)
             }
         }
+
+        if (style == ConvertStyle.SLIC_ABSTRACTION && subPal.isNotEmpty()) {
+            SlicAbstractionSampler.applyCoupledSlicAbstraction(
+                hiPx = px, hw = cw, hh = ch, fgHi = null,
+                tw = tw, th = th, mask = outMask, eyeBoost = outEyeBoost,
+                subPal = subPal, cap = cap, outRgb = outRgb, outRawRgb = outRawRgb
+            )
+        } else if (style == ConvertStyle.CARTOON_MODE) {
+            SlicAbstractionSampler.sampleCartoonSalienceGrid(
+                hiPx = px, hw = cw, hh = ch, fgHi = null,
+                tw = tw, th = th, mask = outMask, eyeBoost = outEyeBoost,
+                outRgb = outRgb, outRawRgb = outRawRgb
+            )
+        }
     }
 
     fun sampleCutoutSubject(
@@ -139,6 +170,7 @@ internal object BeadGridSampler {
         margin: Int,
         suppressGreen: Boolean,
         stripSecondaryBg: Boolean,
+        style: ConvertStyle = ConvertStyle.PHOTO_REFINED,
         outRgb: IntArray,
         outRawRgb: IntArray,
         outMask: BooleanArray,
@@ -206,7 +238,20 @@ internal object BeadGridSampler {
             }
         }
         if (maxX < minX) {
-            sampleCoverPhoto(src, tw, th, suppressGreen, outRgb, outRawRgb, outMask, outEyes, outEyeBoost, outPxPerCell, outIsFrontal)
+            sampleCoverPhoto(
+                src = src,
+                tw = tw,
+                th = th,
+                suppressGreen = suppressGreen,
+                style = style,
+                outRgb = outRgb,
+                outRawRgb = outRawRgb,
+                outMask = outMask,
+                outEyes = outEyes,
+                outEyeBoost = outEyeBoost,
+                outPxPerCell = outPxPerCell,
+                outIsFrontal = outIsFrontal
+            )
             return
         }
 
@@ -223,7 +268,10 @@ internal object BeadGridSampler {
         val pxPerCell = 1.0 / max(1e-4, fitScale.toDouble())
         outPxPerCell[0] = pxPerCell
         val hiClean = if (pxPerCell >= 4.2) {
-            ColorPhotoEnhancer.kuwaharaSmoothRgb(enhPx, hw, hh, radius = if (pxPerCell < 6.5) 1 else 2, blend = 0.38f)
+            when (style) {
+                ConvertStyle.CARTOON_MODE -> ColorPhotoEnhancer.unsharpMaskRgb(enhPx, hw, hh, amount = 0.42f, rawEyes = rawEyes)
+                else -> ColorPhotoEnhancer.oklabBilateralFilterRgb(enhPx, hw, hh, rawEyes = rawEyes)
+            }
         } else {
             ColorPhotoEnhancer.unsharpMaskRgb(enhPx, hw, hh, amount = 0.48f, rawEyes = rawEyes)
         }

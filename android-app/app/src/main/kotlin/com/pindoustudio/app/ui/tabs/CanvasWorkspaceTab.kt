@@ -183,6 +183,14 @@ internal fun CanvasWorkspaceTab(
             )
             if (state.viewMode == ViewMode.GRID) {
                 CompactPillAction(
+                    label = if (state.cylindricalBeads) "立体豆" else "色块图",
+                    onClick = viewModel::toggleCylindricalBeads,
+                    containerColor = if (state.cylindricalBeads) SageSoft else ParchmentBg,
+                    contentColor = if (state.cylindricalBeads) SageCompletion else InkCharcoal,
+                    border = BorderStroke(1.dp, if (state.cylindricalBeads) SageCompletion.copy(alpha = 0.65f) else HairlineBorder),
+                    fontWeight = FontWeight.SemiBold
+                )
+                CompactPillAction(
                     label = if (state.showGuidedMode) "跟拼 R${state.guidedRow + 1}" else "跟拼",
                     onClick = viewModel::toggleGuidedMode,
                     containerColor = if (state.showGuidedMode) TerracottaSoft else ParchmentBg,
@@ -311,6 +319,8 @@ internal fun CanvasWorkspaceTab(
             highlightCode = state.highlightCode,
             showCodes = state.showCodes,
             showGrid = state.showGrid,
+            cylindricalBeads = state.cylindricalBeads,
+            boardSize = state.diameter.boardSize,
             fitTrigger = fitTrigger,
             ironingHeat = state.ironingHeat,
             mirrored = state.mirrored,

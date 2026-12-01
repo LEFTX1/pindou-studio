@@ -2,15 +2,52 @@ package com.pindoustudio.app.engine.converter
 
 import com.pindoustudio.app.model.PaletteColor
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.log2
+import kotlin.math.min
 import kotlin.math.pow
 
 /**
  * Post-mapping perceptual color optimization and spatial regularization:
- * - Weighted CIEDE2000 greedy color-cap merge preserving high-protection facial/outline cells;
+ * - Hue-anchor-protected, chromatic-neutral-barrier CIEDE2000 color-cap merge (`zwhy149` + `LunarXuan`);
  * - Discrete K-Medoids palette refinement across MARD 221;
  * - Edge-preserving Iterated Conditional Modes (ICM) smoothing & micro-island consolidation.
  */
 internal object BeadGridRefiner {
+
+    /**
+     * Identifies up to 3 hue-separated chromatic anchors + darkest/lightest neutrals in `subPal`
+     * so distinctive accent colors (pink noses, iris tones, bright accessories) survive small color caps.
+     */
+    private fun collectHueAnchors(
+        counts: Map<Int, Int>,
+        pal: List<PaletteColor>,
+        isChromatic: BooleanArray
+    ): Set<Int> {
+        val anchors = HashSet<Int>()
+        val scoredChrom = ArrayList<Pair<Int, Double>>()
+        for ((p, cnt) in counts) {
+            if (!isChromatic[p]) continue
+            val e = pal[p]
+            val sc = e.okChroma * log2(cnt + 2.0)
+            scoredChrom.add(p to sc)
+        }
+        scoredChrom.sortByDescending { it.second }
+        val chosenHues = ArrayList<Double>(3)
+        for ((p, _) in scoredChrom) {
+            if (anchors.size >= 3) break
+            val h = atan2(pal[p].okB, pal[p].okA)
+            val farEnough = chosenHues.all { prevH ->
+                val rawD = abs(h - prevH)
+                min(rawD, kotlin.math.PI * 2.0 - rawD) >= 0.55
+            }
+            if (farEnough) {
+                anchors.add(p)
+                chosenHues.add(h)
+            }
+        }
+        return anchors
+    }
 
     fun reduceToColorCap(
         palIdx: IntArray,
@@ -22,17 +59,21 @@ internal object BeadGridRefiner {
         palDe: DoubleArray
     ) {
         val palSize = pal.size
+        val isChromatic = BooleanArray(palSize) { i -> pal[i].okChroma >= 0.032 }
         while (true) {
             val weightedCounts = HashMap<Int, Double>()
+            val rawCounts = HashMap<Int, Int>()
             for (i in palIdx.indices) {
                 if (mask[i]) {
                     val p = palIdx[i]
                     val w = 1.0 + 0.65 * protection[i]
                     weightedCounts[p] = (weightedCounts[p] ?: 0.0) + w
+                    rawCounts[p] = (rawCounts[p] ?: 0) + 1
                 }
             }
             if (weightedCounts.size <= targetColors) break
 
+            val hueAnchors = collectHueAnchors(rawCounts, pal, isChromatic)
             val present = weightedCounts.keys.toList()
             var bestSrc = -1
             var bestDst = -1
@@ -40,13 +81,16 @@ internal object BeadGridRefiner {
 
             for (pass in 0..1) {
                 for (src in present) {
-                    if (pass == 0 && pal[src].code in protectedCodes) continue
+                    if (pass == 0 && (pal[src].code in protectedCodes || src in hueAnchors)) continue
                     val cSrc = weightedCounts[src] ?: 0.0
                     val srcRow = src * palSize
+                    val srcAnchorMult = if (src in hueAnchors) 14.0 else 1.0
                     for (dst in present) {
                         if (dst == src) continue
                         val de = palDe[srcRow + dst]
-                        val cost = cSrc * de.pow(1.4)
+                        val barrierMult = if (isChromatic[src] != isChromatic[dst]) 6.0 else 1.0
+                        val chromaMult = 1.0 + 2.0 * pal[src].okChroma
+                        val cost = cSrc * de.pow(1.4) * srcAnchorMult * barrierMult * chromaMult
                         if (cost < bestCost) {
                             bestCost = cost
                             bestSrc = src

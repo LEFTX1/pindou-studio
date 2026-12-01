@@ -8,9 +8,8 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
-/** Studio white-balance, eye-socket-protected enhancement, Kuwahara smoothing, and unsharp filtering. */
+/** Studio white-balance, eye-socket-protected enhancement, OKLab bilateral smoothing, and unsharp filtering. */
 internal object ColorPhotoEnhancer {
 
     fun computeLocalMeanMask(lum: FloatArray, valid: BooleanArray?, w: Int, h: Int, rad: Int): FloatArray {
@@ -332,78 +331,90 @@ internal object ColorPhotoEnhancer {
         }
     }
 
-    fun kuwaharaSmoothRgb(px: IntArray, w: Int, h: Int, radius: Int = 1, blend: Float = 0.38f): IntArray {
+    /**
+     * Edge-preserving 3x3 OKLab bilateral filter (adapted from `a31521424/pixel-to-beads`):
+     * suppresses film/fur grain across flat cheeks & backgrounds without muddying eye sockets or crisp contours.
+     */
+    fun oklabBilateralFilterRgb(
+        px: IntArray,
+        w: Int,
+        h: Int,
+        rawEyes: List<RawEyeCand> = emptyList(),
+        sigmaS: Float = 1.35f,
+        sigmaR: Float = 0.052f,
+        strength: Float = 0.56f
+    ): IntArray {
         val n = w * h
-        val rArr = FloatArray(n)
-        val gArr = FloatArray(n)
-        val bArr = FloatArray(n)
-        val lum = FloatArray(n)
+        val okL = FloatArray(n)
+        val okA = FloatArray(n)
+        val okB = FloatArray(n)
         for (i in 0 until n) {
             val col = px[i]
-            val rv = argbRed(col).toFloat()
-            val gv = argbGreen(col).toFloat()
-            val bv = argbBlue(col).toFloat()
-            rArr[i] = rv
-            gArr[i] = gv
-            bArr[i] = bv
-            lum[i] = 0.299f * rv + 0.587f * gv + 0.114f * bv
+            val ok = OklabQuantizer.rgbToOklab(argbRed(col), argbGreen(col), argbBlue(col))
+            okL[i] = ok[0].toFloat()
+            okA[i] = ok[1].toFloat()
+            okB[i] = ok[2].toFloat()
         }
+        val eyeLock = BooleanArray(n)
+        for (e in rawEyes) {
+            val ry = max(3.5, e.ryPx * 1.45)
+            val rx = max(3.5, e.rxPx * 1.45)
+            val y0 = max(0, floor(e.cy - ry).toInt())
+            val y1 = min(h - 1, ceil(e.cy + ry).toInt())
+            val x0 = max(0, floor(e.cx - rx).toInt())
+            val x1 = min(w - 1, ceil(e.cx + rx).toInt())
+            for (r in y0..y1) {
+                for (c in x0..x1) {
+                    if (((r - e.cy) / ry).pow(2.0) + ((c - e.cx) / rx).pow(2.0) <= 1.0) {
+                        eyeLock[r * w + c] = true
+                    }
+                }
+            }
+        }
+        val invTwoS2 = 1f / (2f * sigmaS * sigmaS)
+        val invTwoR2 = 1f / (2f * sigmaR * sigmaR)
+        val step = max(1, (min(w, h) / 145f).roundToInt())
         val out = IntArray(n)
-        val sz = radius + 1
-        val invArea = 1f / (sz * sz)
-        val qOffsets = arrayOf(
-            intArrayOf(-radius, -radius),
-            intArrayOf(-radius, 0),
-            intArrayOf(0, -radius),
-            intArrayOf(0, 0)
-        )
         for (r in 0 until h) {
             for (c in 0 until w) {
                 val idx = r * w + c
-                val alpha = argbAlpha(px[idx])
-                if (alpha < 128) {
+                val a = argbAlpha(px[idx])
+                if (a < 128 || eyeLock[idx]) {
                     out[idx] = px[idx]
                     continue
                 }
-                var bestVar = Float.MAX_VALUE
-                var bestR = rArr[idx]
-                var bestG = gArr[idx]
-                var bestB = bArr[idx]
-                for (q in qOffsets) {
-                    var sr = 0f
-                    var sg = 0f
-                    var sb = 0f
-                    var sl = 0f
-                    var sl2 = 0f
-                    val y0 = r + q[0]
-                    val x0 = c + q[1]
-                    for (dy in 0 until sz) {
-                        val yy = (y0 + dy).coerceIn(0, h - 1) * w
-                        for (dx in 0 until sz) {
-                            val xx = (x0 + dx).coerceIn(0, w - 1)
-                            val p = yy + xx
-                            sr += rArr[p]
-                            sg += gArr[p]
-                            sb += bArr[p]
-                            val lv = lum[p]
-                            sl += lv
-                            sl2 += lv * lv
-                        }
-                    }
-                    val ml = sl * invArea
-                    val v = max(0f, sl2 * invArea - ml * ml)
-                    if (v < bestVar) {
-                        bestVar = v
-                        bestR = sr * invArea
-                        bestG = sg * invArea
-                        bestB = sb * invArea
+                val l0 = okL[idx]; val a0 = okA[idx]; val b0 = okB[idx]
+                var wSum = 0f; var rSum = 0f; var gSum = 0f; var bSum = 0f
+                for (dr in -1..1) {
+                    val nr = r + dr * step
+                    if (nr !in 0 until h) continue
+                    for (dc in -1..1) {
+                        val nc = c + dc * step
+                        if (nc !in 0 until w) continue
+                        val ni = nr * w + nc
+                        if (argbAlpha(px[ni]) < 128) continue
+                        val dS2 = (dr * dr + dc * dc).toFloat()
+                        val dl = okL[ni] - l0
+                        val da = okA[ni] - a0
+                        val db = okB[ni] - b0
+                        val dR2 = dl * dl + da * da + db * db
+                        val wgt = kotlin.math.exp(-(dS2 * invTwoS2 + dR2 * invTwoR2).toDouble()).toFloat()
+                        val ncol = px[ni]
+                        wSum += wgt
+                        rSum += argbRed(ncol) * wgt
+                        gSum += argbGreen(ncol) * wgt
+                        bSum += argbBlue(ncol) * wgt
                     }
                 }
-                val edgeDamp = (1f - sqrt(bestVar) / 36f).coerceIn(0.20f, 1f) * blend
-                val fr = (bestR * edgeDamp + rArr[idx] * (1f - edgeDamp)).roundToInt().coerceIn(0, 255)
-                val fg = (bestG * edgeDamp + gArr[idx] * (1f - edgeDamp)).roundToInt().coerceIn(0, 255)
-                val fb = (bestB * edgeDamp + bArr[idx] * (1f - edgeDamp)).roundToInt().coerceIn(0, 255)
-                out[idx] = packArgb(alpha, fr, fg, fb)
+                if (wSum <= 1e-6f) {
+                    out[idx] = px[idx]
+                } else {
+                    val cur = px[idx]
+                    val fr = (argbRed(cur) * (1f - strength) + (rSum / wSum) * strength).roundToInt().coerceIn(0, 255)
+                    val fg = (argbGreen(cur) * (1f - strength) + (gSum / wSum) * strength).roundToInt().coerceIn(0, 255)
+                    val fb = (argbBlue(cur) * (1f - strength) + (bSum / wSum) * strength).roundToInt().coerceIn(0, 255)
+                    out[idx] = packArgb(a, fr, fg, fb)
+                }
             }
         }
         return out
@@ -492,6 +503,19 @@ internal object ColorPhotoEnhancer {
                 val entry = paletteRepo.findByMardCode(cur) ?: continue
                 if (entry.luminance < 76.0 || entry.luminance > 235.0) continue
 
+                // umbra-w/Beadify diagonal line guard: preserve isolated 1-cell beads connected along 8-diagonal strokes.
+                var hasSameDiag = false
+                for (dr in intArrayOf(-1, 1)) {
+                    for (dc in intArrayOf(-1, 1)) {
+                        if (snapshot[(r + dr) * w + (c + dc)] == cur) {
+                            hasSameDiag = true
+                            break
+                        }
+                    }
+                    if (hasSameDiag) break
+                }
+                if (hasSameDiag) continue
+
                 val nbrs = arrayOf(
                     snapshot[(r - 1) * w + c],
                     snapshot[(r + 1) * w + c],
@@ -500,12 +524,27 @@ internal object ColorPhotoEnhancer {
                 )
                 if (nbrs.any { it == cur || it == null }) continue
                 val counts = HashMap<String, Int>(4)
+                var maxContrastL = 0.0
                 for (n in nbrs) {
-                    if (n != null) counts[n] = (counts[n] ?: 0) + 1
+                    if (n != null) {
+                        counts[n] = (counts[n] ?: 0) + 1
+                        val nEntry = paletteRepo.findByMardCode(n)
+                        if (nEntry != null) {
+                            val dL = abs(entry.labL - nEntry.labL)
+                            if (dL > maxContrastL) maxContrastL = dL
+                        }
+                    }
                 }
-                val best = counts.maxByOrNull { it.value } ?: continue
-                if (best.value >= 3) {
-                    gridCodes[pos] = best.key
+                // LunarXuan/Pindo high-contrast guard (ΔL >= 42): never erase deliberate glints/markings.
+                if (maxContrastL >= 42.0) continue
+
+                val maxCnt = counts.values.maxOrNull() ?: 0
+                if (maxCnt >= 3) {
+                    val best = counts.filterValues { it == maxCnt }.keys.minByOrNull { cand ->
+                        val ce = paletteRepo.findByMardCode(cand) ?: return@minByOrNull Double.MAX_VALUE
+                        PaletteRepository.ciede2000(entry.labL, entry.labA, entry.labB, ce.labL, ce.labA, ce.labB)
+                    } ?: continue
+                    gridCodes[pos] = best
                 }
             }
         }

@@ -1,5 +1,132 @@
 [
   {
+    "id": "v1.4.0",
+    "version": "v1.4.0",
+    "build": 15,
+    "date": "2026-12-01 22:25",
+    "title": "v1.4.0 · 开源顶尖算法融合与 2.5D 立体豆工艺级视效升级（OKLab + CIEDE2000 双阶量化 / Gerstner SLIC 超像素抽象 / 2.5D 半透空心柱豆 / 粘性标尺）",
+    "commit": "tag v1.4.0",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v1.4.0",
+    "apkInfo": "豆绘工坊 v1.4.0 (Build 15) · Release APK (4,460,513 bytes · SHA256 0d797e3d537382db968f21d81b334a102579b166e607dc71873183c2784ca998)",
+    "pdfUrl": "",
+    "directions": [
+      "深度横向拆解 GitHub 14 个高星拼豆与像素化开源项目（sedthh/pyxelate、Zippland/perler-beads、harry75369/Resample、zwhy149/bead-grid-studio、a31521424/pixel-to-beads、umbra-w/Beadify、LunarXuan/Pindo、gametorch/image_to_pixel_art_wasm 等），将经源码验证有效的核心算法整合并修正开源原仓缺陷。",
+      "【双阶感知量化与暗灰描边锁 (OklabQuantizer)】融合 Björn Ottosson 精确 OKLab（1.35× 亮度加权 + Top-24 快速筛）与全参数 CIEDE2000 精排；引入 zwhy149 暗中性灰锁（杜绝深黑/炭灰轮廓串色）及 a31521424 高光反黄偏置（保护白毛与高光不泛柠檬黄），并支持方差门控蛇形扫描 OKLab Atkinson 75% 柔光抖动（可选开关）。",
+      "【三档专业像素抽象引擎 (ConvertStyle)】新增『写真双边精修（自适应步长 OKLab 双边滤波）』『超像素贴边抽象（Gerstner SIGGRAPH/NPAR 2012 耦合 SLIC，修正原仓 sigma=0 与眼眶坍缩缺陷）』『动漫锐利众数（4-bit 显著性暗度加权投票 + ≥0.78 斜线连续性保护）』。",
+      "【色相锚点调色盘精简与形态去噪 (BeadGridRefiner + ColorPhotoEnhancer)】limitColors 保留最多 3 个色相差异显著的主色锚点（14× 权重）并施加 6× 有彩/中性跨栏惩罚；孤立噪点清理加入 umbra-w 8-邻域斜线笔画保护与 LunarXuan ΔL>=42 高对比高光保护。",
+      "【2.5D 半透空心立体豆工艺级画布 + 粘性标尺】参考 bead-grid-studio 工艺级画布，默认升级为半透环形+1:3 中心熔孔+左上高光+豆间环境光遮蔽投影的『立体豆』视图（支持顶部『立体豆/色块图』一键秒切）；新增视口钳位粘性标尺、10×10 高对比双线拼板缝与 WCAG 2.1 精确反转色号文字。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "紧裁纸箱白猫 · 52×29 格（2.5D 立体豆工艺视图 + 色块图秒切）",
+        "tag": "#01 · 2.5D 立体豆默认视图 / 零绿斑洁净墙面",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeImg": "assets/v1.3.3/after_crop_box_cat_fusion_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 传统平铺色块 · 右上偶见杂斑)",
+        "afterImg": "assets/v1.4.0/v140_01_crop_box_grid.png",
+        "afterLabel": "更新后 (v1.4.0 2.5D 立体豆视图 · 逼真熔孔手感与双立体猫眼)",
+        "altAfterImg": "assets/v1.4.0/v140_01_crop_box_flat.png",
+        "altAfterLabel": "更新后 (v1.4.0 切换『色块图』· OKLab 双边滤波去噪零杂点 + 双线板缝)",
+        "note": "在严格延续 v1.3.3 双眼形态（远眼 3 格弯瞳、近眼 2×2 带 H1 高光）的前提下，默认引入 2.5D 半透空心立体豆渲染，右上纸箱背景经过自适应步长 OKLab 双边滤波与去绿保护后杂斑显著消退；点击顶栏『立体豆/色块图』可瞬间切换传统色块对比视图。"
+      },
+      {
+        "code": "02",
+        "title": "完整纸箱白猫 · 52×51 格（异形抠图 2.5D 描边 + 成品实烫对比）",
+        "tag": "#02 · 异形抠图立体豆 / 全景 OKLab 双边",
+        "refImg": "assets/v1.3.0/ref_box_cat_full.png",
+        "beforeImg": "assets/v1.3.3/after_full_box_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 平铺网格 · 纸箱质感偏碎)",
+        "afterImg": "assets/v1.4.0/v140_02_full_box_grid.png",
+        "afterLabel": "更新后 (v1.4.0 2.5D 立体豆 + OKLab+CIEDE2000 纸箱层次立体)",
+        "altAfterImg": "assets/v1.4.0/v140_01b_cutout_grid.png",
+        "altAfterLabel": "同步验证 (#01b 异形抠图 H5 描边 · 2.5D 立体豆挂件效果)",
+        "note": "通过 OKLab Top-24 + CIEDE2000 双阶感知量化、6× 中性暗灰跨栏阻断及 14× 色相锚点保护，完整保留白猫纯白毛发、黄红提手色与纸箱暗棕印刷纹理；异形抠图模式在 2.5D 立体豆视角下直接呈现成品挂件质感。"
+      },
+      {
+        "code": "03",
+        "title": "大头橘白猫实拍 · 52×51 格（写真双边精修 vs Gerstner SLIC 超像素抽象）",
+        "tag": "#03 · SLIC 超像素贴边抽象 / 暖橘鼻梁零白斑",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeImg": "assets/v1.3.3/after_orange_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 网格采样 · 块面细节略碎)",
+        "afterImg": "assets/v1.4.0/v140_03_slic_grid.png",
+        "afterLabel": "更新后 (v1.4.0 超像素贴边抽象 + 2.5D 立体豆 · 虎斑眉纹与粉鼻干净锐利)",
+        "altAfterImg": "assets/v1.4.0/v140_03_orange_cat_grid.png",
+        "altAfterLabel": "更新后 (v1.4.0 写真双边精修模式 · 渐变柔滑顺畅)",
+        "note": "新增 Gerstner NPAR 2012 耦合 SLIC 超像素抽象引擎（eyeBoost 4× 刚度锁定眼眶不形变），把橘猫额头虎斑、鼻梁白纹与粉鼻归拢为利落贴合轮廓的块面，同时『写真双边精修』继续保留细腻写实毛发光影，满足不同手作风格偏好。"
+      },
+      {
+        "code": "04",
+        "title": "蓝床单白猫 · 52×42 格（超像素贴边抽象大幅消除床单与白毛花噪点）",
+        "tag": "#04 · SLIC 干净块面 / 床单条纹不糊不碎",
+        "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
+        "beforeImg": "assets/v1.3.3/after_blue_bed_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 网格平均 · 蓝床单与白猫腹影略显零碎)",
+        "afterImg": "assets/v1.4.0/v140_04_blue_bed_grid.png",
+        "afterLabel": "更新后 (v1.4.0 超像素贴边抽象 + 2.5D 立体豆 · 轮廓利落清透)",
+        "altAfterImg": "assets/v1.4.0/v140_04_blue_bed_baked.png",
+        "altAfterLabel": "更新后 (v1.4.0 72% 烫豆预览 · 耳尖粉橘与蓝白对比极佳)",
+        "note": "在低密度全景白猫图上启用『超像素贴边抽象』，白猫背部高光与腹部灰影归并得干净通透、蓝床单斜纹线条凝练不散碎，同时严格维持 2×2 对称珠光圆瞳与无厚眼框的清透风格。"
+      },
+      {
+        "code": "05",
+        "title": "三花黑面具猫（梗图） · 52×44 格（OKLab 暗灰锁 + 2.5D 玻璃球三阶猫眼）",
+        "tag": "#05 · 暗中性灰锁 / 2.5D 立体猫眼灵魂拉满",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeImg": "assets/v1.3.3/after_calico_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 平铺色块)",
+        "afterImg": "assets/v1.4.0/v140_05_calico_grid.png",
+        "afterLabel": "更新后 (v1.4.0 2.5D 立体豆 · 暗灰锁守护黑面具与杏仁猫眼)",
+        "altAfterImg": "assets/v1.4.0/v140_05_calico_baked.png",
+        "altAfterLabel": "更新后 (v1.4.0 72% 烫豆预览 · 双眼呼应清晰传神)",
+        "note": "融合 zwhy149 暗中性灰锁（okL<0.55 且 okC<0.030 不串入有彩泥色）与 umbra-w 8-邻域斜线孤点保护，黑面具深灰层次、『干嘛』白字笔画与左右杏仁三阶雾灰绿虹膜猫眼在 2.5D 立体豆视图下质感全面跃升。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "#01 紧裁纸箱白猫 · 2.5D 立体豆默认工作台",
+        "img": "assets/v1.4.0/v140_01_crop_box_grid.png"
+      },
+      {
+        "code": "S02",
+        "title": "#01 色块图一键切换 · 双线拼板缝",
+        "img": "assets/v1.4.0/v140_01_crop_box_flat.png"
+      },
+      {
+        "code": "S03",
+        "title": "#01b 异形抠图 H5 描边 · 立体豆挂件",
+        "img": "assets/v1.4.0/v140_01b_cutout_grid.png"
+      },
+      {
+        "code": "S04",
+        "title": "#02 完整纸箱白猫 · 2.5D 立体豆全景",
+        "img": "assets/v1.4.0/v140_02_full_box_grid.png"
+      },
+      {
+        "code": "S05",
+        "title": "#03 大头橘白猫 · SLIC 超像素抽象",
+        "img": "assets/v1.4.0/v140_03_slic_grid.png"
+      },
+      {
+        "code": "S06",
+        "title": "#03 大头橘白猫 · 写真双边精修 72% 烫豆",
+        "img": "assets/v1.4.0/v140_03_orange_cat_baked.png"
+      },
+      {
+        "code": "S07",
+        "title": "#04 蓝床单白猫 · SLIC 超像素块面",
+        "img": "assets/v1.4.0/v140_04_blue_bed_grid.png"
+      },
+      {
+        "code": "S08",
+        "title": "#05 三花黑面具猫 · 暗灰锁 + 2.5D 猫眼",
+        "img": "assets/v1.4.0/v140_05_calico_grid.png"
+      }
+    ]
+  },
+  {
     "id": "v1.3.3",
     "version": "v1.3.3",
     "build": 14,

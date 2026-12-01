@@ -9,6 +9,7 @@ import com.pindoustudio.app.engine.converter.argbGreen
 import com.pindoustudio.app.engine.converter.argbRed
 import com.pindoustudio.app.engine.converter.packArgb
 import com.pindoustudio.app.model.BeadPattern
+import com.pindoustudio.app.model.ConvertStyle
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.awt.Color
@@ -228,12 +229,54 @@ class RealPhotoEyeRegressionTest {
 
             if (dumpDir != null) {
                 renderedPanels.add(Triple(tc, srcImg, pat))
+                // Also render SLIC Abstraction + Cartoon Mode comparisons for visual side-by-side verification
+                val slicPat = NativeBeadConverter.convertPhotoPixels(
+                    srcPx = srcPx, srcW = sw, srcH = sh, paletteRepo = repo,
+                    name = "${tc.id}_slic", targetW = tc.targetW, targetH = tc.targetH,
+                    maxColors = 16, suppressGreenCast = true, smoothEyes = true, addOutline = false,
+                    style = ConvertStyle.SLIC_ABSTRACTION, scaleArgb = ::scaleArgbBilinear
+                )
+                val cartoonPat = NativeBeadConverter.convertPhotoPixels(
+                    srcPx = srcPx, srcW = sw, srcH = sh, paletteRepo = repo,
+                    name = "${tc.id}_cartoon", targetW = tc.targetW, targetH = tc.targetH,
+                    maxColors = 16, suppressGreenCast = true, smoothEyes = true, addOutline = false,
+                    style = ConvertStyle.CARTOON_MODE, scaleArgb = ::scaleArgbBilinear
+                )
+                writeStyleCompareRow(dumpDir, repo, tc, pat, slicPat, cartoonPat)
             }
         }
 
         if (dumpDir != null && renderedPanels.isNotEmpty()) {
             writeContactSheet(dumpDir, repo, renderedPanels)
         }
+    }
+
+    private fun writeStyleCompareRow(
+        dumpDir: File,
+        repo: PaletteRepository,
+        tc: RefCase,
+        photoPat: BeadPattern,
+        slicPat: BeadPattern,
+        cartoonPat: BeadPattern
+    ) {
+        val cellPx = 8
+        val pw = tc.targetW * cellPx
+        val ph = tc.targetH * cellPx
+        val sheet = BufferedImage(pw * 3 + 48, ph + 44, BufferedImage.TYPE_INT_RGB)
+        val g = sheet.createGraphics()
+        g.color = Color(245, 241, 234)
+        g.fillRect(0, 0, sheet.width, sheet.height)
+        g.font = Font("SansSerif", Font.BOLD, 13)
+        g.color = Color(38, 34, 30)
+        val labels = listOf("PHOTO_REFINED (Default)", "SLIC_ABSTRACTION (Gerstner)", "CARTOON_MODE (Salience)")
+        val pats = listOf(photoPat, slicPat, cartoonPat)
+        for (i in 0..2) {
+            val x = 12 + i * (pw + 12)
+            g.drawString("${tc.id} | ${labels[i]}", x, 20)
+            g.drawImage(renderPatternImage(pats[i], repo, cellPx, drawGrid = true), x, 30, null)
+        }
+        g.dispose()
+        ImageIO.write(sheet, "png", File(dumpDir, "styles_${tc.id}.png"))
     }
 
     private fun countCodesInBox(pat: BeadPattern, gy: Double, gx: Double, rad: Double, codes: Set<String>): Int {

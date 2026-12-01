@@ -1,12 +1,17 @@
 {
-  "versionCode": 14,
-  "versionName": "1.3.3",
+  "versionCode": 15,
+  "versionName": "1.4.0",
   "forceUpdate": false,
-  "sha256": "c1255dd13ad23bcc06975567a86d61e6430b045513485c5ee5594b26d7f4ae50",
-  "sizeBytes": 4427741,
+  "sha256": "0d797e3d537382db968f21d81b334a102579b166e607dc71873183c2784ca998",
+  "sizeBytes": 4460513,
   "repoUrl": "https://github.com/LEFTX1/pindou-studio",
-  "changelog": "1. 全面重构多尺度写实眼部渲染引擎：杜绝透视远眼退化成 1×1 单像素点，恢复低密度主眼 H1 高光与柔和眼睑托底；2. 升级保色相软肩曝光、边缘门控反锐化与智能色号配额保护，根治暖色调宠物脸颊异常白斑与过曝泛黄；3. 彻底取消白猫外扩厚棕框墨镜，改以纯白脸颊直衔对称 2×2 珠光圆眼；4. 暗毛面具猫眼升级为杏仁弧度三阶渐层虹膜（上睑阴影+中阶雾灰绿+下外微光）+ 圆润黑瞳 + 双眼对称高光。",
+  "changelog": "v1.4.0 开源顶尖算法融合与 2.5D 立体豆视效全面升级：1) 融合 14 个 GitHub 拼豆开源项目精华，升级 OKLab+CIEDE2000 双阶量化、暗中性灰锁、高光防偏黄偏置与方差门控蛇形 Atkinson 柔光抖动；2) 新增『写真双边精修』『Gerstner SLIC 超像素贴边抽象』『动漫锐利众数』三档引擎；3) 升级 2.5D 半透空心立体豆画布（立体豆/色块图一键切换）、粘性坐标标尺与双线拼板缝。",
   "releaseHistory": [
+    {
+      "versionCode": 15,
+      "versionName": "1.4.0",
+      "notes": "v1.4.0 开源顶尖算法融合与 2.5D 立体豆视效全面升级：1) 融合 14 个 GitHub 拼豆开源项目精华，升级 OKLab+CIEDE2000 双阶量化、暗中性灰锁、高光防偏黄偏置与方差门控蛇形 Atkinson 柔光抖动；2) 新增『写真双边精修』『Gerstner SLIC 超像素贴边抽象』『动漫锐利众数』三档引擎；3) 升级 2.5D 半透空心立体豆画布（立体豆/色块图一键切换）、粘性坐标标尺与双线拼板缝。"
+    },
     {
       "versionCode": 14,
       "versionName": "1.3.3",
@@ -64,9 +69,9 @@
     }
   ],
   "apkMirrors": [
-    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.3/pindou-studio-v1.3.3-release.apk",
-    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.3/pindou-studio-v1.3.3-release.apk",
-    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.3/pindou-studio-v1.3.3-release.apk"
+    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.0/PindouStudio-v1.4.0-release.apk",
+    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.0/PindouStudio-v1.4.0-release.apk",
+    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.0/PindouStudio-v1.4.0-release.apk"
   ],
   "fallbackPageUrl": "https://github.com/LEFTX1/pindou-studio/releases"
 }

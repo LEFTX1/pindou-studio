@@ -1,6 +1,9 @@
 package com.pindoustudio.app.model
 
+import kotlin.math.cbrt
 import kotlin.math.ceil
+import kotlin.math.hypot
+import kotlin.math.pow
 import kotlin.math.round
 
 enum class BeadBrand(val key: String, val label: String) {
@@ -31,6 +34,12 @@ enum class DrawTool(val label: String) {
 enum class ConvertMode(val label: String, val desc: String) {
     PHOTO_FUSION("原图精修（保留完整背景）", "保留裁剪框内全部画面 · 演播室调色 + 灵动大眼优化"),
     CUTOUT_OUTLINE("异形抠图描边（自动去底）", "去除外围背景 + 1格 H5 描边 · 适合做挂件/贴纸")
+}
+
+enum class ConvertStyle(val label: String, val desc: String) {
+    PHOTO_REFINED("写真双边精修", "OKLab边缘感知平滑 + 双阶CIEDE2000 + 保色相柔和光影"),
+    SLIC_ABSTRACTION("超像素贴边抽象", "Gerstner耦合SLIC超像素 · 边缘零混色泥晕 · 块面干净"),
+    CARTOON_MODE("动漫锐利众数", "Lab梯度加权众数 + 1px暗线连续性保护 · 描边眼神锐利")
 }
 
 enum class MainTab(val label: String) {
@@ -77,6 +86,37 @@ data class PaletteColor(
     val labA: Double,
     val labB: Double
 ) {
+    val okL: Double
+    val okA: Double
+    val okB: Double
+    val okChroma: Double
+    val wcagLuminance: Double
+    val prefersDarkText: Boolean
+
+    init {
+        fun srgbToLin(c: Int): Double {
+            val v = c / 255.0
+            return if (v <= 0.04045) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
+        }
+        val lr = srgbToLin(r)
+        val lg = srgbToLin(g)
+        val lb = srgbToLin(b)
+        // WCAG 2.1 exact linearized relative luminance for crisp typography contrast
+        wcagLuminance = 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
+        val blackContrast = (wcagLuminance + 0.05) / 0.05
+        val whiteContrast = 1.05 / (wcagLuminance + 0.05)
+        prefersDarkText = blackContrast >= whiteContrast
+
+        // Exact Björn Ottosson OKLab coordinates
+        val l = cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb)
+        val m = cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb)
+        val s = cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb)
+        okL = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s
+        okA = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
+        okB = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+        okChroma = hypot(okA, okB)
+    }
+
     fun codeFor(brand: BeadBrand): String = brands[brand.key] ?: code
 
     val luminance: Double

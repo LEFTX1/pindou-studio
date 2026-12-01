@@ -5,8 +5,10 @@ import com.pindoustudio.app.data.PaletteRepository
 import com.pindoustudio.app.engine.converter.BeadGridRefiner
 import com.pindoustudio.app.engine.converter.EyeAnatomyRenderer
 import com.pindoustudio.app.engine.converter.GridEye
+import com.pindoustudio.app.engine.converter.OklabQuantizer
 import com.pindoustudio.app.engine.converter.packRgb
 import com.pindoustudio.app.model.BeadBrand
+import com.pindoustudio.app.model.ConvertStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -186,5 +188,87 @@ class ConverterEngineTest {
 
         assertTrue("Color count must be <= 5", palIdx.toSet().size <= 5)
         assertEquals("Protected color index 0 should remain", 0, palIdx[0])
+    }
+
+    @Test
+    fun `oklab quantizer locks dark neutrals prevents highlight yellowing and runs safe atkinson`() {
+        val repo = loadRepo()
+        val subPal = repo.filteredPalette(suppressGreenCast = true)
+        val table = OklabQuantizer.PaletteLookupTable(subPal)
+
+        // Neutral dark shadow must stay neutral (zero chromatic drift into navy/purple/brown)
+        val darkIdx = OklabQuantizer.nearestPaletteIndex(26, 26, 28, table, protectDarkNeutral = true)
+        assertTrue("Dark neutral should map to low-chroma entry, got ${subPal[darkIdx].code}", subPal[darkIdx].okChroma < 0.030)
+
+        // Pale white-gray highlight must not drift into yellow cream
+        val hiIdx = OklabQuantizer.nearestPaletteIndex(244, 244, 243, table, highlightAntiYellowBias = true)
+        assertTrue("Pale highlight should stay neutral/white, got ${subPal[hiIdx].code} (okB=${subPal[hiIdx].okB})", subPal[hiIdx].okB <= 0.025)
+
+        // Serpentine Atkinson dithering should run safely while sparing eyeBoost cells
+        val w = 12
+        val h = 12
+        val n = w * h
+        val mask = BooleanArray(n) { true }
+        val eyeBoost = BooleanArray(n)
+        eyeBoost[5 * w + 5] = true
+        val sampled = IntArray(n) { i ->
+            val r = i / w
+            packRgb(210 - r * 5, 160 - r * 4, 130 - r * 3)
+        }
+        val outIdx = IntArray(n)
+        val eyeCodeIdx = subPal.indexOfFirst { it.code == "H7" }.coerceAtLeast(0)
+        outIdx[5 * w + 5] = eyeCodeIdx
+        val active = listOf("H1", "H7", "G3", "M13", "G14").mapNotNull { c ->
+            subPal.indexOfFirst { it.code == c }.takeIf { it >= 0 }
+        }
+        OklabQuantizer.applySerpentineOklabAtkinson(
+            sampledRgb = sampled,
+            mask = mask,
+            eyeBoost = eyeBoost,
+            w = w,
+            h = h,
+            activeIndices = active,
+            table = table,
+            outPalIdx = outIdx
+        )
+        assertEquals("eyeBoost cell must remain untouched by Atkinson dithering", eyeCodeIdx, outIdx[5 * w + 5])
+    }
+
+    @Test
+    fun `quantizeSampledGrid supports SLIC and CARTOON styles cleanly`() {
+        val repo = loadRepo()
+        val subPal = repo.filteredPalette(suppressGreenCast = true)
+        val w = 16
+        val h = 16
+        val n = w * h
+        val mask = BooleanArray(n) { true }
+        val eyeBoost = BooleanArray(n)
+        val sampled = IntArray(n) { i ->
+            val c = i % w
+            if (c < w / 2) packRgb(242, 238, 232) else packRgb(215, 145, 92)
+        }
+        val raw = sampled.copyOf()
+        for (style in listOf(ConvertStyle.PHOTO_REFINED, ConvertStyle.SLIC_ABSTRACTION, ConvertStyle.CARTOON_MODE)) {
+            val pat = NativeBeadConverter.quantizeSampledGrid(
+                sampledRgb = sampled,
+                rawCellRgb = raw,
+                mask = mask,
+                eyeBoost = eyeBoost,
+                detectedEyes = emptyList(),
+                pxPerCell = 6.0,
+                isFrontal = false,
+                tw = w,
+                th = h,
+                cap = 10,
+                subPal = subPal,
+                paletteRepo = repo,
+                name = "style_${style.name}",
+                smoothEyes = true,
+                addOutline = false,
+                style = style,
+                ditherAtkinson = (style == ConvertStyle.PHOTO_REFINED)
+            )
+            assertTrue("${style.name} must produce non-empty beads", pat.cells.count { it != null } == n)
+        }
     }
 }

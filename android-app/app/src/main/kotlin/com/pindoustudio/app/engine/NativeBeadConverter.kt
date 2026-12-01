@@ -8,6 +8,7 @@ import com.pindoustudio.app.engine.converter.ColorPhotoEnhancer
 import com.pindoustudio.app.engine.converter.EyeAnatomyRenderer
 import com.pindoustudio.app.engine.converter.ForegroundSegmenter
 import com.pindoustudio.app.engine.converter.GridEye
+import com.pindoustudio.app.engine.converter.OklabQuantizer
 import com.pindoustudio.app.engine.converter.argbBlue
 import com.pindoustudio.app.engine.converter.argbGreen
 import com.pindoustudio.app.engine.converter.argbRed
@@ -15,6 +16,7 @@ import com.pindoustudio.app.engine.converter.percentileDouble
 import com.pindoustudio.app.engine.converter.pickNearestCode
 import com.pindoustudio.app.model.BeadPattern
 import com.pindoustudio.app.model.ConvertMode
+import com.pindoustudio.app.model.ConvertStyle
 import com.pindoustudio.app.model.PaletteColor
 import kotlin.math.max
 
@@ -38,7 +40,9 @@ object NativeBeadConverter {
         suppressGreenCast: Boolean,
         smoothEyes: Boolean = true,
         addOutline: Boolean,
-        stripSecondaryBg: Boolean = false
+        stripSecondaryBg: Boolean = false,
+        style: ConvertStyle = ConvertStyle.PHOTO_REFINED,
+        ditherAtkinson: Boolean = false
     ): BeadPattern {
         val tw = targetW.coerceIn(12, 96)
         val th = targetH.coerceIn(12, 96)
@@ -61,6 +65,7 @@ object NativeBeadConverter {
                 margin = if (addOutline) 1 else 0,
                 suppressGreen = suppressGreenCast,
                 stripSecondaryBg = stripSecondaryBg,
+                style = style,
                 outRgb = sampledRgb,
                 outRawRgb = rawCellRgb,
                 outMask = mask,
@@ -76,6 +81,9 @@ object NativeBeadConverter {
                 tw = tw,
                 th = th,
                 suppressGreen = suppressGreenCast,
+                style = style,
+                subPal = subPal,
+                cap = cap,
                 outRgb = sampledRgb,
                 outRawRgb = rawCellRgb,
                 outMask = mask,
@@ -101,7 +109,9 @@ object NativeBeadConverter {
             paletteRepo = paletteRepo,
             name = name,
             smoothEyes = smoothEyes,
-            addOutline = addOutline
+            addOutline = addOutline,
+            style = style,
+            ditherAtkinson = ditherAtkinson
         )
     }
 
@@ -118,6 +128,8 @@ object NativeBeadConverter {
         suppressGreenCast: Boolean,
         smoothEyes: Boolean = true,
         addOutline: Boolean = false,
+        style: ConvertStyle = ConvertStyle.PHOTO_REFINED,
+        ditherAtkinson: Boolean = false,
         scaleArgb: (IntArray, Int, Int, Int, Int) -> IntArray,
         outEyesDebug: MutableList<GridEye>? = null
     ): BeadPattern {
@@ -141,6 +153,9 @@ object NativeBeadConverter {
             tw = tw,
             th = th,
             suppressGreen = suppressGreenCast,
+            style = style,
+            subPal = subPal,
+            cap = cap,
             outRgb = sampledRgb,
             outRawRgb = rawCellRgb,
             outMask = mask,
@@ -167,11 +182,13 @@ object NativeBeadConverter {
             paletteRepo = paletteRepo,
             name = name,
             smoothEyes = smoothEyes,
-            addOutline = addOutline
+            addOutline = addOutline,
+            style = style,
+            ditherAtkinson = ditherAtkinson
         )
     }
 
-    /** Pure JVM-testable post-sampling pipeline: CIEDE2000 mapping, K-Medoids/ICM refinement, eye rendering, outline. */
+    /** Pure JVM-testable post-sampling pipeline: OKLab->CIEDE2000 mapping, K-Medoids/ICM, optional Atkinson, eye rendering. */
     internal fun quantizeSampledGrid(
         sampledRgb: IntArray,
         rawCellRgb: IntArray,
@@ -187,7 +204,9 @@ object NativeBeadConverter {
         paletteRepo: PaletteRepository,
         name: String,
         smoothEyes: Boolean,
-        addOutline: Boolean
+        addOutline: Boolean,
+        style: ConvertStyle = ConvertStyle.PHOTO_REFINED,
+        ditherAtkinson: Boolean = false
     ): BeadPattern {
         val nCells = tw * th
         val palSize = subPal.size
@@ -254,27 +273,19 @@ object NativeBeadConverter {
             }
         }
 
+        val palTable = OklabQuantizer.PaletteLookupTable(subPal)
         val deAll = DoubleArray(nCells * palSize)
         val palIdx = IntArray(nCells)
-        for (i in 0 until nCells) {
-            if (!mask[i]) continue
-            val l0 = cellLabL[i]
-            val a0 = cellLabA[i]
-            val b0 = cellLabB[i]
-            val rowOff = i * palSize
-            var bestIdx = 0
-            var bestDist = Double.MAX_VALUE
-            for (p in 0 until palSize) {
-                val entry = subPal[p]
-                val d = PaletteRepository.ciede2000(l0, a0, b0, entry.labL, entry.labA, entry.labB)
-                deAll[rowOff + p] = d
-                if (d < bestDist) {
-                    bestDist = d
-                    bestIdx = p
-                }
-            }
-            palIdx[i] = bestIdx
-        }
+        OklabQuantizer.quantizeInitialGrid(
+            cellLabL = cellLabL,
+            cellLabA = cellLabA,
+            cellLabB = cellLabB,
+            sampledRgb = sampledRgb,
+            mask = mask,
+            table = palTable,
+            outDeAll = deAll,
+            outPalIdx = palIdx
+        )
 
         val isDarkEyeMode = detectedEyes.any { it.kind == "dark_mask" }
         val initCounts = HashMap<String, Int>()
@@ -328,6 +339,7 @@ object NativeBeadConverter {
             iterations = 3
         )
 
+        val skipIcmSmoothing = style == ConvertStyle.CARTOON_MODE || ditherAtkinson
         BeadGridRefiner.icmSmoothGrid(
             palIdx = palIdx,
             mask = mask,
@@ -337,11 +349,16 @@ object NativeBeadConverter {
             palSize = palSize,
             w = tw,
             h = th,
-            iterations = if (pxPerCell < 3.8) 1 else 4,
-            spatialWeight = if (pxPerCell < 3.8) 0.02 else 0.13
+            iterations = when {
+                skipIcmSmoothing -> 0
+                style == ConvertStyle.SLIC_ABSTRACTION -> 2
+                pxPerCell < 3.8 -> 1
+                else -> 4
+            },
+            spatialWeight = if (pxPerCell < 3.8 || style == ConvertStyle.SLIC_ABSTRACTION) 0.03 else 0.12
         )
 
-        if (pxPerCell >= 4.2) {
+        if (pxPerCell >= 4.2 && !skipIcmSmoothing) {
             BeadGridRefiner.mergeMicroIslands(
                 palIdx = palIdx,
                 mask = mask,
@@ -360,8 +377,21 @@ object NativeBeadConverter {
         for (i in 0 until nCells) {
             if (mask[i]) chosenPalIndices.add(palIdx[i])
         }
-        val chosenPalette = if (chosenPalIndices.isNotEmpty()) {
-            chosenPalIndices.sorted().map { subPal[it] }
+        val activeIdxList = chosenPalIndices.sorted()
+        if (ditherAtkinson && activeIdxList.size >= 2) {
+            OklabQuantizer.applySerpentineOklabAtkinson(
+                sampledRgb = sampledRgb,
+                mask = mask,
+                eyeBoost = eyeBoost,
+                w = tw,
+                h = th,
+                activeIndices = activeIdxList,
+                table = palTable,
+                outPalIdx = palIdx
+            )
+        }
+        val chosenPalette = if (activeIdxList.isNotEmpty()) {
+            activeIdxList.map { subPal[it] }
         } else {
             subPal
         }
@@ -370,7 +400,7 @@ object NativeBeadConverter {
             if (mask[i]) subPal[palIdx[i]].code else null
         }
 
-        if (pxPerCell >= 4.2) {
+        if (pxPerCell >= 4.2 && !ditherAtkinson) {
             ColorPhotoEnhancer.cleanupIsolatedSpeckles(gridCodes, mask, eyeBoost, tw, th, paletteRepo)
         }
 

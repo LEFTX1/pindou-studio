@@ -28,6 +28,7 @@ import com.pindoustudio.app.model.BeadDiameter
 import com.pindoustudio.app.model.BeadPattern
 import com.pindoustudio.app.model.BomSummary
 import com.pindoustudio.app.model.ConvertMode
+import com.pindoustudio.app.model.ConvertStyle
 import com.pindoustudio.app.model.DrawTool
 import com.pindoustudio.app.model.MainTab
 import com.pindoustudio.app.model.PaletteColor
@@ -70,6 +71,9 @@ data class PindouUiState(
     val convertSourceName: String = "内置猫咪示例照片",
     val convertWorkTitle: String = "",
     val convertMode: ConvertMode = ConvertMode.PHOTO_FUSION,
+    val convertStyle: ConvertStyle = ConvertStyle.PHOTO_REFINED,
+    val ditherAtkinson: Boolean = false,
+    val cylindricalBeads: Boolean = true,
     val targetWidth: Int = 40,
     val targetHeight: Int = 40,
     val lockConvertAspect: Boolean = true,
@@ -194,6 +198,10 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setIroningHeat(heat: Float) {
         _uiState.update { it.copy(ironingHeat = heat.coerceIn(0f, 1f)) }
+    }
+
+    fun toggleCylindricalBeads() {
+        _uiState.update { it.copy(cylindricalBeads = !it.cylindricalBeads) }
     }
 
     fun toggleMirrored() {
@@ -685,6 +693,7 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
 
     fun updateConvertSettings(
         mode: ConvertMode = _uiState.value.convertMode,
+        style: ConvertStyle = _uiState.value.convertStyle,
         width: Int = _uiState.value.targetWidth,
         height: Int = _uiState.value.targetHeight,
         lockAspect: Boolean = _uiState.value.lockConvertAspect,
@@ -692,11 +701,13 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         suppressGreenCast: Boolean = _uiState.value.suppressGreenCast,
         smoothEyes: Boolean = _uiState.value.smoothEyes,
         addOutline: Boolean = _uiState.value.addOutline,
-        stripSecondaryBg: Boolean = _uiState.value.stripSecondaryBg
+        stripSecondaryBg: Boolean = _uiState.value.stripSecondaryBg,
+        ditherAtkinson: Boolean = _uiState.value.ditherAtkinson
     ) {
         _uiState.update {
             it.copy(
                 convertMode = mode,
+                convertStyle = style,
                 targetWidth = width.coerceIn(12, 96),
                 targetHeight = height.coerceIn(12, 96),
                 lockConvertAspect = lockAspect,
@@ -704,7 +715,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                 suppressGreenCast = suppressGreenCast,
                 smoothEyes = smoothEyes,
                 addOutline = addOutline,
-                stripSecondaryBg = stripSecondaryBg
+                stripSecondaryBg = stripSecondaryBg,
+                ditherAtkinson = ditherAtkinson
             )
         }
     }
@@ -730,7 +742,9 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                     suppressGreenCast = st.suppressGreenCast,
                     smoothEyes = st.smoothEyes,
                     addOutline = st.addOutline,
-                    stripSecondaryBg = st.stripSecondaryBg
+                    stripSecondaryBg = st.stripSecondaryBg,
+                    style = st.convertStyle,
+                    ditherAtkinson = st.ditherAtkinson
                 )
             }
             _uiState.update { it.copy(isConverting = false) }

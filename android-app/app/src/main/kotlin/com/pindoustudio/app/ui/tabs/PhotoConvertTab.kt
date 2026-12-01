@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pindoustudio.app.model.ConvertMode
+import com.pindoustudio.app.model.ConvertStyle
 import com.pindoustudio.app.model.DOMESTIC_BOARD_PRESETS
 import com.pindoustudio.app.model.calcPhysicalSpec
 import com.pindoustudio.app.ui.GalleryImagePickerContract
@@ -231,6 +232,24 @@ internal fun PhotoConvertTab(
             }
         }
 
+        Text("量化与像素抽象引擎", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ConvertStyle.entries.forEach { style ->
+                val active = state.convertStyle == style
+                FilterChip(
+                    selected = active,
+                    onClick = { viewModel.updateConvertSettings(style = style) },
+                    label = { Text(style.label, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium) }
+                )
+            }
+        }
+        Text(state.convertStyle.desc, fontSize = 11.5.sp, color = InkMuted)
+
         val targetSpec = calcPhysicalSpec(state.targetWidth, state.targetHeight, state.diameter)
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -323,6 +342,16 @@ internal fun PhotoConvertTab(
                     Switch(
                         checked = state.smoothEyes,
                         onCheckedChange = { viewModel.updateConvertSettings(smoothEyes = it) }
+                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text("柔光阶梯抖动 (OKLab Atkinson 75%)", fontSize = 12.5.sp)
+                        Text("低色数下平滑渐变与发丝光影，默认关闭以保色块利落", fontSize = 11.sp, color = InkMuted)
+                    }
+                    Switch(
+                        checked = state.ditherAtkinson,
+                        onCheckedChange = { viewModel.updateConvertSettings(ditherAtkinson = it) }
                     )
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

@@ -102,7 +102,7 @@ object AndroidSheetExporter {
                     fillPaint.color = entry.argb
                     canvas.drawRect(x, y, x + cellPx, y + cellPx, fillPaint)
                     val disp = entry.codeFor(brand)
-                    cellTextPaint.color = if (entry.luminance > 142) Color.rgb(25, 22, 20) else Color.WHITE
+                    cellTextPaint.color = if (entry.prefersDarkText) Color.rgb(25, 22, 20) else Color.WHITE
                     val fm = cellTextPaint.fontMetrics
                     val cy = y + cellPx / 2f - (fm.ascent + fm.descent) / 2f
                     canvas.drawText(disp, x + cellPx / 2f, cy, cellTextPaint)
@@ -111,9 +111,11 @@ object AndroidSheetExporter {
         }
 
         val gridPaint = Paint()
+        val boardSpan = phys.boardSize.coerceAtLeast(1)
         for (c in 0..w) {
             val x = gx0 + c * cellPx
             when {
+                c > 0 && c < w && c % boardSpan == 0 -> { gridPaint.color = Color.rgb(168, 62, 38); gridPaint.strokeWidth = 3.2f }
                 c % 10 == 0 -> { gridPaint.color = Color.rgb(55, 48, 43); gridPaint.strokeWidth = 2.2f }
                 c % 5 == 0 -> { gridPaint.color = Color.rgb(125, 115, 106); gridPaint.strokeWidth = 1.4f }
                 else -> { gridPaint.color = Color.rgb(205, 196, 186); gridPaint.strokeWidth = 0.8f }
@@ -123,6 +125,7 @@ object AndroidSheetExporter {
         for (r in 0..h) {
             val y = gy0 + r * cellPx
             when {
+                r > 0 && r < h && r % boardSpan == 0 -> { gridPaint.color = Color.rgb(168, 62, 38); gridPaint.strokeWidth = 3.2f }
                 r % 10 == 0 -> { gridPaint.color = Color.rgb(55, 48, 43); gridPaint.strokeWidth = 2.2f }
                 r % 5 == 0 -> { gridPaint.color = Color.rgb(125, 115, 106); gridPaint.strokeWidth = 1.4f }
                 else -> { gridPaint.color = Color.rgb(205, 196, 186); gridPaint.strokeWidth = 0.8f }
