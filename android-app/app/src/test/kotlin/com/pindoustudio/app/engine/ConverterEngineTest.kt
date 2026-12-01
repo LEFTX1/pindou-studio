@@ -118,8 +118,9 @@ class ConverterEngineTest {
         val nearPatch = listOf(gridCodes[7 * w + 15], gridCodes[7 * w + 16], gridCodes[8 * w + 15], gridCodes[8 * w + 16])
         assertTrue("Near eye with inner glint must include H1 catchlight", "H1" in nearPatch)
         assertTrue("Near eye must include H7 dark pupil", "H7" in nearPatch)
-        // Far small eye center (7.0, 6.0) stamps single H7 dark dot with zero injected H1
-        assertEquals("H7", gridCodes[7 * w + 6])
+        // Far small eye around (7.0, 6.0) must never collapse to a 1x1 fly-speck: >= 2 H7 dark beads, zero injected H1 glint
+        val farDarkCount = (6..7).sumOf { r -> (5..6).count { c -> gridCodes[r * w + c] == "H7" } }
+        assertTrue("Far profile eye must render >= 2 H7 dark beads, got $farDarkCount", farDarkCount >= 2)
     }
 
     @Test

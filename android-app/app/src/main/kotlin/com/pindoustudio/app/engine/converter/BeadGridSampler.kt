@@ -12,6 +12,17 @@ import kotlin.math.sqrt
 /** Photo-to-grid cell sampling for both full-frame photo fusion and isolated cutout outline modes. */
 internal object BeadGridSampler {
 
+    private fun scaleBitmapArgb(srcPx: IntArray, w: Int, h: Int, dw: Int, dh: Int): IntArray {
+        val tmpBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        tmpBmp.setPixels(srcPx, 0, w, 0, 0, w, h)
+        val scaled = Bitmap.createScaledBitmap(tmpBmp, dw, dh, true)
+        val out = IntArray(dw * dh)
+        scaled.getPixels(out, 0, dw, 0, 0, dw, dh)
+        tmpBmp.recycle()
+        if (scaled !== tmpBmp) scaled.recycle()
+        return out
+    }
+
     fun sampleCoverPhoto(
         src: Bitmap,
         tw: Int,
@@ -25,17 +36,51 @@ internal object BeadGridSampler {
         outPxPerCell: DoubleArray,
         outIsFrontal: BooleanArray
     ) {
+        val sw = src.width.coerceAtLeast(1)
+        val sh = src.height.coerceAtLeast(1)
+        val srcPx = IntArray(sw * sh)
+        src.getPixels(srcPx, 0, sw, 0, 0, sw, sh)
+        sampleCoverPixels(
+            srcPx = srcPx,
+            srcW = sw,
+            srcH = sh,
+            tw = tw,
+            th = th,
+            suppressGreen = suppressGreen,
+            outRgb = outRgb,
+            outRawRgb = outRawRgb,
+            outMask = outMask,
+            outEyes = outEyes,
+            outEyeBoost = outEyeBoost,
+            outPxPerCell = outPxPerCell,
+            outIsFrontal = outIsFrontal
+        )
+    }
+
+    internal fun sampleCoverPixels(
+        srcPx: IntArray,
+        srcW: Int,
+        srcH: Int,
+        tw: Int,
+        th: Int,
+        suppressGreen: Boolean,
+        outRgb: IntArray,
+        outRawRgb: IntArray,
+        outMask: BooleanArray,
+        outEyes: MutableList<GridEye>,
+        outEyeBoost: BooleanArray,
+        outPxPerCell: DoubleArray,
+        outIsFrontal: BooleanArray,
+        scaleArgb: (IntArray, Int, Int, Int, Int) -> IntArray = ::scaleBitmapArgb
+    ) {
         val maxHiDim = 512f
-        val hiRatio = min(1f, maxHiDim / max(src.width, src.height))
-        val ew = max(tw * 2, (src.width * hiRatio).roundToInt().coerceAtLeast(32))
-        val eh = max(th * 2, (src.height * hiRatio).roundToInt().coerceAtLeast(32))
-        val scaled = Bitmap.createScaledBitmap(src, ew, eh, true)
-        val rawPx = IntArray(ew * eh)
-        scaled.getPixels(rawPx, 0, ew, 0, 0, ew, eh)
-        if (scaled !== src) scaled.recycle()
+        val hiRatio = min(1f, maxHiDim / max(srcW, srcH))
+        val ew = max(tw * 2, (srcW * hiRatio).roundToInt().coerceAtLeast(32))
+        val eh = max(th * 2, (srcH * hiRatio).roundToInt().coerceAtLeast(32))
+        val rawPx = if (ew == srcW && eh == srcH) srcPx.copyOf() else scaleArgb(srcPx, srcW, srcH, ew, eh)
 
         val wb = ColorPhotoEnhancer.autoWbAndExposure(rawPx, ew, eh, fgMask = null)
-        val rawEyes = EyeDetector.detectHighResEyePair(wb, rawPx, ew, eh, fgMask = null)
+        val rawEyes = EyeDetector.detectHighResEyePair(wb, rawPx, ew, eh, fgMask = null, upscaleArgb = scaleArgb)
 
         val pxPerCell = min(ew.toDouble() / tw, eh.toDouble() / th)
         outPxPerCell[0] = pxPerCell
@@ -51,14 +96,11 @@ internal object BeadGridSampler {
         } else {
             cw = tw * 4
             ch = th * 4
-            val upBmp = Bitmap.createScaledBitmap(src, cw, ch, true)
-            val upRaw = IntArray(cw * ch)
-            upBmp.getPixels(upRaw, 0, cw, 0, 0, cw, ch)
-            if (upBmp !== src) upBmp.recycle()
+            val upRaw = if (cw == srcW && ch == srcH) srcPx.copyOf() else scaleArgb(srcPx, srcW, srcH, cw, ch)
             val upWb = ColorPhotoEnhancer.autoWbAndExposure(upRaw, cw, ch, fgMask = null)
             val eyesCw = ColorPhotoEnhancer.rescaleRawEyes(rawEyes, ew, eh, cw, ch)
             val enhUp = ColorPhotoEnhancer.finishStudioEnhance(upWb, upRaw, cw, ch, fgMask = null, rawEyes = eyesCw, suppressGreen = suppressGreen)
-            px = ColorPhotoEnhancer.unsharpMaskRgb(enhUp, cw, ch, amount = 0.55f)
+            px = ColorPhotoEnhancer.unsharpMaskRgb(enhUp, cw, ch, amount = 0.52f, rawEyes = eyesCw)
         }
 
         val escaleX = tw.toDouble() / ew
@@ -183,7 +225,7 @@ internal object BeadGridSampler {
         val hiClean = if (pxPerCell >= 4.2) {
             ColorPhotoEnhancer.kuwaharaSmoothRgb(enhPx, hw, hh, radius = if (pxPerCell < 6.5) 1 else 2, blend = 0.38f)
         } else {
-            ColorPhotoEnhancer.unsharpMaskRgb(enhPx, hw, hh, amount = 0.50f)
+            ColorPhotoEnhancer.unsharpMaskRgb(enhPx, hw, hh, amount = 0.48f, rawEyes = rawEyes)
         }
 
         val cleanFgHi = fgHi.copyOf()
@@ -287,7 +329,6 @@ internal object BeadGridSampler {
         outRawRgb: IntArray
     ) {
         var nearSocket = false
-        var inLidRing = false
         var inCoreClose = false
         for (eg in eyes) {
             val dyN = (r + 0.5 - eg.gy) / max(0.85, eg.ry)
@@ -295,14 +336,13 @@ internal object BeadGridSampler {
             val d2 = dyN * dyN + dxN * dxN
             if (d2 <= 2.6) {
                 nearSocket = true
-                if (d2 <= 0.72) inCoreClose = true else if (d2 <= 2.10) inLidRing = true
+                if (d2 <= 0.72) inCoreClose = true
             }
         }
         outEyeBoost[cellIdx] = nearSocket
         outRawRgb[cellIdx] = acc.resolveRawAvgRgb()
         outRgb[cellIdx] = acc.resolveRgb(
             nearSocket = nearSocket,
-            inLidRing = inLidRing,
             inCoreClose = inCoreClose,
             isDarkMaskMode = isDarkMaskMode,
             pxPerCell = pxPerCell

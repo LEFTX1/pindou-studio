@@ -105,6 +105,72 @@ object NativeBeadConverter {
         )
     }
 
+    /** Pure JVM-testable full photo-fusion entry point (mirrors [convert] without Android Bitmap dependency). */
+    internal fun convertPhotoPixels(
+        srcPx: IntArray,
+        srcW: Int,
+        srcH: Int,
+        paletteRepo: PaletteRepository,
+        name: String,
+        targetW: Int,
+        targetH: Int,
+        maxColors: Int,
+        suppressGreenCast: Boolean,
+        smoothEyes: Boolean = true,
+        addOutline: Boolean = false,
+        scaleArgb: (IntArray, Int, Int, Int, Int) -> IntArray,
+        outEyesDebug: MutableList<GridEye>? = null
+    ): BeadPattern {
+        val tw = targetW.coerceIn(12, 96)
+        val th = targetH.coerceIn(12, 96)
+        val cap = maxColors.coerceIn(4, 32)
+        val subPal = paletteRepo.filteredPalette(suppressGreenCast)
+
+        val sampledRgb = IntArray(tw * th)
+        val rawCellRgb = IntArray(tw * th)
+        val mask = BooleanArray(tw * th)
+        val eyeBoost = BooleanArray(tw * th)
+        val detectedEyes = ArrayList<GridEye>()
+        val pxPerCellOut = DoubleArray(1) { 6.0 }
+        val isFrontalOut = BooleanArray(1)
+
+        BeadGridSampler.sampleCoverPixels(
+            srcPx = srcPx,
+            srcW = srcW,
+            srcH = srcH,
+            tw = tw,
+            th = th,
+            suppressGreen = suppressGreenCast,
+            outRgb = sampledRgb,
+            outRawRgb = rawCellRgb,
+            outMask = mask,
+            outEyes = detectedEyes,
+            outEyeBoost = eyeBoost,
+            outPxPerCell = pxPerCellOut,
+            outIsFrontal = isFrontalOut,
+            scaleArgb = scaleArgb
+        )
+        outEyesDebug?.addAll(detectedEyes)
+
+        return quantizeSampledGrid(
+            sampledRgb = sampledRgb,
+            rawCellRgb = rawCellRgb,
+            mask = mask,
+            eyeBoost = eyeBoost,
+            detectedEyes = detectedEyes,
+            pxPerCell = pxPerCellOut[0],
+            isFrontal = isFrontalOut[0],
+            tw = tw,
+            th = th,
+            cap = cap,
+            subPal = subPal,
+            paletteRepo = paletteRepo,
+            name = name,
+            smoothEyes = smoothEyes,
+            addOutline = addOutline
+        )
+    }
+
     /** Pure JVM-testable post-sampling pipeline: CIEDE2000 mapping, K-Medoids/ICM refinement, eye rendering, outline. */
     internal fun quantizeSampledGrid(
         sampledRgb: IntArray,
@@ -211,9 +277,26 @@ object NativeBeadConverter {
         }
 
         val isDarkEyeMode = detectedEyes.any { it.kind == "dark_mask" }
-        val protectedCodes = HashSet<String>(setOf("H1", "H5", "H16", "H7"))
+        val initCounts = HashMap<String, Int>()
+        var fgTotal = 0
+        for (i in 0 until nCells) {
+            if (!mask[i]) continue
+            fgTotal++
+            val code = subPal[palIdx[i]].code
+            initCounts[code] = (initCounts[code] ?: 0) + 1
+        }
+        val protectedCodes = HashSet<String>()
+        if ((initCounts["H7"] ?: 0) > 0) protectedCodes.add("H7")
+        if ((initCounts["H1"] ?: 0) >= max(4, (fgTotal * 0.015).toInt())) protectedCodes.add("H1")
+        if ((initCounts["H5"] ?: 0) >= max(3, (fgTotal * 0.012).toInt())) protectedCodes.add("H5")
+        if ((initCounts["H16"] ?: 0) >= max(3, (fgTotal * 0.012).toInt())) protectedCodes.add("H16")
         if (isDarkEyeMode) {
-            protectedCodes.add(pickNearestCode(168, 162, 150, subPal, emptySet()))
+            val sampleIris = detectedEyes.firstOrNull { it.irisRgb != null }?.irisRgb
+            if (sampleIris != null) {
+                protectedCodes.add(pickNearestCode(sampleIris[0], sampleIris[1], sampleIris[2], subPal, emptySet()))
+            } else {
+                protectedCodes.add(pickNearestCode(132, 136, 122, subPal, emptySet()))
+            }
         }
         for (r in 1 until th - 1) {
             for (c in 1 until tw - 1) {

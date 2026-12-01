@@ -30,8 +30,13 @@ internal data class GridEye(
     var pGy: Double = gy,
     var pGx: Double = gx,
     val hasInnerGlint: Boolean = false,
+    val glintStrength: Double = 0.0,
+    val aspectTilt: Double = 0.0,
     val brownFrac: Double = 0.0,
-    val warmLidRgb: IntArray? = null
+    val warmLidRgb: IntArray? = null,
+    var irisRgb: IntArray? = null,
+    val irisLum: Double = 0.0,
+    val irisCoverage: Double = 0.0
 )
 
 internal data class RawEyeCand(
@@ -52,8 +57,13 @@ internal data class RawEyeCand(
     val pCy: Double = cy,
     val pCx: Double = cx,
     val hasInnerGlint: Boolean = false,
+    val glintStrength: Double = 0.0,
+    val aspectTilt: Double = 0.0,
     val brownFrac: Double = 0.0,
-    val warmLidRgb: IntArray? = null
+    val warmLidRgb: IntArray? = null,
+    val irisRgb: IntArray? = null,
+    val irisLum: Double = 0.0,
+    val irisCoverage: Double = 0.0
 ) {
     /** Maps pixel-space eye candidate coordinates onto the quantized bead grid. */
     fun toGridEye(
@@ -77,8 +87,13 @@ internal data class RawEyeCand(
         pGy = (pCy - srcMinY) * scaleY + offY,
         pGx = (pCx - srcMinX) * scaleX + offX,
         hasInnerGlint = hasInnerGlint,
+        glintStrength = glintStrength,
+        aspectTilt = aspectTilt,
         brownFrac = brownFrac,
-        warmLidRgb = warmLidRgb
+        warmLidRgb = warmLidRgb,
+        irisRgb = irisRgb,
+        irisLum = irisLum,
+        irisCoverage = irisCoverage
     )
 }
 
@@ -176,7 +191,6 @@ internal class CellAccumulator {
 
     fun resolveRgb(
         nearSocket: Boolean = false,
-        inLidRing: Boolean = false,
         inCoreClose: Boolean = false,
         isDarkMaskMode: Boolean = false,
         pxPerCell: Double = 6.0
@@ -196,19 +210,19 @@ internal class CellAccumulator {
                 val g = argbGreen(p)
                 val b = argbBlue(p)
                 val l = 0.299 * r + 0.587 * g + 0.114 * b
-                if (l >= 62.0) {
+                if (l >= 46.0) {
                     bR += srgbToLin[r]
                     bG += srgbToLin[g]
                     bB += srgbToLin[b]
                     bCnt++
-                } else if (l <= 28.0) {
+                } else if (l <= 24.0) {
                     jR += srgbToLin[r]
                     jG += srgbToLin[g]
                     jB += srgbToLin[b]
                     jCnt++
                 }
             }
-            if (bCnt >= max(2, (rawPixels.size * 0.35).toInt()) && jCnt < rawPixels.size * 0.58) {
+            if (bCnt >= max(2, (rawPixels.size * 0.34).toInt()) && jCnt < rawPixels.size * 0.58) {
                 return linearAvgToRgb(bR, bG, bB, bCnt)
             } else if (jCnt >= rawPixels.size * 0.58) {
                 return linearAvgToRgb(jR, jG, jB, jCnt)
@@ -216,40 +230,12 @@ internal class CellAccumulator {
             return avgRgb
         }
 
-        if (inLidRing && rawPixels.size >= 4) {
-            var wbR = 0.0
-            var wbG = 0.0
-            var wbB = 0.0
-            var wbCnt = 0
-            for (p in rawPixels) {
-                val r = argbRed(p)
-                val g = argbGreen(p)
-                val b = argbBlue(p)
-                val l = 0.299 * r + 0.587 * g + 0.114 * b
-                if (l < 145.0 && (r - b) >= 10) {
-                    wbR += srgbToLin[r]
-                    wbG += srgbToLin[g]
-                    wbB += srgbToLin[b]
-                    wbCnt++
-                }
-            }
-            if (wbCnt >= max(2, (rawPixels.size * 0.28).toInt())) {
-                val wbRgb = linearAvgToRgb(wbR, wbG, wbB, wbCnt)
-                val blendB = min(0.85, 0.50 + wbCnt.toDouble() / rawPixels.size)
-                return packRgb(
-                    (argbRed(wbRgb) * blendB + argbRed(avgRgb) * (1.0 - blendB)).roundToInt().coerceIn(0, 255),
-                    (argbGreen(wbRgb) * blendB + argbGreen(avgRgb) * (1.0 - blendB)).roundToInt().coerceIn(0, 255),
-                    (argbBlue(wbRgb) * blendB + argbBlue(avgRgb) * (1.0 - blendB)).roundToInt().coerceIn(0, 255)
-                )
-            }
-        }
-
         if (darkCnt > 0 && (pxPerCell >= 4.2 || inCoreClose)) {
             val avgLum = 0.299 * argbRed(avgRgb) + 0.587 * argbGreen(avgRgb) + 0.114 * argbBlue(avgRgb)
             val darkFrac = darkCnt.toDouble() / max(1, cnt)
             val darkRgb = linearAvgToRgb(darkR, darkG, darkB, darkCnt)
             val darkLum = 0.299 * argbRed(darkRgb) + 0.587 * argbGreen(darkRgb) + 0.114 * argbBlue(darkRgb)
-            if (darkFrac >= 0.25 && (avgLum - darkLum) >= 44.0 && (darkFrac >= 0.36 || inCoreClose)) {
+            if (darkFrac >= 0.26 && (avgLum - darkLum) >= 44.0 && (darkFrac >= 0.38 || inCoreClose)) {
                 return darkRgb
             }
         }

@@ -149,19 +149,28 @@ internal object ColorPhotoEnhancer {
         }
         val medLum = percentileFloat(postLums, 0.50f)
         val p95Lum = percentileFloat(postLums, 0.95f)
-        val stretch = if (p95Lum in 80f..236f) min(1.14f, 242f / p95Lum) else 1f
-        val gamma = if (medLum < 138f) max(0.78f, 1f - (138f - medLum) / 260f) else 1f
+        val maxStretch = when {
+            medLum < 115f -> 1.14f
+            medLum < 134f -> 1.07f
+            else -> 1.02f
+        }
+        val rawStretch = if (p95Lum in 80f..234f) min(maxStretch, 238f / p95Lum) else 1f
+        val gamma = if (medLum < 134f) max(0.80f, 1f - (134f - medLum) / 270f) else 1f
 
         for (i in 0 until n) {
-            var rv = (rF[i] * stretch).coerceIn(0f, 255f)
-            var gv = (gF[i] * stretch).coerceIn(0f, 255f)
-            var bv = (bF[i] * stretch).coerceIn(0f, 255f)
+            // Hue-preserving highlight rolloff prevents single-channel clipping from twisting peach/cream into yellow-white.
+            val mx = max(rF[i], max(gF[i], bF[i]))
+            val rolloff = ((255f - mx) / 68f).coerceIn(0f, 1f)
+            val effStretch = 1f + (rawStretch - 1f) * rolloff
+            var rv = (rF[i] * effStretch).coerceIn(0f, 255f)
+            var gv = (gF[i] * effStretch).coerceIn(0f, 255f)
+            var bv = (bF[i] * effStretch).coerceIn(0f, 255f)
             if (gamma < 0.999f) {
                 val nr = rv / 255f
                 val ng = gv / 255f
                 val nb = bv / 255f
                 val lNorm = 0.299f * nr + 0.587f * ng + 0.114f * nb
-                val liftW = ((lNorm - 0.18f) / 0.24f).coerceIn(0f, 1f)
+                val liftW = ((lNorm - 0.18f) / 0.24f).coerceIn(0f, 1f) * rolloff
                 rv = ((nr * (1f - liftW) + max(nr, 1e-6f).pow(gamma) * liftW) * 255f).coerceIn(0f, 255f)
                 gv = ((ng * (1f - liftW) + max(ng, 1e-6f).pow(gamma) * liftW) * 255f).coerceIn(0f, 255f)
                 bv = ((nb * (1f - liftW) + max(nb, 1e-6f).pow(gamma) * liftW) * 255f).coerceIn(0f, 255f)
@@ -206,9 +215,10 @@ internal object ColorPhotoEnhancer {
 
         val eyeSocket = BooleanArray(n)
         val isDarkMaskEyes = rawEyes.any { it.kind == "dark_mask" }
+        val socketScale = if (isDarkMaskEyes) 1.15 else 1.95
         for (e in rawEyes) {
-            val radY = max(4.0, e.ryPx * 1.95)
-            val radX = max(4.0, e.rxPx * 1.95)
+            val radY = max(4.0, e.ryPx * socketScale)
+            val radX = max(4.0, e.rxPx * socketScale)
             val y0 = max(0, floor(e.cy - radY).toInt())
             val y1 = min(h - 1, ceil(e.cy + radY).toInt())
             val x0 = max(0, floor(e.cx - radX).toInt())
@@ -221,28 +231,18 @@ internal object ColorPhotoEnhancer {
             }
         }
 
-        val localDarkBg = computeLocalMeanMask(lum, valid, w, h, max(4, min(w, h) / 18))
         if (isDarkMaskEyes) {
             val locMin = computeSlidingMinMask(lum, valid, w, h, max(2, min(w, h) / 26))
             for (i in 0 until n) {
                 if (!valid[i] || !eyeSocket[i]) continue
                 val l = lum[i]
-                if (l in 23f..125f && (l - locMin[i]) >= 7f && chroma[i] <= 42f) {
-                    val targetScleraL = (115f + (l - 24f) * 0.75f).coerceIn(118f, 172f)
-                    val gain = min(4.5f, targetScleraL / max(l, 1f))
-                    rF[i] = (rF[i] * gain).coerceIn(0f, 255f)
-                    gF[i] = (gF[i] * gain).coerceIn(0f, 255f)
-                    bF[i] = (bF[i] * gain).coerceIn(0f, 255f)
-                }
-            }
-        } else {
-            for (i in 0 until n) {
-                if (!valid[i]) continue
-                val l3 = lum[i]
-                if (l3 in 34f..104f && l3 > localDarkBg[i] + 10f && localDarkBg[i] < 68f) {
-                    rF[i] = (rF[i] * 1.50f).coerceIn(0f, 255f)
-                    gF[i] = (gF[i] * 1.50f).coerceIn(0f, 255f)
-                    bF[i] = (bF[i] * 1.50f).coerceIn(0f, 255f)
+                if (l in 22f..120f && (l - locMin[i]) >= 6f && chroma[i] <= 48f) {
+                    val targetIrisL = (88f + (l - 22f) * 0.65f).coerceIn(88f, 150f)
+                    // Lift luminance while capping chroma scale to 1.25x so subtle dark olive shadows never blow up into moss green.
+                    val chromaScale = min(1.25f, targetIrisL / max(l, 1f))
+                    rF[i] = (targetIrisL + (rF[i] - l) * chromaScale).coerceIn(0f, 255f)
+                    gF[i] = (targetIrisL + (gF[i] - l) * chromaScale).coerceIn(0f, 255f)
+                    bF[i] = (targetIrisL + (bF[i] - l) * chromaScale).coerceIn(0f, 255f)
                 }
             }
         }
@@ -285,7 +285,7 @@ internal object ColorPhotoEnhancer {
                 val mx = max(rv, max(gv, bv))
                 val mn = min(rv, min(gv, bv))
                 val ch = mx - mn
-                if (lf >= 188f && ch <= 40f) {
+                if (isTrulyWhitePet && lf >= 188f && ch <= 40f) {
                     if (gv >= rv && gv >= bv) gv = min(gv, min(rv, bv) + 3f)
                     val targetW = if (lf >= 216f) min(255f, lf + 14f) else min(248f, lf + 6f)
                     val blendW = if (lf >= 210f) 0.58f else 0.36f
@@ -300,6 +300,9 @@ internal object ColorPhotoEnhancer {
                         gv = gv * 0.45f + liftL * 0.55f
                         bv = bv * 0.45f + (liftL - 2f) * 0.55f
                     }
+                } else if (lf >= 210f && ch <= 16f && gv > max(rv, bv)) {
+                    // For non-white pets, suppress green cast only on true neutral highlights without bleaching warm cream fur.
+                    gv = min(gv, max(rv, bv))
                 }
             }
             out[i] = packArgb(
@@ -406,7 +409,28 @@ internal object ColorPhotoEnhancer {
         return out
     }
 
-    fun unsharpMaskRgb(px: IntArray, w: Int, h: Int, amount: Float = 0.58f): IntArray {
+    fun unsharpMaskRgb(
+        px: IntArray,
+        w: Int,
+        h: Int,
+        amount: Float = 0.52f,
+        rawEyes: List<RawEyeCand> = emptyList()
+    ): IntArray {
+        val eyeBoostPx = BooleanArray(w * h)
+        for (e in rawEyes) {
+            val radY = max(4.0, e.ryPx * 1.9)
+            val radX = max(4.0, e.rxPx * 1.9)
+            val y0 = max(0, floor(e.cy - radY).toInt())
+            val y1 = min(h - 1, ceil(e.cy + radY).toInt())
+            val x0 = max(0, floor(e.cx - radX).toInt())
+            val x1 = min(w - 1, ceil(e.cx + radX).toInt())
+            for (r in y0..y1) {
+                for (c in x0..x1) {
+                    val d2 = ((r - e.cy) / radY).pow(2.0) + ((c - e.cx) / radX).pow(2.0)
+                    if (d2 <= 1.0) eyeBoostPx[r * w + c] = true
+                }
+            }
+        }
         val out = IntArray(w * h)
         for (r in 0 until h) {
             for (c in 0 until w) {
@@ -436,9 +460,13 @@ internal object ColorPhotoEnhancer {
                 val cr = argbRed(px[idx])
                 val cg = argbGreen(px[idx])
                 val cb = argbBlue(px[idx])
-                val nr = if (abs(cr - blurR) >= 2.5f) (cr + (cr - blurR) * amount).roundToInt().coerceIn(0, 255) else cr
-                val ng = if (abs(cg - blurG) >= 2.5f) (cg + (cg - blurG) * amount).roundToInt().coerceIn(0, 255) else cg
-                val nb = if (abs(cb - blurB) >= 2.5f) (cb + (cb - blurB) * amount).roundToInt().coerceIn(0, 255) else cb
+                val inEye = eyeBoostPx[idx]
+                // Edge-aware sharpening: keep eyes razor-sharp while sparing smooth facial fur gradients from pale blotches.
+                val thresh = if (inEye) 2.2f else 6.8f
+                val effAmt = if (inEye) amount else amount * 0.52f
+                val nr = if (abs(cr - blurR) >= thresh) (cr + (cr - blurR) * effAmt).roundToInt().coerceIn(0, 255) else cr
+                val ng = if (abs(cg - blurG) >= thresh) (cg + (cg - blurG) * effAmt).roundToInt().coerceIn(0, 255) else cg
+                val nb = if (abs(cb - blurB) >= thresh) (cb + (cb - blurB) * effAmt).roundToInt().coerceIn(0, 255) else cb
                 out[idx] = packArgb(a, nr, ng, nb)
             }
         }

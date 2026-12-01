@@ -1,12 +1,17 @@
 {
-  "versionCode": 13,
-  "versionName": "1.3.2",
+  "versionCode": 14,
+  "versionName": "1.3.3",
   "forceUpdate": false,
-  "sha256": "fa28097131f55e07274ec67c001790ef6263d6e261f3909151893fe0588b9a22",
-  "sizeBytes": 4427745,
+  "sha256": "c1255dd13ad23bcc06975567a86d61e6430b045513485c5ee5594b26d7f4ae50",
+  "sizeBytes": 4427741,
   "repoUrl": "https://github.com/LEFTX1/pindou-studio",
-  "changelog": "1. 修复 #01 侧脸白猫远近眼高光不一致：仅严格落入瞳孔内芯的反光核保留左上 H1 高光，远侧小眼保持干爽无杂白点\n2. 修复 #02 低采样全图猫眼畸变：新增 clearStrayPupilBlack 清除贴边深黑杂格，杜绝 L 形/弯条眼\n3. 优化 #03 橘猫眼瞳与立体眼睑：回归饱满圆润黑瞳 + 单格 H1 高光，叠加暖棕上睑折痕与下睑柔影\n4. 优化 #04 白猫暖棕眼眶完整度：保护眼周不被纯白猫漂白算法覆盖，上下眼角暖棕勾勒闭合连贯\n5. 修复 #05 三花暗花面具双目信息丢失：新增 detectDarkMaskEyePair 与 Retinex 眼白提亮，双目均清晰呈『黑色瞳孔 + H23 米白眼白 + H7 黑色眼皮描边』",
+  "changelog": "1. 全面重构多尺度写实眼部渲染引擎：杜绝透视远眼退化成 1×1 单像素点，恢复低密度主眼 H1 高光与柔和眼睑托底；2. 升级保色相软肩曝光、边缘门控反锐化与智能色号配额保护，根治暖色调宠物脸颊异常白斑与过曝泛黄；3. 彻底取消白猫外扩厚棕框墨镜，改以纯白脸颊直衔对称 2×2 珠光圆眼；4. 暗毛面具猫眼升级为杏仁弧度三阶渐层虹膜（上睑阴影+中阶雾灰绿+下外微光）+ 圆润黑瞳 + 双眼对称高光。",
   "releaseHistory": [
+    {
+      "versionCode": 14,
+      "versionName": "1.3.3",
+      "notes": "1. 全面重构多尺度写实眼部渲染引擎：杜绝透视远眼退化成 1×1 单像素点，恢复低密度主眼 H1 高光与柔和眼睑托底；2. 升级保色相软肩曝光、边缘门控反锐化与智能色号配额保护，根治暖色调宠物脸颊异常白斑与过曝泛黄；3. 彻底取消白猫外扩厚棕框墨镜，改以纯白脸颊直衔对称 2×2 珠光圆眼；4. 暗毛面具猫眼升级为杏仁弧度三阶渐层虹膜（上睑阴影+中阶雾灰绿+下外微光）+ 圆润黑瞳 + 双眼对称高光。"
+    },
     {
       "versionCode": 13,
       "versionName": "1.3.2",
@@ -59,9 +64,9 @@
     }
   ],
   "apkMirrors": [
-    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.2/pindou-studio-v1.3.2-release.apk",
-    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.2/pindou-studio-v1.3.2-release.apk",
-    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.2/pindou-studio-v1.3.2-release.apk"
+    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.3/pindou-studio-v1.3.3-release.apk",
+    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.3/pindou-studio-v1.3.3-release.apk",
+    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.3.3/pindou-studio-v1.3.3-release.apk"
   ],
   "fallbackPageUrl": "https://github.com/LEFTX1/pindou-studio/releases"
 }

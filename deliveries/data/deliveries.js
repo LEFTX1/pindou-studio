@@ -1,5 +1,126 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v1.3.3",
+    "version": "v1.3.3",
+    "build": 14,
+    "date": "2026-12-01 21:39",
+    "title": "v1.3.3 · 写实像素级五官与眼部渲染引擎全面重构（远眼立体塑形 / 低密高光复活 / 腮部白斑根治 / 零厚眼框 / 三花雾灰绿三阶渐层猫眼）",
+    "commit": "tag v1.3.3",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v1.3.3",
+    "apkInfo": "豆绘工坊 v1.3.3 (Build 14) · Release APK (4,427,741 bytes · SHA256 c1255dd13ad23bcc06975567a86d61e6430b045513485c5ee5594b26d7f4ae50)",
+    "pdfUrl": "",
+    "directions": [
+      "#01 远眼杜绝 1×1 孤点（stampProfileCompactEye）：废除 rx<0.78 强制压成单像素点的退化分支，改为依据子像素覆盖度与真实暗度选出 2~3 格连贯黑瞳 + 柔化内角过渡，近眼保持 H1 高光与柔和眼睑托底，远眼立体饱满且无误塞白点。",
+      "#02 低密度近眼高光复活：解除 max(rx,ry)>=0.90 的生硬门槛，只要近侧主眼检测到真实角膜反光核即可在 2×2 瞳孔左上角稳定点亮 H1 高光并用柔和灰棕微影托起反光层次；远眼同步升级为连贯 2 格斜向微眼。",
+      "#03 根治橘白猫腮部突兀白斑与鼻梁偏黄（ColorPhotoEnhancer + NativeBeadConverter）：升级保色相软肩曝光滚降（消除单通道 R 截断导致的暖桃变柠檬黄）、移除全局无保护 1.50× 暗部暴增、按边缘梯度门控低清反锐化（只锐化眼眶与强边界、不放大脸颊平缓渐变），并改为按实有占比保护色号以释放暖米色过渡槽位。",
+      "#04 彻底去除「眼皮比眼睛大」的厚棕墨镜框（stampFrontalCompactEye）：移除 CellAccumulator.inLidRing 强行染棕与四面外扩 paintLid，改用 2×2 居中对称圆眼（3 格 H7 深瞳 + 1 格同向左上珠光高光），纯白脸颊直抵眼缘、眼睑比例完全忠于原图。",
+      "#05 三花暗面具眼部从「纸片灰块」升级为「写实玻璃球三阶猫眼」（stampDarkMaskShadedEye + 控色度提亮）：基于真实照片提取虹膜真实色相并限制色度放大倍率（杜绝苔绿溢出），以杏仁弧度眼眶 + 上睑阴影 H5 / 中阶雾灰绿 M15 / 下外弧微光 M2-H23 三阶渐层虹膜 + 圆润黑瞳 + 双眼对称 H1 角膜高光重塑灵动猫眼，同时完整保留金棕眉毛与暖橘脸颊。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "紧裁纸箱白猫 · 52×29 格（远眼立体塑形告别单像素点）",
+        "tag": "#01 · 远眼 3 格立体弯瞳 / 近眼高光",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeImg": "assets/v1.3.2/after_crop_box_cat_fusion_grid.png",
+        "beforeLabel": "更新前 (v1.3.2 · 右上远眼缩成 1×1 孤黑点像黑痣)",
+        "afterImg": "assets/v1.3.3/after_crop_box_cat_fusion_grid.png",
+        "afterLabel": "更新后 (v1.3.3 色号图 · 远眼 3 格倾斜立体暗瞳 + 近眼 2×2 H1 高光)",
+        "altAfterImg": "assets/v1.3.3/after_crop_purecat_grid.png",
+        "altAfterLabel": "更新后 (v1.3.3 异形抠图 · 洁净白猫贴纸同样具备双立体猫眼)",
+        "note": "直击 #01『另外一只眼就一个像素点不太好』反馈：在 52×29 画幅下将远侧透视小眼重构为贴合真实倾斜走向的 3 格弯瞳与内角柔影，既保持与近眼主次有别（无多余白点），又彻底摆脱单像素孤点观感；异形抠图模式同步验证干净无粘连。"
+      },
+      {
+        "code": "02",
+        "title": "完整纸箱白猫 · 52×51 格（低密度近眼高光复活）",
+        "tag": "#02 · 近眼 H1 高光复活 / 远眼成对",
+        "refImg": "assets/v1.3.0/ref_box_cat_full.png",
+        "beforeImg": "assets/v1.3.2/after_full_box_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.2 · 2×2 纯黑死眼无高光、远眼单像素点)",
+        "afterImg": "assets/v1.3.3/after_full_box_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.3 色号图 · 近眼 2×2 恢复左上 H1 高光 + 远眼 2 格斜瞳)",
+        "altAfterImg": "assets/v1.3.3/after_full_box_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.3 成品预览 · 远景白猫眼神灵动有神)",
+        "note": "直击 #02『眼睛没高光也不好看』痛点：解除过高的 0.90 半径高光门限后，近侧 2×2 主眼立即点亮纯净 H1 眼神光，并以柔和浅棕微影轻托左上高光边缘防止与白毛融化；同时远眼从 1 格黑点升级为利落 2 格斜向小眼。"
+      },
+      {
+        "code": "03",
+        "title": "大头橘白猫实拍 · 52×51 格（根治右腮白斑与鼻梁泛黄）",
+        "tag": "#03 · 顺滑暖橘渐变 / 零腮部白斑",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeImg": "assets/v1.3.2/after_orange_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.2 · 右腮突兀淡粉白斑 + 鼻梁过曝偏柠檬黄)",
+        "afterImg": "assets/v1.3.3/after_orange_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.3 色号图 · 右腮暖橘顺滑过渡 + 圆润高光双瞳)",
+        "altAfterImg": "assets/v1.3.3/after_orange_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.3 成品预览 · 面部光影自然柔和无断层)",
+        "note": "根治 #03『脸上一块白斑很违和』：定位到三大叠加根因——正常曝光图被 1.14× 硬拉并截断 R 通道、低清全局 0.55 反锐化放大了腮部微弱明暗梯度、以及未出现的 H1/H5/H16 强占 16 色配额挤掉暖米过渡色。三管齐下修复后，右腮与鼻梁恢复柔和自然的暖橘奶油过渡，同时保留广受好评的圆润高光大眼。"
+      },
+      {
+        "code": "04",
+        "title": "蓝床单白猫 · 52×42 格（卸除厚重棕框还原清透白猫眼）",
+        "tag": "#04 · 零厚眼框 / 对称 2×2 珠光瞳",
+        "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
+        "beforeImg": "assets/v1.3.2/after_blue_bed_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.2 · 上下左右 6 格厚棕框比眼睛还大像戴墨镜)",
+        "afterImg": "assets/v1.3.3/after_blue_bed_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.3 色号图 · 纯白脸颊直衔对称 2×2 珠光圆眼)",
+        "altAfterImg": "assets/v1.3.3/after_blue_bed_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.3 成品预览 · 清爽还原原图白猫灵气)",
+        "note": "彻底治愈 #04『眼皮比眼睛大、完全不符合原图风格』：全面移除外扩 4 向厚棕描框与白毛眼眶强染色，直接在纯白脸部雕刻两只同行对称的 2×2 紧凑圆瞳（3 格深黑 H7 + 左上柔和银灰微光），鼻梁保留清晰 2 列白毛，完美还原原图清新素净的白猫神态。"
+      },
+      {
+        "code": "05",
+        "title": "三花黑面具猫（梗图） · 52×44 格（写实三阶雾灰绿渐层猫眼）",
+        "tag": "#05 · 雾灰绿三阶虹膜 + 圆瞳 + 双高光",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeImg": "assets/v1.3.2/after_calico_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.2 · 死板扁平 H23 灰方块 + 黑砖瞳无眼神)",
+        "afterImg": "assets/v1.3.3/after_calico_cat_grid.png",
+        "afterLabel": "更新后 (v1.3.3 色号图 · 杏仁弧度三阶雾灰绿虹膜 + 圆润黑瞳 + 双 H1 高光)",
+        "altAfterImg": "assets/v1.3.3/after_calico_cat_baked.png",
+        "altAfterLabel": "更新后 (v1.3.3 成品预览 · 玻璃球立体猫眼灵魂拉满)",
+        "note": "对 #05 进行了彻底的像素级写实重做：废除旧版僵硬平涂灰块与矩形黑柱，改为贴合原图真实大眼比例的杏仁弧度眼眶，用控色度提亮提取真实雾灰绿低饱和虹膜阶梯（上睑阴影 H5 -> 中阶雾绿 M15 -> 下外弧微光 M2/H23），包裹对称圆润黑瞳并点亮左上 H1 角膜高光与过渡柔光，上方金棕眉毛与两侧橘白花纹完整保留。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "#01 紧裁纸箱白猫 · 远眼 3 格弯瞳 / 近眼高光 (52×29)",
+        "img": "assets/v1.3.3/after_crop_box_cat_fusion_grid.png"
+      },
+      {
+        "code": "S02",
+        "title": "#02 完整纸箱白猫 · 近眼 H1 高光复活 (52×51)",
+        "img": "assets/v1.3.3/after_full_box_cat_grid.png"
+      },
+      {
+        "code": "S03",
+        "title": "#03 大头橘白猫 · 顺滑暖橘无白斑 + 圆瞳 (52×51)",
+        "img": "assets/v1.3.3/after_orange_cat_grid.png"
+      },
+      {
+        "code": "S04",
+        "title": "#04 蓝床单白猫 · 零厚眼框对称珠光眼 (52×42)",
+        "img": "assets/v1.3.3/after_blue_bed_cat_grid.png"
+      },
+      {
+        "code": "S05",
+        "title": "#05 三花黑面具猫 · 写实三阶雾灰绿玻璃猫眼 (52×44)",
+        "img": "assets/v1.3.3/after_calico_cat_grid.png"
+      }
+    ],
+    "pros": [
+      "5 大真实案例全部经由纯 JVM 像素端到端测试（RealPhotoEyeRegressionTest）与 Android 模拟器 Release APK 实跑双重闭环验证（zero crashes），所有交付对比图均为真机渲染截图。",
+      "全面消灭五大核心痛点：#01 远眼告别 1×1 孤点；#02 近眼高光复活；#03 腮部白斑与鼻梁泛黄彻底消失；#04 厚重棕框墨镜彻底卸除；#05 从纸片灰块跃升为极具灵魂的三阶渐层玻璃球猫眼。",
+      "全程严格遵守 AGENTS.md 模块化规范，新增 5 图端到端回归单测防止未来改动回退任何眼部或肤色指标。"
+    ],
+    "cons": [
+      "客观细节自检：#04 蓝床单白猫在右眼左下角（row 15, col 43）仍保留 1 格来自原图眼窝微影的自然浅暖灰豆，整体已远胜 v1.3.2 的 12 格厚棕框，但极近距离放大下左右眼下缘像素并非绝对镜像。",
+      "#02 完整纸箱白猫因画幅拉远、头部仅占 ~8×7 格，远侧小眼在物理 52 格网格上只能以 2 格斜向呈现，若需更高精细度可切换至 64~72 格高密规格。"
+    ]
+  },
+  {
     "id": "v1.3.2",
     "version": "v1.3.2",
     "build": 13,

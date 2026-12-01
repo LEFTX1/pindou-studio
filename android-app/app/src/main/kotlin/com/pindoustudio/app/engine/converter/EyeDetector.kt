@@ -30,6 +30,7 @@ internal object EyeDetector {
     }
 
     fun detectDarkMaskEyePair(
+        detPx: IntArray,
         lum: FloatArray,
         ch: FloatArray,
         dw: Int,
@@ -64,7 +65,7 @@ internal object EyeDetector {
             for (c in 0 until dw) {
                 val i = rowOff + c
                 if (!fg[i]) continue
-                if (lum[i] in 22f..120f && ch[i] <= 34f && locBg[i] <= 52f && locMin[i] <= 22f && (lum[i] - locMin[i]) >= 7f) {
+                if (lum[i] in 22f..120f && ch[i] <= 38f && locBg[i] <= 54f && locMin[i] <= 22f && (lum[i] - locMin[i]) >= 7f) {
                     scleraMask[i] = true
                 }
             }
@@ -125,6 +126,9 @@ internal object EyeDetector {
             var bc1 = -1
             var scChSum = 0.0
             var scLumSum = 0.0
+            val irR = FloatArray(area)
+            val irG = FloatArray(area)
+            val irB = FloatArray(area)
             for (k in 0 until area) {
                 val pos = queue[k]
                 scLumSum += lum[pos]
@@ -133,6 +137,10 @@ internal object EyeDetector {
                     val pc = pos % dw
                     sSumY += pr
                     sSumX += pc
+                    val col = detPx[pos]
+                    irR[bCnt] = argbRed(col).toFloat()
+                    irG[bCnt] = argbGreen(col).toFloat()
+                    irB[bCnt] = argbBlue(col).toFloat()
                     bCnt++
                     if (pr < br0) br0 = pr
                     if (pr > br1) br1 = pr
@@ -147,11 +155,17 @@ internal object EyeDetector {
             val bh = br1 - br0 + 1
             val bw = bc1 - bc0 + 1
             val scleraMidY = 0.55 * br0 + 0.45 * br1
+            val irisRgb = intArrayOf(
+                percentileFloat(irR.copyOf(bCnt), 0.60f).roundToInt(),
+                percentileFloat(irG.copyOf(bCnt), 0.60f).roundToInt(),
+                percentileFloat(irB.copyOf(bCnt), 0.60f).roundToInt()
+            )
+            val irisLum = 0.299 * irisRgb[0] + 0.587 * irisRgb[1] + 0.114 * irisRgb[2]
 
             val win = max(14, (min(dh, dw) * 0.095).toInt())
             val pr0 = max((dh * 0.42).toInt(), cyS.toInt() - win)
             val pr1 = min((dh * 0.64).toInt(), cyS.toInt() + win)
-            val pc0 = max((dw * 0.24).toInt(), cxS.toInt() - win)
+            val pc0 = max((dw * 0.20).toInt(), cxS.toInt() - win)
             val pc1 = min((dw * 0.84).toInt(), cxS.toInt() + win)
             if (pr1 <= pr0 || pc1 <= pc0) continue
 
@@ -160,34 +174,48 @@ internal object EyeDetector {
             var pyNum = 0.0
             var pxNum = 0.0
             var patchMin = 255.0
+            var patchMax = 0.0
+            var dr0 = dh
+            var dr1 = -1
+            var dc0 = dw
+            var dc1 = -1
             for (pr in pr0..pr1) {
                 val rowOff = pr * dw
                 for (pc in pc0..pc1) {
                     val idx = rowOff + pc
                     val lv = lum[idx].toDouble()
                     if (lv < patchMin) patchMin = lv
-                    if (lv <= 20.0 && ch[idx] <= 18f) {
-                        darkCnt++
-                        val dS = hypot((pr - scleraMidY) * 1.4, pc - cxS)
-                        val wP = (24.0 - lv) / (dS + 5.0)
-                        wSum += wP
-                        pyNum += pr * wP
-                        pxNum += pc * wP
+                    if (lv > patchMax) patchMax = lv
+                    if (lv <= 22.0 && ch[idx] <= 20f) {
+                        val dS = hypot((pr - scleraMidY) * 1.35, pc - cxS)
+                        if (dS <= max(bh, bw) * 1.15) {
+                            darkCnt++
+                            val wP = (26.0 - lv) / (dS + 5.0)
+                            wSum += wP
+                            pyNum += pr * wP
+                            pxNum += pc * wP
+                            if (pr < dr0) dr0 = pr
+                            if (pr > dr1) dr1 = pr
+                            if (pc < dc0) dc0 = pc
+                            if (pc > dc1) dc1 = pc
+                        }
                     }
                 }
             }
             if (darkCnt < 12 || wSum <= 1e-6) continue
             val pY = pyNum / wSum
             val pX = pxNum / wSum
-            val eyC = 0.65 * pY + 0.35 * scleraMidY
-            val exC = 0.62 * pX + 0.38 * cxS
+            val eyC = 0.55 * pY + 0.45 * scleraMidY
+            val exC = 0.52 * pX + 0.48 * cxS
 
-            val estRy = max(min(dh * 0.064, max(bh * 0.50, 4.8)), 4.6)
-            val estRx = max(min(dw * 0.064, max(bw * 0.54, 5.2)), 5.0)
+            val spanH = max(bh, if (dr1 >= dr0) (max(br1, dr1) - min(br0, dr0) + 1) else bh)
+            val spanW = max(bw, if (dc1 >= dc0) (max(bc1, dc1) - min(bc0, dc0) + 1) else bw)
+            val estRy = max(min(dh * 0.078, max(spanH * 0.46, 5.4)), 5.0)
+            val estRx = max(min(dw * 0.082, max(spanW * 0.48, 6.2)), 5.6)
             val contrastS = (scLumSum / area) - patchMin
             if (contrastS < 10.0) continue
-            val rEst = max(4.5, min(min(dw, dh) * 0.065, sqrt(area / PI)))
-            val effArea = min(area.toDouble(), dw * dh * 0.008)
+            val rEst = max(5.0, min(min(dw, dh) * 0.075, sqrt(area / PI)))
+            val effArea = min(area.toDouble(), dw * dh * 0.009)
             val score = effArea * min(55.0, contrastS + 10.0)
             cands.add(
                 RawEyeCand(
@@ -196,17 +224,22 @@ internal object EyeDetector {
                     rxPx = estRx / scaleD,
                     ryPx = estRy / scaleD,
                     rPx = rEst / scaleD,
-                    fill = 0.7,
+                    fill = 0.72,
                     coreLum = patchMin,
                     ringLum = locBg[eyC.toInt().coerceIn(0, dh - 1) * dw + exC.toInt().coerceIn(0, dw - 1)].toDouble(),
                     contrast = contrastS,
                     chroma = scChSum / bCnt,
-                    hlDy = -0.35,
-                    hlDx = -0.30,
+                    hlDy = -0.40,
+                    hlDx = -0.35,
                     score = score,
                     kind = "dark_mask",
                     pCy = pY / scaleD,
-                    pCx = pX / scaleD
+                    pCx = pX / scaleD,
+                    hasInnerGlint = (patchMax - patchMin) >= 35.0,
+                    glintStrength = max(0.0, patchMax - patchMin),
+                    irisRgb = irisRgb,
+                    irisLum = irisLum,
+                    irisCoverage = 0.55
                 )
             )
         }
@@ -437,6 +470,19 @@ internal object EyeDetector {
 
             val rxPx = bw * 0.5
             val ryPx = bh * 0.5
+            var varX = 0.0
+            var varY = 0.0
+            var covXY = 0.0
+            for (k in 0 until area) {
+                val pos = queue[k]
+                val dyM = (pos / dw) - cy
+                val dxM = (pos % dw) - cx
+                varX += dxM * dxM
+                varY += dyM * dyM
+                covXY += dxM * dyM
+            }
+            val aspectTilt = (2.0 * covXY / max(1e-3, varX + varY)).coerceIn(-1.0, 1.0)
+
             var maxIn = -1.0
             var minIn = 255.0
             var hlR = r0
@@ -444,7 +490,7 @@ internal object EyeDetector {
             for (rr in r0..r1) {
                 for (cc in c0..c1) {
                     val dnIn = hypot((rr - cy) / max(1.0, ryPx), (cc - cx) / max(1.0, rxPx))
-                    if (dnIn <= 0.68) {
+                    if (dnIn <= 0.72) {
                         val lv = lum[rr * dw + cc].toDouble()
                         if (lv > maxIn) { maxIn = lv; hlR = rr; hlC = cc }
                         if (lv < minIn) minIn = lv
@@ -460,7 +506,8 @@ internal object EyeDetector {
                     }
                 }
             }
-            val hasInnerGlint = (maxIn - minIn) >= 34.0 && maxIn >= max(52.0, minIn * 2.5)
+            val glintStrength = max(0.0, maxIn - minIn)
+            val hasInnerGlint = glintStrength >= 28.0 && maxIn >= max(46.0, minIn * 2.1)
             val hlDy = (hlR - cy) / max(1.0, ryPx)
             val hlDx = (hlC - cx) / max(1.0, rxPx)
 
@@ -468,19 +515,33 @@ internal object EyeDetector {
             val bRList = FloatArray(maxLidN)
             val bGList = FloatArray(maxLidN)
             val bBList = FloatArray(maxLidN)
+            val iRList = FloatArray(maxLidN)
+            val iGList = FloatArray(maxLidN)
+            val iBList = FloatArray(maxLidN)
             var lidTot = 0
             var warmBCnt = 0
+            var irisTot = 0
+            var irisHit = 0
             for (rr in ry0..ry1) {
                 for (cc in rx0..rx1) {
                     val dnS = hypot((rr - cy) / max(1.0, ryPx), (cc - cx) / max(1.0, rxPx))
-                    if (dnS !in 0.88..1.65) continue
                     val idx = rr * dw + cc
                     if (!fg[idx]) continue
-                    lidTot++
                     val col = detPx[idx]
                     val cr = argbRed(col)
                     val cg = argbGreen(col)
                     val cb = argbBlue(col)
+                    if (dnS in 0.72..1.30) {
+                        irisTot++
+                        if (lum[idx] in 48f..176f && chroma[idx] <= 55f) {
+                            iRList[irisHit] = cr.toFloat()
+                            iGList[irisHit] = cg.toFloat()
+                            iBList[irisHit] = cb.toFloat()
+                            irisHit++
+                        }
+                    }
+                    if (dnS !in 0.88..1.65) continue
+                    lidTot++
                     if (lum[idx] < 165f && (cr - cb) >= 10) {
                         bRList[warmBCnt] = cr.toFloat()
                         bGList[warmBCnt] = cg.toFloat()
@@ -495,6 +556,13 @@ internal object EyeDetector {
                 percentileFloat(bGList.copyOf(warmBCnt), 0.5f).roundToInt(),
                 percentileFloat(bBList.copyOf(warmBCnt), 0.5f).roundToInt()
             ) else null
+            val irisCoverage = if (irisTot > 0) irisHit.toDouble() / irisTot else 0.0
+            val irisRgb = if (irisHit >= 4) intArrayOf(
+                percentileFloat(iRList.copyOf(irisHit), 0.5f).roundToInt(),
+                percentileFloat(iGList.copyOf(irisHit), 0.5f).roundToInt(),
+                percentileFloat(iBList.copyOf(irisHit), 0.5f).roundToInt()
+            ) else null
+            val irisLum = if (irisRgb != null) 0.299 * irisRgb[0] + 0.587 * irisRgb[1] + 0.114 * irisRgb[2] else 0.0
 
             val rPx = sqrt(area / PI)
             val score = contrast * sqrt(sqrt(area.toDouble())) * (1.0 - coreChroma / 70.0) * (if (hasInnerGlint) 1.28 else 1.0)
@@ -515,8 +583,13 @@ internal object EyeDetector {
                     score = score,
                     kind = "bright_ring",
                     hasInnerGlint = hasInnerGlint,
+                    glintStrength = glintStrength,
+                    aspectTilt = aspectTilt,
                     brownFrac = brownFrac,
-                    warmLidRgb = warmLidRgb
+                    warmLidRgb = warmLidRgb,
+                    irisRgb = irisRgb,
+                    irisLum = irisLum,
+                    irisCoverage = irisCoverage
                 )
             )
         }
@@ -552,7 +625,7 @@ internal object EyeDetector {
             if (bestPair != null) return listOf(bestPair.first, bestPair.second)
         }
 
-        val dmEyes = detectDarkMaskEyePair(lum, chroma, dw, dh, scaleD, fg)
+        val dmEyes = detectDarkMaskEyePair(detPx, lum, chroma, dw, dh, scaleD, fg)
         if (dmEyes.isNotEmpty()) return dmEyes
 
         if (cands.isNotEmpty()) {
@@ -590,6 +663,17 @@ internal object EyeDetector {
                     val meanPgy = 0.5 * (a.pGy + b.pGy)
                     a.pGy = meanPgy
                     b.pGy = meanPgy
+                    // Unify iris RGB from the brighter/clearer iris measurement and keep pupils facing cleanly forward.
+                    val betterIris = if (a.irisLum >= b.irisLum && a.irisRgb != null) a.irisRgb else b.irisRgb
+                    if (betterIris != null) {
+                        a.irisRgb = betterIris
+                        b.irisRgb = betterIris
+                    }
+                    val leftE = if (a.gx <= b.gx) a else b
+                    val rightE = if (a.gx <= b.gx) b else a
+                    val maxShift = meanRx * 0.14
+                    leftE.pGx = (leftE.gx + maxShift * 0.50).coerceIn(leftE.gx - maxShift, leftE.gx + maxShift)
+                    rightE.pGx = (rightE.gx - maxShift * 0.50).coerceIn(rightE.gx - maxShift, rightE.gx + maxShift)
                 }
             }
             return true
