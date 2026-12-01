@@ -1,12 +1,17 @@
 {
-  "versionCode": 17,
-  "versionName": "1.4.2",
+  "versionCode": 18,
+  "versionName": "1.5.0",
   "forceUpdate": false,
-  "sha256": "29500bb3f8b71e026ab39857b343af90ec35a1f94beab68cee34072272b4d7ba",
+  "sha256": "63287acec7d7af40c4191c1e14f144e603a9ab8f9869eb63b5b2ef8fc7297500",
   "sizeBytes": 4460513,
   "repoUrl": "https://github.com/LEFTX1/pindou-studio",
-  "changelog": "v1.4.2 纯正清晰「色块图」默认回归 + 双峰轮廓众数与双轮 OKLab 滤波：1) 默认以饱满洁净的平铺色块图打开工作台（保留顶栏立体豆切换开关）；2) 结合双峰轮廓众数、Gerstner SLIC 超像素抽象与双轮 OKLab 双边滤波，消除边缘灰泥与蓝床单噪点。",
+  "changelog": "v1.5.0 自然写实光学保真大改版：1) 取消机械生硬眼模套盖，#01/#02 远眼收束贴轮廓、#03 回归实拍左圆右杏仁眼神、#04 消灭缺角 L 形怪眼与脸颊棕痕、#05 虹膜明度贴实拍且放大圆瞳告别机械八角框；2) 默认放宽至 22 色释放颊部过渡并加装防橄榄绿漂移护栏；3) 网页对照全系展示纯正色块图全屏与 1:1 高清特写。",
   "releaseHistory": [
+    {
+      "versionCode": 18,
+      "versionName": "1.5.0",
+      "notes": "v1.5.0 自然写实光学保真大改版：1) 取消机械生硬眼模套盖，#01/#02 远眼收束贴轮廓、#03 回归实拍左圆右杏仁眼神、#04 消灭缺角 L 形怪眼与脸颊棕痕、#05 虹膜明度贴实拍且放大圆瞳告别机械八角框；2) 默认放宽至 22 色释放颊部过渡并加装防橄榄绿漂移护栏；3) 网页对照全系展示纯正色块图全屏与 1:1 高清特写。"
+    },
     {
       "versionCode": 17,
       "versionName": "1.4.2",
@@ -79,9 +84,9 @@
     }
   ],
   "apkMirrors": [
-    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.2/PindouStudio-v1.4.2-release.apk",
-    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.2/PindouStudio-v1.4.2-release.apk",
-    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.2/PindouStudio-v1.4.2-release.apk"
+    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.5.0/PindouStudio-v1.5.0-release.apk",
+    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.5.0/PindouStudio-v1.5.0-release.apk",
+    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.5.0/PindouStudio-v1.5.0-release.apk"
   ],
   "fallbackPageUrl": "https://github.com/LEFTX1/pindou-studio/releases"
 }

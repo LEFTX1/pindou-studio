@@ -293,11 +293,13 @@ internal object ColorPhotoEnhancer {
                     bv = bv * (1f - blendW) + targetW * blendW
                 } else if (isTrulyWhitePet) {
                     val satNow = ch / max(mx, 1f)
-                    if (lf in 122f..192f && satNow <= 0.36f && rv >= bv) {
-                        val liftL = min(232f, lf + 18f)
-                        rv = rv * 0.45f + (liftL + 2f) * 0.55f
-                        gv = gv * 0.45f + liftL * 0.55f
-                        bv = bv * 0.45f + (liftL - 2f) * 0.55f
+                    if (lf in 88f..212f && satNow <= 0.45f) {
+                        // Continuous neutral-silver transition across shadows avoids cheek mustache cliffs
+                        val liftL = min(232f, lf + (12f * ((lf - 88f) / 124f)).coerceIn(0f, 12f))
+                        val tBlend = 0.42f
+                        rv = rv * (1f - tBlend) + liftL * tBlend
+                        gv = gv * (1f - tBlend) + liftL * tBlend
+                        bv = bv * (1f - tBlend) + (liftL + 1f) * tBlend
                     }
                 } else if (lf >= 210f && ch <= 16f && gv > max(rv, bv)) {
                     // For non-white pets, suppress green cast only on true neutral highlights without bleaching warm cream fur.
@@ -340,9 +342,9 @@ internal object ColorPhotoEnhancer {
         w: Int,
         h: Int,
         rawEyes: List<RawEyeCand> = emptyList(),
-        sigmaS: Float = 1.45f,
-        sigmaR: Float = 0.066f,
-        strength: Float = 0.72f
+        sigmaS: Float = 1.35f,
+        sigmaR: Float = 0.044f,
+        strength: Float = 0.56f
     ): IntArray {
         val n = w * h
         val eyeLock = BooleanArray(n)

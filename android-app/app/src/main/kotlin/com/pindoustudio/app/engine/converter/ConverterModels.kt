@@ -249,7 +249,7 @@ internal class CellAccumulator {
                 if (l < minL) minL = l
                 if (l > maxL) maxL = l
             }
-            if (maxL - minL >= 46.0) {
+            if (maxL - minL >= 62.0) {
                 val midL = (minL + maxL) * 0.5
                 var hiR = 0.0; var hiG = 0.0; var hiB = 0.0; var hiCnt = 0
                 var loR = 0.0; var loG = 0.0; var loB = 0.0; var loCnt = 0
@@ -262,12 +262,11 @@ internal class CellAccumulator {
                         loR += srgbToLin[r]; loG += srgbToLin[g]; loB += srgbToLin[b]; loCnt++
                     }
                 }
-                if (hiCnt > 0 && loCnt > 0) {
-                    return if (hiCnt >= loCnt) {
-                        linearAvgToRgb(hiR, hiG, hiB, hiCnt)
-                    } else {
-                        linearAvgToRgb(loR, loG, loB, loCnt)
-                    }
+                val majReq = (rawPixels.size * 0.58).toInt()
+                if (hiCnt >= majReq) {
+                    return linearAvgToRgb(hiR, hiG, hiB, hiCnt)
+                } else if (loCnt >= majReq) {
+                    return linearAvgToRgb(loR, loG, loB, loCnt)
                 }
             }
         }

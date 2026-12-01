@@ -77,7 +77,7 @@ data class PindouUiState(
     val targetWidth: Int = 40,
     val targetHeight: Int = 40,
     val lockConvertAspect: Boolean = true,
-    val maxColors: Int = 14,
+    val maxColors: Int = 22,
     val suppressGreenCast: Boolean = true,
     val smoothEyes: Boolean = true,
     val addOutline: Boolean = false,

@@ -299,8 +299,8 @@ object NativeBeadConverter {
         val protectedCodes = HashSet<String>()
         if ((initCounts["H7"] ?: 0) > 0) protectedCodes.add("H7")
         if ((initCounts["H1"] ?: 0) >= max(4, (fgTotal * 0.015).toInt())) protectedCodes.add("H1")
-        if ((initCounts["H5"] ?: 0) >= max(3, (fgTotal * 0.012).toInt())) protectedCodes.add("H5")
-        if ((initCounts["H16"] ?: 0) >= max(3, (fgTotal * 0.012).toInt())) protectedCodes.add("H16")
+        if ((initCounts["H5"] ?: 0) >= max(6, (fgTotal * 0.030).toInt())) protectedCodes.add("H5")
+        if ((initCounts["H16"] ?: 0) >= max(6, (fgTotal * 0.030).toInt())) protectedCodes.add("H16")
         if (isDarkEyeMode) {
             val sampleIris = detectedEyes.firstOrNull { it.irisRgb != null }?.irisRgb
             if (sampleIris != null) {
@@ -353,9 +353,9 @@ object NativeBeadConverter {
                 skipIcmSmoothing -> 0
                 style == ConvertStyle.SLIC_ABSTRACTION -> 2
                 pxPerCell < 3.8 -> 1
-                else -> 4
+                else -> 3
             },
-            spatialWeight = if (pxPerCell < 3.8 || style == ConvertStyle.SLIC_ABSTRACTION) 0.03 else 0.12
+            spatialWeight = if (pxPerCell < 3.8 || style == ConvertStyle.SLIC_ABSTRACTION) 0.03 else 0.06
         )
 
         if (pxPerCell >= 4.2 && !skipIcmSmoothing) {

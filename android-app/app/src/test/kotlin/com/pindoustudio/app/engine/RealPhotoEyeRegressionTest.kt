@@ -150,7 +150,7 @@ class RealPhotoEyeRegressionTest {
                 name = tc.id,
                 targetW = tc.targetW,
                 targetH = tc.targetH,
-                maxColors = 16,
+                maxColors = 22,
                 suppressGreenCast = true,
                 smoothEyes = true,
                 addOutline = false,
@@ -233,13 +233,13 @@ class RealPhotoEyeRegressionTest {
                 val slicPat = NativeBeadConverter.convertPhotoPixels(
                     srcPx = srcPx, srcW = sw, srcH = sh, paletteRepo = repo,
                     name = "${tc.id}_slic", targetW = tc.targetW, targetH = tc.targetH,
-                    maxColors = 16, suppressGreenCast = true, smoothEyes = true, addOutline = false,
+                    maxColors = 22, suppressGreenCast = true, smoothEyes = true, addOutline = false,
                     style = ConvertStyle.SLIC_ABSTRACTION, scaleArgb = ::scaleArgbBilinear
                 )
                 val cartoonPat = NativeBeadConverter.convertPhotoPixels(
                     srcPx = srcPx, srcW = sw, srcH = sh, paletteRepo = repo,
                     name = "${tc.id}_cartoon", targetW = tc.targetW, targetH = tc.targetH,
-                    maxColors = 16, suppressGreenCast = true, smoothEyes = true, addOutline = false,
+                    maxColors = 22, suppressGreenCast = true, smoothEyes = true, addOutline = false,
                     style = ConvertStyle.CARTOON_MODE, scaleArgb = ::scaleArgbBilinear
                 )
                 writeStyleCompareRow(dumpDir, repo, tc, pat, slicPat, cartoonPat)

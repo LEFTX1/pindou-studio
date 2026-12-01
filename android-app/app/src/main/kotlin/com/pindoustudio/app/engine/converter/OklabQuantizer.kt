@@ -140,6 +140,7 @@ internal object OklabQuantizer {
 
         val lab = PaletteRepository.rgbToLab(rc, gc, bc)
         val applyHighlightBias = highlightAntiYellowBias && okL >= 0.78 && okC <= 0.06
+        val suppressOliveDrift = okA >= -0.014
         var bestIdx = topIdx[0].coerceAtLeast(0)
         var bestScore = Double.MAX_VALUE
         for (i in 0 until filled) {
@@ -153,6 +154,9 @@ internal object OklabQuantizer {
                 val warmExcess = max(0.0, table.okB[p] - okB)
                 val darkExcess = max(0.0, okL - table.okL[p])
                 score += warmExcess * 36.0 + table.okChroma[p] * 16.0 + darkExcess * 12.0
+            }
+            if (suppressOliveDrift && table.okA[p] < -0.004 && table.okB[p] > 0.015 && table.okL[p] < 0.78) {
+                score += 8.5
             }
             if (score < bestScore) {
                 bestScore = score
@@ -179,17 +183,23 @@ internal object OklabQuantizer {
         val palSize = table.size
         for (i in 0 until nCells) {
             if (!mask[i]) continue
+            val col = sampledRgb[i]
+            val ok = rgbToOklab(argbRed(col), argbGreen(col), argbBlue(col))
+            val suppressOlive = ok[1] >= -0.014
             val l0 = cellLabL[i]
             val a0 = cellLabA[i]
             val b0 = cellLabB[i]
             val rowOff = i * palSize
             for (p in 0 until palSize) {
-                outDeAll[rowOff + p] = PaletteRepository.ciede2000(
+                var de = PaletteRepository.ciede2000(
                     l0, a0, b0,
                     table.labL[p], table.labA[p], table.labB[p]
                 )
+                if (suppressOlive && table.okA[p] < -0.004 && table.okB[p] > 0.015 && table.okL[p] < 0.78) {
+                    de += 8.5
+                }
+                outDeAll[rowOff + p] = de
             }
-            val col = sampledRgb[i]
             outPalIdx[i] = nearestPaletteIndex(
                 argbRed(col), argbGreen(col), argbBlue(col),
                 table = table,

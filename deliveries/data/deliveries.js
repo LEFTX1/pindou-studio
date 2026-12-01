@@ -1,5 +1,120 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v1.5.0",
+    "version": "v1.5.0",
+    "build": 18,
+    "date": "2026-12-02 02:06",
+    "title": "v1.5.0 · 自然写实光学保真大改版（全面移除生硬眼模套盖 · 22 色顺滑渐变 · 纸箱零绿斑 · #04 治愈圆眸无胡须）",
+    "commit": "tag v1.5.0",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v1.5.0",
+    "apkInfo": "豆绘工坊 v1.5.0 (Build 18) · Release APK (4,460,513 bytes · SHA256 63287acec7d7af40c4191c1e14f144e603a9ab8f9869eb63b5b2ef8fc7297500)",
+    "pdfUrl": "",
+    "directions": [
+      "彻底推翻过去过度机械的几何眼模套盖，改用「照片光学保真」眼部渲染（EyeAnatomyRenderer）：#01/#02 远眼收束为贴合轮廓的 2 格暗瞳不再顶出额头黑方块；#03 取消 6×6 死板大黑饼、依真实照片亮度雕出左圆右杏仁的灵动橘猫眼；#04 用深碳灰珠光微角彻底告别 L 形缺角怪眼，重现清澈圆润白猫大眼；#05 下调虹膜灰阶（152 -> 48~108）并扩大圆瞳，消灭「惨白八角框配小十字」的机械违和感。",
+      "治愈面部色块怪异（ColorPhotoEnhancer & ConverterModels）：将白猫柔影提亮改为 88..212 连续平滑过渡，彻底消灭 #04 脸颊棕胡子印；将边界众数收严至 >=58% 占优且高反差>=62，防止纸箱折痕冒出孤立黑点。",
+      "放宽默认用色至 22 色（不再强占未用 H5/H16 配额）并加装双阶段 OKLab+CIEDE2000 防橄榄绿漂移护栏（OklabQuantizer）：#01 墙面彻底消除橄榄绿杂斑，#03/#04 面颊与白毛自然通透不压暗成泥棕色。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "紧裁纸箱白猫 · 52×29 格（墙面零绿斑 + 远眼贴合轮廓不顶额头）",
+        "tag": "#01 · 洁净暖卡其墙面 / 秀气 2 格远瞳",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeImg": "assets/v1.4.2/v142_01_crop_box_closeup.png",
+        "beforeLabel": "更新前 (v1.4.2 · 远眼顶出额头 3 格大黑块 + 墙面橄榄绿杂点 + 左下双黑点)",
+        "afterImg": "assets/v1.5.0/v150_01_crop_box_grid.png",
+        "afterLabel": "更新后 (v1.5.0 真机全屏色块图 · 墙面洁净柔和、猫头比例自然)",
+        "altAfterImg": "assets/v1.5.0/v150_01_crop_box_closeup.png",
+        "altAfterLabel": "更新后 (v1.5.0 1:1 高清色块特写 · 远眼 2 格贴轮廓、近眼带 H1 高光、零绿斑)",
+        "note": "直击 #01『奇怪感』根源：取消远眼 3 格黑块对额头白毛的入侵，改为紧贴头廓的 2 格顺滑黑瞳；收紧边界众数消除左下角箱体突兀黑点，并通过 OKLab 防绿偏置彻底清光背景卡其墙上的橄榄绿斑。"
+      },
+      {
+        "code": "02",
+        "title": "完整纸箱白猫 · 52×51 格（自然比例双瞳 + 纸箱纹理干净通透）",
+        "tag": "#02 · 远近主次协调 / 洁净白毛",
+        "refImg": "assets/v1.3.0/ref_box_cat_full.png",
+        "beforeImg": "assets/v1.4.2/v142_02_full_box_closeup.png",
+        "beforeLabel": "更新前 (v1.4.2 · 远眼突兀生硬、纸箱带黑条与暗绿斑)",
+        "afterImg": "assets/v1.5.0/v150_02_full_box_grid.png",
+        "afterLabel": "更新后 (v1.5.0 真机全屏色块图 · 猫身洁白、纸箱温暖统一)",
+        "altAfterImg": "assets/v1.5.0/v150_02_full_box_closeup.png",
+        "altAfterLabel": "更新后 (v1.5.0 1:1 高清色块特写 · 双眼自然协调、黄色提手鲜明)",
+        "note": "22 色感知量化释放足够棕灰中间阶，告别纸箱强硬黑条，远侧小眼贴合透视轮廓、近侧大眼保有清晰 H1 眼神光，白猫整体姿态舒展自然。"
+      },
+      {
+        "code": "03",
+        "title": "大头橘白猫实拍 · 52×51 格（告别 6×6 死板黑饼眼 · 还原真实杏仁灵动眼）",
+        "tag": "#03 · 照片原生眼型 / 自然虎斑渐变",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeImg": "assets/v1.4.2/v142_03_slic_closeup.png",
+        "beforeLabel": "更新前 (v1.4.2 · 硬盖 6×6 大黑圆饼眼、下颌略沉暗)",
+        "afterImg": "assets/v1.5.0/v150_03_orange_cat_grid.png",
+        "afterLabel": "更新后 (v1.5.0 真机全屏色块图 · 还原左圆右杏仁真实橘猫神态)",
+        "altAfterImg": "assets/v1.5.0/v150_03_orange_cat_closeup.png",
+        "altAfterLabel": "更新后 (v1.5.0 1:1 高清色块特写 · 瞳孔轮廓、暖棕眼皮与双高光天然逼真)",
+        "note": "取消 stampCloseupRoundEye 把整个眼眶强刷 H7 的生硬覆盖，只在真实暗瞳内核与真实角膜反光位做光学保真，搭配 22 色自然渐变，橘白猫立刻褪去机械感，重回原本呆萌灵动的实拍眼神。"
+      },
+      {
+        "code": "04",
+        "title": "蓝床单白猫 · 52×42 格（消灭 L 形怪眼与脸颊棕胡子 · 重现清澈大眼白猫）",
+        "tag": "#04 · 圆润 2×2 深灰珠光眼 / 零脸颊棕痕",
+        "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
+        "beforeImg": "assets/v1.4.2/v142_04_blue_bed_closeup.png",
+        "beforeLabel": "更新前 (v1.4.2 · 双眼缺角成 L 形怪块 + 脸颊突兀棕色胡子印 + 胸前粗黑砖)",
+        "afterImg": "assets/v1.5.0/v150_04_blue_bed_grid.png",
+        "afterLabel": "更新后 (v1.5.0 真机全屏色块图 · 白脸纯净无瑕、蓝色床单通透干净)",
+        "altAfterImg": "assets/v1.5.0/v150_04_blue_bed_closeup.png",
+        "altAfterLabel": "更新后 (v1.5.0 1:1 高清色块特写 · 圆润对称黑眸带暗炭反光角、零脸部杂印)",
+        "note": "这是改善幅度最震撼的一组：用连续银白柔和阴影曲线彻底擦除白猫脸颊的棕色胡子断层；并将缺角白角 L 形怪眼升级为『3 格 H7 + 1 格深炭灰珠光』对称圆眼，远看近看都像一双水灵干净的白猫圆眼！"
+      },
+      {
+        "code": "05",
+        "title": "三花黑面具猫（梗图） · 52×44 格（告别惨白八角星怪眼 · 深邃烟灰绿玻璃球猫眼）",
+        "tag": "#05 · 深邃烟灰绿虹膜 + 圆润黑瞳",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeImg": "assets/v1.4.2/v142_05_calico_closeup.png",
+        "beforeLabel": "更新前 (v1.4.2 · 惨白八角形虹膜外壳 + 微小十字黑瞳像外星机器人)",
+        "afterImg": "assets/v1.5.0/v150_05_calico_grid.png",
+        "afterLabel": "更新后 (v1.5.0 真机全屏色块图 · 还原三花猫深邃斜睨灵魂)",
+        "altAfterImg": "assets/v1.5.0/v150_05_calico_closeup.png",
+        "altAfterLabel": "更新后 (v1.5.0 1:1 高清色块特写 · 低饱和暗调虹膜 + 圆润高光黑瞳超自然)",
+        "note": "将三花虹膜亮度从过曝的 152 银白降回贴合原图的 48..108 深邃烟灰绿阶梯，并把十字小瞳放大为自然饱满的圆瞳带左上角 H1 眼神光，彻底消除了令人不适的机械八角框眼感。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "#01 紧裁纸箱白猫 · 零绿斑洁净墙面特写",
+        "img": "assets/v1.5.0/v150_01_crop_box_closeup.png"
+      },
+      {
+        "code": "S02",
+        "title": "#01b 异形抠图 H5 描边 · 纯色块特写",
+        "img": "assets/v1.5.0/v150_01b_cutout_closeup.png"
+      },
+      {
+        "code": "S03",
+        "title": "#02 完整纸箱白猫 · 1:1 纯色块特写",
+        "img": "assets/v1.5.0/v150_02_full_box_closeup.png"
+      },
+      {
+        "code": "S04",
+        "title": "#03 大头橘白猫 · 写真原生眼型特写",
+        "img": "assets/v1.5.0/v150_03_orange_cat_closeup.png"
+      },
+      {
+        "code": "S05",
+        "title": "#04 蓝床单白猫 · 圆眸净颜特写",
+        "img": "assets/v1.5.0/v150_04_blue_bed_closeup.png"
+      },
+      {
+        "code": "S06",
+        "title": "#05 三花黑面具猫 · 深邃玻璃球猫眼特写",
+        "img": "assets/v1.5.0/v150_05_calico_closeup.png"
+      }
+    ]
+  },
+  {
     "id": "v1.4.2",
     "version": "v1.4.2",
     "build": 17,

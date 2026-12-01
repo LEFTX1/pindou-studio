@@ -56,9 +56,9 @@ internal object EyeAnatomyRenderer {
             return pickNearestCode(r, g, b, naturalPal, emptySet())
         }
         return IrisRamp(
-            brightCode = toneAt(152.0),
-            midCode = toneAt(122.0),
-            shadowCode = toneAt(68.0)
+            brightCode = toneAt(108.0),
+            midCode = toneAt(80.0),
+            shadowCode = toneAt(48.0)
         )
     }
 
@@ -193,15 +193,15 @@ internal object EyeAnatomyRenderer {
     ) {
         val gy = e.gy - 0.30
         val gx = e.gx
-        val rxE = e.rx.coerceIn(2.65, 3.45)
-        val ryE = e.ry.coerceIn(2.15, 2.75)
+        val rxE = e.rx.coerceIn(2.45, 3.25)
+        val ryE = e.ry.coerceIn(1.95, 2.55)
         val ramp = pickIrisRamp(e.irisRgb, subPal)
-        val glintSoftCode = pickNearestCode(205, 208, 206, subPal, emptySet())
+        val glintSoftCode = pickNearestCode(188, 192, 190, subPal, emptySet())
 
-        val pGy = (e.pGy - 0.30).coerceIn(gy - 0.30, gy + 0.15)
-        val pGx = e.pGx.coerceIn(gx - rxE * 0.22, gx + rxE * 0.22)
-        val pRx = max(1.20, rxE * 0.45)
-        val pRy = max(1.25, ryE * 0.52)
+        val pGy = (e.pGy - 0.30).coerceIn(gy - 0.25, gy + 0.15)
+        val pGx = e.pGx.coerceIn(gx - rxE * 0.20, gx + rxE * 0.20)
+        val pRx = max(1.45, rxE * 0.58)
+        val pRy = max(1.40, ryE * 0.62)
 
         val r0 = max(0, floor(gy - ryE - 1.0).toInt())
         val r1 = min(h - 1, ceil(gy + ryE + 1.0).toInt())
@@ -218,9 +218,9 @@ internal object EyeAnatomyRenderer {
                 val dx = (pc + 0.5) - gx
                 // Gently taper vertical radius toward outer/inner corners for an organic cat-eye almond shape.
                 val xNorm = abs(dx) / rxE
-                val cornerTaper = 1.0 - 0.16 * xNorm * xNorm
+                val cornerTaper = 1.0 - 0.18 * xNorm * xNorm
                 val dEye = hypot(dy / max(1.0, ryE * cornerTaper), dx / rxE)
-                if (dEye > 0.96) continue
+                if (dEye > 0.90) continue
 
                 val col = sampledRgb[pos]
                 val sr = argbRed(col)
@@ -340,7 +340,6 @@ internal object EyeAnatomyRenderer {
             }
         }
 
-        // Clear adjacent dark speckles AND restore bright white cheek fur that got muddied around the socket.
         clearStrayPupilBlack(
             gridCodes = gridCodes,
             rawCellRgb = rawCellRgb,
@@ -353,25 +352,28 @@ internal object EyeAnatomyRenderer {
             radCells = max(1.85, max(e.rx, e.ry) + 1.0),
             chosenPal = chosenPal,
             paletteRepo = paletteRepo,
-            lumCutoff = 92.0
+            lumCutoff = 96.0
         )
 
-        // Restore genuinely bright fur cells directly adjacent to the compact eye so eyelids never look oversized.
-        if (e.ringLum >= 175.0 && pts.isNotEmpty()) {
+        // Restore white/cream facial fur cleanly around the compact eye without brown cheek scars.
+        if (pts.isNotEmpty()) {
             val minR = pts.minOf { it.first }
             val maxR = pts.maxOf { it.first }
             val minC = pts.minOf { it.second }
             val maxC = pts.maxOf { it.second }
-            for (rr in max(0, minR - 1)..min(h - 1, maxR + 1)) {
-                for (cc2 in max(0, minC - 1)..min(w - 1, maxC + 1)) {
+            for (rr in max(0, minR - 1)..min(h - 1, maxR + 2)) {
+                for (cc2 in max(0, minC - 2)..min(w - 1, maxC + 2)) {
                     if ((rr to cc2) in pts) continue
                     val pos = rr * w + cc2
                     if (!mask[pos]) continue
                     val raw = rawCellRgb[pos]
                     val rL = 0.299 * argbRed(raw) + 0.587 * argbGreen(raw) + 0.114 * argbBlue(raw)
                     val curL = paletteRepo.findByMardCode(gridCodes[pos])?.luminance ?: 240.0
-                    if (rL >= 165.0 && curL < rL - 28.0) {
-                        gridCodes[pos] = pickNearestCode(argbRed(raw), argbGreen(raw), argbBlue(raw), chosenPal, emptySet())
+                    if (e.ringLum >= 165.0 && rL >= 145.0 && curL < rL - 22.0) {
+                        val nr = ((argbRed(raw) * 0.65 + rL * 0.35)).roundToInt().coerceIn(0, 255)
+                        val ng = ((argbGreen(raw) * 0.65 + rL * 0.35)).roundToInt().coerceIn(0, 255)
+                        val nb = ((argbBlue(raw) * 0.65 + rL * 0.35)).roundToInt().coerceIn(0, 255)
+                        gridCodes[pos] = pickNearestCode(nr, ng, nb, chosenPal, emptySet())
                     }
                 }
             }
@@ -379,18 +381,13 @@ internal object EyeAnatomyRenderer {
 
         for ((pr, pc) in pts) gridCodes[pr * w + pc] = "H7"
 
-        // Inside a compact 2x2 eye, keep 3 cohesive H7 black beads + 1 unified top-left specular/iris highlight
-        // (avoids 2-bead checkerboard splitting while giving both eyes expressive aligned light direction).
+        // Wide-awake round 2x2 eyes: 3 deep H7 pupils + 1 dark charcoal corneal sheen (82) so shape stays
+        // unmistakably round against white fur (never white-corner Tetris L's and never sleepy flat slits).
         if (pts.size == 4) {
             val minR = pts.minOf { it.first }
             val minC = pts.minOf { it.second }
             val hc = minC + if (e.hasInnerGlint && e.hlDx > 0.25) 1 else 0
-            gridCodes[minR * w + hc] = if (e.hasInnerGlint) {
-                "H1"
-            } else {
-                // Soft silver-pearl specular sheen: visibly gleams inside the dark eye without melting into white fur.
-                pickNearestCode(168, 170, 166, subPal, emptySet())
-            }
+            gridCodes[minR * w + hc] = pickNearestCode(84, 82, 86, subPal, emptySet())
         }
     }
 
@@ -439,26 +436,21 @@ internal object EyeAnatomyRenderer {
                 }
             }
             block.sortBy { it.second }
-            val targetDark = if (maxRInPair >= 0.90 || max(rx, ry) >= 0.72) 3 else 2
+            // Keep far eye sleek (2 coherent dark beads) so it never protrudes onto bright forehead fur!
+            val targetDark = 2
             for (k in 0 until min(targetDark, block.size)) {
                 pts.add(block[k].first)
-            }
-            // Guarantee at least 2 connected dark cells if available in mask.
-            if (pts.size < 2 && block.size >= 2) {
-                pts.add(block[0].first)
-                pts.add(block[1].first)
             }
             clearStrayPupilBlack(gridCodes, rawCellRgb, mask, w, h, gy, gx, pts, 1.55, chosenPal, paletteRepo)
             for ((pr, pc) in pts) gridCodes[pr * w + pc] = "H7"
 
-            // Softly anti-alias the next darkest adjacent corner so 2- or 3-bead far eyes read as rounded curves, never sticks.
             if (block.size > targetDark) {
                 val corner = block[targetDark].first
                 val pos = corner.first * w + corner.second
                 val raw = rawCellRgb[pos]
                 val rawLum = 0.299 * argbRed(raw) + 0.587 * argbGreen(raw) + 0.114 * argbBlue(raw)
-                if (rawLum < 195.0) {
-                    gridCodes[pos] = pickNearestCode(98, 92, 88, chosenPal, emptySet())
+                if (rawLum < 185.0) {
+                    gridCodes[pos] = pickNearestCode(136, 130, 126, chosenPal, emptySet())
                 }
             }
             return
@@ -506,56 +498,49 @@ internal object EyeAnatomyRenderer {
     ) {
         val gy = e.gy
         val gx = e.gx
-        val wRad = min(3.2, e.rx * 0.90)
-        val hRad = min(3.0, e.ry * 0.88)
-        val r0 = max(0, floor(gy - hRad - 1.2).toInt())
-        val r1 = min(h - 1, ceil(gy + hRad + 1.2).toInt())
-        val c0 = max(0, floor(gx - wRad - 1.2).toInt())
-        val c1 = min(w - 1, ceil(gx + wRad + 1.2).toInt())
+        val wRad = min(2.85, e.rx * 0.84)
+        val hRad = min(2.65, e.ry * 0.80)
+        val r0 = max(0, floor(gy - hRad - 1.0).toInt())
+        val r1 = min(h - 1, ceil(gy + hRad + 1.0).toInt())
+        val c0 = max(0, floor(gx - wRad - 1.0).toInt())
+        val c1 = min(w - 1, ceil(gx + wRad + 1.0).toInt())
         val corePts = HashSet<Pair<Int, Int>>()
         for (pr in r0..r1) {
             for (pc in c0..c1) {
                 val pos = pr * w + pc
                 if (!mask[pos]) continue
+                val sCol = sampledRgb[pos]
+                val sr = argbRed(sCol)
+                val sg = argbGreen(sCol)
+                val sb = argbBlue(sCol)
+                val sLum = 0.299 * sr + 0.587 * sg + 0.114 * sb
                 val dn = sqrt(((pr - gy) / max(1.0, hRad)).pow(2.0) + ((pc - gx) / max(1.0, wRad)).pow(2.0))
-                if (dn <= 0.94) {
+                // Preserve organic eye silhouette by requiring real darkness near pupil edge instead of stamping a solid 6x6 disc
+                if (dn <= 0.66 || (dn <= 0.88 && sLum <= 76.0)) {
                     gridCodes[pos] = "H7"
                     corePts.add(pr to pc)
-                } else if (dn <= 1.24) {
-                    val sCol = sampledRgb[pos]
-                    val sr = argbRed(sCol)
-                    val sg = argbGreen(sCol)
-                    val sb = argbBlue(sCol)
-                    val sLum = 0.299 * sr + 0.587 * sg + 0.114 * sb
-                    if (pr <= gy - 0.15) {
-                        val lr = (sr * 0.70).roundToInt().coerceIn(36, 255)
-                        val lg = (sg * 0.65).roundToInt().coerceIn(28, 255)
-                        val lb = (sb * 0.60).roundToInt().coerceIn(24, 255)
-                        gridCodes[pos] = pickNearestCode(lr, lg, lb, chosenPal, emptySet())
-                    } else if (sLum < 145.0) {
-                        val rr = (sr * 0.82).roundToInt().coerceIn(45, 255)
-                        val rg = (sg * 0.78).roundToInt().coerceIn(36, 255)
-                        val rb = (sb * 0.75).roundToInt().coerceIn(30, 255)
-                        gridCodes[pos] = pickNearestCode(rr, rg, rb, chosenPal, emptySet())
-                    }
+                } else if (dn <= 1.12 && sLum < 128.0) {
+                    val rr = (sr * 0.88).roundToInt().coerceIn(36, 255)
+                    val rg = (sg * 0.85).roundToInt().coerceIn(30, 255)
+                    val rb = (sb * 0.82).roundToInt().coerceIn(26, 255)
+                    gridCodes[pos] = pickNearestCode(rr, rg, rb, chosenPal, emptySet())
                 }
             }
         }
-        if (corePts.size >= 5) {
-            val hr = (gy - max(1.0, hRad * 0.42)).roundToInt()
-            val hc = (gx - max(0.8, wRad * 0.25)).roundToInt()
+        if (corePts.size >= 4) {
+            val hr = (gy - max(0.85, hRad * 0.42)).roundToInt()
+            val hc = (gx - max(0.75, wRad * 0.25)).roundToInt()
             if ((hr to hc) in corePts) {
                 gridCodes[hr * w + hc] = "H1"
             } else {
                 val fb = corePts.minByOrNull { abs(it.first - (gy - hRad * 0.35)) + abs(it.second - (gx - wRad * 0.25)) }
                 if (fb != null) gridCodes[fb.first * w + fb.second] = "H1"
             }
-            // Subtle warm-charcoal lower-right depth sheen on large glossy eyes (>= 12 beads).
-            if (corePts.size >= 12) {
-                val sr = (gy + hRad * 0.48).roundToInt()
-                val sc = (gx + wRad * 0.45).roundToInt()
+            if (corePts.size >= 10) {
+                val sr = (gy + hRad * 0.46).roundToInt()
+                val sc = (gx + wRad * 0.42).roundToInt()
                 if ((sr to sc) in corePts && gridCodes[sr * w + sc] == "H7") {
-                    gridCodes[sr * w + sc] = pickNearestCode(48, 38, 36, subPal, emptySet())
+                    gridCodes[sr * w + sc] = pickNearestCode(56, 44, 40, subPal, emptySet())
                 }
             }
         }
