@@ -1,12 +1,17 @@
 {
-  "versionCode": 15,
-  "versionName": "1.4.0",
+  "versionCode": 16,
+  "versionName": "1.4.1",
   "forceUpdate": false,
-  "sha256": "0d797e3d537382db968f21d81b334a102579b166e607dc71873183c2784ca998",
+  "sha256": "a0932848d9cfdebbf2e58a453ce60be669a4942cf37f39b99fd85477b5ac10f7",
   "sizeBytes": 4460513,
   "repoUrl": "https://github.com/LEFTX1/pindou-studio",
-  "changelog": "v1.4.0 开源顶尖算法融合与 2.5D 立体豆视效全面升级：1) 融合 14 个 GitHub 拼豆开源项目精华，升级 OKLab+CIEDE2000 双阶量化、暗中性灰锁、高光防偏黄偏置与方差门控蛇形 Atkinson 柔光抖动；2) 新增『写真双边精修』『Gerstner SLIC 超像素贴边抽象』『动漫锐利众数』三档引擎；3) 升级 2.5D 半透空心立体豆画布（立体豆/色块图一键切换）、粘性坐标标尺与双线拼板缝。",
+  "changelog": "v1.4.1 双峰轮廓众数锐化 + 双轮 OKLab 滤波升级：1) 非眼部高反差交界格启用双峰众数采样，告别猫身/耳朵/床单混色灰边；2) 双轮自适应步长 OKLab 双边滤波与 SLIC 色度收敛权重校准，扫除噪点并保护白毛纯度；3) 交付对比全系展示真机 2.5D 立体豆全屏与 1:1 熔孔高清特写。",
   "releaseHistory": [
+    {
+      "versionCode": 16,
+      "versionName": "1.4.1",
+      "notes": "v1.4.1 双峰轮廓众数锐化 + 双轮 OKLab 滤波升级：1) 非眼部高反差交界格启用双峰众数采样，告别猫身/耳朵/床单混色灰边；2) 双轮自适应步长 OKLab 双边滤波与 SLIC 色度收敛权重校准，扫除噪点并保护白毛纯度；3) 交付对比全系展示真机 2.5D 立体豆全屏与 1:1 熔孔高清特写。"
+    },
     {
       "versionCode": 15,
       "versionName": "1.4.0",
@@ -69,9 +74,9 @@
     }
   ],
   "apkMirrors": [
-    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.0/PindouStudio-v1.4.0-release.apk",
-    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.0/PindouStudio-v1.4.0-release.apk",
-    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.0/PindouStudio-v1.4.0-release.apk"
+    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.1/PindouStudio-v1.4.1-release.apk",
+    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.1/PindouStudio-v1.4.1-release.apk",
+    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.1/PindouStudio-v1.4.1-release.apk"
   ],
   "fallbackPageUrl": "https://github.com/LEFTX1/pindou-studio/releases"
 }

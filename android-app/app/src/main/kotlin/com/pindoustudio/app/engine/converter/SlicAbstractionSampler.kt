@@ -165,7 +165,7 @@ internal object SlicAbstractionSampler {
                     val dl = spL[k] - palL[m]
                     val da = spA[k] - palA[m]
                     val db = spB[k] - palB[m]
-                    val d = dl * dl + da * da + db * db
+                    val d = dl * dl + (da * da + db * db) * 1.85f
                     if (d < bestD) { bestD = d; bestM = m }
                 }
                 assoc[k] = bestM

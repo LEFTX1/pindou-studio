@@ -1,5 +1,120 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v1.4.1",
+    "version": "v1.4.1",
+    "build": 16,
+    "date": "2026-12-01 23:14",
+    "title": "v1.4.1 · 双峰轮廓众数锐化 + 双轮 OKLab 滤波升级（全系 2.5D 立体豆实拍 + 高清放大特写展示）",
+    "commit": "tag v1.4.1",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v1.4.1",
+    "apkInfo": "豆绘工坊 v1.4.1 (Build 16) · Release APK (4,460,513 bytes · SHA256 a0932848d9cfdebbf2e58a453ce60be669a4942cf37f39b99fd85477b5ac10f7)",
+    "pdfUrl": "",
+    "directions": [
+      "【边缘防混泥重构 (CellAccumulator 双峰众数采样)】在非眼部轮廓交界格检测高低亮度跨度 (>=46) 时，不再机械线性均值把白猫/背景混成灰糊泥边，而是拆分亮/暗簇取占比占优簇，猫身、猫耳、蓝床单斜纹边界瞬间干净利落。",
+      "【双轮自适应步长 OKLab 双边滤波 + SLIC 色度收敛校准】对除眼眶锁定区外进行 2 轮自适应跨步 OKLab 边缘感知滤波，扫除 JPEG 块噪与皮毛花点；同时加强 SLIC 色彩聚类色度权重 (1.85×)，保持 #03 虎斑锐利同时避免 #04 白猫颈部串入粉橘。",
+      "【网页对比全系改用 2.5D 立体豆视图 + 高清局部特写】全面下线网页展示中的所有平铺色块图，第 3 列展示真机 2.5D 立体豆全屏工作台，第 4 列直出真机 1:1 无损裁切高清特写（清晰可见 1:3 中心熔孔、左上高光、豆间阴影与双线板缝）。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "紧裁纸箱白猫 · 52×29 格（2.5D 立体豆全屏 + 高清 1:1 熔孔细节特写）",
+        "tag": "#01 · 2.5D 立体豆特写 / 锐利白猫剪影",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeImg": "assets/v1.3.3/after_crop_box_cat_fusion_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 传统平铺色块 · 猫背与纸箱交界带混色灰边)",
+        "afterImg": "assets/v1.4.1/v141_01_crop_box_grid.png",
+        "afterLabel": "更新后 (v1.4.1 真机 2.5D 立体豆工作台 · 边缘众数零灰边)",
+        "altAfterImg": "assets/v1.4.1/v141_01_crop_box_closeup.png",
+        "altAfterLabel": "更新后 (v1.4.1 2.5D 立体豆高清特写 · 1:3 熔孔/高光/远近双瞳纤毫毕现)",
+        "note": "通过双峰轮廓众数采样砍掉白猫背脊与纸箱交界的模糊过渡带，并配合 2.5D 半透空心立体豆与 1:1 高清特写裁图，网页端无需手动放大即可直观对比立体豆工艺质感与锐利轮廓。"
+      },
+      {
+        "code": "02",
+        "title": "完整纸箱白猫 · 52×51 格（双轮双边净噪 + 异形抠图 2.5D 立体豆）",
+        "tag": "#02 · 纸箱立体质感 / 2.5D 高清特写",
+        "refImg": "assets/v1.3.0/ref_box_cat_full.png",
+        "beforeImg": "assets/v1.3.3/after_full_box_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 平铺色块 · 纸箱质感偏碎)",
+        "afterImg": "assets/v1.4.1/v141_02_full_box_grid.png",
+        "afterLabel": "更新后 (v1.4.1 2.5D 立体豆工作台 · 轮廓清晰)",
+        "altAfterImg": "assets/v1.4.1/v141_02_full_box_closeup.png",
+        "altAfterLabel": "更新后 (v1.4.1 2.5D 立体豆高清特写 · 颗粒分明质感拉满)",
+        "note": "第 3 列保持真机全屏立体豆视角，第 4 列以真机高清局部特写直观呈现纸箱印纹、黄色提手、白猫毛发边界与双眼立体结构。"
+      },
+      {
+        "code": "03",
+        "title": "大头橘白猫实拍 · 52×51 格（Gerstner SLIC 超像素抽象 × 2.5D 立体豆）",
+        "tag": "#03 · SLIC 超像素贴边 / 虎斑明晰",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeImg": "assets/v1.3.3/after_orange_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 平铺色块 · 块面细节略碎)",
+        "afterImg": "assets/v1.4.1/v141_03_slic_grid.png",
+        "afterLabel": "更新后 (v1.4.1 超像素贴边抽象 + 2.5D 立体豆)",
+        "altAfterImg": "assets/v1.4.1/v141_03_slic_closeup.png",
+        "altAfterLabel": "更新后 (v1.4.1 SLIC 超像素 2.5D 立体豆高清特写 · 虎斑鼻梁圆瞳绝美)",
+        "note": "Gerstner SLIC 超像素抽象搭配 2.5D 立体豆高清特写，橘白猫额头虎斑、粉嫩鼻头与带 H1 角膜高光的深邃双瞳一目了然。"
+      },
+      {
+        "code": "04",
+        "title": "蓝床单白猫 · 52×42 格（双轮双边扫除床单噪点 × 2.5D 立体豆特写）",
+        "tag": "#04 · 纯净白猫轮廓 / 皇室蓝床单",
+        "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
+        "beforeImg": "assets/v1.3.3/after_blue_bed_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 平铺色块 · 床单略显散碎)",
+        "afterImg": "assets/v1.4.1/v141_04_blue_bed_grid.png",
+        "afterLabel": "更新后 (v1.4.1 双轮 OKLab 双边 + 2.5D 立体豆)",
+        "altAfterImg": "assets/v1.4.1/v141_04_blue_bed_closeup.png",
+        "altAfterLabel": "更新后 (v1.4.1 2.5D 立体豆高清特写 · 纯白身躯与粉耳 2×2 圆瞳)",
+        "note": "双轮自适应 OKLab 滤波结合双峰边缘采样，白猫背脊与皇室蓝床单对角条纹干干净净、白净无串色，搭配对称 2×2 珠光圆瞳在 2.5D 立体豆视角下效果出众。"
+      },
+      {
+        "code": "05",
+        "title": "三花黑面具猫（梗图） · 52×44 格（OKLab 暗灰锁 × 2.5D 玻璃球猫眼特写）",
+        "tag": "#05 · 暗灰锁护航 / 三阶猫眼特写",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeImg": "assets/v1.3.3/after_calico_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 平铺色块)",
+        "afterImg": "assets/v1.4.1/v141_05_calico_grid.png",
+        "afterLabel": "更新后 (v1.4.1 2.5D 立体豆工作台)",
+        "altAfterImg": "assets/v1.4.1/v141_05_calico_closeup.png",
+        "altAfterLabel": "更新后 (v1.4.1 2.5D 立体豆高清特写 · 三阶雾灰绿虹膜猫眼清晰逼真)",
+        "note": "高清特写清晰展示黑面具暗中性灰层次、额头白字笔画与左右杏仁三阶雾灰绿虹膜玻璃球猫眼在 2.5D 立体豆上的还原质感。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "#01 紧裁白猫 · 2.5D 立体豆特写",
+        "img": "assets/v1.4.1/v141_01_crop_box_closeup.png"
+      },
+      {
+        "code": "S02",
+        "title": "#01b 异形抠图 H5 描边 · 立体豆特写",
+        "img": "assets/v1.4.1/v141_01b_cutout_closeup.png"
+      },
+      {
+        "code": "S03",
+        "title": "#02 完整纸箱白猫 · 立体豆特写",
+        "img": "assets/v1.4.1/v141_02_full_box_closeup.png"
+      },
+      {
+        "code": "S04",
+        "title": "#03 橘白猫 SLIC · 立体豆特写",
+        "img": "assets/v1.4.1/v141_03_slic_closeup.png"
+      },
+      {
+        "code": "S05",
+        "title": "#04 蓝床单白猫 · 立体豆特写",
+        "img": "assets/v1.4.1/v141_04_blue_bed_closeup.png"
+      },
+      {
+        "code": "S06",
+        "title": "#05 三花黑面具 · 立体豆特写",
+        "img": "assets/v1.4.1/v141_05_calico_closeup.png"
+      }
+    ]
+  },
+  {
     "id": "v1.4.0",
     "version": "v1.4.0",
     "build": 15,

@@ -340,21 +340,11 @@ internal object ColorPhotoEnhancer {
         w: Int,
         h: Int,
         rawEyes: List<RawEyeCand> = emptyList(),
-        sigmaS: Float = 1.35f,
-        sigmaR: Float = 0.052f,
-        strength: Float = 0.56f
+        sigmaS: Float = 1.45f,
+        sigmaR: Float = 0.066f,
+        strength: Float = 0.72f
     ): IntArray {
         val n = w * h
-        val okL = FloatArray(n)
-        val okA = FloatArray(n)
-        val okB = FloatArray(n)
-        for (i in 0 until n) {
-            val col = px[i]
-            val ok = OklabQuantizer.rgbToOklab(argbRed(col), argbGreen(col), argbBlue(col))
-            okL[i] = ok[0].toFloat()
-            okA[i] = ok[1].toFloat()
-            okB[i] = ok[2].toFloat()
-        }
         val eyeLock = BooleanArray(n)
         for (e in rawEyes) {
             val ry = max(3.5, e.ryPx * 1.45)
@@ -373,51 +363,67 @@ internal object ColorPhotoEnhancer {
         }
         val invTwoS2 = 1f / (2f * sigmaS * sigmaS)
         val invTwoR2 = 1f / (2f * sigmaR * sigmaR)
-        val step = max(1, (min(w, h) / 145f).roundToInt())
-        val out = IntArray(n)
-        for (r in 0 until h) {
-            for (c in 0 until w) {
-                val idx = r * w + c
-                val a = argbAlpha(px[idx])
-                if (a < 128 || eyeLock[idx]) {
-                    out[idx] = px[idx]
-                    continue
-                }
-                val l0 = okL[idx]; val a0 = okA[idx]; val b0 = okB[idx]
-                var wSum = 0f; var rSum = 0f; var gSum = 0f; var bSum = 0f
-                for (dr in -1..1) {
-                    val nr = r + dr * step
-                    if (nr !in 0 until h) continue
-                    for (dc in -1..1) {
-                        val nc = c + dc * step
-                        if (nc !in 0 until w) continue
-                        val ni = nr * w + nc
-                        if (argbAlpha(px[ni]) < 128) continue
-                        val dS2 = (dr * dr + dc * dc).toFloat()
-                        val dl = okL[ni] - l0
-                        val da = okA[ni] - a0
-                        val db = okB[ni] - b0
-                        val dR2 = dl * dl + da * da + db * db
-                        val wgt = kotlin.math.exp(-(dS2 * invTwoS2 + dR2 * invTwoR2).toDouble()).toFloat()
-                        val ncol = px[ni]
-                        wSum += wgt
-                        rSum += argbRed(ncol) * wgt
-                        gSum += argbGreen(ncol) * wgt
-                        bSum += argbBlue(ncol) * wgt
+        val baseStep = max(1, (min(w, h) / 145f).roundToInt())
+
+        var curPx = px
+        val okL = FloatArray(n)
+        val okA = FloatArray(n)
+        val okB = FloatArray(n)
+        for (pass in 0 until 2) {
+            val step = if (pass == 0) baseStep else max(1, baseStep - 1)
+            for (i in 0 until n) {
+                val col = curPx[i]
+                val ok = OklabQuantizer.rgbToOklab(argbRed(col), argbGreen(col), argbBlue(col))
+                okL[i] = ok[0].toFloat()
+                okA[i] = ok[1].toFloat()
+                okB[i] = ok[2].toFloat()
+            }
+            val next = IntArray(n)
+            for (r in 0 until h) {
+                for (c in 0 until w) {
+                    val idx = r * w + c
+                    val a = argbAlpha(curPx[idx])
+                    if (a < 128 || eyeLock[idx]) {
+                        next[idx] = curPx[idx]
+                        continue
+                    }
+                    val l0 = okL[idx]; val a0 = okA[idx]; val b0 = okB[idx]
+                    var wSum = 0f; var rSum = 0f; var gSum = 0f; var bSum = 0f
+                    for (dr in -1..1) {
+                        val nr = r + dr * step
+                        if (nr !in 0 until h) continue
+                        for (dc in -1..1) {
+                            val nc = c + dc * step
+                            if (nc !in 0 until w) continue
+                            val ni = nr * w + nc
+                            if (argbAlpha(curPx[ni]) < 128) continue
+                            val dS2 = (dr * dr + dc * dc).toFloat()
+                            val dl = okL[ni] - l0
+                            val da = okA[ni] - a0
+                            val db = okB[ni] - b0
+                            val dR2 = dl * dl + da * da + db * db
+                            val wgt = kotlin.math.exp(-(dS2 * invTwoS2 + dR2 * invTwoR2).toDouble()).toFloat()
+                            val ncol = curPx[ni]
+                            wSum += wgt
+                            rSum += argbRed(ncol) * wgt
+                            gSum += argbGreen(ncol) * wgt
+                            bSum += argbBlue(ncol) * wgt
+                        }
+                    }
+                    if (wSum <= 1e-6f) {
+                        next[idx] = curPx[idx]
+                    } else {
+                        val cur = curPx[idx]
+                        val fr = (argbRed(cur) * (1f - strength) + (rSum / wSum) * strength).roundToInt().coerceIn(0, 255)
+                        val fg = (argbGreen(cur) * (1f - strength) + (gSum / wSum) * strength).roundToInt().coerceIn(0, 255)
+                        val fb = (argbBlue(cur) * (1f - strength) + (bSum / wSum) * strength).roundToInt().coerceIn(0, 255)
+                        next[idx] = packArgb(a, fr, fg, fb)
                     }
                 }
-                if (wSum <= 1e-6f) {
-                    out[idx] = px[idx]
-                } else {
-                    val cur = px[idx]
-                    val fr = (argbRed(cur) * (1f - strength) + (rSum / wSum) * strength).roundToInt().coerceIn(0, 255)
-                    val fg = (argbGreen(cur) * (1f - strength) + (gSum / wSum) * strength).roundToInt().coerceIn(0, 255)
-                    val fb = (argbBlue(cur) * (1f - strength) + (bSum / wSum) * strength).roundToInt().coerceIn(0, 255)
-                    out[idx] = packArgb(a, fr, fg, fb)
-                }
             }
+            curPx = next
         }
-        return out
+        return curPx
     }
 
     fun unsharpMaskRgb(

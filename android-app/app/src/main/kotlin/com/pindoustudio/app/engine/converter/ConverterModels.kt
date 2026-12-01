@@ -239,6 +239,38 @@ internal class CellAccumulator {
                 return darkRgb
             }
         }
+
+        // Crisp silhouette mode-selection outside eye sockets: avoid averaging opposite sides of an edge into murky mud.
+        if (!nearSocket && rawPixels.size >= 4) {
+            var minL = 255.0
+            var maxL = 0.0
+            for (p in rawPixels) {
+                val l = 0.299 * argbRed(p) + 0.587 * argbGreen(p) + 0.114 * argbBlue(p)
+                if (l < minL) minL = l
+                if (l > maxL) maxL = l
+            }
+            if (maxL - minL >= 46.0) {
+                val midL = (minL + maxL) * 0.5
+                var hiR = 0.0; var hiG = 0.0; var hiB = 0.0; var hiCnt = 0
+                var loR = 0.0; var loG = 0.0; var loB = 0.0; var loCnt = 0
+                for (p in rawPixels) {
+                    val r = argbRed(p); val g = argbGreen(p); val b = argbBlue(p)
+                    val l = 0.299 * r + 0.587 * g + 0.114 * b
+                    if (l >= midL) {
+                        hiR += srgbToLin[r]; hiG += srgbToLin[g]; hiB += srgbToLin[b]; hiCnt++
+                    } else {
+                        loR += srgbToLin[r]; loG += srgbToLin[g]; loB += srgbToLin[b]; loCnt++
+                    }
+                }
+                if (hiCnt > 0 && loCnt > 0) {
+                    return if (hiCnt >= loCnt) {
+                        linearAvgToRgb(hiR, hiG, hiB, hiCnt)
+                    } else {
+                        linearAvgToRgb(loR, loG, loB, loCnt)
+                    }
+                }
+            }
+        }
         return avgRgb
     }
 }
