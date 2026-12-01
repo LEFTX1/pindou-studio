@@ -19,16 +19,16 @@ window.PINDOU_DELIVERIES = [
     "comparisons": [
       {
         "code": "01",
-        "title": "紧裁纸箱白猫 · 52×29 格（2.5D 立体豆工艺视图 + 色块图秒切）",
+        "title": "紧裁纸箱白猫 · 52×29 格（2.5D 立体豆工艺视图 + 烫豆质感跃迁）",
         "tag": "#01 · 2.5D 立体豆默认视图 / 零绿斑洁净墙面",
         "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
         "beforeImg": "assets/v1.3.3/after_crop_box_cat_fusion_grid.png",
         "beforeLabel": "更新前 (v1.3.3 传统平铺色块 · 右上偶见杂斑)",
         "afterImg": "assets/v1.4.0/v140_01_crop_box_grid.png",
         "afterLabel": "更新后 (v1.4.0 2.5D 立体豆视图 · 逼真熔孔手感与双立体猫眼)",
-        "altAfterImg": "assets/v1.4.0/v140_01_crop_box_flat.png",
-        "altAfterLabel": "更新后 (v1.4.0 切换『色块图』· OKLab 双边滤波去噪零杂点 + 双线板缝)",
-        "note": "在严格延续 v1.3.3 双眼形态（远眼 3 格弯瞳、近眼 2×2 带 H1 高光）的前提下，默认引入 2.5D 半透空心立体豆渲染，右上纸箱背景经过自适应步长 OKLab 双边滤波与去绿保护后杂斑显著消退；点击顶栏『立体豆/色块图』可瞬间切换传统色块对比视图。"
+        "altAfterImg": "assets/v1.4.0/v140_01_crop_box_baked.png",
+        "altAfterLabel": "更新后 (v1.4.0 72% 烫豆成品预览 · OKLab 双边平滑无杂点)",
+        "note": "在严格延续 v1.3.3 双眼形态（远眼 3 格弯瞳、近眼 2×2 带 H1 高光）的前提下，网页对照全程采用 2.5D 半透空心立体豆视图与烫豆成品预览；右上纸箱背景经过自适应步长 OKLab 双边滤波与去绿保护后杂斑显著消退。"
       },
       {
         "code": "02",
@@ -91,8 +91,8 @@ window.PINDOU_DELIVERIES = [
       },
       {
         "code": "S02",
-        "title": "#01 色块图一键切换 · 双线拼板缝",
-        "img": "assets/v1.4.0/v140_01_crop_box_flat.png"
+        "title": "#01 紧裁纸箱白猫 · 72% 烫豆成品预览",
+        "img": "assets/v1.4.0/v140_01_crop_box_baked.png"
       },
       {
         "code": "S03",
