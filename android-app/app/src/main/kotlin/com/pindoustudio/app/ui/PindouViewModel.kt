@@ -73,7 +73,7 @@ data class PindouUiState(
     val convertMode: ConvertMode = ConvertMode.PHOTO_FUSION,
     val convertStyle: ConvertStyle = ConvertStyle.PHOTO_REFINED,
     val ditherAtkinson: Boolean = false,
-    val cylindricalBeads: Boolean = true,
+    val cylindricalBeads: Boolean = false,
     val targetWidth: Int = 40,
     val targetHeight: Int = 40,
     val lockConvertAspect: Boolean = true,

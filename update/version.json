@@ -1,12 +1,17 @@
 {
-  "versionCode": 16,
-  "versionName": "1.4.1",
+  "versionCode": 17,
+  "versionName": "1.4.2",
   "forceUpdate": false,
-  "sha256": "a0932848d9cfdebbf2e58a453ce60be669a4942cf37f39b99fd85477b5ac10f7",
+  "sha256": "29500bb3f8b71e026ab39857b343af90ec35a1f94beab68cee34072272b4d7ba",
   "sizeBytes": 4460513,
   "repoUrl": "https://github.com/LEFTX1/pindou-studio",
-  "changelog": "v1.4.1 双峰轮廓众数锐化 + 双轮 OKLab 滤波升级：1) 非眼部高反差交界格启用双峰众数采样，告别猫身/耳朵/床单混色灰边；2) 双轮自适应步长 OKLab 双边滤波与 SLIC 色度收敛权重校准，扫除噪点并保护白毛纯度；3) 交付对比全系展示真机 2.5D 立体豆全屏与 1:1 熔孔高清特写。",
+  "changelog": "v1.4.2 纯正清晰「色块图」默认回归 + 双峰轮廓众数与双轮 OKLab 滤波：1) 默认以饱满洁净的平铺色块图打开工作台（保留顶栏立体豆切换开关）；2) 结合双峰轮廓众数、Gerstner SLIC 超像素抽象与双轮 OKLab 双边滤波，消除边缘灰泥与蓝床单噪点。",
   "releaseHistory": [
+    {
+      "versionCode": 17,
+      "versionName": "1.4.2",
+      "notes": "v1.4.2 纯正清晰「色块图」默认回归 + 双峰轮廓众数与双轮 OKLab 滤波：1) 默认以饱满洁净的平铺色块图打开工作台（保留顶栏立体豆切换开关）；2) 结合双峰轮廓众数、Gerstner SLIC 超像素抽象与双轮 OKLab 双边滤波，消除边缘灰泥与蓝床单噪点。"
+    },
     {
       "versionCode": 16,
       "versionName": "1.4.1",
@@ -74,9 +79,9 @@
     }
   ],
   "apkMirrors": [
-    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.1/PindouStudio-v1.4.1-release.apk",
-    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.1/PindouStudio-v1.4.1-release.apk",
-    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.1/PindouStudio-v1.4.1-release.apk"
+    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.2/PindouStudio-v1.4.2-release.apk",
+    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.2/PindouStudio-v1.4.2-release.apk",
+    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.4.2/PindouStudio-v1.4.2-release.apk"
   ],
   "fallbackPageUrl": "https://github.com/LEFTX1/pindou-studio/releases"
 }

@@ -1,5 +1,119 @@
 [
   {
+    "id": "v1.4.2",
+    "version": "v1.4.2",
+    "build": 17,
+    "date": "2026-12-01 23:33",
+    "title": "v1.4.2 · 纯正清晰「色块图」默认回归 + 双峰轮廓众数 + SLIC 橘猫 / 双轮 OKLab 实拍高清特写",
+    "commit": "tag v1.4.2",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v1.4.2",
+    "apkInfo": "豆绘工坊 v1.4.2 (Build 17) · Release APK (4,460,513 bytes · SHA256 29500bb3f8b71e026ab39857b343af90ec35a1f94beab68cee34072272b4d7ba)",
+    "pdfUrl": "",
+    "directions": [
+      "【纯正「色块图」默认视图回归 (`cylindricalBeads = false`)】尊重拼豆玩家读图直觉，工作台默认恢复饱满干净、无缝贴合的传统矩形色块图，彻底消除密集圆孔带来的颗粒视觉干扰，色阶平滑度与五官细节一目了然（顶栏仍保留『色块图/立体豆』一键切回立体豆预览）。",
+      "【算法实力同框直观对照（双峰轮廓众数 + 双轮 OKLab 双边 + Gerstner SLIC）】第 3 列展示真机全屏纯色块工作台，第 4 列直出真机 1:1 高清色块特写，可直接对比 v1.3.3 看出白猫轮廓零灰边、#03 橘白猫 SLIC 洁净虎斑块面、#04 皇室蓝床单去噪与 #05 三花猫眼锐度跃迁。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "紧裁纸箱白猫 · 52×29 格（纯色块默认回归 · 双峰轮廓众数零灰边）",
+        "tag": "#01 · 纯色块全屏 / 1:1 高清特写",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeImg": "assets/v1.3.3/after_crop_box_cat_fusion_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 色块图 · 猫背与纸箱交界带混色灰边)",
+        "afterImg": "assets/v1.4.2/v142_01_crop_box_grid.png",
+        "afterLabel": "更新后 (v1.4.2 真机纯色块工作台 · 边缘利落洁净)",
+        "altAfterImg": "assets/v1.4.2/v142_01_crop_box_closeup.png",
+        "altAfterLabel": "更新后 (v1.4.2 1:1 纯色块高清特写 · 白猫轮廓锐利、双瞳清亮)",
+        "note": "切回纯正平铺色块图并与 v1.3.3 同框直比：双峰轮廓众数大幅清除了白猫背部与棕色纸箱交界的泥糊灰边，10×10 双线拼板缝配合 3 格立体远眼与 2×2 H1 高光近眼干净清爽。"
+      },
+      {
+        "code": "02",
+        "title": "完整纸箱白猫 · 52×51 格（异形抠图 H5 描边 + 纯色块特写）",
+        "tag": "#02 · 清晰纸箱层次 / 干净异形贴纸",
+        "refImg": "assets/v1.3.0/ref_box_cat_full.png",
+        "beforeImg": "assets/v1.3.3/after_full_box_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 色块图 · 纸箱质感偏碎、边缘带灰晕)",
+        "afterImg": "assets/v1.4.2/v142_02_full_box_grid.png",
+        "afterLabel": "更新后 (v1.4.2 真机纯色块工作台 · 纸箱/白猫边界清透)",
+        "altAfterImg": "assets/v1.4.2/v142_02_full_box_closeup.png",
+        "altAfterLabel": "更新后 (v1.4.2 1:1 纯色块高清特写 · 纸箱提手与白毛轮廓分明)",
+        "note": "得益于 OKLab+CIEDE2000 双阶感知量化、色相锚点保护与双轮双边滤波，纸箱纹理干净统一，白猫肩背轮廓与黄黑提手色块锐利无杂边。"
+      },
+      {
+        "code": "03",
+        "title": "大头橘白猫实拍 · 52×51 格（Gerstner SLIC 超像素纯色块效果震撼跃升）",
+        "tag": "#03 · SLIC 超像素干净块面 / 手工级读图质感",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeImg": "assets/v1.3.3/after_orange_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 色块图 · 额头眉心杂格偏多、块面偏碎)",
+        "afterImg": "assets/v1.4.2/v142_03_slic_grid.png",
+        "afterLabel": "更新后 (v1.4.2 SLIC 超像素色块工作台 · 额纹粉鼻极度整洁)",
+        "altAfterImg": "assets/v1.4.2/v142_03_slic_closeup.png",
+        "altAfterLabel": "更新后 (v1.4.2 1:1 纯色块高清特写 · 块面如手工精修画般利落)",
+        "note": "同是色块图对比一目了然：SLIC 超像素贴边抽象把 v1.3.3 中散碎的额头和面颊过渡自动归并为大块洁净虎斑，eyeBoost 4× 刚度牢牢锁住圆润双瞳与 H1 高光不变形。"
+      },
+      {
+        "code": "04",
+        "title": "蓝床单白猫 · 52×42 格（双轮双边去块噪 · 纯白猫身 × 皇室蓝条纹）",
+        "tag": "#04 · 去块噪洁净蓝单 / 白猫轮廓无灰边",
+        "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
+        "beforeImg": "assets/v1.3.3/after_blue_bed_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 色块图 · 蓝床单花格碎点较多)",
+        "afterImg": "assets/v1.4.2/v142_04_blue_bed_grid.png",
+        "afterLabel": "更新后 (v1.4.2 双轮 OKLab 双边色块工作台)",
+        "altAfterImg": "assets/v1.4.2/v142_04_blue_bed_closeup.png",
+        "altAfterLabel": "更新后 (v1.4.2 1:1 纯色块高清特写 · 白毛清透、蓝条纹利落)",
+        "note": "双轮 OKLab 边缘感知滤波搭配双峰轮廓众数采样，白猫背脊与蓝色床单对角条纹清晰干爽、极少零碎杂格，对称 2×2 圆瞳与粉耳尖神态逼真。"
+      },
+      {
+        "code": "05",
+        "title": "三花黑面具猫（梗图） · 52×44 格（OKLab 暗中性灰锁 × 三阶猫眼纯色块）",
+        "tag": "#05 · 暗灰锁护航 / 三阶雾绿猫眼利落呈现",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeImg": "assets/v1.3.3/after_calico_cat_grid.png",
+        "beforeLabel": "更新前 (v1.3.3 色块图 · 额头微杂、暗部偶见偏灰噪点)",
+        "afterImg": "assets/v1.4.2/v142_05_calico_grid.png",
+        "afterLabel": "更新后 (v1.4.2 OKLab 暗灰锁色块工作台)",
+        "altAfterImg": "assets/v1.4.2/v142_05_calico_closeup.png",
+        "altAfterLabel": "更新后 (v1.4.2 1:1 纯色块高清特写 · 黑面具纯净、玻璃球猫眼传神)",
+        "note": "暗中性灰锁守护深黑面具不泛杂色，8-邻域斜线与高反差保护保住『干嘛』白字笔画与左右杏仁三阶雾灰绿虹膜双瞳，纯色块特写下清晰无比。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "#01 紧裁白猫 · 纯色块 1:1 特写",
+        "img": "assets/v1.4.2/v142_01_crop_box_closeup.png"
+      },
+      {
+        "code": "S02",
+        "title": "#01b 异形抠图 H5 描边 · 纯色块特写",
+        "img": "assets/v1.4.2/v142_01b_cutout_closeup.png"
+      },
+      {
+        "code": "S03",
+        "title": "#02 完整纸箱白猫 · 纯色块特写",
+        "img": "assets/v1.4.2/v142_02_full_box_closeup.png"
+      },
+      {
+        "code": "S04",
+        "title": "#03 橘白猫 SLIC 超像素 · 纯色块特写",
+        "img": "assets/v1.4.2/v142_03_slic_closeup.png"
+      },
+      {
+        "code": "S05",
+        "title": "#04 蓝床单白猫 · 纯色块特写",
+        "img": "assets/v1.4.2/v142_04_blue_bed_closeup.png"
+      },
+      {
+        "code": "S06",
+        "title": "#05 三花黑面具 · 纯色块特写",
+        "img": "assets/v1.4.2/v142_05_calico_closeup.png"
+      }
+    ]
+  },
+  {
     "id": "v1.4.1",
     "version": "v1.4.1",
     "build": 16,
