@@ -242,12 +242,89 @@ class RealPhotoEyeRegressionTest {
                     maxColors = 22, suppressGreenCast = true, smoothEyes = true, addOutline = false,
                     style = ConvertStyle.CARTOON_MODE, scaleArgb = ::scaleArgbBilinear
                 )
-                writeStyleCompareRow(dumpDir, repo, tc, pat, slicPat, cartoonPat)
+                val celPat = NativeBeadConverter.convertPhotoPixels(
+                    srcPx = srcPx, srcW = sw, srcH = sh, paletteRepo = repo,
+                    name = "${tc.id}_cel", targetW = tc.targetW, targetH = tc.targetH,
+                    maxColors = 22, suppressGreenCast = true, smoothEyes = true, addOutline = false,
+                    style = ConvertStyle.PIXEL_ART_CEL, scaleArgb = ::scaleArgbBilinear
+                )
+                writeStyleCompareRow(dumpDir, repo, tc, pat, slicPat, cartoonPat, celPat)
             }
         }
 
         if (dumpDir != null && renderedPanels.isNotEmpty()) {
             writeContactSheet(dumpDir, repo, renderedPanels)
+        }
+    }
+
+    @Test
+    fun `pixel art cel style preserves silhouettes and eye crispness across reference set`() {
+        val refDir = resolveRefDir() ?: return
+        val repo = TestPaletteHelper.loadRepo()
+        val dumpDirPath = System.getProperty("pindou.dumpPreviewDir") ?: System.getenv("PINDOU_DUMP_PREVIEW_DIR")
+        val dumpDir = if (!dumpDirPath.isNullOrBlank()) File(dumpDirPath).apply { mkdirs() } else null
+
+        for (tc in cases) {
+            val file = File(refDir, tc.fileName)
+            val srcImg = ImageIO.read(file)
+            val sw = srcImg.width
+            val sh = srcImg.height
+            val srcPx = srcImg.getRGB(0, 0, sw, sh, null, 0, sw)
+            val eyes52 = ArrayList<GridEye>()
+            val cel52 = NativeBeadConverter.convertPhotoPixels(
+                srcPx = srcPx, srcW = sw, srcH = sh, paletteRepo = repo,
+                name = "${tc.id}_cel52", targetW = tc.targetW, targetH = tc.targetH,
+                maxColors = 22, suppressGreenCast = true, smoothEyes = true, addOutline = false,
+                style = ConvertStyle.PIXEL_ART_CEL, scaleArgb = ::scaleArgbBilinear,
+                outEyesDebug = eyes52
+            )
+            assertTrue("${tc.id} cel52 must detect 2 eyes, got ${eyes52.size}", eyes52.size == 2)
+            assertTrue("${tc.id} cel52 usedColors=${cel52.cells.filterNotNull().toSet().size} > 26", cel52.cells.filterNotNull().toSet().size <= 26)
+
+            val scaleUp = 80.0 / max(tc.targetW, tc.targetH).toDouble()
+            val hiW = (tc.targetW * scaleUp).roundToInt().coerceAtLeast(tc.targetW)
+            val hiH = (tc.targetH * scaleUp).roundToInt().coerceAtLeast(tc.targetH)
+            val eyesHi = ArrayList<GridEye>()
+            val celHi = NativeBeadConverter.convertPhotoPixels(
+                srcPx = srcPx, srcW = sw, srcH = sh, paletteRepo = repo,
+                name = "${tc.id}_celHi", targetW = hiW, targetH = hiH,
+                maxColors = 22, suppressGreenCast = true, smoothEyes = true, addOutline = false,
+                style = ConvertStyle.PIXEL_ART_CEL, scaleArgb = ::scaleArgbBilinear,
+                outEyesDebug = eyesHi
+            )
+            assertTrue("${tc.id} celHi must detect 2 eyes, got ${eyesHi.size}", eyesHi.size == 2)
+            assertTrue("${tc.id} celHi usedColors=${celHi.cells.filterNotNull().toSet().size} > 26", celHi.cells.filterNotNull().toSet().size <= 26)
+
+            if (tc.id == "03_orange") {
+                var paleBlotch = 0
+                for (r in 32..37) {
+                    for (c in 38..46) {
+                        val lum = repo.findByMardCode(cel52.cells[r * cel52.width + c])?.luminance ?: 0.0
+                        if (lum >= 205.0) paleBlotch++
+                    }
+                }
+                assertTrue("#03 cel52 right cheek pale blotch=$paleBlotch > 2", paleBlotch <= 2)
+            }
+
+            if (dumpDir != null) {
+                val cellPxHi = 6
+                val p1 = renderPatternImage(cel52, repo, 8, drawGrid = true)
+                val p2 = renderPatternImage(celHi, repo, cellPxHi, drawGrid = true)
+                val w = max(p1.width, p2.width)
+                val sheet = BufferedImage(p1.width + p2.width + 36, max(p1.height, p2.height) + 44, BufferedImage.TYPE_INT_RGB)
+                val g = sheet.createGraphics()
+                g.color = Color(245, 241, 234)
+                g.fillRect(0, 0, sheet.width, sheet.height)
+                g.font = Font("SansSerif", Font.BOLD, 13)
+                g.color = Color(38, 34, 30)
+                g.drawString("${tc.id} | CEL ${tc.targetW}x${tc.targetH} (${cel52.cells.filterNotNull().toSet().size}c)", 12, 20)
+                g.drawImage(p1, 12, 30, null)
+                g.drawString("${tc.id} | CEL ${hiW}x${hiH} (${celHi.cells.filterNotNull().toSet().size}c)", 24 + p1.width, 20)
+                g.drawImage(p2, 24 + p1.width, 30, null)
+                g.dispose()
+                ImageIO.write(sheet, "png", File(dumpDir, "cel_hi_${tc.id}.png"))
+                assertTrue(w > 0)
+            }
         }
     }
 
@@ -257,20 +334,21 @@ class RealPhotoEyeRegressionTest {
         tc: RefCase,
         photoPat: BeadPattern,
         slicPat: BeadPattern,
-        cartoonPat: BeadPattern
+        cartoonPat: BeadPattern,
+        celPat: BeadPattern
     ) {
         val cellPx = 8
         val pw = tc.targetW * cellPx
         val ph = tc.targetH * cellPx
-        val sheet = BufferedImage(pw * 3 + 48, ph + 44, BufferedImage.TYPE_INT_RGB)
+        val sheet = BufferedImage(pw * 4 + 60, ph + 44, BufferedImage.TYPE_INT_RGB)
         val g = sheet.createGraphics()
         g.color = Color(245, 241, 234)
         g.fillRect(0, 0, sheet.width, sheet.height)
         g.font = Font("SansSerif", Font.BOLD, 13)
         g.color = Color(38, 34, 30)
-        val labels = listOf("PHOTO_REFINED (Default)", "SLIC_ABSTRACTION (Gerstner)", "CARTOON_MODE (Salience)")
-        val pats = listOf(photoPat, slicPat, cartoonPat)
-        for (i in 0..2) {
+        val labels = listOf("PHOTO_REFINED", "SLIC_ABSTRACTION", "CARTOON_MODE", "PIXEL_ART_CEL")
+        val pats = listOf(photoPat, slicPat, cartoonPat, celPat)
+        for (i in 0..3) {
             val x = 12 + i * (pw + 12)
             g.drawString("${tc.id} | ${labels[i]}", x, 20)
             g.drawImage(renderPatternImage(pats[i], repo, cellPx, drawGrid = true), x, 30, null)

@@ -14,19 +14,22 @@ import com.pindoustudio.app.engine.converter.argbRed
 import com.pindoustudio.app.engine.converter.packRgb
 import com.pindoustudio.app.engine.recognizer.ChartGridRecognizer
 import com.pindoustudio.app.engine.recognizer.CraftPhotoRecognizer
+import com.pindoustudio.app.engine.recognizer.PixelArtGridAligner
 import com.pindoustudio.app.model.BeadPattern
 import com.pindoustudio.app.model.PhotoSlot
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 enum class ExternalImportHint(val label: String, val desc: String) {
-    AUTO("智能判断", "自动区分外部图纸网格与实物拼豆照"),
+    AUTO("智能判断", "自动区分外部图纸网格、AI 无网格像素图与实物成品照"),
+    PIXEL_ART("AI/像素画对齐", "FFT 自动识别无网格像素画与 AI 重绘图原生格数"),
     CHART("外部拼豆图纸", "小红书/其他生成器导出的网格色号图"),
     CRAFT("拼好/烫好成品照", "抠除桌面反光与豆孔阴影还原像素格")
 }
 
 enum class DetectedSourceType(val label: String) {
     EXTERNAL_CHART("外部网格图纸"),
+    PIXEL_ART_ALIGNED("像素画原生对齐"),
     CRAFT_PITCH_LOCKED("实物成品（豆格精准锁定）"),
     CRAFT_SHAPE_ESTIMATED("实物成品（轮廓比例估算）")
 }
@@ -176,6 +179,23 @@ object ExternalBeadRecognizer {
                 overrideH = overrideHeight
             )
             if (chartRes != null) return chartRes
+        }
+
+        if (hint == ExternalImportHint.AUTO || hint == ExternalImportHint.PIXEL_ART) {
+            val pixelRes = PixelArtGridAligner.tryRecognizePixelArt(
+                rgb = rgb,
+                alpha = alpha,
+                hasAlpha = hasAlpha,
+                w = w,
+                h = h,
+                paletteRepo = paletteRepo,
+                title = cleanTitle,
+                forcePixelArt = (hint == ExternalImportHint.PIXEL_ART),
+                overrideW = overrideWidth,
+                overrideH = overrideHeight,
+                maxColors = if (hint == ExternalImportHint.AUTO) max(craftMaxColors, 20) else craftMaxColors
+            )
+            if (pixelRes != null) return pixelRes
         }
 
         return CraftPhotoRecognizer.recognizeCraftPhoto(

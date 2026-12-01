@@ -258,8 +258,10 @@ fun ExternalImportDialog(
                                 }
                             }
 
+                            val isDirectAligned = res.detectedType == DetectedSourceType.EXTERNAL_CHART ||
+                                res.detectedType == DetectedSourceType.PIXEL_ART_ALIGNED
                             Surface(
-                                color = if (res.detectedType == DetectedSourceType.EXTERNAL_CHART) SageSoft else TerracottaSoft,
+                                color = if (isDirectAligned) SageSoft else TerracottaSoft,
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Column(
@@ -273,7 +275,7 @@ fun ExternalImportDialog(
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 12.sp,
-                                        color = if (res.detectedType == DetectedSourceType.EXTERNAL_CHART) SageCompletion else TerracottaAccent
+                                        color = if (isDirectAligned) SageCompletion else TerracottaAccent
                                     )
                                     Text(
                                         res.confidenceLabel,
@@ -302,7 +304,7 @@ fun ExternalImportDialog(
                                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                listOf<Int?>(null, 29, 36, 48, 52).forEach { wOpt ->
+                                listOf<Int?>(null, 29, 48, 52, 80).forEach { wOpt ->
                                     FilterChip(
                                         selected = state.externalImportCustomW == wOpt,
                                         onClick = {
@@ -310,14 +312,14 @@ fun ExternalImportDialog(
                                                 viewModel.updateExternalImportOptions(customW = null, customH = null, clearCustomSize = true)
                                             } else {
                                                 val aspect = srcBmp.height.toFloat() / srcBmp.width.coerceAtLeast(1)
-                                                val hOpt = (wOpt * aspect).roundToInt().coerceIn(12, 96)
+                                                val hOpt = (wOpt * aspect).roundToInt().coerceIn(12, 128)
                                                 viewModel.updateExternalImportOptions(customW = wOpt, customH = hOpt)
                                             }
                                         },
                                         label = { Text(if (wOpt == null) "自动" else "${wOpt}格", fontSize = 11.5.sp) }
                                     )
                                 }
-                                listOf(10, 14, 20).forEach { capOpt ->
+                                listOf(14, 20, 24).forEach { capOpt ->
                                     FilterChip(
                                         selected = state.externalImportCraftColors == capOpt,
                                         onClick = { viewModel.updateExternalImportOptions(craftColors = capOpt) },

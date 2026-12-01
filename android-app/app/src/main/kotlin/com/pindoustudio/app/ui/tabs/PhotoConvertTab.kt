@@ -99,13 +99,13 @@ internal fun PhotoConvertTab(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "已有历史拼豆图纸 / 实拍成品照？",
+                        "已有拼豆图纸 / AI 像素画 / 成品照？",
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
                         color = SageCompletion
                     )
                     Text(
-                        "直接智能识别网格周期、色号与豆量 →",
+                        "自动识别网格与无网格像素节距 · 1:1 精准落格 →",
                         fontSize = 11.5.sp,
                         color = InkCharcoal
                     )
@@ -309,7 +309,7 @@ internal fun PhotoConvertTab(
                 Slider(
                     value = state.targetWidth.toFloat(),
                     onValueChange = { viewModel.updateConvertSettings(width = it.roundToInt(), lockAspect = false) },
-                    valueRange = 12f..96f
+                    valueRange = 12f..128f
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("高度格数", fontSize = 12.sp, color = InkMuted)
@@ -318,7 +318,7 @@ internal fun PhotoConvertTab(
                 Slider(
                     value = state.targetHeight.toFloat(),
                     onValueChange = { viewModel.updateConvertSettings(height = it.roundToInt(), lockAspect = false) },
-                    valueRange = 12f..96f
+                    valueRange = 12f..128f
                 )
                 HorizontalDivider(color = HairlineBorder)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """
 统一拼豆转图流水线：
-1. photo_fusion   : 照片融合精修（显著性/边缘加权 Lab K-means++ + CIEDE2000 + ICM 平滑）
-2. cutout_outline : 异形描边镂空（自动抠底去背景 + 1 格 H5 炭灰描边 + 白毛防偏绿）
-3. grid_extract   : 网格参考图直提（去白边/字幕 + 格内中心采样 + MARD 量化）
+1. photo_fusion    : 照片融合精修（显著性/边缘加权 Lab K-means++ + CIEDE2000 + ICM 平滑）
+2. pixel_art_cel   : 像素画风抽象（多轮 OKLab 双边平坦 + Felzenszwalb 区域合并 + 尺度自适应轮廓）
+3. cutout_outline  : 异形描边镂空（自动抠底去背景 + 1 格 H5 炭灰描边 + 白毛防偏绿）
+4. grid_extract    : 网格参考图直提（去白边/字幕 + 格内中心采样 + MARD 量化）
+5. pixel_art_align : AI/像素图 FFT 浮点节距自动对齐直转
 """
 
 from __future__ import annotations
@@ -21,6 +23,8 @@ from .palette import (
     get_palette_maps,
     normalize_mard_code,
 )
+from .pixel_align import align_pixel_art_to_grid
+from .pixel_cel import convert_pixel_art_cel
 from .quantize_helpers import (
     keep_exact_color_count_reduce,
     pindou_studio_photo_quantize,
@@ -585,14 +589,29 @@ def convert_image(
     add_outline: bool = False,
     outline_code: str = "H5",
     seed: int = 42,
+    style: str = "photo_refined",
+    auto_detect_grid: bool = False,
 ) -> dict[str, Any]:
     """
     统一图像转拼豆网格入口：返回标准化的 MARD 221 网格 (`grid[r][c]`) 及统计信息。
     """
+    if mode == "pixel_art_align":
+        return align_pixel_art_to_grid(
+            img,
+            target_w=None if auto_detect_grid else target_w,
+            target_h=None if auto_detect_grid else target_h,
+            max_colors=max_colors,
+            suppress_green_cast=suppress_green_cast,
+            remove_bg=remove_bg,
+            add_outline=add_outline,
+            outline_code=outline_code,
+        )
+
     tw = max(12, min(128, int(target_w)))
     th = max(12, min(128, int(target_h)))
     cap = max(4, min(48, int(max_colors)))
-    clean_mode = mode if mode in ("photo_fusion", "cutout_outline", "grid_extract") else "photo_fusion"
+    valid_modes = ("photo_fusion", "cutout_outline", "grid_extract", "pixel_art_cel")
+    clean_mode = mode if mode in valid_modes else "photo_fusion"
 
     full_pal, code_to_entry, full_code_to_idx, full_pal_lab, _ = get_palette_maps()
     sub_pal_raw, sub_pal_lab, sub_de_mat = filter_palette_subset(suppress_green_cast=suppress_green_cast)
@@ -604,7 +623,20 @@ def convert_image(
     if suppress_green_cast:
         rgba_arr = _neutralize_pale_green_cast(rgba_arr)
 
-    if clean_mode == "grid_extract":
+    if clean_mode == "pixel_art_cel" or (style == "pixel_art_cel" and clean_mode in ("photo_fusion", "cutout_outline")):
+        idx_sub, mask = convert_pixel_art_cel(
+            img=Image.fromarray(rgba_arr, "RGBA"),
+            target_w=tw,
+            target_h=th,
+            max_colors=cap,
+            sub_pal=sub_pal,
+            sub_pal_lab=sub_pal_lab,
+            sub_de_mat=sub_de_mat,
+            suppress_green_cast=suppress_green_cast,
+            remove_bg=remove_bg or (clean_mode == "cutout_outline"),
+            add_outline=add_outline,
+        )
+    elif clean_mode == "grid_extract":
         grid_rgb, mask = _extract_grid_reference_cells(rgba_arr, tw, th)
         if remove_bg:
             # 去除最外圈近似纯白背景格（泛洪）
@@ -716,7 +748,10 @@ def convert_image(
     sub_to_full = np.array([full_code_to_idx[e["code"]] for e in sub_pal], dtype=np.int32)
     full_idx_grid = sub_to_full[idx_sub]
 
-    if smooth_eyes and clean_mode != "grid_extract":
+    is_pixel_cel = clean_mode == "pixel_art_cel" or (
+        style == "pixel_art_cel" and clean_mode in ("photo_fusion", "cutout_outline")
+    )
+    if smooth_eyes and clean_mode != "grid_extract" and not is_pixel_cel:
         full_idx_grid = _smooth_round_eyes_and_aa(
             full_idx_grid,
             mask,

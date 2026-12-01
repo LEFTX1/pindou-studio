@@ -76,14 +76,27 @@
             <div class="upload-placeholder" id="uploadPlaceholder">
               <div class="upload-icon">+</div>
               <div class="upload-title">点击或拖拽图片到此处</div>
-              <div class="upload-desc">支持猫咪照片、像素参考图、PNG 透明图</div>
+              <div class="upload-desc">支持猫咪照片、AI 像素画、PNG 透明图</div>
             </div>
+          </div>
+
+          <div class="pixel-detect-banner hidden" id="pixelDetectBanner">
+            <span class="pixel-detect-text" id="pixelDetectText">检测到原生像素格</span>
+            <button type="button" class="btn btn-xs btn-secondary" id="btnApplyPixelDetect">一键对齐</button>
           </div>
 
           <section class="form-section">
             <span class="section-label">转换算法模式</span>
             <div class="mode-cards" id="convertModeGroup">
-              <button type="button" class="mode-card active" data-mode="photo_fusion">
+              <button type="button" class="mode-card active" data-mode="pixel_art_cel">
+                <strong>像素画风抽象（推荐）</strong>
+                <span>大区域平坦化 + 结构轮廓 · 告别糊边碎点</span>
+              </button>
+              <button type="button" class="mode-card" data-mode="pixel_art_align">
+                <strong>AI/像素图节距对齐</strong>
+                <span>FFT 自动识别真实格数 · 零模糊 1:1 落格</span>
+              </button>
+              <button type="button" class="mode-card" data-mode="photo_fusion">
                 <strong>照片融合精修</strong>
                 <span>边缘显著性加权 + ICM 平滑</span>
               </button>
@@ -92,11 +105,27 @@
                 <span>自动抠底 + 炭灰外描边</span>
               </button>
               <button type="button" class="mode-card" data-mode="grid_extract">
-                <strong>网格图直提</strong>
+                <strong>带网格图纸直提</strong>
                 <span>采样参考图每格真实色块</span>
               </button>
             </div>
           </section>
+
+          <details class="ai-workflow-box" id="aiWorkflowBox">
+            <summary>AI 像素重绘直转工作流（可选）</summary>
+            <div class="ai-workflow-body">
+              <p class="ai-tip">可复制标定提示词到任意生图模型重绘后拖回上方，或填写 OpenAI 兼容接口一键重绘并自动对齐 MARD 色卡。</p>
+              <input type="text" id="inputAiNotes" class="text-input" placeholder="补充保留特征（如：左圆右杏仁眼、干嘛字样）" />
+              <div class="ai-btn-row">
+                <button type="button" class="btn btn-secondary btn-xs" id="btnCopyAiPrompt">复制重绘提示词</button>
+                <button type="button" class="btn btn-primary btn-xs" id="btnRunAiRedraw">接口一键重绘</button>
+              </div>
+              <input type="password" id="inputAiKey" class="text-input" placeholder="API Key（可选，仅当次请求内存使用）" autocomplete="off" />
+              <input type="text" id="inputAiBaseUrl" class="text-input" value="https://api.openai.com/v1" placeholder="Base URL" />
+              <input type="text" id="inputAiModel" class="text-input" value="gpt-image-1" placeholder="模型名（如 gpt-image-1）" />
+              <textarea id="aiPromptPreview" class="prompt-preview hidden" rows="3" readonly></textarea>
+            </div>
+          </details>
 
           <section class="form-section">
             <span class="section-label">国内拼板尺寸预设</span>

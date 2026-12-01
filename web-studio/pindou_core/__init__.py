@@ -24,7 +24,10 @@ from .palette import (
     normalize_mard_code,
     translate_code,
 )
+from .ai_redraw import build_pixel_art_prompt, call_openai_compatible_edit
 from .pipeline import convert_image
+from .pixel_align import align_pixel_art_to_grid, detect_pixel_art_grid
+from .pixel_cel import convert_pixel_art_cel
 from .exporter import (
     compute_bom,
     export_bom_csv_bytes,
@@ -46,10 +49,15 @@ __all__ = [
     "DOMESTIC_BRANDS",
     "GREEN_CAST_TRAP_CODES",
     "PROJECT_ROOT",
+    "align_pixel_art_to_grid",
+    "build_pixel_art_prompt",
     "calc_physical_spec",
+    "call_openai_compatible_edit",
     "compute_bom",
     "convert_image",
+    "convert_pixel_art_cel",
     "delta_e2000_matrix",
+    "detect_pixel_art_grid",
     "export_bom_csv_bytes",
     "filter_palette_subset",
     "get_palette_maps",

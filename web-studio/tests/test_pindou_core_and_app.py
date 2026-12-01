@@ -178,6 +178,64 @@ class TestPindouCoreAndApp(unittest.TestCase):
         p_json = json.loads(r_pindou.content.decode("utf-8"))
         self.assertEqual(p_json["schemaVersion"], 4)
 
+    def test_pixel_cel_mode_and_pixel_align_workflow(self) -> None:
+        img = Image.open(self.sample_image)
+        res_cel = convert_image(
+            img,
+            mode="pixel_art_cel",
+            target_w=36,
+            target_h=36,
+            max_colors=16,
+            suppress_green_cast=True,
+        )
+        self.assertEqual(res_cel["width"], 36)
+        self.assertEqual(res_cel["height"], 36)
+        self.assertLessEqual(res_cel["color_count"], 16)
+        self.assertGreater(res_cel["bead_count"], 500)
+
+        # Build synthetic 30x24 pixel-art scaled to fractional pitch (10.24px -> 307x246)
+        import numpy as np
+
+        rng = np.random.default_rng(7)
+        palette_cols = np.array([[255, 255, 255], [20, 20, 20], [235, 130, 80], [65, 115, 205]], dtype=np.uint8)
+        base_idx = rng.integers(0, len(palette_cols), size=(24, 30))
+        base_rgb = palette_cols[base_idx]
+        px_img = Image.fromarray(base_rgb, "RGB").resize((307, 246), Image.Resampling.NEAREST)
+        buf = io.BytesIO()
+        px_img.save(buf, format="PNG")
+        buf.seek(0)
+
+        r_det = self.client.post("/api/detect-pixel-grid", files={"file": ("pixel.png", buf, "image/png")})
+        self.assertEqual(r_det.status_code, 200)
+        det = r_det.json()
+        self.assertTrue(det["is_pixel_art"])
+        self.assertEqual(det["gw"], 30)
+        self.assertEqual(det["gh"], 24)
+
+        buf.seek(0)
+        r_align = self.client.post(
+            "/api/convert",
+            files={"file": ("pixel.png", buf, "image/png")},
+            data={"mode": "pixel_art_align", "auto_detect_grid": "true", "max_colors": "12"},
+        )
+        self.assertEqual(r_align.status_code, 200)
+        aligned = r_align.json()
+        self.assertEqual(aligned["width"], 30)
+        self.assertEqual(aligned["height"], 24)
+        self.assertLessEqual(aligned["bom"]["color_count"], 12)
+
+        buf.seek(0)
+        r_ai_prompt = self.client.post(
+            "/api/ai-redraw",
+            files={"file": ("pixel.png", buf, "image/png")},
+            data={"target_w": "80", "target_h": "60", "max_colors": "20", "preserve_notes": "白猫圆眼"},
+        )
+        self.assertEqual(r_ai_prompt.status_code, 200)
+        ai_data = r_ai_prompt.json()
+        self.assertEqual(ai_data["status"], "prompt_only")
+        self.assertIn("80x60", ai_data["prompt"])
+        self.assertIn("白猫圆眼", ai_data["prompt"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -39,7 +39,8 @@ internal object BeadGridSampler {
         outEyes: MutableList<GridEye>,
         outEyeBoost: BooleanArray,
         outPxPerCell: DoubleArray,
-        outIsFrontal: BooleanArray
+        outIsFrontal: BooleanArray,
+        outCelProtect: BooleanArray? = null
     ) {
         val sw = src.width.coerceAtLeast(1)
         val sh = src.height.coerceAtLeast(1)
@@ -61,7 +62,8 @@ internal object BeadGridSampler {
             outEyes = outEyes,
             outEyeBoost = outEyeBoost,
             outPxPerCell = outPxPerCell,
-            outIsFrontal = outIsFrontal
+            outIsFrontal = outIsFrontal,
+            outCelProtect = outCelProtect
         )
     }
 
@@ -82,9 +84,14 @@ internal object BeadGridSampler {
         outEyeBoost: BooleanArray,
         outPxPerCell: DoubleArray,
         outIsFrontal: BooleanArray,
-        scaleArgb: (IntArray, Int, Int, Int, Int) -> IntArray = ::scaleBitmapArgb
+        scaleArgb: (IntArray, Int, Int, Int, Int) -> IntArray = ::scaleBitmapArgb,
+        outCelProtect: BooleanArray? = null
     ) {
-        val maxHiDim = if (style == ConvertStyle.SLIC_ABSTRACTION) 300f else 512f
+        val maxHiDim = when (style) {
+            ConvertStyle.SLIC_ABSTRACTION -> 300f
+            ConvertStyle.PIXEL_ART_CEL -> 360f
+            else -> 512f
+        }
         val hiRatio = min(1f, maxHiDim / max(srcW, srcH))
         val ew = max(tw * 2, (srcW * hiRatio).roundToInt().coerceAtLeast(32))
         val eh = max(th * 2, (srcH * hiRatio).roundToInt().coerceAtLeast(32))
@@ -100,15 +107,17 @@ internal object BeadGridSampler {
         val ch: Int
         val px: IntArray
         val activeEyes: List<RawEyeCand>
-        if (pxPerCell >= 4.2 || style == ConvertStyle.SLIC_ABSTRACTION) {
-            cw = ew
-            ch = eh
-            activeEyes = rawEyes
-            val enh = ColorPhotoEnhancer.finishStudioEnhance(wb, rawPx, ew, eh, fgMask = null, rawEyes = rawEyes, suppressGreen = suppressGreen)
+        if (pxPerCell >= 4.2 || style == ConvertStyle.SLIC_ABSTRACTION || style == ConvertStyle.PIXEL_ART_CEL) {
+            cw = if (style == ConvertStyle.PIXEL_ART_CEL && pxPerCell < 4.0) max(tw * 4, ew) else ew
+            ch = if (style == ConvertStyle.PIXEL_ART_CEL && pxPerCell < 4.0) max(th * 4, eh) else eh
+            val upRaw = if (cw == ew && ch == eh) rawPx else scaleArgb(srcPx, srcW, srcH, cw, ch)
+            val upWb = if (cw == ew && ch == eh) wb else ColorPhotoEnhancer.autoWbAndExposure(upRaw, cw, ch, fgMask = null)
+            activeEyes = if (cw == ew && ch == eh) rawEyes else ColorPhotoEnhancer.rescaleRawEyes(rawEyes, ew, eh, cw, ch)
+            val enh = ColorPhotoEnhancer.finishStudioEnhance(upWb, upRaw, cw, ch, fgMask = null, rawEyes = activeEyes, suppressGreen = suppressGreen)
             px = when (style) {
-                ConvertStyle.CARTOON_MODE -> ColorPhotoEnhancer.unsharpMaskRgb(enh, cw, ch, amount = 0.42f, rawEyes = rawEyes)
-                ConvertStyle.SLIC_ABSTRACTION -> enh
-                ConvertStyle.PHOTO_REFINED -> ColorPhotoEnhancer.oklabBilateralFilterRgb(enh, cw, ch, rawEyes = rawEyes)
+                ConvertStyle.CARTOON_MODE -> ColorPhotoEnhancer.unsharpMaskRgb(enh, cw, ch, amount = 0.42f, rawEyes = activeEyes)
+                ConvertStyle.SLIC_ABSTRACTION, ConvertStyle.PIXEL_ART_CEL -> enh
+                ConvertStyle.PHOTO_REFINED -> ColorPhotoEnhancer.oklabBilateralFilterRgb(enh, cw, ch, rawEyes = activeEyes)
             }
         } else {
             cw = tw * 4
@@ -148,7 +157,26 @@ internal object BeadGridSampler {
             }
         }
 
-        if (style == ConvertStyle.SLIC_ABSTRACTION && subPal.isNotEmpty()) {
+        if (style == ConvertStyle.PIXEL_ART_CEL) {
+            val celProt = outCelProtect ?: BooleanArray(tw * th)
+            PixelArtCelSampler.applyCelPipelineToSampledGrid(
+                enhPx = px,
+                hw = cw,
+                hh = ch,
+                fgHi = null,
+                tw = tw,
+                th = th,
+                mask = outMask,
+                eyeBoost = outEyeBoost,
+                rawEyes = activeEyes,
+                suppressGreen = suppressGreen,
+                wasUpscaled = min(srcW, srcH) < max(tw, th) * 3,
+                outRgb = outRgb,
+                outRawRgb = outRawRgb,
+                outCellProtect = celProt,
+                srcToCellTransform = PixelArtCelSampler.makeCoverCellBoxTransform(cw, ch, tw, th)
+            )
+        } else if (style == ConvertStyle.SLIC_ABSTRACTION && subPal.isNotEmpty()) {
             SlicAbstractionSampler.applyCoupledSlicAbstraction(
                 hiPx = px, hw = cw, hh = ch, fgHi = null,
                 tw = tw, th = th, mask = outMask, eyeBoost = outEyeBoost,
@@ -177,7 +205,8 @@ internal object BeadGridSampler {
         outEyes: MutableList<GridEye>,
         outEyeBoost: BooleanArray,
         outPxPerCell: DoubleArray,
-        outIsFrontal: BooleanArray
+        outIsFrontal: BooleanArray,
+        outCelProtect: BooleanArray? = null
     ) {
         val maxSegDim = 220f
         val sRatio = min(1f, maxSegDim / max(src.width, src.height))
@@ -267,9 +296,10 @@ internal object BeadGridSampler {
 
         val pxPerCell = 1.0 / max(1e-4, fitScale.toDouble())
         outPxPerCell[0] = pxPerCell
-        val hiClean = if (pxPerCell >= 4.2) {
+        val hiClean = if (pxPerCell >= 4.2 || style == ConvertStyle.PIXEL_ART_CEL) {
             when (style) {
                 ConvertStyle.CARTOON_MODE -> ColorPhotoEnhancer.unsharpMaskRgb(enhPx, hw, hh, amount = 0.42f, rawEyes = rawEyes)
+                ConvertStyle.PIXEL_ART_CEL -> enhPx
                 else -> ColorPhotoEnhancer.oklabBilateralFilterRgb(enhPx, hw, hh, rawEyes = rawEyes)
             }
         } else {
@@ -344,6 +374,32 @@ internal object BeadGridSampler {
                 outMask[cellIdx] = true
                 resolveSocketCell(chosenAcc, r, c, cellIdx, outEyes, pxPerCell, isDarkMaskMode, outEyeBoost, outRgb, outRawRgb)
                 cellCov[cellIdx] = frac
+            }
+        }
+
+        if (style == ConvertStyle.PIXEL_ART_CEL) {
+            val celProt = outCelProtect ?: BooleanArray(tw * th)
+            PixelArtCelSampler.applyCelPipelineToSampledGrid(
+                enhPx = enhPx,
+                hw = hw,
+                hh = hh,
+                fgHi = cleanFgHi,
+                tw = tw,
+                th = th,
+                mask = outMask,
+                eyeBoost = outEyeBoost,
+                rawEyes = rawEyes,
+                suppressGreen = suppressGreen,
+                wasUpscaled = min(src.width, src.height) < max(tw, th) * 3,
+                outRgb = outRgb,
+                outRawRgb = outRawRgb,
+                outCellProtect = celProt
+            ) { r, c ->
+                val sx0 = floor(((c - offX) / fitScale + minX).toDouble()).toInt().coerceIn(0, hw - 1)
+                val sx1 = ceil(((c + 1f - offX) / fitScale + minX).toDouble()).toInt().coerceIn(sx0 + 1, hw)
+                val sy0 = floor(((r - offY) / fitScale + minY).toDouble()).toInt().coerceIn(0, hh - 1)
+                val sy1 = ceil(((r + 1f - offY) / fitScale + minY).toDouble()).toInt().coerceIn(sy0 + 1, hh)
+                intArrayOf(sx0, sy0, sx1, sy1)
             }
         }
 

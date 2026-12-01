@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import base64
 from functools import lru_cache
 import io
 from pathlib import Path
@@ -15,6 +16,7 @@ import urllib.parse
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+import numpy as np
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
@@ -26,8 +28,12 @@ from pindou_core import (
     DEFAULT_BRAND,
     DOMESTIC_BRANDS,
     PROJECT_ROOT,
+    align_pixel_art_to_grid,
+    build_pixel_art_prompt,
+    call_openai_compatible_edit,
     compute_bom,
     convert_image,
+    detect_pixel_art_grid,
     export_bom_csv_bytes,
     load_pindou_json,
     load_standard_palette,
@@ -154,6 +160,7 @@ def api_gallery_item(project_id: str) -> dict[str, Any]:
 async def api_convert(
     file: UploadFile = File(...),
     mode: str = Form("photo_fusion"),
+    style: str = Form("photo_refined"),
     width: int = Form(52),
     height: int = Form(52),
     max_colors: int = Form(18),
@@ -161,6 +168,7 @@ async def api_convert(
     add_outline: bool = Form(False),
     suppress_green_cast: bool = Form(True),
     smooth_eyes: bool = Form(True),
+    auto_detect_grid: bool = Form(False),
     brand: str = Form(DEFAULT_BRAND),
     bead_mm: float = Form(DEFAULT_BEAD_MM),
     board_size: int = Form(DEFAULT_BOARD_SIZE),
@@ -184,18 +192,123 @@ async def api_convert(
         smooth_eyes=smooth_eyes,
         remove_bg=remove_bg,
         add_outline=add_outline,
+        style=style,
+        auto_detect_grid=auto_detect_grid,
     )
     stem = Path(file.filename or "新建拼豆图").stem
     bom = compute_bom(res["grid"], brand=brand, bead_mm=bead_mm, board_size=board_size)
+    payload: dict[str, Any] = {
+        "name": f"{stem}_{res['width']}x{res['height']}",
+        "width": res["width"],
+        "height": res["height"],
+        "mode": res["mode"],
+        "grid": res["grid"],
+        "bom": bom,
+        "physical": bom["physical"],
+    }
+    if "detection" in res:
+        payload["detection"] = res["detection"]
+    return JSONResponse(payload)
+
+
+@app.post("/api/detect-pixel-grid")
+async def api_detect_pixel_grid(
+    file: UploadFile = File(...),
+    target_w: int = Form(80),
+    target_h: int = Form(60),
+    max_colors: int = Form(20),
+    remove_bg: bool = Form(False),
+) -> JSONResponse:
+    raw = await file.read()
+    if not raw or len(raw) > 25 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="请上传 25MB 以内的有效图片")
+    try:
+        img = Image.open(io.BytesIO(raw)).convert("RGB")
+    except (UnidentifiedImageError, OSError) as exc:
+        raise HTTPException(status_code=400, detail=f"无法识别图片格式: {exc}") from exc
+
+    det = detect_pixel_art_grid(np.array(img))
+    prompt = build_pixel_art_prompt(
+        target_w=target_w,
+        target_h=target_h,
+        max_colors=max_colors,
+        background_mode="remove" if remove_bg else "keep",
+    )
+    return JSONResponse({**det, "suggested_prompt": prompt})
+
+
+@app.post("/api/ai-redraw")
+async def api_ai_redraw(
+    file: UploadFile = File(...),
+    target_w: int = Form(80),
+    target_h: int = Form(60),
+    max_colors: int = Form(20),
+    remove_bg: bool = Form(False),
+    preserve_notes: str = Form(""),
+    api_key: str = Form(""),
+    base_url: str = Form("https://api.openai.com/v1"),
+    model: str = Form("gpt-image-1"),
+    brand: str = Form(DEFAULT_BRAND),
+    bead_mm: float = Form(DEFAULT_BEAD_MM),
+    board_size: int = Form(DEFAULT_BOARD_SIZE),
+) -> JSONResponse:
+    raw = await file.read()
+    if not raw or len(raw) > 25 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="请上传 25MB 以内的有效图片")
+    try:
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+    except (UnidentifiedImageError, OSError) as exc:
+        raise HTTPException(status_code=400, detail=f"无法识别图片格式: {exc}") from exc
+
+    prompt = build_pixel_art_prompt(
+        target_w=target_w,
+        target_h=target_h,
+        max_colors=max_colors,
+        background_mode="remove" if remove_bg else "keep",
+        preserve_notes=preserve_notes,
+    )
+    if not api_key.strip():
+        return JSONResponse({"status": "prompt_only", "prompt": prompt})
+
+    try:
+        ai_img = call_openai_compatible_edit(
+            img=img,
+            prompt=prompt,
+            api_key=api_key,
+            base_url=base_url,
+            model=model,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    res = align_pixel_art_to_grid(
+        ai_img,
+        target_w=None,
+        target_h=None,
+        max_colors=max_colors,
+        suppress_green_cast=True,
+        remove_bg=remove_bg,
+    )
+    buf = io.BytesIO()
+    ai_img.convert("RGB").save(buf, format="PNG")
+    b64_png = base64.b64encode(buf.getvalue()).decode("ascii")
+
+    stem = Path(file.filename or "AI像素重绘").stem
+    bom = compute_bom(res["grid"], brand=brand, bead_mm=bead_mm, board_size=board_size)
     return JSONResponse(
         {
-            "name": f"{stem}_{res['width']}x{res['height']}",
+            "status": "ok",
+            "name": f"{stem}_AI像素_{res['width']}x{res['height']}",
             "width": res["width"],
             "height": res["height"],
             "mode": res["mode"],
             "grid": res["grid"],
             "bom": bom,
             "physical": bom["physical"],
+            "detection": res["detection"],
+            "prompt": prompt,
+            "ai_preview_data_url": f"data:image/png;base64,{b64_png}",
         }
     )
 

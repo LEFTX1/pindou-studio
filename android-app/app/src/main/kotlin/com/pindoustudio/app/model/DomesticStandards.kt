@@ -37,6 +37,7 @@ enum class ConvertMode(val label: String, val desc: String) {
 }
 
 enum class ConvertStyle(val label: String, val desc: String) {
+    PIXEL_ART_CEL("像素画风精绘", "OKLab 区域平坦化 + 洁净色块 + 特征边缘保护 · 最接近手绘像素画"),
     PHOTO_REFINED("写真双边精修", "OKLab边缘感知平滑 + 双阶CIEDE2000 + 保色相柔和光影"),
     SLIC_ABSTRACTION("超像素贴边抽象", "Gerstner耦合SLIC超像素 · 边缘零混色泥晕 · 块面干净"),
     CARTOON_MODE("动漫锐利众数", "Lab梯度加权众数 + 1px暗线连续性保护 · 描边眼神锐利")
@@ -68,7 +69,8 @@ val DOMESTIC_BOARD_PRESETS = listOf(
     BoardPreset("cutout_40", "40×40 异形小图", 40, 40),
     BoardPreset("medium_48", "48×48 精致中图", 48, 48),
     BoardPreset("standard_52", "52×52 标准大板", 52, 52),
-    BoardPreset("fine_72", "72×72 高精大图", 72, 72)
+    BoardPreset("fine_72", "72×72 高精大图", 72, 72),
+    BoardPreset("double_96", "96×96 双板超精", 96, 96)
 )
 
 data class PaletteColor(

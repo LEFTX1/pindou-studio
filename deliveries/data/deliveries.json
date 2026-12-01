@@ -1,5 +1,131 @@
 [
   {
+    "id": "v1.6.0",
+    "version": "v1.6.0",
+    "build": "19",
+    "date": "2026-12-02 03:18",
+    "title": "纯离线像素画风引擎 (PIXEL_ART_CEL) + AI 像素图节距自动对齐工作流",
+    "commit": "tag v1.6.0",
+    "apkInfo": "豆绘工坊_v1.6.0_release.apk · 4.25 MB (4,460,513 B) · API 26+",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v1.6.0",
+    "directions": [
+      "双端（Android `RegionCelAbstractor + PixelArtCelSampler` / Web `pindou_core.pixel_cel`）重磅上线「像素画风精绘 PIXEL_ART_CEL」纯离线引擎：演播室白平衡、白猫柔影阈值放宽至 0.055、3 轮 OKLab 边缘感知双边平坦化、2.4× 色度加权 Felzenszwalb O(N) 区域合并、高梯度特征保护及护色微孤岛净化，默认替代 PHOTO_REFINED。",
+      "双端新增无网格像素画节距自动对齐器（Android `PixelArtGridAligner` / Web `pixel_align.py`）：FFT 频谱估计 + 谐波扩展 + 亚节距相位网格扫描，可将 AI 生成或导出的无网格像素画（含 15.29px 等非整数节距）1:1 无损入格。",
+      "拓展格数上限至 12~128 格并新增「96×96 双板超精」预设；Web 工坊同步新增 OpenAI 兼容图像重绘工作流（`ai_redraw.py` + `/api/ai-redraw` + `/api/detect-pixel-grid`），App 外部导入弹窗新增「AI/像素画对齐」独立入口。",
+      "严格遵守默认平铺「色块图」与无机械轮廓红线：移除高格数下易碎断黑线，仅以真实区域大块面与光学瞳孔保真自然分离主体。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 紧裁纸箱白猫（默认像素画风精绘 vs AI 像素图 90×50 无损对齐）",
+        "tag": "PIXEL_ART_CEL 默认",
+        "refImg": "assets/v1.3.0/ref_crop_box_cat.png",
+        "beforeLabel": "更新前 · v1.5.0 PHOTO_REFINED",
+        "beforeImg": "assets/v1.5.0/v150_01_crop_box_closeup.png",
+        "afterLabel": "更新后 · v1.6.0 纯离线 PIXEL_ART_CEL",
+        "afterImg": "assets/v1.6.0/v160_01_crop_box_closeup.png",
+        "altAfterLabel": "更新后 · v1.6.0 AI 像素图 90×50 无损对齐",
+        "altAfterImg": "assets/v1.6.0/v160_01_ai_aligned_closeup.png",
+        "note": "纯离线 PIXEL_ART_CEL 将纸箱墙面与橙褐纸箱压成洁净的平板矢量块面，白猫纯白与银灰肚影清晰利落；备选对比展示同一原图经 AI 重绘后再经端侧 FFT 节距锁定（15.29px）1:1 还原的 90×50 图纸。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 完整纸箱白猫（白猫阈值统一 · 净除箱壁杂点与冷灰颈斑）",
+        "tag": "白猫阈值 0.055",
+        "refImg": "assets/v1.3.0/ref_box_cat_full.png",
+        "beforeLabel": "更新前 · v1.5.0 PHOTO_REFINED",
+        "beforeImg": "assets/v1.5.0/v150_02_full_box_closeup.png",
+        "afterLabel": "更新后 · v1.6.0 纯离线 PIXEL_ART_CEL",
+        "afterImg": "assets/v1.6.0/v160_02_full_box_closeup.png",
+        "note": "修复大背景下白猫面积占比低时未能触发银白高光提升的问题，并收紧低对比暗像素强保护条件，清除了纸箱暗影碎点。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 橘白大头猫（暖橘块面抽象 + 粉鼻与高光双眸保真）",
+        "tag": "2.4× 色度保真",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeLabel": "更新前 · v1.5.0 PHOTO_REFINED",
+        "beforeImg": "assets/v1.5.0/v150_03_orange_cat_closeup.png",
+        "afterLabel": "更新后 · v1.6.0 纯离线 PIXEL_ART_CEL",
+        "afterImg": "assets/v1.6.0/v160_03_orange_cat_closeup.png",
+        "note": "通过 2.4× OKLab 色度权重使浅奶油斑纹、暖橘虎斑与粉色鼻头分界清晰如手绘，同时保留真实虹膜圈与 H1 眼神光。"
+      },
+      {
+        "code": "04",
+        "title": "#04 · 蓝床单白猫（纯净深浅钴蓝皱褶 · 清除胸腹杂灰黄斑）",
+        "tag": "洁净纯白绒毛",
+        "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
+        "beforeLabel": "更新前 · v1.5.0 PHOTO_REFINED",
+        "beforeImg": "assets/v1.5.0/v150_04_blue_bed_closeup.png",
+        "afterLabel": "更新后 · v1.6.0 纯离线 PIXEL_ART_CEL",
+        "afterImg": "assets/v1.6.0/v160_04_blue_bed_closeup.png",
+        "note": "区域合并直接把杂乱反光的蓝床单简化为干净的纯蓝几何色面，彻底扫除猫胸腹边缘的土黄与灰绿脏污。"
+      },
+      {
+        "code": "05",
+        "title": "#05 · 三花黑面具猫（“干嘛”文字笔画保护 + 灰绿虹膜眼神光）",
+        "tag": "亮暗特征保护",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeLabel": "更新前 · v1.5.0 PHOTO_REFINED",
+        "beforeImg": "assets/v1.5.0/v150_05_calico_closeup.png",
+        "afterLabel": "更新后 · v1.6.0 纯离线 PIXEL_ART_CEL",
+        "afterImg": "assets/v1.6.0/v160_05_calico_closeup.png",
+        "note": "孤立噪点清道夫为 PIXEL_ART_CEL 保留了极细 1 格高对比白字“干”及点阵省略号，同时呈现干净的三花色块与透亮眼神。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "#01 紧裁纸箱白猫全屏工作台（清晰平铺色块图）",
+        "img": "assets/v1.6.0/v160_01_crop_box_grid.png"
+      },
+      {
+        "code": "S02",
+        "title": "#01b 异形抠图描边模式（像素画风 + H5 描边）",
+        "img": "assets/v1.6.0/v160_01b_cutout_grid.png"
+      },
+      {
+        "code": "S03",
+        "title": "#02 完整纸箱白猫全屏画布（清晰平铺色块图）",
+        "img": "assets/v1.6.0/v160_02_full_box_grid.png"
+      },
+      {
+        "code": "S04",
+        "title": "#03 橘白大头猫全屏画布（清晰平铺色块图）",
+        "img": "assets/v1.6.0/v160_03_orange_cat_grid.png"
+      },
+      {
+        "code": "S05",
+        "title": "#04 蓝床单白猫全屏画布（清晰平铺色块图）",
+        "img": "assets/v1.6.0/v160_04_blue_bed_grid.png"
+      },
+      {
+        "code": "S06",
+        "title": "#05 三花猫全屏画布（“干嘛”笔画与双眸全保真）",
+        "img": "assets/v1.6.0/v160_05_calico_grid.png"
+      },
+      {
+        "code": "S07",
+        "title": "智能识别弹窗：AI/像素画自动锁定 90×50 原生节距",
+        "img": "assets/v1.6.0/v160_ai_align_preview.png"
+      },
+      {
+        "code": "S08",
+        "title": "90×50 无损对齐结果载入工作台（14色 + 底板分隔缝）",
+        "img": "assets/v1.6.0/v160_01_ai_aligned_grid.png"
+      }
+    ],
+    "pros": [
+      "全套 #01~#05 实拍基准图在纯离线 PIXEL_ART_CEL 下呈现高度统一的平板赛璐珞美学，尤其 #03 橘猫与 #04 蓝床单干净度较 v1.5.0 显著跃升，真正贴近手绘像素画观感。",
+      "PixelArtGridAligner 与 Web pixel_align 在真实非整数节距 AI JPEG（如 15.29px）与裁剪图上均实现 100% 格数精准锁定与零模糊落格，并在原图（非像素图）上稳定拒识，误触发率为 0。",
+      "端到端实测 7 场景全程零崩溃，工作台默认保持纯正清晰平铺色块视图与粘滞坐标标尺，与双端 MARD 221 色卡字节一致。"
+    ],
+    "cons": [
+      "纯离线算法受限于原图透视与真实摄影构图，仍不会像生成式 AI 那样重构角色头身比（Q 化/二头身），需要重绘造型时可结合 Web 工坊「AI 像素风重绘」+「节距无损对齐」闭环使用。",
+      "80~96 格大图在极窄线条背景处偶尔仍存在 1~2 格轻微阶梯断裂，后续可探索结合矢量轮廓矢量化重采样做更大格数超分平顺。"
+    ]
+  },
+  {
     "id": "v1.5.0",
     "version": "v1.5.0",
     "build": 18,

@@ -71,7 +71,7 @@ data class PindouUiState(
     val convertSourceName: String = "内置猫咪示例照片",
     val convertWorkTitle: String = "",
     val convertMode: ConvertMode = ConvertMode.PHOTO_FUSION,
-    val convertStyle: ConvertStyle = ConvertStyle.PHOTO_REFINED,
+    val convertStyle: ConvertStyle = ConvertStyle.PIXEL_ART_CEL,
     val ditherAtkinson: Boolean = false,
     val cylindricalBeads: Boolean = false,
     val targetWidth: Int = 40,
@@ -579,13 +579,13 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun computeAspectGrid(bmpW: Int, bmpH: Int, longestEdge: Int): Pair<Int, Int> {
-        val edge = longestEdge.coerceIn(16, 96)
+        val edge = longestEdge.coerceIn(16, 128)
         val w = bmpW.coerceAtLeast(1)
         val h = bmpH.coerceAtLeast(1)
         return if (w >= h) {
-            edge to (edge * h.toFloat() / w).roundToInt().coerceIn(12, 96)
+            edge to (edge * h.toFloat() / w).roundToInt().coerceIn(12, 128)
         } else {
-            (edge * w.toFloat() / h).roundToInt().coerceIn(12, 96) to edge
+            (edge * w.toFloat() / h).roundToInt().coerceIn(12, 128) to edge
         }
     }
 
@@ -672,7 +672,7 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             val bmp = st.convertPreviewBmp
             val (gw, gh) = if (st.lockConvertAspect && bmp != null) {
                 computeAspectGrid(bmp.width, bmp.height, edge)
-            } else edge.coerceIn(12, 96) to edge.coerceIn(12, 96)
+            } else edge.coerceIn(12, 128) to edge.coerceIn(12, 128)
             st.copy(targetWidth = gw, targetHeight = gh)
         }
     }
@@ -708,8 +708,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             it.copy(
                 convertMode = mode,
                 convertStyle = style,
-                targetWidth = width.coerceIn(12, 96),
-                targetHeight = height.coerceIn(12, 96),
+                targetWidth = width.coerceIn(12, 128),
+                targetHeight = height.coerceIn(12, 128),
                 lockConvertAspect = lockAspect,
                 maxColors = maxColors.coerceIn(4, 32),
                 suppressGreenCast = suppressGreenCast,
@@ -1194,7 +1194,11 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                 r to p
             }
             val friendlyTitle = st.externalImportTitle.ifBlank {
-                val tag = if (result.detectedType == DetectedSourceType.EXTERNAL_CHART) "导入图纸" else "实拍成品"
+                val tag = when (result.detectedType) {
+                    DetectedSourceType.EXTERNAL_CHART -> "导入图纸"
+                    DetectedSourceType.PIXEL_ART_ALIGNED -> "像素画对齐"
+                    else -> "实拍成品"
+                }
                 "$tag ${result.pattern.width}×${result.pattern.height}"
             }
             val finalRes = if (result.pattern.name != friendlyTitle) {

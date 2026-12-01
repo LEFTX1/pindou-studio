@@ -971,6 +971,68 @@ html, body {
 }
 
 /* Toast */
+.pixel-detect-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(75, 122, 90, 0.35);
+  background: rgba(75, 122, 90, 0.10);
+}
+.pixel-detect-text {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #345C42;
+}
+
+.ai-workflow-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-page);
+  padding: 8px 10px;
+}
+.ai-workflow-box summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+.ai-workflow-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
+.ai-tip {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+.text-input,
+.prompt-preview {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  color: var(--ink-primary);
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-family: inherit;
+}
+.prompt-preview {
+  font-family: var(--font-mono);
+  resize: vertical;
+}
+.ai-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
 .toast {
   position: fixed;
   bottom: 24px;

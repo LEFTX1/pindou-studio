@@ -1,12 +1,17 @@
 {
-  "versionCode": 18,
-  "versionName": "1.5.0",
+  "versionCode": 19,
+  "versionName": "1.6.0",
   "forceUpdate": false,
-  "sha256": "63287acec7d7af40c4191c1e14f144e603a9ab8f9869eb63b5b2ef8fc7297500",
+  "sha256": "560a17f3c99fe10aa4b023a826163e95ead58d1191dba2041389fe1a23b04ac4",
   "sizeBytes": 4460513,
   "repoUrl": "https://github.com/LEFTX1/pindou-studio",
-  "changelog": "v1.5.0 自然写实光学保真大改版：1) 取消机械生硬眼模套盖，#01/#02 远眼收束贴轮廓、#03 回归实拍左圆右杏仁眼神、#04 消灭缺角 L 形怪眼与脸颊棕痕、#05 虹膜明度贴实拍且放大圆瞳告别机械八角框；2) 默认放宽至 22 色释放颊部过渡并加装防橄榄绿漂移护栏；3) 网页对照全系展示纯正色块图全屏与 1:1 高清特写。",
+  "changelog": "1. 新增并默认启用「像素画风精绘」纯离线引擎（OKLab 双边平坦 + Felzenszwalb 区域合并）；\n2. 新增「AI/像素画对齐」：FFT 频谱 + 亚节距相位锁定无网格像素图原生格数；\n3. 格数上限拓宽至 128 格（含 96x96 双板超精预设）",
   "releaseHistory": [
+    {
+      "versionCode": 19,
+      "versionName": "1.6.0",
+      "notes": "1. 新增并默认启用「像素画风精绘」纯离线引擎（OKLab 双边平坦 + Felzenszwalb 区域合并）；\n2. 新增「AI/像素画对齐」：FFT 频谱 + 亚节距相位锁定无网格像素图原生格数；\n3. 格数上限拓宽至 128 格（含 96x96 双板超精预设）"
+    },
     {
       "versionCode": 18,
       "versionName": "1.5.0",
@@ -84,9 +89,9 @@
     }
   ],
   "apkMirrors": [
-    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.5.0/PindouStudio-v1.5.0-release.apk",
-    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.5.0/PindouStudio-v1.5.0-release.apk",
-    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.5.0/PindouStudio-v1.5.0-release.apk"
+    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v1.6.0/PindouStudio-v1.6.0-release.apk",
+    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v1.6.0/PindouStudio-v1.6.0-release.apk",
+    "https://github.com/LEFTX1/pindou-studio/releases/download/v1.6.0/PindouStudio-v1.6.0-release.apk"
   ],
   "fallbackPageUrl": "https://github.com/LEFTX1/pindou-studio/releases"
 }
