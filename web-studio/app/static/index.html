@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title data-i18n="pageTitle">豆绘工坊 · 全球拼豆图纸与AI像素重绘工坊</title>
+  <title data-i18n="pageTitle">豆绘工坊 · 简单好用的拼豆图纸工坊</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- 顶部控制栏 -->
+    <!-- 极简顶部导航栏 -->
     <header class="topbar">
       <div class="brand-cluster">
         <div class="brand-logo" aria-hidden="true">
@@ -18,275 +18,214 @@
           <span class="bead-dot d4"></span>
         </div>
         <div class="brand-text">
-          <div class="brand-title-row">
-            <h1 data-i18n="appTitle">豆绘工坊</h1>
-            <span class="std-pill" data-i18n="stdPill">2.6mm/5mm · 9品牌互通</span>
-          </div>
-          <p class="brand-sub" id="projectNameDisplay" data-i18n="loadingGallery">正在加载内置猫咪作品库…</p>
+          <h1 data-i18n="appTitle">豆绘工坊</h1>
+          <p class="brand-sub" id="projectNameDisplay" data-i18n="loadingGallery">正在加载示例作品…</p>
         </div>
       </div>
 
-      <div class="topbar-controls">
-        <label class="control-group" for="gallerySelect">
-          <span class="ctl-label" data-i18n="lblGallery">内置作品库</span>
-          <select id="gallerySelect" class="select-input"></select>
-        </label>
-
-        <div class="control-group">
-          <span class="ctl-label" data-i18n="lblBrand">品牌色卡</span>
-          <div class="segmented brand-segmented" id="brandSwitcher" role="group" aria-label="选择拼豆品牌">
-            <button type="button" class="seg-btn active" data-brand="MARD">MARD</button>
-            <button type="button" class="seg-btn" data-brand="COCO">COCO</button>
-            <button type="button" class="seg-btn" data-brand="漫漫">漫漫</button>
-            <button type="button" class="seg-btn" data-brand="盼盼">盼盼</button>
-            <button type="button" class="seg-btn" data-brand="咪小窝">咪小窝</button>
-            <span class="seg-divider" aria-hidden="true"></span>
-            <button type="button" class="seg-btn seg-overseas" data-brand="PERLER">Perler</button>
-            <button type="button" class="seg-btn seg-overseas" data-brand="HAMA">Hama</button>
-            <button type="button" class="seg-btn seg-overseas" data-brand="ARTKAL_C">Artkal-C</button>
-            <button type="button" class="seg-btn seg-overseas" data-brand="ARTKAL_S">Artkal-S</button>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <span class="ctl-label" data-i18n="lblBeadMm">豆径规格</span>
-          <div class="segmented" id="beadSpecSwitcher" role="group" aria-label="选择豆子直径">
-            <button type="button" class="seg-btn active" data-mm="2.6">2.6mm</button>
-            <button type="button" class="seg-btn" data-mm="5.0">5mm</button>
-          </div>
-        </div>
-
-        <div class="control-group">
-          <span class="ctl-label" data-i18n="lblPaper">打印纸张</span>
-          <div class="segmented" id="paperFormatSwitcher" role="group" aria-label="1:1打印纸张">
-            <button type="button" class="seg-btn active" data-paper="A4">A4</button>
-            <button type="button" class="seg-btn" data-paper="LETTER">Letter</button>
-          </div>
-        </div>
+      <div class="topbar-center">
+        <select id="gallerySelect" class="select-input" aria-label="示例作品库"></select>
       </div>
 
-      <div class="export-actions">
-        <button type="button" class="btn btn-secondary" id="btnExportSheet" data-i18n="btnSheetPng" title="导出带当前品牌色号的施工图 PNG">施工图 PNG</button>
-        <button type="button" class="btn btn-secondary" id="btnExportBaked" data-i18n="btnBakedJpg" title="导出 2.6mm 热熨平融效果图 JPG">熨烫图 JPG</button>
-        <button type="button" class="btn btn-secondary" id="btnExportCsv" data-i18n="btnCsvBom" title="导出 9 品牌对照与 +10% 备豆 CSV">清单 CSV</button>
-        <button type="button" class="btn btn-secondary" id="btnExportPdf" data-i18n="btnPdf1to1" title="导出 1:1 物理原尺寸垫板 PDF (A4/Letter)">1:1 打印 PDF</button>
-        <button type="button" class="btn btn-primary" id="btnExportPindou" data-i18n="btnJsonProj" title="保存为可继续编辑的 .pindou.json 工程">.pindou.json</button>
-        <button type="button" class="btn btn-lang" id="btnToggleLang" title="Switch interface to English">EN</button>
+      <div class="topbar-actions">
+        <button type="button" class="spec-pill-btn" id="btnQuickSpec" title="点击修改品牌、豆径或纸张">MARD · 2.6mm · A4</button>
+
+        <div class="dropdown-wrap">
+          <button type="button" class="btn btn-primary" id="btnExportMenu" data-i18n="btnExport">导出 ▾</button>
+          <div class="dropdown-menu hidden" id="exportDropdown">
+            <button type="button" class="drop-item" id="btnExportSheet">
+              <strong data-i18n="expSheetTitle">施工图 PNG</strong>
+              <span data-i18n="expSheetDesc">带清晰色号网格，适合手机/平板照着拼</span>
+            </button>
+            <button type="button" class="drop-item" id="btnExportBaked">
+              <strong data-i18n="expBakedTitle">熨烫效果图 JPG</strong>
+              <span data-i18n="expBakedDesc">仿真热熨融合后的成品效果预览</span>
+            </button>
+            <button type="button" class="drop-item" id="btnExportPdf">
+              <strong data-i18n="expPdfTitle">1:1 打印垫板 PDF</strong>
+              <span data-i18n="expPdfDesc">按真实豆径原寸分页，直接打印垫着拼</span>
+            </button>
+            <button type="button" class="drop-item" id="btnExportCsv">
+              <strong data-i18n="expCsvTitle">用豆采购清单 CSV</strong>
+              <span data-i18n="expCsvDesc">各色颗粒数 +10% 备豆与品牌对照表</span>
+            </button>
+            <div class="drop-sep"></div>
+            <button type="button" class="drop-item" id="btnExportPindou">
+              <strong data-i18n="expJsonTitle">保存工程文件 (.pindou.json)</strong>
+              <span data-i18n="expJsonDesc">保留底层色号，下次可继续修改</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary" id="btnOpenSettings" data-i18n="btnSettings">设置</button>
+        <button type="button" class="btn btn-lang" id="btnToggleLang" title="Switch to English">EN</button>
       </div>
     </header>
 
-    <!-- 三栏桌面工坊主体 -->
+    <!-- 三栏清爽工作台 -->
     <main class="workbench">
-      <!-- 左栏：图像转换与规格设置 -->
+      <!-- 左栏：极简 3 步创作 -->
       <aside class="panel panel-left">
         <div class="panel-header">
-          <h2 data-i18n="leftTitle">图片转拼豆图纸</h2>
-          <span class="hint-tag" data-i18n="leftHint">9品牌 · AI精绘</span>
+          <h2 data-i18n="leftTitle">制作我的图纸</h2>
         </div>
 
         <div class="panel-scroll">
-          <div class="upload-box" id="uploadDropzone" tabindex="0" role="button" aria-label="上传照片或参考图">
-            <input type="file" id="imageFileInput" accept="image/*" hidden />
-            <img id="uploadPreviewImg" class="upload-preview hidden" alt="待转换原图预览" />
-            <div class="upload-placeholder" id="uploadPlaceholder">
-              <div class="upload-icon">+</div>
-              <div class="upload-title" data-i18n="uploadPrompt">点击或拖拽图片到此处</div>
-              <div class="upload-desc" data-i18n="uploadSub">支持猫咪照片、AI 像素画、PNG 透明图</div>
+          <!-- Step 1: 选图 -->
+          <section class="step-block">
+            <div class="step-head">
+              <span class="step-label" data-i18n="step1Label">1. 选一张图</span>
+              <button type="button" class="link-btn hidden" id="btnChangePhoto" data-i18n="btnChangePhoto">换一张图</button>
             </div>
-          </div>
-
-          <div class="pixel-detect-banner hidden" id="pixelDetectBanner">
-            <span class="pixel-detect-text" id="pixelDetectText">检测到原生像素格</span>
-            <button type="button" class="btn btn-xs btn-secondary" id="btnApplyPixelDetect" data-i18n="btnAlignPixel">一键对齐</button>
-          </div>
-
-          <section class="form-section">
-            <span class="section-label" data-i18n="lblConvertRoute">转换算法模式</span>
-            <div class="mode-cards" id="convertModeGroup">
-              <button type="button" class="mode-card active" data-mode="pixel_art_cel">
-                <strong>像素画风抽象（推荐）</strong>
-                <span>大区域平坦化 + 结构轮廓 · 告别糊边碎点</span>
-              </button>
-              <button type="button" class="mode-card" data-mode="pixel_art_align">
-                <strong>AI/像素图节距对齐</strong>
-                <span>FFT 自动识别真实格数 · 零模糊 1:1 落格</span>
-              </button>
-              <button type="button" class="mode-card" data-mode="photo_fusion">
-                <strong>照片融合精修</strong>
-                <span>边缘显著性加权 + ICM 平滑</span>
-              </button>
-              <button type="button" class="mode-card" data-mode="cutout_outline">
-                <strong>异形描边镂空</strong>
-                <span>自动抠底 + 炭灰外描边</span>
-              </button>
-              <button type="button" class="mode-card" data-mode="grid_extract">
-                <strong>带网格图纸直提</strong>
-                <span>采样参考图每格真实色块</span>
-              </button>
+            <div class="upload-box" id="uploadDropzone" tabindex="0" role="button">
+              <input type="file" id="imageFileInput" accept="image/*" hidden />
+              <img id="uploadPreviewImg" class="upload-preview hidden" alt="预览图" />
+              <div class="upload-placeholder" id="uploadPlaceholder">
+                <div class="upload-icon">+</div>
+                <div class="upload-title" data-i18n="uploadPrompt">点击或拖入照片 / 像素图</div>
+                <div class="upload-desc" data-i18n="uploadSub">支持宠物照片、动漫图、现成像素画</div>
+              </div>
+            </div>
+            <div class="pixel-detect-banner hidden" id="pixelDetectBanner">
+              <span class="pixel-detect-text" id="pixelDetectText">检测到像素图</span>
+              <button type="button" class="btn btn-xs btn-sage" id="btnApplyPixelDetect" data-i18n="btnAlignPixel">1:1 对齐像素</button>
             </div>
           </section>
 
-          <details class="ai-workflow-box" id="aiWorkflowBox" open>
-            <summary data-i18n="aiStudioTitle">AI 像素精绘工作室（3 步自由定制）</summary>
-            <div class="ai-workflow-body">
-              <p class="ai-tip" data-i18n="aiStudioTip">推荐管道：按下列参数自动组装高保真 Prompt 生成像素图，再经本地 1:1 节距对齐与控色；留空 Key 可一键复制 Prompt 到豆包/即梦/Gemini 生图后导入。</p>
-              <div class="ai-grid-2">
-                <label class="mini-field"><span data-i18n="lblAiStyle">画风预设</span>
-                  <select id="selAiStyle" class="text-input">
-                    <option value="chibi_cute" data-i18n="optStyleChibi">Q版萌化（最讨喜）</option>
-                    <option value="faithful_pixel" data-i18n="optStyleFaithful">写实像素忠实</option>
-                    <option value="retro_8bit" data-i18n="optStyleRetro">复古 8-bit 硬朗</option>
-                    <option value="cel_soft" data-i18n="optStyleCel">扁平赛璐珞无边</option>
-                    <option value="sticker_badge" data-i18n="optStyleSticker">白底挂件贴纸</option>
-                  </select>
+          <!-- Step 2: 选尺寸 -->
+          <section class="step-block">
+            <div class="step-head">
+              <span class="step-label" data-i18n="step2Label">2. 选成品大小</span>
+              <button type="button" class="link-btn" id="btnToggleCustomDim" data-i18n="btnCustomSize">自定义 ▾</button>
+            </div>
+            <div class="size-cards" id="simpleSizeGroup">
+              <button type="button" class="choice-card" data-w="29" data-h="29">
+                <strong data-i18n="sizeSmallTitle">小挂件</strong>
+                <span data-i18n="sizeSmallSub">29×29 格</span>
+              </button>
+              <button type="button" class="choice-card active" data-w="52" data-h="52">
+                <strong data-i18n="sizeMidTitle">标准板</strong>
+                <span data-i18n="sizeMidSub">52×52 · 推荐</span>
+              </button>
+              <button type="button" class="choice-card" data-w="72" data-h="72">
+                <strong data-i18n="sizeLargeTitle">大摆件</strong>
+                <span data-i18n="sizeLargeSub">72×72 格</span>
+              </button>
+            </div>
+            <div class="custom-dim-drawer hidden" id="customDimDrawer">
+              <div class="preset-chips" id="boardPresetChips"></div>
+              <div class="dim-inputs">
+                <label class="num-field">
+                  <span data-i18n="lblWidthCols">宽</span>
+                  <input type="number" id="inputWidth" min="12" max="128" value="52" />
                 </label>
-                <label class="mini-field"><span data-i18n="lblAiEye">眼部神态</span>
-                  <select id="selAiEye" class="text-input">
-                    <option value="sparkling_anime" data-i18n="optEyeSparkling">水灵动漫高光眼</option>
-                    <option value="natural_optical" data-i18n="optEyeNatural">自然贴实原眼神态</option>
-                    <option value="cute_bead_dot" data-i18n="optEyeBeadDot">极简豆豆黑圆瞳</option>
-                  </select>
-                </label>
-                <label class="mini-field"><span data-i18n="lblAiContour">轮廓风格</span>
-                  <select id="selAiContour" class="text-input">
-                    <option value="soft_tinted" data-i18n="optContourSoft">深色色相柔边</option>
-                    <option value="black_1px" data-i18n="optContourBlack">1 格深黑轮廓</option>
-                    <option value="none" data-i18n="optContourNone">无轮廓纯色块</option>
-                  </select>
-                </label>
-                <label class="mini-field"><span data-i18n="lblAiBg">背景策略</span>
-                  <select id="selAiBg" class="text-input">
-                    <option value="keep_simplified" data-i18n="optBgKeep">保留并简化原背景</option>
-                    <option value="pure_white" data-i18n="optBgWhite">纯白底抠图</option>
-                    <option value="pastel_backdrop" data-i18n="optBgPastel">淡奶油纯色背景</option>
-                  </select>
+                <span class="dim-times">×</span>
+                <label class="num-field">
+                  <span data-i18n="lblHeightRows">高</span>
+                  <input type="number" id="inputHeight" min="12" max="128" value="52" />
                 </label>
               </div>
-              <div class="slider-head">
-                <span class="ai-tip" data-i18n="lblChibiSlider">Q版萌化度</span>
-                <span class="mono-val" id="chibiLevelLabel">适度圆润</span>
-              </div>
-              <input type="range" id="inputChibiLevel" min="0" max="100" value="45" class="range-slider" />
-              <input type="text" id="inputAiNotes" class="text-input" data-i18n-placeholder="aiNotesPlaceholder" placeholder="补充保留特征（如：左圆右杏仁眼、干嘛字样）" />
-              <div class="ai-tip" id="aiPromptSummary" style="color:#345C42;font-weight:600;"></div>
-              <textarea id="aiPromptPreview" class="prompt-preview" rows="3"></textarea>
-              <div class="ai-btn-row">
-                <button type="button" class="btn btn-secondary btn-xs" id="btnCopyAiPrompt" data-i18n="btnCopyPrompt">复制定制 Prompt</button>
-                <input type="file" id="aiImageFileInput" accept="image/*" hidden />
-                <button type="button" class="btn btn-secondary btn-xs" id="btnImportAiImage" data-i18n="btnImportAi">导入 AI 像素图</button>
-              </div>
-              <select id="selAiProtocol" class="text-input">
-                <option value="gemini_native" data-i18n="optProtoGemini">协议：Gemini 原生多模态 (:generateContent)</option>
-                <option value="openai_images_edit" data-i18n="optProtoOpenAiEdit">协议：OpenAI /images/edits</option>
-                <option value="openai_chat_image" data-i18n="optProtoOpenAiChat">协议：OpenAI 兼容 Chat 中转</option>
-                <option value="managed_cloud" data-i18n="optProtoManaged">协议：托管付费网关 (Token / 卡密)</option>
-              </select>
-              <input type="password" id="inputAiKey" class="text-input" data-i18n-placeholder="aiKeyPlaceholder" placeholder="API Key / 授权码（留空可复制 Prompt 手动生图）" autocomplete="off" />
-              <div class="ai-grid-2">
-                <input type="text" id="inputAiBaseUrl" class="text-input" value="https://generativelanguage.googleapis.com/v1beta" placeholder="Base URL" />
-                <input type="text" id="inputAiModel" class="text-input" value="gemini-2.5-flash-image" data-i18n-placeholder="aiModelPlaceholder" placeholder="模型 ID" />
-              </div>
-              <button type="button" class="btn btn-primary btn-xs" id="btnRunAiRedraw" data-i18n="btnRunAi">一键 AI 生成像素图</button>
-              <div class="stage2-card hidden" id="aiStage2Box">
-                <div class="stage2-head">
-                  <img id="aiResultThumb" class="stage2-thumb" alt="AI 像素图" />
-                  <div class="stage2-controls">
-                    <label class="check-item"><input type="checkbox" id="chkStage2Native" checked /><span data-i18n="chkStage2Native">锁定 AI 原生节距</span></label>
-                    <label class="mini-field"><span data-i18n="lblStage2Denoise">杂点净化</span>
-                      <select id="selStage2Denoise" class="text-input">
-                        <option value="0" data-i18n="optDenoise0">0 · 保留原像素</option>
-                        <option value="1" selected data-i18n="optDenoise1">1 · 轻度净噪</option>
-                        <option value="2" data-i18n="optDenoise2">2 · 强力平坦</option>
-                      </select>
-                    </label>
-                    <button type="button" class="btn btn-secondary btn-xs" id="btnRealignStage2" data-i18n="btnRealignStage2">本地重算对齐 (0消耗)</button>
-                  </div>
+            </div>
+          </section>
+
+          <!-- Step 3A: 极速转图风格（离线默认工作流） -->
+          <section class="step-block" id="offlineStep3">
+            <div class="step-head">
+              <span class="step-label" data-i18n="step3Label">3. 选出图效果</span>
+            </div>
+            <div class="style-cards" id="convertModeGroup">
+              <button type="button" class="choice-card active" data-mode="pixel_art_cel">
+                <strong data-i18n="styleCelTitle">卡通色块</strong>
+                <span data-i18n="styleCelSub">干净好拼 · 推荐</span>
+              </button>
+              <button type="button" class="choice-card" data-mode="photo_fusion">
+                <strong data-i18n="stylePhotoTitle">还原原图</strong>
+                <span data-i18n="stylePhotoSub">保留光影细节</span>
+              </button>
+              <button type="button" class="choice-card" data-mode="cutout_outline">
+                <strong data-i18n="styleCutoutTitle">抠图挂件</strong>
+                <span data-i18n="styleCutoutSub">自动去底加描边</span>
+              </button>
+            </div>
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="btnConvert" data-i18n="btnConvert">
+              生成拼豆图纸
+            </button>
+          </section>
+
+          <!-- Step 3B: AI 像素重绘极简区（仅当新手向导/设置选了 AI 流程时展示） -->
+          <section class="step-block hidden" id="aiStep3">
+            <div class="step-head">
+              <span class="step-label" data-i18n="aiStep3Label">3. AI 像素重绘</span>
+              <button type="button" class="link-btn" id="btnOpenAiSettingsQuick" data-i18n="btnOpenAiConfig">配置 Key</button>
+            </div>
+            <div class="style-cards" id="simpleAiStyleGroup">
+              <button type="button" class="choice-card active" data-aistyle="chibi_cute">
+                <strong data-i18n="aiStyleChibi">Q版萌化</strong>
+              </button>
+              <button type="button" class="choice-card" data-aistyle="faithful_pixel">
+                <strong data-i18n="aiStyleFaithful">写实像素</strong>
+              </button>
+              <button type="button" class="choice-card" data-aistyle="sticker_badge">
+                <strong data-i18n="aiStyleSticker">白底贴纸</strong>
+              </button>
+            </div>
+            <input type="text" id="inputAiNotes" class="text-input" data-i18n-placeholder="aiNotesPlaceholder" placeholder="想保留的细节（可选，如：粉鼻头、蝴蝶结）" />
+            <p class="ai-simple-hint" id="aiNoKeyNotice" data-i18n="aiNoKeyHint">未配接口：点下方复制提示词出图后导回，或去「设置」填 Key</p>
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="btnRunAiRedraw" data-i18n="btnRunAi">
+              AI 生成并入格
+            </button>
+            <div class="ai-btn-row">
+              <button type="button" class="btn btn-secondary btn-xs" id="btnCopyAiPrompt" data-i18n="btnCopyPrompt">复制提示词</button>
+              <input type="file" id="aiImageFileInput" accept="image/*" hidden />
+              <button type="button" class="btn btn-secondary btn-xs" id="btnImportAiImage" data-i18n="btnImportAi">导入 AI 图</button>
+            </div>
+            <div class="stage2-card hidden" id="aiStage2Box">
+              <div class="stage2-head">
+                <img id="aiResultThumb" class="stage2-thumb" alt="AI 像素图" />
+                <div class="stage2-controls">
+                  <label class="check-item"><input type="checkbox" id="chkStage2Native" checked /><span data-i18n="chkStage2Native">锁定原图格数</span></label>
+                  <button type="button" class="btn btn-secondary btn-xs" id="btnRealignStage2" data-i18n="btnRealignStage2">重新对齐</button>
                 </div>
               </div>
             </div>
-          </details>
-
-          <section class="form-section">
-            <span class="section-label" data-i18n="lblBoardSize">国内拼板尺寸预设</span>
-            <div class="preset-chips" id="boardPresetChips"></div>
-            <div class="dim-inputs">
-              <label class="num-field">
-                <span data-i18n="lblWidthCols">宽 (列)</span>
-                <input type="number" id="inputWidth" min="12" max="128" value="40" />
-              </label>
-              <span class="dim-times">×</span>
-              <label class="num-field">
-                <span data-i18n="lblHeightRows">高 (行)</span>
-                <input type="number" id="inputHeight" min="12" max="128" value="40" />
-              </label>
-            </div>
           </section>
 
-          <section class="form-section">
-            <div class="slider-head">
-              <span class="section-label" data-i18n="lblMaxColors">最大用色数上限</span>
-              <span class="mono-val" id="maxColorsLabel">20 色</span>
-            </div>
-            <input type="range" id="inputMaxColors" min="6" max="48" value="20" class="range-slider" />
-          </section>
-
-          <section class="form-section check-list">
-            <label class="check-item">
-              <input type="checkbox" id="chkSuppressGreen" checked />
-              <span data-i18n="chkSuppressGreen">抑制白毛偏绿（排除 G15/H18/H21/M1-7）</span>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="chkSmoothEyes" checked />
-              <span data-i18n="chkSmoothEyes">圆眼柔和抗锯齿（告别棱角）</span>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="chkRemoveBg" />
-              <span data-i18n="chkRemoveBg">自动抠除四周纯色背景</span>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="chkOutline" />
-              <span data-i18n="chkOutline">外圈加 1 格 H5 炭灰描边</span>
-            </label>
-          </section>
-
-          <button type="button" class="btn btn-primary btn-block" id="btnConvert">
-            生成拼豆图纸
-          </button>
-
-          <div class="secondary-actions">
+          <div class="secondary-links">
             <input type="file" id="pindouImportInput" accept=".json,.pindou.json" hidden />
-            <button type="button" class="btn btn-ghost" id="btnImportPindou">导入 .pindou.json</button>
-            <button type="button" class="btn btn-ghost" id="btnNewBlank">新建空白板</button>
+            <button type="button" class="link-btn" id="btnImportPindou" data-i18n="btnImportPindou">打开工程文件</button>
+            <span>·</span>
+            <button type="button" class="link-btn" id="btnNewBlank" data-i18n="btnNewBlank">空白画板</button>
           </div>
+          <p class="left-footer-tip" data-i18n="leftFooterTip">豆子品牌、用色上限与微调参数可在右上角「设置」随时修改</p>
         </div>
       </aside>
 
-      <!-- 中央：High-DPI 交互画布与手拼工作台 -->
+      <!-- 中央：高清主画布工作台 -->
       <section class="canvas-stage">
         <div class="stage-toolbar">
           <div class="view-tabs" id="viewModeTabs">
-            <button type="button" class="view-tab active" data-view="grid">网格色号图</button>
-            <button type="button" class="view-tab" data-view="baked">成品效果预览</button>
+            <button type="button" class="view-tab active" data-view="grid" data-i18n="tabGrid">图纸网格</button>
+            <button type="button" class="view-tab" data-view="baked" data-i18n="tabBaked">熨烫预览</button>
           </div>
 
           <div class="tool-buttons" id="drawToolGroup">
-            <button type="button" class="tool-btn active" data-tool="brush" title="画笔 (B)">画笔</button>
-            <button type="button" class="tool-btn" data-tool="eraser" title="橡皮擦 (E)">橡皮</button>
-            <button type="button" class="tool-btn" data-tool="eyedropper" title="吸管取色 (I)">吸管</button>
-            <button type="button" class="tool-btn" data-tool="fill" title="同色油漆桶 (G)">填充</button>
+            <button type="button" class="tool-btn active" data-tool="brush" data-i18n="toolBrush">画笔</button>
+            <button type="button" class="tool-btn" data-tool="eraser" data-i18n="toolEraser">橡皮</button>
+            <button type="button" class="tool-btn" data-tool="eyedropper" data-i18n="toolPicker">吸管</button>
+            <button type="button" class="tool-btn" data-tool="fill" data-i18n="toolFill">填充</button>
             <span class="tool-sep"></span>
-            <button type="button" class="tool-btn" id="btnUndo" title="撤销 (Ctrl+Z)" disabled>撤销</button>
-            <button type="button" class="tool-btn" id="btnRedo" title="重做 (Ctrl+Y)" disabled>重做</button>
+            <button type="button" class="tool-btn" id="btnUndo" data-i18n="btnUndo" disabled>撤销</button>
+            <button type="button" class="tool-btn" id="btnRedo" data-i18n="btnRedo" disabled>重做</button>
           </div>
 
           <div class="view-options">
-            <label class="mini-toggle"><input type="checkbox" id="chkShowCodes" checked /><span>色号</span></label>
-            <label class="mini-toggle"><input type="checkbox" id="chkShowGrid" checked /><span>网格</span></label>
+            <label class="mini-toggle"><input type="checkbox" id="chkShowCodes" checked /><span data-i18n="chkShowCodes">色号</span></label>
+            <label class="mini-toggle"><input type="checkbox" id="chkShowGrid" checked /><span data-i18n="chkShowGrid">网格</span></label>
             <div class="zoom-box">
               <button type="button" class="icon-btn" id="btnZoomOut" title="缩小">−</button>
               <span class="zoom-label" id="zoomPercent">100%</span>
               <button type="button" class="icon-btn" id="btnZoomIn" title="放大">+</button>
-              <button type="button" class="btn btn-ghost btn-xs" id="btnFitView">适配</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btnFitView" data-i18n="btnFitView">居中</button>
             </div>
           </div>
         </div>
@@ -297,39 +236,23 @@
         </div>
 
         <div class="stage-statusbar">
-          <div class="status-item" id="statusCoords" data-i18n="statusCoordsDefault">坐标：移入网格查看行列与 9 品牌色号</div>
-          <div class="status-item status-brush" id="statusBrush">当前画笔：H1 纯白</div>
-          <div class="status-item" id="statusZoomTip" data-i18n="statusZoomTip">提示：滚轮缩放 · 空格+拖拽平移 · 点击右侧色号可单独高亮</div>
+          <div class="status-item" id="statusCoords" data-i18n="statusCoordsDefault">移入格子查看色号，支持滚轮缩放 / 空格拖拽</div>
+          <div class="status-item status-brush" id="statusBrush">MARD H1</div>
         </div>
       </section>
 
-      <!-- 右栏：用豆统计、色卡选色与单色高亮 -->
+      <!-- 右栏：清爽用豆清单 -->
       <aside class="panel panel-right">
         <div class="panel-header">
-          <h2 data-i18n="rightTitle">用豆清点与对照</h2>
+          <h2 data-i18n="rightTitle">用豆清单</h2>
           <span class="hint-tag" id="bomBrandBadge">MARD</span>
         </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">网格规格</span>
-            <strong class="kpi-val" id="kpiGridSize">—</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">实拼 / 备豆</span>
-            <strong class="kpi-val" id="kpiBeadCount">—</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">成品尺寸</span>
-            <strong class="kpi-val" id="kpiPhysicalCm">—</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label" id="kpiBoardLabel">52×52 大板</span>
-            <strong class="kpi-val" id="kpiBoardCount">—</strong>
-          </div>
+        <div class="bom-summary-strip">
+          <div class="bom-sum-main" id="bomSummarySize">40×38 · 10.4×9.9 cm</div>
+          <div class="bom-sum-sub" id="bomSummaryBeads">共 0 颗 · 0 色</div>
         </div>
 
-        <!-- 当前画笔卡片 + 打开221全色卡 -->
         <div class="active-brush-card">
           <div class="brush-swatch" id="activeBrushSwatch"></div>
           <div class="brush-info">
@@ -337,37 +260,271 @@
               <strong id="activeBrushCode">H1</strong>
               <span id="activeBrushMard"></span>
             </div>
-            <div class="brush-name" id="activeBrushName">纯白 · MARD H1</div>
+            <div class="brush-name" id="activeBrushName">纯白</div>
           </div>
-          <button type="button" class="btn btn-secondary btn-xs" id="btnOpenPalette" data-i18n="btnOpenPalette">选色 (221色)</button>
+          <button type="button" class="btn btn-secondary btn-xs" id="btnOpenPalette" data-i18n="btnOpenPalette">换色</button>
         </div>
 
         <div class="bom-toolbar">
-          <span class="section-label" id="bomCountTitle">当前用色清单 (0 色)</span>
-          <button type="button" class="btn btn-ghost btn-xs hidden" id="btnClearHighlight" data-i18n="btnClearHighlight">取消单独高亮</button>
+          <span class="section-label" id="bomCountTitle">0 色</span>
+          <button type="button" class="btn btn-ghost btn-xs hidden" id="btnClearHighlight" data-i18n="btnClearHighlight">显示全部</button>
         </div>
 
         <div class="bom-list" id="bomList"></div>
 
         <div class="panel-footer">
-          <button type="button" class="btn btn-secondary btn-block" id="btnCopyBom" data-i18n="btnCopyBom">复制采购清单文本（含 9 品牌）</button>
+          <button type="button" class="btn btn-secondary btn-block" id="btnCopyBom" data-i18n="btnCopyBom">复制采购清单</button>
         </div>
       </aside>
     </main>
   </div>
 
-  <!-- MARD 221 / 全球 9 品牌全色卡检索弹窗 -->
+  <!-- 首次引导向导（一次选择固定后续页面，可跳过） -->
+  <div class="modal-backdrop hidden" id="onboardingModal">
+    <div class="modal-dialog modal-onboard" role="dialog" aria-modal="true">
+      <div class="onb-header">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="bead-dot d1"></span><span class="bead-dot d2"></span>
+          <span class="bead-dot d3"></span><span class="bead-dot d4"></span>
+        </div>
+        <div>
+          <h3 data-i18n="onbTitle">10 秒定好你的常用规格</h3>
+          <p data-i18n="onbSub">以后打开直接按你的习惯显示，随时可在右上角「设置」修改。</p>
+        </div>
+      </div>
+
+      <div class="onb-body">
+        <div class="onb-section">
+          <div class="onb-q" data-i18n="onbQ1">选择你常用的地区与拼豆品牌</div>
+          <div class="onb-grid-3" id="onbRegionCards">
+            <button type="button" class="onb-card active" data-preset="cn_mard">
+              <strong data-i18n="onbCnTitle">国内常规 2.6mm（推荐）</strong>
+              <span data-i18n="onbCnDesc">MARD 基准 · A4 打印 · 厘米尺寸</span>
+            </button>
+            <button type="button" class="onb-card" data-preset="overseas">
+              <strong data-i18n="onbOverseasTitle">海外主流 5mm（Perler / Hama）</strong>
+              <span data-i18n="onbOverseasDesc">English UI · Perler / Hama / Artkal · 英寸</span>
+            </button>
+            <button type="button" class="onb-card" data-preset="cn_other">
+              <strong data-i18n="onbOtherCnTitle">其他国内品牌</strong>
+              <span data-i18n="onbOtherCnDesc">COCO / 漫漫 / 盼盼 / 咪小窝</span>
+            </button>
+          </div>
+          <div class="onb-subchips hidden" id="onbBrandSubchips"></div>
+        </div>
+      </div>
+
+      <div class="onb-footer">
+        <button type="button" class="link-btn" id="btnOnbSkip" data-i18n="onbSkip">用默认推荐直接开始</button>
+        <button type="button" class="btn btn-primary btn-lg" id="btnOnbFinish" data-i18n="onbStart">进入我的工作台 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 统一「设置」弹窗（容纳所有品牌、豆径、纸张、效果参数与 AI API 配置） -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-dialog modal-settings" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <h3 data-i18n="setTitle">工作台设置</h3>
+          <p data-i18n="setSub">修改后自动记住，下次打开直接生效</p>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseSettings" aria-label="关闭设置">×</button>
+      </div>
+
+      <div class="settings-tabs" id="settingsTabs">
+        <button type="button" class="set-tab active" data-stab="habit" data-i18n="setTabHabit">品牌与打印</button>
+        <button type="button" class="set-tab" data-stab="tuning" data-i18n="setTabTuning">出图效果</button>
+        <button type="button" class="set-tab" data-stab="ai" data-i18n="setTabAi">AI 接口 (可选)</button>
+      </div>
+
+      <div class="settings-body">
+        <!-- Tab 1: 品牌与打印 -->
+        <div class="set-pane active" data-pane="habit">
+          <div class="set-row">
+            <label class="set-label" data-i18n="setLblLang">界面语言</label>
+            <div class="segmented" id="settingsLangSwitcher">
+              <button type="button" class="seg-btn active" data-slang="zh">简体中文</button>
+              <button type="button" class="seg-btn" data-slang="en">English</button>
+            </div>
+          </div>
+
+          <div class="set-row col">
+            <label class="set-label" data-i18n="setLblBrand">常用拼豆品牌</label>
+            <div class="brand-grid" id="brandSwitcher">
+              <button type="button" class="seg-btn active" data-brand="MARD">MARD</button>
+              <button type="button" class="seg-btn" data-brand="COCO">COCO</button>
+              <button type="button" class="seg-btn" data-brand="漫漫">漫漫</button>
+              <button type="button" class="seg-btn" data-brand="盼盼">盼盼</button>
+              <button type="button" class="seg-btn" data-brand="咪小窝">咪小窝</button>
+              <button type="button" class="seg-btn seg-overseas" data-brand="PERLER">Perler</button>
+              <button type="button" class="seg-btn seg-overseas" data-brand="HAMA">Hama</button>
+              <button type="button" class="seg-btn seg-overseas" data-brand="ARTKAL_C">Artkal-C</button>
+              <button type="button" class="seg-btn seg-overseas" data-brand="ARTKAL_S">Artkal-S</button>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <label class="set-label" data-i18n="setLblBeadMm">豆子直径规格</label>
+            <div class="segmented" id="beadSpecSwitcher">
+              <button type="button" class="seg-btn active" data-mm="2.6" data-i18n="optMm26">2.6mm (52板)</button>
+              <button type="button" class="seg-btn" data-mm="5.0" data-i18n="optMm50">5.0mm (29板)</button>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <label class="set-label" data-i18n="setLblPaper">1:1 打印纸张</label>
+            <div class="segmented" id="paperFormatSwitcher">
+              <button type="button" class="seg-btn active" data-paper="A4">A4</button>
+              <button type="button" class="seg-btn" data-paper="LETTER">US Letter</button>
+            </div>
+          </div>
+
+          <label class="check-item">
+            <input type="checkbox" id="chkShowAllBrandsTooltip" />
+            <span data-i18n="setLblTooltip9">画布悬停浮窗显示全部 9 个品牌对照</span>
+          </label>
+
+          <div class="set-row">
+            <button type="button" class="btn btn-ghost btn-xs" id="btnRerunOnboarding" data-i18n="setBtnRerunOnb">重新运行新手选择向导</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: 出图效果 -->
+        <div class="set-pane" data-pane="tuning">
+          <div class="set-row">
+            <label class="set-label" data-i18n="setLblWorkflow">默认出图方式</label>
+            <div class="segmented" id="settingsWorkflowSwitcher">
+              <button type="button" class="seg-btn active" data-swf="offline" data-i18n="optWfOffline">照片直接转图</button>
+              <button type="button" class="seg-btn" data-swf="ai" data-i18n="optWfAi">AI 萌化重绘</button>
+            </div>
+          </div>
+
+          <div class="set-row col">
+            <div class="slider-head" style="width:100%">
+              <label class="set-label" data-i18n="setLblMaxColors">最大用色数量</label>
+              <span class="mono-val" id="maxColorsLabel">20 色</span>
+            </div>
+            <input type="range" id="inputMaxColors" min="6" max="48" value="20" class="range-slider" />
+          </div>
+
+          <label class="check-item">
+            <input type="checkbox" id="chkSuppressGreen" checked />
+            <span data-i18n="setChkGreen">防白毛偏绿（自动过滤灰绿杂色）</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkSmoothEyes" checked />
+            <span data-i18n="setChkEyes">圆眼柔和抗锯齿（宠物更灵动）</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkRemoveBg" />
+            <span data-i18n="setChkRemoveBg">转图时自动抠除四周纯色背景</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkOutline" />
+            <span data-i18n="setChkOutline">自动给主体外圈加 1 格深灰描边</span>
+          </label>
+        </div>
+
+        <!-- Tab 3: AI 接口 (可选) -->
+        <div class="set-pane" data-pane="ai">
+          <div class="set-row col">
+            <label class="set-label" data-i18n="setLblProto">AI 接口协议</label>
+            <select id="selAiProtocol" class="text-input">
+              <option value="gemini_native" data-i18n="optProtoGemini">Gemini 原生多模态</option>
+              <option value="openai_images_edit" data-i18n="optProtoOaiEdit">OpenAI 改图 (/images/edits)</option>
+              <option value="openai_chat_image" data-i18n="optProtoOaiChat">OpenAI Chat 中转</option>
+              <option value="managed_cloud" data-i18n="optProtoManaged">托管付费网关</option>
+            </select>
+          </div>
+          <div class="set-row col">
+            <label class="set-label" data-i18n="setLblKey">API Key / 授权码</label>
+            <input type="password" id="inputAiKey" class="text-input" data-i18n-placeholder="setKeyPlaceholder" placeholder="留空也可以直接复制提示词到外部免费生图" autocomplete="off" />
+          </div>
+          <div class="ai-grid-2">
+            <label class="mini-field"><span data-i18n="setLblBaseUrl">接口地址 (Base URL)</span>
+              <input type="text" id="inputAiBaseUrl" class="text-input" value="https://generativelanguage.googleapis.com/v1beta" />
+            </label>
+            <label class="mini-field"><span data-i18n="setLblModel">模型 ID</span>
+              <input type="text" id="inputAiModel" class="text-input" value="gemini-2.5-flash-image" />
+            </label>
+          </div>
+
+          <div class="ai-grid-2">
+            <label class="mini-field"><span data-i18n="setLblStyleOpt">画风</span>
+              <select id="selAiStyle" class="text-input">
+                <option value="chibi_cute" data-i18n="optStyleChibi">Q版萌化</option>
+                <option value="faithful_pixel" data-i18n="optStyleFaithful">写实像素</option>
+                <option value="retro_8bit" data-i18n="optStyleRetro">复古 8-bit</option>
+                <option value="cel_soft" data-i18n="optStyleCel">赛璐珞</option>
+                <option value="sticker_badge" data-i18n="optStyleSticker">白底贴纸</option>
+              </select>
+            </label>
+            <label class="mini-field"><span data-i18n="setLblEye">眼部神态</span>
+              <select id="selAiEye" class="text-input">
+                <option value="sparkling_anime" data-i18n="optEyeSparkling">水灵高光眼</option>
+                <option value="natural_optical" data-i18n="optEyeNatural">自然原眼神态</option>
+                <option value="cute_bead_dot" data-i18n="optEyeBeadDot">豆豆黑圆瞳</option>
+              </select>
+            </label>
+            <label class="mini-field"><span data-i18n="setLblContour">轮廓风格</span>
+              <select id="selAiContour" class="text-input">
+                <option value="soft_tinted" data-i18n="optContourSoft">深色柔边</option>
+                <option value="black_1px" data-i18n="optContourBlack">1 格黑轮廓</option>
+                <option value="none" data-i18n="optContourNone">无轮廓</option>
+              </select>
+            </label>
+            <label class="mini-field"><span data-i18n="setLblBg">背景策略</span>
+              <select id="selAiBg" class="text-input">
+                <option value="keep_simplified" data-i18n="optBgKeep">保留简化背景</option>
+                <option value="pure_white" data-i18n="optBgWhite">纯白底抠图</option>
+                <option value="pastel_backdrop" data-i18n="optBgPastel">奶油色背景</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="set-row col">
+            <div class="slider-head" style="width:100%">
+              <label class="set-label" data-i18n="setLblChibi">Q版萌化程度</label>
+              <span class="mono-val" id="chibiLevelLabel">适度圆润</span>
+            </div>
+            <input type="range" id="inputChibiLevel" min="0" max="100" value="45" class="range-slider" />
+          </div>
+
+          <div class="set-row col">
+            <label class="set-label" data-i18n="setLblPrompt">完整提示词预览（高级玩家可改）</label>
+            <textarea id="aiPromptPreview" class="prompt-preview" rows="3"></textarea>
+            <div id="aiPromptSummary" class="ai-tip"></div>
+          </div>
+
+          <label class="mini-field"><span data-i18n="setLblDenoise">AI 图杂点净化</span>
+            <select id="selStage2Denoise" class="text-input">
+              <option value="0" data-i18n="optDenoise0">0 · 保留原像素</option>
+              <option value="1" selected data-i18n="optDenoise1">1 · 轻度净噪</option>
+              <option value="2" data-i18n="optDenoise2">2 · 强力平坦</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" id="btnDoneSettings" data-i18n="btnDoneSettings">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 221 全色卡选择弹窗 -->
   <div class="modal-backdrop hidden" id="paletteModal">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="paletteModalTitle">
       <div class="modal-head">
         <div>
-          <h3 id="paletteModalTitle" data-i18n="palModalTitle">MARD 221 基准色卡 · 9 大国内外品牌实时对照</h3>
-          <p data-i18n="palModalSub">支持搜 MARD / COCO / 漫漫 / 盼盼 / 咪小窝 / Perler / Hama / Artkal 或中英文色名</p>
+          <h3 id="paletteModalTitle" data-i18n="palModalTitle">选择豆子颜色（221 标准色）</h3>
+          <p data-i18n="palModalSub">支持搜色号（如 H1 / 19001）或中英文色名</p>
         </div>
         <button type="button" class="icon-btn" id="btnClosePalette" aria-label="关闭色卡">×</button>
       </div>
       <div class="palette-filters">
-        <input type="search" id="paletteSearchInput" class="search-input" data-i18n-placeholder="palSearchPlaceholder" placeholder="搜索色号或中英文色名（如 19001 / White / H1 / Peach）…" />
+        <input type="search" id="paletteSearchInput" class="search-input" data-i18n-placeholder="palSearchPlaceholder" placeholder="搜索色号或颜色名（如 White / 纯白 / 19001）…" />
         <div class="series-tabs" id="paletteSeriesTabs">
           <button type="button" class="series-btn active" data-series="ALL">ALL</button>
           <button type="button" class="series-btn" data-series="A">A</button>
@@ -385,7 +542,6 @@
     </div>
   </div>
 
-  <!-- 轻提示 Toast -->
   <div class="toast hidden" id="toastEl"></div>
 
   <script src="/static/i18n.js"></script>

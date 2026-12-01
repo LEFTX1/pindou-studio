@@ -38,6 +38,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,7 +57,6 @@ import com.pindoustudio.app.engine.ai.ConvertPipelineRoute
 import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.ConvertMode
 import com.pindoustudio.app.model.ConvertStyle
-import com.pindoustudio.app.model.DOMESTIC_BOARD_PRESETS
 import com.pindoustudio.app.model.calcPhysicalSpec
 import com.pindoustudio.app.ui.GalleryImagePickerContract
 import com.pindoustudio.app.ui.ImageCropDialog
@@ -62,7 +64,6 @@ import com.pindoustudio.app.ui.PindouUiState
 import com.pindoustudio.app.ui.PindouViewModel
 import com.pindoustudio.app.ui.ai.AiRedrawFreedomStudio
 import com.pindoustudio.app.ui.ai.AiSettingsDialog
-import com.pindoustudio.app.ui.ai.PipelineRouteSelector
 import com.pindoustudio.app.ui.i18n.AppStrings
 import com.pindoustudio.app.ui.theme.CraftSurface
 import com.pindoustudio.app.ui.theme.HairlineBorder
@@ -79,7 +80,8 @@ import kotlin.math.roundToInt
 @Composable
 internal fun PhotoConvertTab(
     state: PindouUiState,
-    viewModel: PindouViewModel
+    viewModel: PindouViewModel,
+    onOpenSettings: () -> Unit
 ) {
     val photoPicker = rememberLauncherForActivityResult(
         contract = GalleryImagePickerContract()
@@ -88,6 +90,8 @@ internal fun PhotoConvertTab(
     }
     val aiState by viewModel.aiState.collectAsState()
     val isEn = state.language == AppLanguage.EN
+    var showCustomGrid by remember { mutableStateOf(false) }
+    var showAdvancedTuning by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -96,32 +100,52 @@ internal fun PhotoConvertTab(
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Card(
-            onClick = { viewModel.openExternalImportDialog() },
-            colors = CardDefaults.cardColors(containerColor = SageSoft),
-            border = BorderStroke(1.dp, SageCompletion.copy(alpha = 0.45f))
+        Surface(
+            color = CraftSurface,
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(1.dp, HairlineBorder)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        if (isEn) "Have an existing Pattern Sheet / AI Pixel Image?" else "已有拼豆图纸 / AI 像素画 / 成品照？",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = SageCompletion
-                    )
-                    Text(
-                        if (isEn) "Auto-detect grid & ungridded pixel pitch → 1:1 grid lock" else "自动识别网格与无网格像素节距 · 1:1 精准落格 →",
-                        fontSize = 11.5.sp,
-                        color = InkCharcoal
-                    )
+                Text(
+                    AppStrings.routeLabel(aiState.route, isEn),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    color = InkCharcoal
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        onClick = { viewModel.openExternalImportDialog() },
+                        shape = RoundedCornerShape(7.dp),
+                        color = SageSoft
+                    ) {
+                        Text(
+                            if (isEn) "OCR Chart" else "识别图纸",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = SageCompletion,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                    Surface(
+                        onClick = onOpenSettings,
+                        shape = RoundedCornerShape(7.dp),
+                        color = TerracottaSoft
+                    ) {
+                        Text(
+                            if (isEn) "Mode ▾" else "切模式 ▾",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TerracottaAccent,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
-                Text(if (isEn) "Import" else "去识别", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = SageCompletion)
             }
         }
 
@@ -227,12 +251,6 @@ internal fun PhotoConvertTab(
             }
         }
 
-        PipelineRouteSelector(
-            activeRoute = aiState.route,
-            isEn = isEn,
-            onSelect = viewModel.ai::selectRoute
-        )
-
         when (aiState.route) {
             ConvertPipelineRoute.AI_FIRST -> {
                 AiRedrawFreedomStudio(
@@ -299,171 +317,187 @@ internal fun PhotoConvertTab(
                 }
             }
             ConvertPipelineRoute.OFFLINE_FALLBACK -> {
-                Text(if (isEn) "Offline Conversion Mode" else "转换算法模式", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        ConvertMode.entries.forEach { mode ->
-            val active = state.convertMode == mode
-            Card(
-                onClick = {
-                    viewModel.updateConvertSettings(
-                        mode = mode,
-                        addOutline = mode == ConvertMode.CUTOUT_OUTLINE
-                    )
-                },
-                colors = CardDefaults.cardColors(containerColor = if (active) TerracottaSoft else CraftSurface),
-                border = BorderStroke(1.dp, if (active) TerracottaAccent else HairlineBorder)
-            ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-                    Text(AppStrings.convModeLabel(mode, isEn), fontWeight = FontWeight.Bold, color = if (active) TerracottaAccent else InkCharcoal)
-                    Text(AppStrings.convModeDesc(mode, isEn), fontSize = 12.sp, color = InkMuted)
-                }
-            }
-        }
-
-        Text(if (isEn) "Quantization & Abstraction Engine" else "量化与像素抽象引擎", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            ConvertStyle.entries.forEach { style ->
-                val active = state.convertStyle == style
-                FilterChip(
-                    selected = active,
-                    onClick = { viewModel.updateConvertSettings(style = style) },
-                    label = { Text(AppStrings.convStyleLabel(style, isEn), fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium) }
-                )
-            }
-        }
-        Text(AppStrings.convStyleDesc(state.convertStyle, isEn), fontSize = 11.5.sp, color = InkMuted)
-
-        val targetSpec = calcPhysicalSpec(state.targetWidth, state.targetHeight, state.diameter)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(if (isEn) "Target Bead Grid" else "目标拼豆尺寸", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            Text(
-                "${state.targetWidth}×${state.targetHeight} · ${AppStrings.formatPhysicalHeadline(targetSpec, isEn)}",
-                fontSize = 11.sp,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.SemiBold,
-                color = TerracottaAccent
-            )
-        }
-        val longestEdgeNow = max(state.targetWidth, state.targetHeight)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            DOMESTIC_BOARD_PRESETS.forEach { p ->
-                FilterChip(
-                    selected = longestEdgeNow == p.width,
-                    onClick = { viewModel.selectLongestEdgePreset(p.width) },
-                    label = {
-                        Text(
-                            if (state.lockConvertAspect) {
-                                if (isEn) "Edge ${p.width}" else "最长边 ${p.width}格"
-                            } else "${p.width}×${p.height}",
-                            fontFamily = FontFamily.Monospace
-                        )
-                    }
-                )
-            }
-        }
-
-        Card(
-            colors = CardDefaults.cardColors(containerColor = CraftSurface),
-            border = BorderStroke(1.dp, HairlineBorder)
-        ) {
-            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val targetSpec = calcPhysicalSpec(state.targetWidth, state.targetHeight, state.diameter)
+                val longestEdgeNow = max(state.targetWidth, state.targetHeight)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(if (isEn) "Lock Aspect Ratio to Crop" else "按裁剪比例自适应长方形格数", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                    Switch(
-                        checked = state.lockConvertAspect,
-                        onCheckedChange = viewModel::toggleLockConvertAspect
+                    Text(if (isEn) "1. Finished Size" else "1. 选择成品尺寸", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(
+                        "${state.targetWidth}×${state.targetHeight} · ${AppStrings.formatPhysicalHeadline(targetSpec, isEn)}",
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TerracottaAccent
                     )
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(if (isEn) "Grid Width" else "宽度格数", fontSize = 12.sp, color = InkMuted)
-                    Text("${state.targetWidth}", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = InkCharcoal)
-                }
-                Slider(
-                    value = state.targetWidth.toFloat(),
-                    onValueChange = { viewModel.updateConvertSettings(width = it.roundToInt(), lockAspect = false) },
-                    valueRange = 12f..128f
-                )
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(if (isEn) "Grid Height" else "高度格数", fontSize = 12.sp, color = InkMuted)
-                    Text("${state.targetHeight}", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = InkCharcoal)
-                }
-                Slider(
-                    value = state.targetHeight.toFloat(),
-                    onValueChange = { viewModel.updateConvertSettings(height = it.roundToInt(), lockAspect = false) },
-                    valueRange = 12f..128f
-                )
-                HorizontalDivider(color = HairlineBorder)
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(if (isEn) "Max Colors" else "最大用色上限", fontWeight = FontWeight.SemiBold)
-                    Text("${state.maxColors}", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = TerracottaAccent)
-                }
-                Slider(
-                    value = state.maxColors.toFloat(),
-                    onValueChange = { viewModel.updateConvertSettings(maxColors = it.roundToInt()) },
-                    valueRange = 6f..28f
-                )
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (isEn) "Protect Whites (Avoid Green/Olive Cast)" else "抑制白毛偏绿 (排除 G15/H18/M1-7)", fontSize = 12.5.sp)
-                    Switch(
-                        checked = state.suppressGreenCast,
-                        onCheckedChange = { viewModel.updateConvertSettings(suppressGreenCast = it) }
-                    )
-                }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (isEn) "Bright Eyes (Black Pupil + White Glint)" else "灵动大眼优化（纯黑瞳孔+眼神高光）", fontSize = 12.5.sp)
-                    Switch(
-                        checked = state.smoothEyes,
-                        onCheckedChange = { viewModel.updateConvertSettings(smoothEyes = it) }
-                    )
-                }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                        Text(if (isEn) "Soft OKLab Dither (Atkinson 75%)" else "柔光阶梯抖动 (OKLab Atkinson 75%)", fontSize = 12.5.sp)
-                        Text(if (isEn) "Off by default for crisp flat bead blocks" else "低色数下平滑渐变与发丝光影，默认关闭以保色块利落", fontSize = 11.sp, color = InkMuted)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        29 to (if (isEn) "Mini · 29" else "迷你小号 · 29"),
+                        52 to (if (isEn) "Standard · 52" else "日常中号 · 52"),
+                        72 to (if (isEn) "Large · 72" else "精致大号 · 72")
+                    ).forEach { (size, label) ->
+                        val active = longestEdgeNow == size
+                        Card(
+                            onClick = { viewModel.selectLongestEdgePreset(size) },
+                            modifier = Modifier.weight(1f),
+                            colors = CardDefaults.cardColors(containerColor = if (active) TerracottaSoft else CraftSurface),
+                            border = BorderStroke(1.dp, if (active) TerracottaAccent else HairlineBorder)
+                        ) {
+                            Text(
+                                label,
+                                fontSize = 12.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                color = if (active) TerracottaAccent else InkCharcoal,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)
+                            )
+                        }
                     }
-                    Switch(
-                        checked = state.ditherAtkinson,
-                        onCheckedChange = { viewModel.updateConvertSettings(ditherAtkinson = it) }
-                    )
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (isEn) "Add 1-Bead Charcoal Outline" else "外圈加 1 格 H5 炭灰描边", fontSize = 12.5.sp)
-                    Switch(
-                        checked = state.addOutline,
-                        onCheckedChange = { viewModel.updateConvertSettings(addOutline = it) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { showCustomGrid = !showCustomGrid },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        if (isEn) "Custom Width / Height" else "自定义宽高格数",
+                        fontSize = 12.sp,
+                        color = InkMuted
                     )
+                    Text(if (showCustomGrid) "▲" else "▼", fontSize = 11.sp, color = TerracottaAccent)
+                }
+                if (showCustomGrid) {
+                    Card(colors = CardDefaults.cardColors(containerColor = CraftSurface), border = BorderStroke(1.dp, HairlineBorder)) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(if (isEn) "Lock Aspect Ratio" else "按裁剪比例自适应", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Switch(checked = state.lockConvertAspect, onCheckedChange = viewModel::toggleLockConvertAspect)
+                            }
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(if (isEn) "Width" else "宽", fontSize = 12.sp, color = InkMuted)
+                                Text("${state.targetWidth}", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                            }
+                            Slider(
+                                value = state.targetWidth.toFloat(),
+                                onValueChange = { viewModel.updateConvertSettings(width = it.roundToInt(), lockAspect = false) },
+                                valueRange = 12f..128f
+                            )
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(if (isEn) "Height" else "高", fontSize = 12.sp, color = InkMuted)
+                                Text("${state.targetHeight}", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                            }
+                            Slider(
+                                value = state.targetHeight.toFloat(),
+                                onValueChange = { viewModel.updateConvertSettings(height = it.roundToInt(), lockAspect = false) },
+                                valueRange = 12f..128f
+                            )
+                        }
+                    }
+                }
+
+                Text(if (isEn) "2. Pattern Look" else "2. 画面风格", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        Triple(ConvertMode.PHOTO_FUSION, ConvertStyle.PIXEL_ART_CEL, if (isEn) "Clean Blocks" else "卡通色块"),
+                        Triple(ConvertMode.PHOTO_FUSION, ConvertStyle.PHOTO_REFINED, if (isEn) "True Photo" else "还原原图"),
+                        Triple(ConvertMode.CUTOUT_OUTLINE, ConvertStyle.PIXEL_ART_CEL, if (isEn) "Charm Cutout" else "抠图挂件")
+                    ).forEach { (mode, style, label) ->
+                        val active = if (mode == ConvertMode.CUTOUT_OUTLINE) {
+                            state.convertMode == ConvertMode.CUTOUT_OUTLINE
+                        } else {
+                            state.convertMode == ConvertMode.PHOTO_FUSION && (
+                                state.convertStyle == style ||
+                                    (style == ConvertStyle.PIXEL_ART_CEL && state.convertStyle != ConvertStyle.PHOTO_REFINED)
+                                )
+                        }
+                        Card(
+                            onClick = {
+                                viewModel.updateConvertSettings(
+                                    mode = mode,
+                                    style = style,
+                                    addOutline = mode == ConvertMode.CUTOUT_OUTLINE
+                                )
+                            },
+                            modifier = Modifier.weight(1f),
+                            colors = CardDefaults.cardColors(containerColor = if (active) TerracottaSoft else CraftSurface),
+                            border = BorderStroke(1.dp, if (active) TerracottaAccent else HairlineBorder)
+                        ) {
+                            Text(
+                                label,
+                                fontSize = 12.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                color = if (active) TerracottaAccent else InkCharcoal,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)
+                            )
+                        }
+                    }
                 }
                 if (state.convertMode == ConvertMode.CUTOUT_OUTLINE) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text(if (isEn) "Deep Subject Cutout" else "深度去底（只留萌宠/纯主体）", fontSize = 12.5.sp)
-                            Text(if (isEn) "Strips secondary floor/bed corners for charms" else "开启后自动剥离纸箱/床单边角，保留悬空贴纸", fontSize = 11.sp, color = InkMuted)
-                        }
-                        Switch(
-                            checked = state.stripSecondaryBg,
-                            onCheckedChange = { viewModel.updateConvertSettings(stripSecondaryBg = it) }
-                        )
+                        Text(if (isEn) "Deep Subject Cutout" else "深度去底（只留主体贴纸）", fontSize = 12.5.sp)
+                        Switch(checked = state.stripSecondaryBg, onCheckedChange = { viewModel.updateConvertSettings(stripSecondaryBg = it) })
                     }
                 }
-            }
-        }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { showAdvancedTuning = !showAdvancedTuning },
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        if (isEn) "Fine Tuning (Colors / Outline / Dither)" else "更多效果微调（色数 / 描边 / 护眼）",
+                        fontSize = 12.sp,
+                        color = InkMuted
+                    )
+                    Text(if (showAdvancedTuning) "▲" else "▼", fontSize = 11.sp, color = TerracottaAccent)
+                }
+                if (showAdvancedTuning) {
+                    Card(colors = CardDefaults.cardColors(containerColor = CraftSurface), border = BorderStroke(1.dp, HairlineBorder)) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                ConvertStyle.entries.forEach { style ->
+                                    FilterChip(
+                                        selected = state.convertStyle == style,
+                                        onClick = { viewModel.updateConvertSettings(style = style) },
+                                        label = { Text(AppStrings.convStyleLabel(style, isEn), fontSize = 11.5.sp) }
+                                    )
+                                }
+                            }
+                            HorizontalDivider(color = HairlineBorder)
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(if (isEn) "Max Colors" else "最大用色上限", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
+                                Text("${state.maxColors}", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, color = TerracottaAccent)
+                            }
+                            Slider(
+                                value = state.maxColors.toFloat(),
+                                onValueChange = { viewModel.updateConvertSettings(maxColors = it.roundToInt()) },
+                                valueRange = 6f..28f
+                            )
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (isEn) "Protect Whites" else "防白毛偏绿", fontSize = 12.5.sp)
+                                Switch(checked = state.suppressGreenCast, onCheckedChange = { viewModel.updateConvertSettings(suppressGreenCast = it) })
+                            }
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (isEn) "Bright Eyes" else "圆眼高光优化", fontSize = 12.5.sp)
+                                Switch(checked = state.smoothEyes, onCheckedChange = { viewModel.updateConvertSettings(smoothEyes = it) })
+                            }
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (isEn) "Soft OKLab Dither" else "柔光阶梯抖动", fontSize = 12.5.sp)
+                                Switch(checked = state.ditherAtkinson, onCheckedChange = { viewModel.updateConvertSettings(ditherAtkinson = it) })
+                            }
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (isEn) "1-Bead Dark Outline" else "外圈加 1 格深灰描边", fontSize = 12.5.sp)
+                                Switch(checked = state.addOutline, onCheckedChange = { viewModel.updateConvertSettings(addOutline = it) })
+                            }
+                        }
+                    }
+                }
 
         Button(
             onClick = viewModel::runOfflineConversion,

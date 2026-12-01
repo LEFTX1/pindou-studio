@@ -77,7 +77,9 @@
 
 ## ✨ 核心亮点
 
-- **🎨 3 步「AI 像素风精绘 + 高度自由本地转图」工作流（新增，默认主通道）**
+- **🧭 10 秒地区/豆种无痛开屏 + 极简工作台（v2.2.0 新增）**
+  - 首次打开只需选一次常用地区与拼豆品牌（国内 2.6mm MARD / 海外 5mm Perler-Hama-Artkal / 其他国内品牌），后续页面自动按偏好简洁呈现，低频算法微调与可选 AI 接口配置统一收进「**设置**」，彻底告别满屏术语与复杂参数；
+- **🎨 3 步「AI 像素风精绘 + 高度自由本地转图」工作流（可选进阶）**
   - 支持 **导入原图 ➔ AI 按精修 Prompt 重绘像素画（Q版萌化 / 写实像素 / 8-bit 硬朗 / 扁平赛璐珞 / 白底贴纸、眼神高光、轮廓风格、背景策略及全自定义 Prompt）➔ 本地 FFT 亚节距 1:1 无损入格 + 0 API 消耗实时精调（原生锁定/自定义 12~128 格、6~48 控色、3 档净噪、白底自动镂空、H5 描边）**；
   - 兼顾隐私与零门槛：内置 **Gemini 原生多模态 / OpenAI `/images/edits` / OpenAI 兼容 Chat 中转 / 托管网关（Token/卡密）** 四协议支持（密钥由系统 KeyStore AES 加密仅存本机）；不配置 Key 亦可一键复制定制 Prompt 到免费 AI 渠道出图后一键导回入格！
 - **🪄 纯离线拍照转拼豆兜底（`PIXEL_ART_CEL` 像素画风 + `PHOTO_REFINED`）**
@@ -108,8 +110,8 @@
 
 | 下载渠道 | 适用网络 | 直达链接 |
 | :--- | :--- | :--- |
-| 🚀 **国内加速镜像 1（推荐）** | 国内直连 | [立即下载 v2.1.0 正式签名 APK (ghfast)](https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v2.1.0/PindouStudio-v2.1.0-release.apk) |
-| ⚡ **国内加速镜像 2（备用）** | 国内直连 | [立即下载 v2.1.0 正式签名 APK (gh-proxy)](https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v2.1.0/PindouStudio-v2.1.0-release.apk) |
+| 🚀 **国内加速镜像 1（推荐）** | 国内直连 | [立即下载 v2.2.0 正式签名 APK (ghfast)](https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v2.2.0/PindouStudio-v2.2.0-release.apk) |
+| ⚡ **国内加速镜像 2（备用）** | 国内直连 | [立即下载 v2.2.0 正式签名 APK (gh-proxy)](https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v2.2.0/PindouStudio-v2.2.0-release.apk) |
 | 🌐 **GitHub Releases 官方发布页** | 全部版本与更新日志 | [前往 Releases 页面](https://github.com/LEFTX1/pindou-studio/releases/latest) |
 
 ---

@@ -1,7 +1,8 @@
-/* 豆绘工坊 · 国内 2.6mm + MARD 221 五大品牌交互工作台 */
+/* 豆绘工坊 · 极简向导 + 设置锁定工作台 */
 (() => {
   "use strict";
 
+  const PREFS_KEY = "pindou_studio_prefs_v1";
   const OVERSEAS_BRANDS = new Set(["PERLER", "HAMA", "ARTKAL_C", "ARTKAL_S"]);
   const BRAND_LABELS = {
     MARD: { zh: "MARD", en: "MARD" },
@@ -15,13 +16,27 @@
     ARTKAL_S: { zh: "Artkal-S", en: "Artkal-S" },
   };
 
+  function loadSavedPrefs() {
+    try {
+      const raw = window.localStorage.getItem(PREFS_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return {};
+  }
+
+  const saved = loadSavedPrefs();
+  const queryLang = new URLSearchParams(window.location.search).get("lang");
+  const initLang = queryLang === "en" || queryLang === "zh" ? queryLang : (saved.lang || (window.PindouI18n ? window.PindouI18n.getLang() : "zh"));
+
   const state = {
-    lang: window.PindouI18n ? window.PindouI18n.getLang() : "zh",
-    brands: ["MARD", "COCO", "漫漫", "盼盼", "咪小窝", "PERLER", "HAMA", "ARTKAL_C", "ARTKAL_S"],
-    brand: "MARD",
-    beadMm: 2.6,
-    boardSize: 52,
-    paperFormat: "A4",
+    onboarded: Boolean(saved.onboarded),
+    lang: initLang,
+    brand: saved.brand || "MARD",
+    beadMm: Number(saved.beadMm) || 2.6,
+    paperFormat: saved.paperFormat || "A4",
+    workflow: saved.workflow === "ai" ? "ai" : "offline",
+    showAllBrandsTooltip: Boolean(saved.showAllBrandsTooltip),
+
     palette: [],
     paletteByCode: new Map(),
     gallery: [],
@@ -32,11 +47,11 @@
     width: 0,
     height: 0,
 
-    viewMode: "grid", // grid | baked
+    viewMode: "grid",
     bakedCacheKey: "",
     bakedImg: null,
     bakedFetchingKey: "",
-    tool: "brush", // brush | eraser | eyedropper | fill
+    tool: "brush",
     brushCode: "H1",
     highlightCode: null,
     showCodes: true,
@@ -64,93 +79,135 @@
     convertMode: "pixel_art_cel",
     detectedPixelGrid: null,
     paletteSeriesFilter: "ALL",
+
+    // onboarding draft
+    onbPreset: "cn_mard",
+    onbBrand: "MARD",
   };
 
+  const $ = (id) => document.getElementById(id);
   const els = {
-    projectNameDisplay: document.getElementById("projectNameDisplay"),
-    gallerySelect: document.getElementById("gallerySelect"),
-    brandSwitcher: document.getElementById("brandSwitcher"),
-    beadSpecSwitcher: document.getElementById("beadSpecSwitcher"),
-    paperFormatSwitcher: document.getElementById("paperFormatSwitcher"),
-    btnExportSheet: document.getElementById("btnExportSheet"),
-    btnExportBaked: document.getElementById("btnExportBaked"),
-    btnExportCsv: document.getElementById("btnExportCsv"),
-    btnExportPdf: document.getElementById("btnExportPdf"),
-    btnExportPindou: document.getElementById("btnExportPindou"),
-    btnToggleLang: document.getElementById("btnToggleLang"),
+    projectNameDisplay: $("projectNameDisplay"),
+    gallerySelect: $("gallerySelect"),
+    btnQuickSpec: $("btnQuickSpec"),
+    btnExportMenu: $("btnExportMenu"),
+    exportDropdown: $("exportDropdown"),
+    btnExportSheet: $("btnExportSheet"),
+    btnExportBaked: $("btnExportBaked"),
+    btnExportPdf: $("btnExportPdf"),
+    btnExportCsv: $("btnExportCsv"),
+    btnExportPindou: $("btnExportPindou"),
+    btnOpenSettings: $("btnOpenSettings"),
+    btnToggleLang: $("btnToggleLang"),
 
-    uploadDropzone: document.getElementById("uploadDropzone"),
-    imageFileInput: document.getElementById("imageFileInput"),
-    uploadPreviewImg: document.getElementById("uploadPreviewImg"),
-    uploadPlaceholder: document.getElementById("uploadPlaceholder"),
-    pixelDetectBanner: document.getElementById("pixelDetectBanner"),
-    pixelDetectText: document.getElementById("pixelDetectText"),
-    btnApplyPixelDetect: document.getElementById("btnApplyPixelDetect"),
-    convertModeGroup: document.getElementById("convertModeGroup"),
-    inputAiNotes: document.getElementById("inputAiNotes"),
-    btnCopyAiPrompt: document.getElementById("btnCopyAiPrompt"),
-    btnRunAiRedraw: document.getElementById("btnRunAiRedraw"),
-    inputAiKey: document.getElementById("inputAiKey"),
-    inputAiBaseUrl: document.getElementById("inputAiBaseUrl"),
-    inputAiModel: document.getElementById("inputAiModel"),
-    aiPromptPreview: document.getElementById("aiPromptPreview"),
-    boardPresetChips: document.getElementById("boardPresetChips"),
-    inputWidth: document.getElementById("inputWidth"),
-    inputHeight: document.getElementById("inputHeight"),
-    inputMaxColors: document.getElementById("inputMaxColors"),
-    maxColorsLabel: document.getElementById("maxColorsLabel"),
-    chkSuppressGreen: document.getElementById("chkSuppressGreen"),
-    chkSmoothEyes: document.getElementById("chkSmoothEyes"),
-    chkRemoveBg: document.getElementById("chkRemoveBg"),
-    chkOutline: document.getElementById("chkOutline"),
-    btnConvert: document.getElementById("btnConvert"),
-    btnImportPindou: document.getElementById("btnImportPindou"),
-    pindouImportInput: document.getElementById("pindouImportInput"),
-    btnNewBlank: document.getElementById("btnNewBlank"),
+    btnChangePhoto: $("btnChangePhoto"),
+    uploadDropzone: $("uploadDropzone"),
+    imageFileInput: $("imageFileInput"),
+    uploadPreviewImg: $("uploadPreviewImg"),
+    uploadPlaceholder: $("uploadPlaceholder"),
+    pixelDetectBanner: $("pixelDetectBanner"),
+    pixelDetectText: $("pixelDetectText"),
+    btnApplyPixelDetect: $("btnApplyPixelDetect"),
 
-    viewModeTabs: document.getElementById("viewModeTabs"),
-    drawToolGroup: document.getElementById("drawToolGroup"),
-    btnUndo: document.getElementById("btnUndo"),
-    btnRedo: document.getElementById("btnRedo"),
-    chkShowCodes: document.getElementById("chkShowCodes"),
-    chkShowGrid: document.getElementById("chkShowGrid"),
-    btnZoomOut: document.getElementById("btnZoomOut"),
-    btnZoomIn: document.getElementById("btnZoomIn"),
-    btnFitView: document.getElementById("btnFitView"),
-    zoomPercent: document.getElementById("zoomPercent"),
+    btnToggleCustomDim: $("btnToggleCustomDim"),
+    simpleSizeGroup: $("simpleSizeGroup"),
+    customDimDrawer: $("customDimDrawer"),
+    boardPresetChips: $("boardPresetChips"),
+    inputWidth: $("inputWidth"),
+    inputHeight: $("inputHeight"),
 
-    canvasTray: document.getElementById("canvasTray"),
-    canvas: document.getElementById("beadCanvas"),
-    hoverTooltip: document.getElementById("hoverTooltip"),
-    statusCoords: document.getElementById("statusCoords"),
-    statusBrush: document.getElementById("statusBrush"),
+    offlineStep3: $("offlineStep3"),
+    convertModeGroup: $("convertModeGroup"),
+    btnConvert: $("btnConvert"),
+    aiStep3: $("aiStep3"),
+    btnImportPindou: $("btnImportPindou"),
+    pindouImportInput: $("pindouImportInput"),
+    btnNewBlank: $("btnNewBlank"),
 
-    bomBrandBadge: document.getElementById("bomBrandBadge"),
-    kpiGridSize: document.getElementById("kpiGridSize"),
-    kpiBeadCount: document.getElementById("kpiBeadCount"),
-    kpiPhysicalCm: document.getElementById("kpiPhysicalCm"),
-    kpiBoardLabel: document.getElementById("kpiBoardLabel"),
-    kpiBoardCount: document.getElementById("kpiBoardCount"),
-    activeBrushSwatch: document.getElementById("activeBrushSwatch"),
-    activeBrushCode: document.getElementById("activeBrushCode"),
-    activeBrushMard: document.getElementById("activeBrushMard"),
-    activeBrushName: document.getElementById("activeBrushName"),
-    btnOpenPalette: document.getElementById("btnOpenPalette"),
-    bomCountTitle: document.getElementById("bomCountTitle"),
-    btnClearHighlight: document.getElementById("btnClearHighlight"),
-    bomList: document.getElementById("bomList"),
-    btnCopyBom: document.getElementById("btnCopyBom"),
+    viewModeTabs: $("viewModeTabs"),
+    drawToolGroup: $("drawToolGroup"),
+    btnUndo: $("btnUndo"),
+    btnRedo: $("btnRedo"),
+    chkShowCodes: $("chkShowCodes"),
+    chkShowGrid: $("chkShowGrid"),
+    btnZoomOut: $("btnZoomOut"),
+    zoomPercent: $("zoomPercent"),
+    btnZoomIn: $("btnZoomIn"),
+    btnFitView: $("btnFitView"),
+    canvasTray: $("canvasTray"),
+    canvas: $("beadCanvas"),
+    hoverTooltip: $("hoverTooltip"),
+    statusCoords: $("statusCoords"),
+    statusBrush: $("statusBrush"),
 
-    paletteModal: document.getElementById("paletteModal"),
-    btnClosePalette: document.getElementById("btnClosePalette"),
-    paletteSearchInput: document.getElementById("paletteSearchInput"),
-    paletteSeriesTabs: document.getElementById("paletteSeriesTabs"),
-    paletteGrid: document.getElementById("paletteGrid"),
-    toastEl: document.getElementById("toastEl"),
+    bomBrandBadge: $("bomBrandBadge"),
+    bomSummarySize: $("bomSummarySize"),
+    bomSummaryBeads: $("bomSummaryBeads"),
+    activeBrushSwatch: $("activeBrushSwatch"),
+    activeBrushCode: $("activeBrushCode"),
+    activeBrushMard: $("activeBrushMard"),
+    activeBrushName: $("activeBrushName"),
+    btnOpenPalette: $("btnOpenPalette"),
+    bomCountTitle: $("bomCountTitle"),
+    btnClearHighlight: $("btnClearHighlight"),
+    bomList: $("bomList"),
+    btnCopyBom: $("btnCopyBom"),
+
+    onboardingModal: $("onboardingModal"),
+    onbRegionCards: $("onbRegionCards"),
+    onbBrandSubchips: $("onbBrandSubchips"),
+    btnOnbSkip: $("btnOnbSkip"),
+    btnOnbFinish: $("btnOnbFinish"),
+
+    settingsModal: $("settingsModal"),
+    btnCloseSettings: $("btnCloseSettings"),
+    btnDoneSettings: $("btnDoneSettings"),
+    settingsTabs: $("settingsTabs"),
+    settingsLangSwitcher: $("settingsLangSwitcher"),
+    brandSwitcher: $("brandSwitcher"),
+    beadSpecSwitcher: $("beadSpecSwitcher"),
+    paperFormatSwitcher: $("paperFormatSwitcher"),
+    chkShowAllBrandsTooltip: $("chkShowAllBrandsTooltip"),
+    btnRerunOnboarding: $("btnRerunOnboarding"),
+    settingsWorkflowSwitcher: $("settingsWorkflowSwitcher"),
+    inputMaxColors: $("inputMaxColors"),
+    maxColorsLabel: $("maxColorsLabel"),
+    chkSuppressGreen: $("chkSuppressGreen"),
+    chkSmoothEyes: $("chkSmoothEyes"),
+    chkRemoveBg: $("chkRemoveBg"),
+    chkOutline: $("chkOutline"),
+
+    paletteModal: $("paletteModal"),
+    btnClosePalette: $("btnClosePalette"),
+    paletteSearchInput: $("paletteSearchInput"),
+    paletteSeriesTabs: $("paletteSeriesTabs"),
+    paletteGrid: $("paletteGrid"),
+    toastEl: $("toastEl"),
   };
 
   const ctx = els.canvas.getContext("2d");
   let toastTimer = null;
+
+  function savePrefs() {
+    try {
+      window.localStorage.setItem("pindou_lang", state.lang);
+      window.localStorage.setItem(
+        PREFS_KEY,
+        JSON.stringify({
+          onboarded: state.onboarded,
+          lang: state.lang,
+          brand: state.brand,
+          beadMm: state.beadMm,
+          paperFormat: state.paperFormat,
+          workflow: state.workflow,
+          showAllBrandsTooltip: state.showAllBrandsTooltip,
+          maxColors: Number(els.inputMaxColors?.value || 20),
+          suppressGreen: Boolean(els.chkSuppressGreen?.checked ?? true),
+          smoothEyes: Boolean(els.chkSmoothEyes?.checked ?? true),
+        })
+      );
+    } catch (_) {}
+  }
 
   function showToast(msg) {
     els.toastEl.textContent = msg;
@@ -163,6 +220,17 @@
     const entry = state.paletteByCode.get(mardCode);
     if (!entry) return mardCode || "";
     return (entry.brands && entry.brands[brand]) || mardCode;
+  }
+
+  function colorLabel(entry) {
+    if (!entry) return "";
+    return state.lang === "en" ? (entry.name_en || entry.name_zh || entry.code) : (entry.name_zh || entry.name_en || entry.code);
+  }
+
+  function brandDisplay(brand = state.brand) {
+    const pack = BRAND_LABELS[brand];
+    if (!pack) return brand;
+    return state.lang === "en" ? pack.en : pack.zh;
   }
 
   function cloneGrid(grid) {
@@ -197,15 +265,46 @@
     refreshUI();
   }
 
-  function colorLabel(entry) {
-    if (!entry) return "";
-    return state.lang === "en" ? (entry.name_en || entry.name_zh || entry.code) : (entry.name_zh || entry.name_en || entry.code);
+  function syncWorkflowVisibility() {
+    const isAi = state.workflow === "ai";
+    if (els.offlineStep3) els.offlineStep3.classList.toggle("hidden", isAi);
+    if (els.aiStep3) els.aiStep3.classList.toggle("hidden", !isAi);
+    if (els.settingsWorkflowSwitcher) {
+      for (const b of els.settingsWorkflowSwitcher.querySelectorAll(".seg-btn[data-swf]")) {
+        b.classList.toggle("active", b.dataset.swf === state.workflow);
+      }
+    }
   }
 
-  function brandDisplay(brand = state.brand) {
-    const pack = BRAND_LABELS[brand];
-    if (!pack) return brand;
-    return state.lang === "en" ? pack.en : pack.zh;
+  function syncSettingsWidgets() {
+    if (els.btnQuickSpec) {
+      els.btnQuickSpec.textContent = `${brandDisplay(state.brand)} · ${state.beadMm}mm · ${state.paperFormat}`;
+    }
+    if (els.settingsLangSwitcher) {
+      for (const b of els.settingsLangSwitcher.querySelectorAll(".seg-btn[data-slang]")) {
+        b.classList.toggle("active", b.dataset.slang === state.lang);
+      }
+    }
+    if (els.brandSwitcher) {
+      for (const b of els.brandSwitcher.querySelectorAll(".seg-btn[data-brand]")) {
+        b.textContent = brandDisplay(b.dataset.brand);
+        b.classList.toggle("active", b.dataset.brand === state.brand);
+      }
+    }
+    if (els.beadSpecSwitcher) {
+      for (const b of els.beadSpecSwitcher.querySelectorAll(".seg-btn[data-mm]")) {
+        b.classList.toggle("active", Math.abs(parseFloat(b.dataset.mm) - state.beadMm) < 0.2);
+      }
+    }
+    if (els.paperFormatSwitcher) {
+      for (const b of els.paperFormatSwitcher.querySelectorAll(".seg-btn[data-paper]")) {
+        b.classList.toggle("active", b.dataset.paper === state.paperFormat);
+      }
+    }
+    if (els.chkShowAllBrandsTooltip) {
+      els.chkShowAllBrandsTooltip.checked = state.showAllBrandsTooltip;
+    }
+    syncWorkflowVisibility();
   }
 
   function computeLocalBom() {
@@ -263,19 +362,7 @@
     const bx = Math.ceil(state.width / board);
     const by = Math.ceil(state.height / board);
 
-    return {
-      items,
-      totalBeads,
-      totalSpare,
-      colorCount: items.length,
-      wCm,
-      hCm,
-      wIn,
-      hIn,
-      board,
-      bx,
-      by,
-    };
+    return { items, totalBeads, totalSpare, colorCount: items.length, wCm, hCm, wIn, hIn, board, bx, by };
   }
 
   function refreshBrushCard() {
@@ -287,28 +374,24 @@
     els.activeBrushSwatch.style.backgroundColor = entry.hex;
     els.activeBrushCode.textContent = disp;
     els.activeBrushMard.textContent = state.brand !== "MARD" ? `(MARD ${entry.code})` : "";
-    els.activeBrushName.textContent = `${name} · ${entry.hex}`;
-    const prefix = state.lang === "en" ? "Brush:" : "当前画笔：";
-    els.statusBrush.textContent = `${prefix} ${bLbl} ${disp}${state.brand !== "MARD" ? ` / MARD ${entry.code}` : ""} (${name})`;
+    els.activeBrushName.textContent = name;
+    els.statusBrush.textContent = `${bLbl} ${disp} · ${name}`;
   }
 
   function refreshBomPanel() {
     const bom = computeLocalBom();
     const isEn = state.lang === "en";
     els.bomBrandBadge.textContent = brandDisplay(state.brand);
-    els.kpiGridSize.textContent = isEn ? `${state.width}×${state.height} pegs` : `${state.width}×${state.height} 格`;
-    els.kpiBeadCount.textContent = `${bom.totalBeads} / ${bom.totalSpare}`;
-    els.kpiPhysicalCm.textContent = isEn
-      ? `${bom.wIn}×${bom.hIn} in (${bom.wCm}×${bom.hCm}cm)`
-      : `${bom.wCm}×${bom.hCm} cm (${bom.wIn}×${bom.hIn}")`;
-    els.kpiBoardLabel.textContent = isEn ? `${bom.board}×${bom.board} Pegboard` : `${bom.board}×${bom.board} 拼板`;
-    const totalBoards = bom.bx * bom.by;
-    els.kpiBoardCount.textContent = isEn
-      ? `${bom.bx}×${bom.by} (${totalBoards} ${totalBoards === 1 ? "board" : "boards"})`
-      : `${bom.bx}×${bom.by} 块 (${totalBoards}块)`;
-    els.bomCountTitle.textContent = isEn
-      ? `Bead BOM (${bom.colorCount} colors)`
-      : `当前用色清单 (${bom.colorCount} 色)`;
+    const boardTxt = isEn
+      ? `${bom.bx * bom.by} ${bom.bx * bom.by === 1 ? "board" : "boards"}`
+      : `${bom.bx * bom.by} 块板`;
+    els.bomSummarySize.textContent = (isEn || OVERSEAS_BRANDS.has(state.brand))
+      ? `${state.width}×${state.height} · ${bom.wIn}×${bom.hIn} in (${bom.wCm}×${bom.hCm}cm)`
+      : `${state.width}×${state.height} 格 · ${bom.wCm}×${bom.hCm} cm · ${boardTxt}`;
+    els.bomSummaryBeads.textContent = isEn
+      ? `${bom.totalBeads} beads (+10%: ${bom.totalSpare}) · ${bom.colorCount} colors`
+      : `共 ${bom.totalBeads} 颗 (含备豆 ${bom.totalSpare}) · ${bom.colorCount} 色`;
+    els.bomCountTitle.textContent = isEn ? `${bom.colorCount} Colors` : `共 ${bom.colorCount} 色`;
     els.btnClearHighlight.classList.toggle("hidden", !state.highlightCode);
 
     els.bomList.innerHTML = "";
@@ -320,7 +403,6 @@
         state.highlightCode === item.mardCode || (OVERSEAS_BRANDS.has(state.brand) && item.displayCode === hlDisp)
       );
       row.className = "bom-row" + (isIsolated ? " isolated" : "");
-      row.dataset.mard = item.mardCode;
       const itemName = isEn ? item.nameEn : item.nameZh;
       const cntTxt = isEn ? `${item.count} pcs` : `${item.count} 颗`;
       const spareTxt = isEn ? `+spare ${item.spareCount}` : `备 ${item.spareCount}`;
@@ -352,9 +434,9 @@
   function fitCanvasToTray() {
     if (!state.width || !state.height) return;
     const rect = els.canvasTray.getBoundingClientRect();
-    const pad = 64;
-    const availW = Math.max(200, rect.width - pad);
-    const availH = Math.max(200, rect.height - pad);
+    const pad = 56;
+    const availW = Math.max(180, rect.width - pad);
+    const availH = Math.max(180, rect.height - pad);
     const fitPx = Math.min(availW / state.width, availH / state.height);
     state.zoom = Math.max(0.25, Math.min(4.0, fitPx / state.cellBasePx));
     const gridW = state.width * state.cellBasePx * state.zoom;
@@ -387,16 +469,13 @@
     const isBaked = state.viewMode === "baked";
     const showCodes = state.showCodes && !isBaked && cellPx >= 15;
 
-    // 满焊平融实拍物理高度场渲染图
     if (isBaked) {
       const key = `${state.projectName}:${state.width}x${state.height}:${state.undoStack.length}`;
       if (state.bakedCacheKey === key && state.bakedImg && state.bakedImg.complete) {
         const aspect = state.bakedImg.width / Math.max(1, state.bakedImg.height);
         const targetW = gridW * 1.24;
         const targetH = targetW / aspect;
-        const dx = x0 + (gridW - targetW) / 2;
-        const dy = y0 + (gridH - targetH) / 2;
-        ctx.drawImage(state.bakedImg, dx, dy, targetW, targetH);
+        ctx.drawImage(state.bakedImg, x0 + (gridW - targetW) / 2, y0 + (gridH - targetH) / 2, targetW, targetH);
       } else {
         if (state.bakedFetchingKey !== key) {
           state.bakedFetchingKey = key;
@@ -426,16 +505,15 @@
         ctx.roundRect(x0, y0, gridW, gridH, 14);
         ctx.fill();
         ctx.fillStyle = "#6B625B";
-        ctx.font = '600 13px "Noto Sans SC", sans-serif';
+        ctx.font = '600 13px "Microsoft YaHei", sans-serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(state.lang === "en" ? "Rendering melted preview…" : "正在渲染实物成品效果…", x0 + gridW / 2, y0 + gridH / 2);
+        ctx.fillText(state.lang === "en" ? "Rendering melted preview…" : "正在生成熨烫效果图…", x0 + gridW / 2, y0 + gridH / 2);
         ctx.restore();
       }
       return;
     }
 
-    // 纸张底座阴影（网格色号图模式）
     ctx.save();
     ctx.fillStyle = "#FFFDF9";
     ctx.shadowColor = "rgba(35, 31, 29, 0.14)";
@@ -476,7 +554,7 @@
         if (showCodes) {
           const lum = 0.299 * entry.r + 0.587 * entry.g + 0.114 * entry.b;
           ctx.fillStyle = lum > 145 ? "#1F1C1A" : "#FFFFFF";
-          const ratio = disp.length >= 5 ? 0.21 : (disp.length === 4 ? 0.26 : 0.36);
+          const ratio = disp.length >= 5 ? 0.20 : (disp.length === 4 ? 0.25 : 0.35);
           const fSize = Math.max(6, Math.floor(cellPx * ratio));
           ctx.font = `700 ${fSize}px "JetBrains Mono", Consolas, monospace`;
           ctx.textAlign = "center";
@@ -493,23 +571,14 @@
       }
     }
 
-    // 网格线与每5/10格加粗参考线
     if (state.showGrid) {
       for (let c = 0; c <= state.width; c++) {
         const x = Math.round(x0 + c * cellPx) + 0.5;
         ctx.beginPath();
         ctx.moveTo(x, y0);
         ctx.lineTo(x, y0 + gridH);
-        if (c % 10 === 0) {
-          ctx.strokeStyle = "rgba(35, 31, 29, 0.58)";
-          ctx.lineWidth = 1.4;
-        } else if (c % 5 === 0) {
-          ctx.strokeStyle = "rgba(35, 31, 29, 0.32)";
-          ctx.lineWidth = 1.0;
-        } else {
-          ctx.strokeStyle = "rgba(35, 31, 29, 0.14)";
-          ctx.lineWidth = 0.7;
-        }
+        ctx.strokeStyle = c % 10 === 0 ? "rgba(35, 31, 29, 0.55)" : (c % 5 === 0 ? "rgba(35, 31, 29, 0.28)" : "rgba(35, 31, 29, 0.12)");
+        ctx.lineWidth = c % 10 === 0 ? 1.4 : (c % 5 === 0 ? 1.0 : 0.7);
         ctx.stroke();
       }
       for (let r = 0; r <= state.height; r++) {
@@ -517,34 +586,24 @@
         ctx.beginPath();
         ctx.moveTo(x0, y);
         ctx.lineTo(x0 + gridW, y);
-        if (r % 10 === 0) {
-          ctx.strokeStyle = "rgba(35, 31, 29, 0.58)";
-          ctx.lineWidth = 1.4;
-        } else if (r % 5 === 0) {
-          ctx.strokeStyle = "rgba(35, 31, 29, 0.32)";
-          ctx.lineWidth = 1.0;
-        } else {
-          ctx.strokeStyle = "rgba(35, 31, 29, 0.14)";
-          ctx.lineWidth = 0.7;
-        }
+        ctx.strokeStyle = r % 10 === 0 ? "rgba(35, 31, 29, 0.55)" : (r % 5 === 0 ? "rgba(35, 31, 29, 0.28)" : "rgba(35, 31, 29, 0.12)");
+        ctx.lineWidth = r % 10 === 0 ? 1.4 : (r % 5 === 0 ? 1.0 : 0.7);
         ctx.stroke();
       }
     }
 
-    // 标尺坐标（顶/左）
     if (!isBaked && cellPx >= 9) {
       ctx.save();
       ctx.font = '600 10px "JetBrains Mono", Consolas, monospace';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const step = cellPx >= 15 ? 1 : 5;
+      ctx.fillStyle = "#6B625B";
       for (let c = 0; c < state.width; c++) {
         if (step > 1 && (c + 1) % 5 !== 0 && c !== 0) continue;
-        ctx.fillStyle = "#6B625B";
         ctx.fillText(String(c + 1), x0 + (c + 0.5) * cellPx, y0 - 10);
       }
       ctx.textAlign = "right";
-      ctx.fillStyle = "#6B625B";
       for (let r = 0; r < state.height; r++) {
         if (step > 1 && (r + 1) % 5 !== 0 && r !== 0) continue;
         ctx.fillText(String(r + 1), x0 - 6, y0 + (r + 0.5) * cellPx);
@@ -552,7 +611,6 @@
       ctx.restore();
     }
 
-    // 悬停高亮十字准星
     if (state.hoverCell && !isBaked) {
       const { r, c } = state.hoverCell;
       ctx.save();
@@ -565,67 +623,10 @@
 
   function applyWebLanguage(lang) {
     state.lang = lang === "en" ? "en" : "zh";
-    try { window.localStorage.setItem("pindou_lang", state.lang); } catch (_) {}
-    if (window.PindouI18n) {
-      window.PindouI18n.applyStaticDom(state.lang);
-    }
+    if (window.PindouI18n) window.PindouI18n.applyStaticDom(state.lang);
     const isEn = state.lang === "en";
-    const setText = (sel, text) => {
-      const node = document.querySelector(sel);
-      if (node) node.textContent = text;
-    };
-    setText('#viewModeTabs .view-tab[data-view="grid"]', isEn ? "Code Grid" : "网格色号图");
-    setText('#viewModeTabs .view-tab[data-view="baked"]', isEn ? "Melted View" : "成品效果预览");
-    setText('#drawToolGroup .tool-btn[data-tool="brush"]', isEn ? "Brush" : "画笔");
-    setText('#drawToolGroup .tool-btn[data-tool="eraser"]', isEn ? "Eraser" : "橡皮");
-    setText('#drawToolGroup .tool-btn[data-tool="eyedropper"]', isEn ? "Picker" : "吸管");
-    setText('#drawToolGroup .tool-btn[data-tool="fill"]', isEn ? "Fill" : "填充");
-    if (els.btnUndo) els.btnUndo.textContent = isEn ? "Undo" : "撤销";
-    if (els.btnRedo) els.btnRedo.textContent = isEn ? "Redo" : "重做";
-    if (els.btnFitView) els.btnFitView.textContent = isEn ? "Fit" : "居中";
-    if (els.chkShowCodes && els.chkShowCodes.nextSibling) {
-      els.chkShowCodes.parentElement.lastChild.textContent = isEn ? " Codes" : " 显色号";
-    }
-    if (els.chkShowGrid && els.chkShowGrid.nextSibling) {
-      els.chkShowGrid.parentElement.lastChild.textContent = isEn ? " Gridlines" : " 辅助线";
-    }
-    setText('#btnConvert', isEn ? "Generate Bead Pattern" : "生成拼豆图纸");
-    setText('#btnImportPindou', isEn ? "Open .pindou.json" : "导入 .pindou.json");
-    setText('#btnNewBlank', isEn ? "Blank Pegboard" : "新建空白板");
-    setText('#btnCopyAiPrompt', isEn ? "Copy Custom Prompt" : "复制定制 Prompt");
-    setText('#btnImportAiImage', isEn ? "Import AI Pixel Art" : "导入 AI 像素图");
-    setText('#btnRunAiRedraw', isEn ? "One-Click AI Pixel Art" : "一键 AI 生成像素图");
-
-    // Translate right-panel KPI labels & left-panel mode cards cleanly
-    const kpiLabels = document.querySelectorAll(".kpi-grid .kpi-card .kpi-label");
-    if (kpiLabels.length >= 3) {
-      kpiLabels[0].textContent = isEn ? "Peg Grid" : "网格规格";
-      kpiLabels[1].textContent = isEn ? "Beads / +10%" : "实拼 / 备豆";
-      kpiLabels[2].textContent = isEn ? "Finished Size" : "成品尺寸";
-    }
-    const modeCards = {
-      pixel_art_cel: isEn ? ["Cel Pixel Art (Offline)", "OKLab flat shading · clean block edges"] : ["像素画风精绘（纯离线旗舰）", "OKLab平坦色彩 + 轮廓分层"],
-      pixel_art_align: isEn ? ["Align AI / Pixel Art (1:1)", "FFT pitch lock · custom resize & colors"] : ["AI / 像素图节距对齐直转", "FFT节距对齐 · 还原格子"],
-      photo_fusion: isEn ? ["Studio Photo Blend", "Keep full scene · balanced tones & eyes"] : ["写真双边精修（保留背景）", "演播室调色 + 灵动大眼"],
-      cutout_outline: isEn ? ["Cutout + 1-Bead Outline", "Strip outer bg + crisp charm contour"] : ["异形抠图描边（自动去底）", "去除外围背景 + H5描边"],
-      grid_extract: isEn ? ["Extract Grid Reference", "Read existing gridded pattern chart"] : ["参考网格图纸直提", "格内精准采样导入"],
-    };
-    for (const [m, pair] of Object.entries(modeCards)) {
-      const c = document.querySelector(`#convertModeGroup .mode-card[data-mode="${m}"]`);
-      if (c) {
-        const strong = c.querySelector("strong");
-        const span = c.querySelector("span");
-        if (strong) strong.textContent = pair[0];
-        if (span) span.textContent = pair[1];
-      }
-    }
     if (els.maxColorsLabel && els.inputMaxColors) {
       els.maxColorsLabel.textContent = `${els.inputMaxColors.value} ${isEn ? "colors" : "色"}`;
-    }
-    if (els.brandSwitcher) {
-      for (const b of els.brandSwitcher.querySelectorAll(".seg-btn[data-brand]")) {
-        b.textContent = brandDisplay(b.dataset.brand);
-      }
     }
     if (els.gallerySelect && state.gallery.length) {
       const selVal = els.gallerySelect.value;
@@ -639,20 +640,18 @@
       }
       if (selVal) els.gallerySelect.value = selVal;
     }
-    if (!state.hoverCell && els.statusCoords) {
-      els.statusCoords.textContent = isEn
-        ? "Coords: hover grid to inspect 9-brand SKUs"
-        : "坐标：移入网格查看行列与 9 品牌色号";
-    }
     if (window.PindouAiStudio && typeof window.PindouAiStudio.refreshLang === "function") {
       window.PindouAiStudio.refreshLang(state.lang);
     }
+    syncSettingsWidgets();
+    savePrefs();
     refreshUI();
   }
 
   function refreshUI() {
     const unit = state.lang === "en" ? "pegs" : "格";
     els.projectNameDisplay.textContent = `${state.projectName} · ${state.width}×${state.height} ${unit}`;
+    syncSettingsWidgets();
     refreshBrushCard();
     refreshBomPanel();
     renderCanvas();
@@ -690,7 +689,7 @@
         state.tool = "brush";
         syncToolButtons();
         refreshBrushCard();
-        showToast(`已吸取 ${state.brand} ${translateCode(code)}`);
+        showToast(`${brandDisplay(state.brand)} ${translateCode(code)}`);
       }
       return;
     }
@@ -744,12 +743,7 @@
     for (const entry of state.palette) {
       if (series !== "ALL" && entry.series !== series) continue;
       if (query) {
-        const matchFields = [
-          entry.code,
-          entry.name_zh,
-          entry.name_en || "",
-          ...Object.values(entry.brands || {}),
-        ].join(" ").toUpperCase();
+        const matchFields = [entry.code, entry.name_zh, entry.name_en || "", ...Object.values(entry.brands || {})].join(" ").toUpperCase();
         if (!matchFields.includes(query)) continue;
       }
       const disp = translateCode(entry.code, state.brand);
@@ -767,7 +761,6 @@
         syncToolButtons();
         refreshBrushCard();
         els.paletteModal.classList.add("hidden");
-        showToast(`${brandDisplay(state.brand)} ${disp} (${colorLabel(entry)})`);
       });
       frag.appendChild(tile);
     }
@@ -782,12 +775,13 @@
       state.projectId = projectId;
       applyLoadedPattern(data);
     } catch (err) {
-      showToast(err.message || "加载作品失败");
+      showToast(err.message || "加载失败");
     }
   }
 
   async function triggerExport(endpoint, filename) {
     if (!state.grid.length) return;
+    if (els.exportDropdown) els.exportDropdown.classList.add("hidden");
     try {
       const resp = await fetch(endpoint, {
         method: "POST",
@@ -803,7 +797,7 @@
           paper_format: state.paperFormat,
         }),
       });
-      if (!resp.ok) throw new Error(state.lang === "en" ? "Export failed" : "导出请求失败");
+      if (!resp.ok) throw new Error(state.lang === "en" ? "Export failed" : "导出失败");
       const blob = await resp.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -813,21 +807,66 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(state.lang === "en" ? `Exported: ${filename}` : `已导出：${filename}`);
+      showToast(state.lang === "en" ? `Exported ${filename}` : `已导出 ${filename}`);
     } catch (err) {
       showToast(err.message || (state.lang === "en" ? "Export failed" : "导出失败"));
     }
   }
 
-  function selectConvertModeCard(mode) {
-    state.convertMode = mode;
-    for (const c of els.convertModeGroup.querySelectorAll(".mode-card")) {
-      c.classList.toggle("active", c.dataset.mode === mode);
+  function openSettingsTab(tabName = "habit") {
+    if (!els.settingsModal) return;
+    els.settingsModal.classList.remove("hidden");
+    for (const t of els.settingsTabs.querySelectorAll(".set-tab")) {
+      t.classList.toggle("active", t.dataset.stab === tabName);
     }
-    if (mode === "cutout_outline") {
-      els.chkRemoveBg.checked = true;
-      els.chkOutline.checked = true;
+    for (const p of els.settingsModal.querySelectorAll(".set-pane")) {
+      p.classList.toggle("active", p.dataset.pane === tabName);
     }
+  }
+
+  function renderOnboardingSubchips() {
+    if (!els.onbBrandSubchips) return;
+    let list = [];
+    if (state.onbPreset === "overseas") {
+      list = ["PERLER", "HAMA", "ARTKAL_C", "ARTKAL_S"];
+    } else if (state.onbPreset === "cn_other") {
+      list = ["COCO", "漫漫", "盼盼", "咪小窝"];
+    }
+    if (!list.length) {
+      els.onbBrandSubchips.classList.add("hidden");
+      els.onbBrandSubchips.innerHTML = "";
+      return;
+    }
+    els.onbBrandSubchips.classList.remove("hidden");
+    els.onbBrandSubchips.innerHTML = list
+      .map((b) => `<button type="button" class="preset-chip ${state.onbBrand === b ? "active" : ""}" data-obrand="${b}">${BRAND_LABELS[b][state.lang] || b}</button>`)
+      .join("");
+  }
+
+  function applyOnboardingAndClose(useDefaults = false) {
+    if (!useDefaults) {
+      if (state.onbPreset === "cn_mard") {
+        state.brand = "MARD";
+        state.beadMm = 2.6;
+        state.paperFormat = "A4";
+        state.lang = "zh";
+      } else if (state.onbPreset === "overseas") {
+        state.brand = state.onbBrand || "PERLER";
+        state.beadMm = state.brand === "ARTKAL_C" ? 2.6 : 5.0;
+        state.paperFormat = state.brand === "PERLER" ? "LETTER" : "A4";
+        state.lang = "en";
+      } else {
+        state.brand = state.onbBrand || "COCO";
+        state.beadMm = 2.6;
+        state.paperFormat = "A4";
+        state.lang = "zh";
+      }
+      state.workflow = "offline";
+    }
+    state.onboarded = true;
+    els.onboardingModal.classList.add("hidden");
+    applyWebLanguage(state.lang);
+    savePrefs();
   }
 
   async function inspectSelectedPixelGrid(file) {
@@ -837,25 +876,21 @@
     try {
       const fd = new FormData();
       fd.append("file", file);
-      fd.append("target_w", els.inputWidth.value || "80");
-      fd.append("target_h", els.inputHeight.value || "60");
+      fd.append("target_w", els.inputWidth.value || "52");
+      fd.append("target_h", els.inputHeight.value || "52");
       fd.append("max_colors", els.inputMaxColors.value || "20");
       fd.append("remove_bg", els.chkRemoveBg.checked ? "true" : "false");
       const resp = await fetch("/api/detect-pixel-grid", { method: "POST", body: fd });
       if (!resp.ok) return;
       const det = await resp.json();
-      if (det.suggested_prompt && els.aiPromptPreview) {
-        els.aiPromptPreview.value = det.suggested_prompt;
-        els.aiPromptPreview.classList.remove("hidden");
-      }
       if (det.is_pixel_art) {
         state.detectedPixelGrid = det;
-        els.pixelDetectText.textContent = `检测到像素图 ${det.gw}×${det.gh}（节距 ${det.pitch_x}px）`;
+        els.pixelDetectText.textContent = state.lang === "en"
+          ? `Pixel art detected (${det.gw}×${det.gh})`
+          : `识别到像素图 ${det.gw}×${det.gh}`;
         els.pixelDetectBanner.classList.remove("hidden");
       }
-    } catch (_) {
-      // ignore optional pre-check failure
-    }
+    } catch (_) {}
   }
 
   function handleSelectedImageFile(file) {
@@ -866,92 +901,156 @@
       els.uploadPreviewImg.src = reader.result;
       els.uploadPreviewImg.classList.remove("hidden");
       els.uploadPlaceholder.classList.add("hidden");
+      if (els.btnChangePhoto) els.btnChangePhoto.classList.remove("hidden");
     };
     reader.readAsDataURL(file);
     inspectSelectedPixelGrid(file);
   }
 
   function bindEvents() {
-    // 品牌切换（0ms 实时刷新全图、清单与提示）
-    els.brandSwitcher.addEventListener("click", (e) => {
-      const btn = e.target.closest(".seg-btn[data-brand]");
-      if (!btn) return;
-      state.brand = btn.dataset.brand;
-      for (const b of els.brandSwitcher.querySelectorAll(".seg-btn")) {
-        b.classList.toggle("active", b === btn);
-      }
-      refreshUI();
-      showToast(state.lang === "en" ? `Switched brand to ${brandDisplay(state.brand)}` : `已切换为 ${brandDisplay(state.brand)} 色号标准`);
-    });
+    // 导出下拉菜单
+    if (els.btnExportMenu && els.exportDropdown) {
+      els.btnExportMenu.addEventListener("click", (e) => {
+        e.stopPropagation();
+        els.exportDropdown.classList.toggle("hidden");
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".dropdown-wrap")) {
+          els.exportDropdown.classList.add("hidden");
+        }
+      });
+    }
 
+    if (els.btnOpenSettings) els.btnOpenSettings.addEventListener("click", () => openSettingsTab("habit"));
+    if (els.btnQuickSpec) els.btnQuickSpec.addEventListener("click", () => openSettingsTab("habit"));
+    if (els.btnCloseSettings) els.btnCloseSettings.addEventListener("click", () => els.settingsModal.classList.add("hidden"));
+    if (els.btnDoneSettings) els.btnDoneSettings.addEventListener("click", () => els.settingsModal.classList.add("hidden"));
+    if (els.settingsModal) {
+      els.settingsModal.addEventListener("click", (e) => {
+        if (e.target === els.settingsModal) els.settingsModal.classList.add("hidden");
+      });
+    }
+    if (els.settingsTabs) {
+      els.settingsTabs.addEventListener("click", (e) => {
+        const tab = e.target.closest(".set-tab[data-stab]");
+        if (tab) openSettingsTab(tab.dataset.stab);
+      });
+    }
+
+    // 新手向导交互
+    if (els.onbRegionCards) {
+      els.onbRegionCards.addEventListener("click", (e) => {
+        const card = e.target.closest(".onb-card[data-preset]");
+        if (!card) return;
+        state.onbPreset = card.dataset.preset;
+        state.onbBrand = state.onbPreset === "overseas" ? "PERLER" : (state.onbPreset === "cn_other" ? "COCO" : "MARD");
+        for (const c of els.onbRegionCards.querySelectorAll(".onb-card")) c.classList.toggle("active", c === card);
+        renderOnboardingSubchips();
+      });
+    }
+    if (els.onbBrandSubchips) {
+      els.onbBrandSubchips.addEventListener("click", (e) => {
+        const chip = e.target.closest(".preset-chip[data-obrand]");
+        if (!chip) return;
+        state.onbBrand = chip.dataset.obrand;
+        for (const c of els.onbBrandSubchips.querySelectorAll(".preset-chip")) c.classList.toggle("active", c === chip);
+      });
+    }
+    if (els.btnOnbSkip) els.btnOnbSkip.addEventListener("click", () => applyOnboardingAndClose(true));
+    if (els.btnOnbFinish) els.btnOnbFinish.addEventListener("click", () => applyOnboardingAndClose(false));
+    if (els.btnRerunOnboarding) {
+      els.btnRerunOnboarding.addEventListener("click", () => {
+        els.settingsModal.classList.add("hidden");
+        renderOnboardingSubchips();
+        els.onboardingModal.classList.remove("hidden");
+      });
+    }
+
+    // 设置弹窗内部偏好绑定
+    if (els.settingsLangSwitcher) {
+      els.settingsLangSwitcher.addEventListener("click", (e) => {
+        const b = e.target.closest(".seg-btn[data-slang]");
+        if (b) applyWebLanguage(b.dataset.slang);
+      });
+    }
+    if (els.btnToggleLang) {
+      els.btnToggleLang.addEventListener("click", () => {
+        const next = state.lang === "en" ? "zh" : "en";
+        applyWebLanguage(next);
+        showToast(next === "en" ? "Switched to English" : "已切换为简体中文");
+      });
+    }
+    if (els.brandSwitcher) {
+      els.brandSwitcher.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn[data-brand]");
+        if (!btn) return;
+        state.brand = btn.dataset.brand;
+        savePrefs();
+        refreshUI();
+        showToast(state.lang === "en" ? `Brand: ${brandDisplay(state.brand)}` : `已切换品牌：${brandDisplay(state.brand)}`);
+      });
+    }
+    if (els.beadSpecSwitcher) {
+      els.beadSpecSwitcher.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn[data-mm]");
+        if (!btn) return;
+        state.beadMm = parseFloat(btn.dataset.mm);
+        savePrefs();
+        refreshUI();
+      });
+    }
     if (els.paperFormatSwitcher) {
       els.paperFormatSwitcher.addEventListener("click", (e) => {
         const btn = e.target.closest(".seg-btn[data-paper]");
         if (!btn) return;
         state.paperFormat = btn.dataset.paper;
-        for (const b of els.paperFormatSwitcher.querySelectorAll(".seg-btn")) {
-          b.classList.toggle("active", b === btn);
-        }
-        showToast(state.lang === "en" ? `Print paper: ${state.paperFormat}` : `1:1 打印纸张已设为 ${state.paperFormat}`);
+        savePrefs();
+        syncSettingsWidgets();
+        showToast(state.lang === "en" ? `Print paper: ${state.paperFormat}` : `打印纸张：${state.paperFormat}`);
+      });
+    }
+    if (els.chkShowAllBrandsTooltip) {
+      els.chkShowAllBrandsTooltip.addEventListener("change", () => {
+        state.showAllBrandsTooltip = els.chkShowAllBrandsTooltip.checked;
+        savePrefs();
+      });
+    }
+    if (els.settingsWorkflowSwitcher) {
+      els.settingsWorkflowSwitcher.addEventListener("click", (e) => {
+        const b = e.target.closest(".seg-btn[data-swf]");
+        if (!b) return;
+        state.workflow = b.dataset.swf;
+        savePrefs();
+        syncWorkflowVisibility();
       });
     }
 
-    if (els.btnToggleLang) {
-      els.btnToggleLang.addEventListener("click", () => {
-        const next = state.lang === "en" ? "zh" : "en";
-        applyWebLanguage(next);
-        showToast(next === "en" ? "Switched UI to English" : "已切换为简体中文界面");
-      });
-    }
-
-    // 豆径切换
-    els.beadSpecSwitcher.addEventListener("click", (e) => {
-      const btn = e.target.closest(".seg-btn[data-mm]");
-      if (!btn) return;
-      state.beadMm = parseFloat(btn.dataset.mm);
-      for (const b of els.beadSpecSwitcher.querySelectorAll(".seg-btn")) {
-        b.classList.toggle("active", b === btn);
-      }
-      refreshBomPanel();
-    });
-
-    // 内置作品选择
-    els.gallerySelect.addEventListener("change", () => {
-      if (els.gallerySelect.value) loadGalleryProject(els.gallerySelect.value);
-    });
-
-    // 导出按钮组
+    // 导出选项
     els.btnExportSheet.addEventListener("click", () =>
-      triggerExport(
-        "/api/export/sheet",
-        state.lang === "en" ? `${state.projectName}_${state.brand}_sheet.png` : `${state.projectName}_${state.brand}版_施工图.png`
-      )
+      triggerExport("/api/export/sheet", state.lang === "en" ? `${state.projectName}_${state.brand}_sheet.png` : `${state.projectName}_${state.brand}_施工图.png`)
     );
     els.btnExportBaked.addEventListener("click", () =>
       triggerExport("/api/export/baked", `${state.projectName}_${state.beadMm}mm_baked.jpg`)
     );
     els.btnExportCsv.addEventListener("click", () =>
-      triggerExport(
-        "/api/export/csv",
-        state.lang === "en" ? `${state.projectName}_${state.brand}_BOM.csv` : `${state.projectName}_${state.brand}版_多品牌清单.csv`
-      )
+      triggerExport("/api/export/csv", state.lang === "en" ? `${state.projectName}_${state.brand}_BOM.csv` : `${state.projectName}_${state.brand}_清单.csv`)
     );
-    if (els.btnExportPdf) {
-      els.btnExportPdf.addEventListener("click", () =>
-        triggerExport("/api/export/pdf", `${state.projectName}_1to1_${state.paperFormat}_${state.beadMm}mm.pdf`)
-      );
-    }
+    els.btnExportPdf.addEventListener("click", () =>
+      triggerExport("/api/export/pdf", `${state.projectName}_1to1_${state.paperFormat}_${state.beadMm}mm.pdf`)
+    );
     els.btnExportPindou.addEventListener("click", () =>
       triggerExport("/api/export/pindou", `${state.projectName}.pindou.json`)
     );
 
+    els.gallerySelect.addEventListener("change", () => {
+      if (els.gallerySelect.value) loadGalleryProject(els.gallerySelect.value);
+    });
+
     // 上传区
     els.uploadDropzone.addEventListener("click", () => els.imageFileInput.click());
+    if (els.btnChangePhoto) els.btnChangePhoto.addEventListener("click", () => els.imageFileInput.click());
     els.imageFileInput.addEventListener("change", (e) => handleSelectedImageFile(e.target.files[0]));
-    els.uploadDropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      els.uploadDropzone.classList.add("drag-over");
-    });
+    els.uploadDropzone.addEventListener("dragover", (e) => { e.preventDefault(); els.uploadDropzone.classList.add("drag-over"); });
     els.uploadDropzone.addEventListener("dragleave", () => els.uploadDropzone.classList.remove("drag-over"));
     els.uploadDropzone.addEventListener("drop", (e) => {
       e.preventDefault();
@@ -959,45 +1058,66 @@
       if (e.dataTransfer.files[0]) handleSelectedImageFile(e.dataTransfer.files[0]);
     });
 
-    // 转换模式
-    els.convertModeGroup.addEventListener("click", (e) => {
-      const card = e.target.closest(".mode-card[data-mode]");
-      if (!card) return;
-      selectConvertModeCard(card.dataset.mode);
-    });
+    // 极简尺寸卡片 + 自定义折叠抽屉
+    if (els.simpleSizeGroup) {
+      els.simpleSizeGroup.addEventListener("click", (e) => {
+        const card = e.target.closest(".choice-card[data-w]");
+        if (!card) return;
+        els.inputWidth.value = card.dataset.w;
+        els.inputHeight.value = card.dataset.h;
+        for (const c of els.simpleSizeGroup.querySelectorAll(".choice-card")) {
+          c.classList.toggle("active", c === card);
+        }
+      });
+    }
+    if (els.btnToggleCustomDim && els.customDimDrawer) {
+      els.btnToggleCustomDim.addEventListener("click", () => {
+        els.customDimDrawer.classList.toggle("hidden");
+      });
+    }
+
+    // 极简出图效果选择
+    if (els.convertModeGroup) {
+      els.convertModeGroup.addEventListener("click", (e) => {
+        const card = e.target.closest(".choice-card[data-mode]");
+        if (!card) return;
+        state.convertMode = card.dataset.mode;
+        for (const c of els.convertModeGroup.querySelectorAll(".choice-card")) {
+          c.classList.toggle("active", c === card);
+        }
+      });
+    }
 
     if (els.btnApplyPixelDetect) {
       els.btnApplyPixelDetect.addEventListener("click", () => {
         if (!state.detectedPixelGrid) return;
         els.inputWidth.value = String(state.detectedPixelGrid.gw);
         els.inputHeight.value = String(state.detectedPixelGrid.gh);
-        selectConvertModeCard("pixel_art_align");
+        state.convertMode = "pixel_art_align";
         els.btnConvert.click();
       });
     }
 
     if (window.PindouAiStudio) {
-      window.PindouAiStudio.init({
-        state,
-        getEls: () => els,
-        applyLoadedPattern,
-        showToast,
-      });
+      window.PindouAiStudio.init({ state, getEls: () => els, applyLoadedPattern, showToast, openSettingsTab });
     }
 
     els.inputMaxColors.addEventListener("input", () => {
       els.maxColorsLabel.textContent = `${els.inputMaxColors.value} ${state.lang === "en" ? "colors" : "色"}`;
+      savePrefs();
     });
 
     // 生成图纸
     els.btnConvert.addEventListener("click", async () => {
+      const isEn = state.lang === "en";
       if (!state.selectedFile) {
-        showToast("请先上传或拖拽一张照片 / 参考图");
+        showToast(isEn ? "Please choose an image first" : "请先选一张照片");
         return;
       }
       els.btnConvert.disabled = true;
-      els.btnConvert.textContent = "正在按国内标准计算…";
+      els.btnConvert.textContent = isEn ? "Generating…" : "生成中…";
       try {
+        const isCutout = state.convertMode === "cutout_outline";
         const fd = new FormData();
         fd.append("file", state.selectedFile);
         fd.append("mode", state.convertMode);
@@ -1006,8 +1126,8 @@
         fd.append("max_colors", els.inputMaxColors.value);
         fd.append("suppress_green_cast", els.chkSuppressGreen.checked ? "true" : "false");
         fd.append("smooth_eyes", els.chkSmoothEyes.checked ? "true" : "false");
-        fd.append("remove_bg", els.chkRemoveBg.checked ? "true" : "false");
-        fd.append("add_outline", els.chkOutline.checked ? "true" : "false");
+        fd.append("remove_bg", (isCutout || els.chkRemoveBg.checked) ? "true" : "false");
+        fd.append("add_outline", (isCutout || els.chkOutline.checked) ? "true" : "false");
         fd.append("auto_detect_grid", state.convertMode === "pixel_art_align" ? "true" : "false");
         fd.append("brand", state.brand);
         fd.append("bead_mm", String(state.beadMm));
@@ -1016,7 +1136,7 @@
         const resp = await fetch("/api/convert", { method: "POST", body: fd });
         if (!resp.ok) {
           const err = await resp.json().catch(() => ({}));
-          throw new Error(err.detail || "转换失败");
+          throw new Error(err.detail || (isEn ? "Conversion failed" : "转换失败"));
         }
         const data = await resp.json();
         if (state.convertMode === "pixel_art_align") {
@@ -1024,16 +1144,16 @@
           els.inputHeight.value = String(data.height);
         }
         applyLoadedPattern(data);
-        showToast(`转换完成：${data.width}×${data.height} · ${data.bom.color_count} 色`);
+        showToast(isEn ? `Ready: ${data.width}×${data.height} (${data.bom.color_count} colors)` : `已生成 ${data.width}×${data.height} · ${data.bom.color_count} 色`);
       } catch (err) {
-        showToast(err.message || "转换出错");
+        showToast(err.message || (isEn ? "Error converting image" : "生成出错"));
       } finally {
         els.btnConvert.disabled = false;
-        els.btnConvert.textContent = state.lang === "en" ? "Generate Bead Pattern" : "立即转为拼豆图纸";
+        els.btnConvert.textContent = isEn ? "Generate Bead Pattern" : "生成拼豆图纸";
       }
     });
 
-    // 导入 .pindou.json / 新建空白板
+    // 导入 / 空白板
     els.btnImportPindou.addEventListener("click", () => els.pindouImportInput.click());
     els.pindouImportInput.addEventListener("change", async (e) => {
       const f = e.target.files[0];
@@ -1045,7 +1165,7 @@
         if (!resp.ok) throw new Error("工程文件格式无效");
         const data = await resp.json();
         applyLoadedPattern(data);
-        showToast(`已导入工程：${data.name}`);
+        showToast(`${data.name}`);
       } catch (err) {
         showToast(err.message);
       }
@@ -1056,76 +1176,47 @@
       const w = Math.max(12, Math.min(128, parseInt(els.inputWidth.value, 10) || 52));
       const h = Math.max(12, Math.min(128, parseInt(els.inputHeight.value, 10) || 52));
       const blank = Array.from({ length: h }, () => Array(w).fill(null));
-      applyLoadedPattern({ name: `新建空白拼板_${w}x${h}`, width: w, height: h, grid: blank });
-      showToast(`已创建 ${w}×${h} 空白拼板`);
+      applyLoadedPattern({ name: `空白拼板_${w}x${h}`, width: w, height: h, grid: blank });
     });
 
-    // 视图模式 & 画笔工具
+    // 画布工具栏
     els.viewModeTabs.addEventListener("click", (e) => {
       const tab = e.target.closest(".view-tab[data-view]");
       if (!tab) return;
       state.viewMode = tab.dataset.view;
-      for (const t of els.viewModeTabs.querySelectorAll(".view-tab")) {
-        t.classList.toggle("active", t === tab);
-      }
+      for (const t of els.viewModeTabs.querySelectorAll(".view-tab")) t.classList.toggle("active", t === tab);
       renderCanvas();
     });
-
     els.drawToolGroup.addEventListener("click", (e) => {
       const btn = e.target.closest(".tool-btn[data-tool]");
       if (!btn) return;
       state.tool = btn.dataset.tool;
       syncToolButtons();
     });
-
     els.btnUndo.addEventListener("click", doUndo);
     els.btnRedo.addEventListener("click", doRedo);
-    els.chkShowCodes.addEventListener("change", () => {
-      state.showCodes = els.chkShowCodes.checked;
-      renderCanvas();
-    });
-    els.chkShowGrid.addEventListener("change", () => {
-      state.showGrid = els.chkShowGrid.checked;
-      renderCanvas();
-    });
-
-    els.btnZoomIn.addEventListener("click", () => {
-      state.zoom = Math.min(4.0, state.zoom * 1.2);
-      els.zoomPercent.textContent = `${Math.round(state.zoom * 100)}%`;
-      renderCanvas();
-    });
-    els.btnZoomOut.addEventListener("click", () => {
-      state.zoom = Math.max(0.25, state.zoom / 1.2);
-      els.zoomPercent.textContent = `${Math.round(state.zoom * 100)}%`;
-      renderCanvas();
-    });
+    els.chkShowCodes.addEventListener("change", () => { state.showCodes = els.chkShowCodes.checked; renderCanvas(); });
+    els.chkShowGrid.addEventListener("change", () => { state.showGrid = els.chkShowGrid.checked; renderCanvas(); });
+    els.btnZoomIn.addEventListener("click", () => { state.zoom = Math.min(4.0, state.zoom * 1.2); els.zoomPercent.textContent = `${Math.round(state.zoom * 100)}%`; renderCanvas(); });
+    els.btnZoomOut.addEventListener("click", () => { state.zoom = Math.max(0.25, state.zoom / 1.2); els.zoomPercent.textContent = `${Math.round(state.zoom * 100)}%`; renderCanvas(); });
     els.btnFitView.addEventListener("click", fitCanvasToTray);
-
-    // 高亮清除与复制采购文本
-    els.btnClearHighlight.addEventListener("click", () => {
-      state.highlightCode = null;
-      refreshUI();
-    });
+    els.btnClearHighlight.addEventListener("click", () => { state.highlightCode = null; refreshUI(); });
 
     els.btnCopyBom.addEventListener("click", async () => {
       const bom = computeLocalBom();
       const isEn = state.lang === "en";
       const header = isEn
-        ? `[${state.projectName}] ${state.width}x${state.height} · ${state.beadMm}mm approx ${bom.wIn}x${bom.hIn} in (${bom.wCm}x${bom.hCm} cm) · ${bom.totalBeads} beads (${bom.colorCount} colors) | Brand: ${brandDisplay(state.brand)}`
-        : `【${state.projectName}】${state.width}×${state.height}格 · ${state.beadMm}mm成品约${bom.wCm}×${bom.hCm}cm (${bom.wIn}×${bom.hIn}") · ${bom.totalBeads}颗(${bom.colorCount}色) | 品牌: ${brandDisplay(state.brand)}`;
+        ? `[${state.projectName}] ${state.width}x${state.height} · ${bom.wIn}x${bom.hIn} in · ${bom.totalBeads} beads | ${brandDisplay(state.brand)}`
+        : `【${state.projectName}】${state.width}×${state.height}格 · ${bom.wCm}×${bom.hCm}cm · ${bom.totalBeads}颗 | ${brandDisplay(state.brand)}`;
       const lines = [
         header,
-        ...bom.items.map((i) => {
-          const b = i.brands || {};
-          const cname = isEn ? i.nameEn : i.nameZh;
-          return `${i.displayCode} (MARD:${i.mardCode} | Perler:${b.PERLER || ""} | Hama:${b.HAMA || ""} | Artkal-C:${b.ARTKAL_C || ""} | Artkal-S:${b.ARTKAL_S || ""} | COCO:${b.COCO || ""}) ${cname} ×${i.count} (+${i.spareCount})`;
-        }),
+        ...bom.items.map((i) => `${i.displayCode} ${isEn ? i.nameEn : i.nameZh} ×${i.count} (+${i.spareCount})`),
       ];
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
-        showToast(isEn ? "Copied 9-brand BOM to clipboard" : "已复制 9 品牌采购清单到剪贴板");
+        showToast(isEn ? "Bead list copied" : "已复制采购清单");
       } catch {
-        showToast(isEn ? "Clipboard unavailable — use BOM CSV export" : "剪贴板不可用，请直接使用顶部『清单 CSV』导出");
+        showToast(isEn ? "Use Export → CSV instead" : "请使用右上角「导出 → 清单 CSV」");
       }
     });
 
@@ -1136,21 +1227,17 @@
       els.paletteSearchInput.focus();
     });
     els.btnClosePalette.addEventListener("click", () => els.paletteModal.classList.add("hidden"));
-    els.paletteModal.addEventListener("click", (e) => {
-      if (e.target === els.paletteModal) els.paletteModal.classList.add("hidden");
-    });
+    els.paletteModal.addEventListener("click", (e) => { if (e.target === els.paletteModal) els.paletteModal.classList.add("hidden"); });
     els.paletteSearchInput.addEventListener("input", renderPaletteModal);
     els.paletteSeriesTabs.addEventListener("click", (e) => {
       const btn = e.target.closest(".series-btn[data-series]");
       if (!btn) return;
       state.paletteSeriesFilter = btn.dataset.series;
-      for (const b of els.paletteSeriesTabs.querySelectorAll(".series-btn")) {
-        b.classList.toggle("active", b === btn);
-      }
+      for (const b of els.paletteSeriesTabs.querySelectorAll(".series-btn")) b.classList.toggle("active", b === btn);
       renderPaletteModal();
     });
 
-    // 画布鼠标/滚轮交互
+    // 画布鼠标交互
     els.canvas.addEventListener("mousedown", (e) => {
       if (e.button === 1 || state.spaceHeld) {
         state.isPanning = true;
@@ -1176,13 +1263,11 @@
         return;
       }
       const cell = cellAtClientPos(e.clientX, e.clientY);
-      if (state.isPainting && cell) {
-        applyToolAtCell(cell.r, cell.c, false);
-      }
+      if (state.isPainting && cell) applyToolAtCell(cell.r, cell.c, false);
       state.hoverCell = cell ? { r: cell.r, c: cell.c } : null;
       if (!cell) {
         els.hoverTooltip.classList.add("hidden");
-        els.statusCoords.textContent = state.lang === "en" ? "Coords: hover grid to inspect 9-brand SKUs" : "坐标：移入网格查看行列与 9 品牌色号";
+        els.statusCoords.textContent = window.PindouI18n ? window.PindouI18n.t(state.lang, "statusCoordsDefault") : "移入格子查看色号";
         renderCanvas();
         return;
       }
@@ -1192,104 +1277,70 @@
       if (entry) {
         const b = entry.brands || {};
         const cname = colorLabel(entry);
-        els.statusCoords.textContent = isEn
-          ? `R${cell.r + 1} C${cell.c + 1} | ${brandDisplay(state.brand)} ${translateCode(code)} (${cname})`
-          : `坐标：第 ${cell.r + 1} 行, 第 ${cell.c + 1} 列 | ${brandDisplay(state.brand)} ${translateCode(code)} (${cname})`;
-        els.hoverTooltip.innerHTML = `
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-            <span style="width:12px;height:12px;border-radius:3px;background:${entry.hex};border:1px solid rgba(255,255,255,0.4);"></span>
-            <strong>R${cell.r + 1} C${cell.c + 1} · ${cname}</strong>
-          </div>
-          <div style="font-family:var(--font-mono);font-size:11px;line-height:1.45;opacity:0.94;">
-            MARD:${b.MARD} · Perler:${b.PERLER || "-"} · Hama:${b.HAMA || "-"} · Artkal-C:${b.ARTKAL_C || "-"} · Artkal-S:${b.ARTKAL_S || "-"}<br/>
-            COCO:${b.COCO || "-"} · ${isEn ? "Manman" : "漫漫"}:${b["漫漫"] || "-"} · ${isEn ? "Panpan" : "盼盼"}:${b["盼盼"] || "-"} · ${isEn ? "Mixiaowo" : "咪小窝"}:${b["咪小窝"] || "-"}
-          </div>
-        `;
+        const disp = translateCode(code);
+        els.statusCoords.textContent = `R${cell.r + 1} C${cell.c + 1} · ${brandDisplay(state.brand)} ${disp} (${cname})`;
+        if (state.showAllBrandsTooltip) {
+          els.hoverTooltip.innerHTML = `
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+              <span style="width:11px;height:11px;border-radius:3px;background:${entry.hex};border:1px solid rgba(255,255,255,0.4);"></span>
+              <strong>R${cell.r + 1} C${cell.c + 1} · ${cname}</strong>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:11px;line-height:1.4;opacity:0.94;">
+              MARD:${b.MARD} · Perler:${b.PERLER || "-"} · Hama:${b.HAMA || "-"} · C:${b.ARTKAL_C || "-"} · S:${b.ARTKAL_S || "-"}<br/>
+              COCO:${b.COCO || "-"} · ${isEn ? "Manman" : "漫漫"}:${b["漫漫"] || "-"} · ${isEn ? "Panpan" : "盼盼"}:${b["盼盼"] || "-"} · ${isEn ? "Mixiaowo" : "咪小窝"}:${b["咪小窝"] || "-"}
+            </div>`;
+        } else {
+          const refNote = state.brand !== "MARD" ? ` (MARD ${b.MARD})` : "";
+          els.hoverTooltip.innerHTML = `
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="width:11px;height:11px;border-radius:3px;background:${entry.hex};border:1px solid rgba(255,255,255,0.4);"></span>
+              <strong>${disp}${refNote}</strong>
+              <span style="opacity:0.85;">${cname} · R${cell.r + 1} C${cell.c + 1}</span>
+            </div>`;
+        }
       } else {
-        els.statusCoords.textContent = isEn
-          ? `R${cell.r + 1} C${cell.c + 1} | Empty peg`
-          : `坐标：第 ${cell.r + 1} 行, 第 ${cell.c + 1} 列 | 空孔位`;
-        els.hoverTooltip.innerHTML = isEn
-          ? `<strong>R${cell.r + 1} C${cell.c + 1}</strong> · Empty peg`
-          : `<strong>R${cell.r + 1} C${cell.c + 1}</strong> · 空孔位（未放豆）`;
+        els.statusCoords.textContent = isEn ? `R${cell.r + 1} C${cell.c + 1} · Empty` : `R${cell.r + 1} C${cell.c + 1} · 空孔`;
+        els.hoverTooltip.innerHTML = `<strong>R${cell.r + 1} C${cell.c + 1}</strong> · ${isEn ? "Empty" : "空孔"}`;
       }
-      const tx = Math.min(cell.trayW - 295, Math.max(8, cell.x + 16));
-      const ty = Math.min(cell.trayH - 84, Math.max(8, cell.y + 16));
+      const tx = Math.min(cell.trayW - (state.showAllBrandsTooltip ? 290 : 210), Math.max(8, cell.x + 14));
+      const ty = Math.min(cell.trayH - 64, Math.max(8, cell.y + 14));
       els.hoverTooltip.style.left = `${tx}px`;
       els.hoverTooltip.style.top = `${ty}px`;
       els.hoverTooltip.classList.remove("hidden");
       renderCanvas();
     });
 
-    window.addEventListener("mouseup", () => {
-      state.isPainting = false;
-      state.strokeChanged = false;
-      state.isPanning = false;
-    });
-
-    els.canvas.addEventListener("mouseleave", () => {
-      state.hoverCell = null;
-      els.hoverTooltip.classList.add("hidden");
+    window.addEventListener("mouseup", () => { state.isPainting = false; state.strokeChanged = false; state.isPanning = false; });
+    els.canvas.addEventListener("mouseleave", () => { state.hoverCell = null; els.hoverTooltip.classList.add("hidden"); renderCanvas(); });
+    els.canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = els.canvasTray.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const oldZoom = state.zoom;
+      const newZoom = Math.max(0.25, Math.min(4.5, oldZoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+      state.panX = mx - ((mx - state.panX) * newZoom) / oldZoom;
+      state.panY = my - ((my - state.panY) * newZoom) / oldZoom;
+      state.zoom = newZoom;
+      els.zoomPercent.textContent = `${Math.round(state.zoom * 100)}%`;
       renderCanvas();
-    });
+    }, { passive: false });
 
-    els.canvas.addEventListener(
-      "wheel",
-      (e) => {
-        e.preventDefault();
-        const rect = els.canvasTray.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-        const oldZoom = state.zoom;
-        const factor = e.deltaY < 0 ? 1.12 : 0.89;
-        const newZoom = Math.max(0.25, Math.min(4.5, oldZoom * factor));
-        state.panX = mx - ((mx - state.panX) * newZoom) / oldZoom;
-        state.panY = my - ((my - state.panY) * newZoom) / oldZoom;
-        state.zoom = newZoom;
-        els.zoomPercent.textContent = `${Math.round(state.zoom * 100)}%`;
-        renderCanvas();
-      },
-      { passive: false }
-    );
-
-    // 快捷键
     window.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
-      if (e.code === "Space") {
-        state.spaceHeld = true;
-        els.canvasTray.style.cursor = "grab";
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
-        e.preventDefault();
-        doUndo();
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
-        e.preventDefault();
-        doRedo();
-      } else if (e.key.toLowerCase() === "b") {
-        state.tool = "brush";
-        syncToolButtons();
-      } else if (e.key.toLowerCase() === "e") {
-        state.tool = "eraser";
-        syncToolButtons();
-      } else if (e.key.toLowerCase() === "i") {
-        state.tool = "eyedropper";
-        syncToolButtons();
-      } else if (e.key.toLowerCase() === "g") {
-        state.tool = "fill";
-        syncToolButtons();
-      }
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+      if (e.code === "Space") { state.spaceHeld = true; els.canvasTray.style.cursor = "grab"; }
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); doRedo(); }
     });
-
-    window.addEventListener("keyup", (e) => {
-      if (e.code === "Space") {
-        state.spaceHeld = false;
-        els.canvasTray.style.cursor = "crosshair";
-      }
-    });
-
+    window.addEventListener("keyup", (e) => { if (e.code === "Space") { state.spaceHeld = false; els.canvasTray.style.cursor = "crosshair"; } });
     window.addEventListener("resize", renderCanvas);
   }
 
   async function init() {
+    if (saved.maxColors && els.inputMaxColors) els.inputMaxColors.value = String(saved.maxColors);
+    if (typeof saved.suppressGreen === "boolean" && els.chkSuppressGreen) els.chkSuppressGreen.checked = saved.suppressGreen;
+    if (typeof saved.smoothEyes === "boolean" && els.chkSmoothEyes) els.chkSmoothEyes.checked = saved.smoothEyes;
+
     bindEvents();
     try {
       const [stdResp, galResp] = await Promise.all([fetch("/api/standards"), fetch("/api/gallery")]);
@@ -1300,44 +1351,43 @@
       state.paletteByCode = new Map(state.palette.map((e) => [e.code, e]));
       state.gallery = galData.items || [];
 
-      // 渲染尺寸预设按钮
       els.boardPresetChips.innerHTML = "";
       for (const p of stdData.board_presets || []) {
         const chip = document.createElement("button");
         chip.type = "button";
-        chip.className = "preset-chip" + (p.id === "cutout_40" ? " active" : "");
+        chip.className = "preset-chip" + (p.id === "std_52" ? " active" : "");
         chip.textContent = `${p.w}×${p.h}`;
-        chip.title = `${p.label} · ${p.desc}`;
         chip.addEventListener("click", () => {
           els.inputWidth.value = p.w;
           els.inputHeight.value = p.h;
-          for (const c of els.boardPresetChips.querySelectorAll(".preset-chip")) {
-            c.classList.toggle("active", c === chip);
-          }
+          for (const c of els.boardPresetChips.querySelectorAll(".preset-chip")) c.classList.toggle("active", c === chip);
         });
         els.boardPresetChips.appendChild(chip);
       }
 
-      // 填充内置作品库下拉
       els.gallerySelect.innerHTML = "";
       for (const item of state.gallery) {
         const opt = document.createElement("option");
         opt.value = item.id;
-        opt.textContent = `${item.name} (${item.width}×${item.height} · ${item.bead_count}颗)`;
+        opt.textContent = `${item.name} (${item.width}×${item.height})`;
         els.gallerySelect.appendChild(opt);
       }
 
       if (state.gallery.length > 0) {
-        // 默认优先打开 40×38 异形描边猫脸作品，没有则加载第一项
-        const preferred =
-          state.gallery.find((x) => x.name.includes("图二_异形描边像素款")) ||
-          state.gallery[state.gallery.length - 1];
+        const preferred = state.gallery.find((x) => x.name.includes("图二_异形描边像素款")) || state.gallery[state.gallery.length - 1];
         els.gallerySelect.value = preferred.id;
         await loadGalleryProject(preferred.id);
       }
       applyWebLanguage(state.lang);
+
+      // 首次访问或 URL 指定 ?reset_setup=1 时展示极简 10 秒新手选择
+      const forceReset = new URLSearchParams(window.location.search).get("reset_setup") === "1";
+      if (!state.onboarded || forceReset) {
+        renderOnboardingSubchips();
+        els.onboardingModal.classList.remove("hidden");
+      }
     } catch (err) {
-      showToast((state.lang === "en" ? "Init failed: " : "初始化数据失败：") + (err.message || err));
+      showToast((state.lang === "en" ? "Init failed: " : "初始化失败：") + (err.message || err));
     }
   }
 

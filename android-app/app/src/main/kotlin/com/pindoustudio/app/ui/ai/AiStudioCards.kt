@@ -53,7 +53,6 @@ import com.pindoustudio.app.engine.ai.AiEyeStylePreset
 import com.pindoustudio.app.engine.ai.AiPixelStylePreset
 import com.pindoustudio.app.engine.ai.AiPromptBuilder
 import com.pindoustudio.app.engine.ai.AiStudioState
-import com.pindoustudio.app.engine.ai.ConvertPipelineRoute
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadDiameter
 import com.pindoustudio.app.model.DOMESTIC_BOARD_PRESETS
@@ -66,60 +65,10 @@ import com.pindoustudio.app.ui.theme.InkCharcoal
 import com.pindoustudio.app.ui.theme.InkMuted
 import com.pindoustudio.app.ui.theme.ParchmentBg
 import com.pindoustudio.app.ui.theme.SageCompletion
-import com.pindoustudio.app.ui.theme.SageSoft
 import com.pindoustudio.app.ui.theme.TerracottaAccent
 import com.pindoustudio.app.ui.theme.TerracottaSoft
 import kotlin.math.max
 import kotlin.math.roundToInt
-
-@Composable
-internal fun PipelineRouteSelector(
-    activeRoute: ConvertPipelineRoute,
-    isEn: Boolean = false,
-    onSelect: (ConvertPipelineRoute) -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(if (isEn) "Conversion Workflow" else "转换管线选择", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = InkCharcoal)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            ConvertPipelineRoute.entries.forEach { route ->
-                val selected = activeRoute == route
-                Card(
-                    onClick = { onSelect(route) },
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (selected) {
-                            if (route == ConvertPipelineRoute.AI_FIRST) TerracottaSoft else SageSoft
-                        } else CraftSurface
-                    ),
-                    border = BorderStroke(
-                        1.2.dp,
-                        if (selected) {
-                            if (route == ConvertPipelineRoute.AI_FIRST) TerracottaAccent else SageCompletion
-                        } else HairlineBorder
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Text(
-                            AppStrings.routeLabel(route, isEn),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 12.5.sp,
-                            color = if (selected) InkCharcoal else InkMuted
-                        )
-                        Text(
-                            AppStrings.routeBadge(route, isEn),
-                            fontSize = 10.5.sp,
-                            color = if (selected && route == ConvertPipelineRoute.AI_FIRST) TerracottaAccent else InkMuted
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 internal fun AiRedrawFreedomStudio(
@@ -150,6 +99,7 @@ internal fun AiRedrawFreedomStudio(
     onCommitToCanvas: () -> Unit
 ) {
     val cust = aiState.customization
+    var showAdvancedDials by remember { mutableStateOf(false) }
     var showPromptEditor by remember { mutableStateOf(false) }
     val aiImagePicker = rememberLauncherForActivityResult(
         contract = GalleryImagePickerContract()
@@ -170,18 +120,18 @@ internal fun AiRedrawFreedomStudio(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        if (isEn) "Step 2 · AI Pixel Redraw (Customizable)" else "第 2 步 · AI 像素风精绘（高度自由）",
+                        if (isEn) "AI Pixel Redraw" else "AI 像素风重绘",
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
                         color = TerracottaAccent
                     )
                     Text(
                         if (aiState.config.hasKey) {
-                            if (isEn) "Configured: ${AppStrings.protoLabel(aiState.config.protocol, true)} (${aiState.config.model})"
+                            if (isEn) "Connected: ${AppStrings.protoLabel(aiState.config.protocol, true)} (${aiState.config.model})"
                             else "已配置：${aiState.config.protocol.label} (${aiState.config.model})"
                         } else {
-                            if (isEn) "No API key yet: set BYOK endpoint or copy Prompt for free external generation"
-                            else "未配置 Key：可点右侧配置接口，或复制 Prompt 外部生图导入"
+                            if (isEn) "Optional Key · Copy Prompt or connect API"
+                            else "不配 Key 也能复制提示词外部生图"
                         },
                         fontSize = 11.sp,
                         color = InkMuted
@@ -195,7 +145,7 @@ internal fun AiRedrawFreedomStudio(
                 }
             }
 
-            Text(if (isEn) "Pixel Art Style" else "画风预设", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Text(if (isEn) "Pixel Art Style" else "画风选择", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -211,65 +161,7 @@ internal fun AiRedrawFreedomStudio(
             Text(AppStrings.styleDesc(cust.stylePreset, isEn), fontSize = 11.sp, color = InkMuted)
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(if (isEn) "Chibi Cuteness / Faithfulness" else "Q版萌化 / 原图忠实度", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Text(
-                    when {
-                        cust.chibiLevel >= 0.65f -> if (isEn) "Strong Chibi" else "强 Q 版萌系"
-                        cust.chibiLevel >= 0.35f -> if (isEn) "Balanced Cute" else "适度圆润俏皮"
-                        else -> if (isEn) "100% Faithful" else "100% 忠实原图"
-                    },
-                    fontSize = 11.5.sp,
-                    color = TerracottaAccent
-                )
-            }
-            Slider(
-                value = cust.chibiLevel,
-                onValueChange = { onUpdateCust(null, it, null, null, null, null, null, null, null, null, false) },
-                valueRange = 0f..1f
-            )
-
-            Text(if (isEn) "Eyes & Expression" else "眼部与神态精修", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AiEyeStylePreset.entries.forEach { eye ->
-                    FilterChip(
-                        selected = cust.eyePreset == eye,
-                        onClick = { onUpdateCust(null, null, eye, null, null, null, null, null, null, null, false) },
-                        label = { Text(AppStrings.eyeLabel(eye, isEn), fontSize = 11.5.sp) }
-                    )
-                }
-            }
-
-            Text(if (isEn) "Outline & Backdrop" else "轮廓描边 & 背景策略", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                AiContourMode.entries.forEach { cm ->
-                    FilterChip(
-                        selected = cust.contourMode == cm,
-                        onClick = { onUpdateCust(null, null, null, cm, null, null, null, null, null, null, false) },
-                        label = { Text(AppStrings.contourLabel(cm, isEn), fontSize = 11.5.sp) }
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                AiBgStrategy.entries.forEach { bg ->
-                    FilterChip(
-                        selected = cust.bgStrategy == bg,
-                        onClick = { onUpdateCust(null, null, null, null, bg, null, null, null, null, null, false) },
-                        label = { Text(AppStrings.bgLabel(bg, isEn), fontSize = 11.5.sp) }
-                    )
-                }
-            }
-
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(if (isEn) "Target Bead Resolution" else "目标像素尺度", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (isEn) "Target Bead Size" else "目标尺寸", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Text(
                     if (isEn) "${cust.targetW}×${cust.targetH} · ${cust.maxColors} colors" else "${cust.targetW}×${cust.targetH} · ${cust.maxColors}色",
                     fontFamily = FontFamily.Monospace,
@@ -282,11 +174,11 @@ internal fun AiRedrawFreedomStudio(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                DOMESTIC_BOARD_PRESETS.forEach { p ->
+                listOf(29, 52, 72).forEach { edge ->
                     FilterChip(
-                        selected = longest == p.width,
-                        onClick = { onSelectLongestEdge(p.width) },
-                        label = { Text(if (isEn) "${p.width}p" else "${p.width}格", fontFamily = FontFamily.Monospace, fontSize = 11.5.sp) }
+                        selected = longest == edge,
+                        onClick = { onSelectLongestEdge(edge) },
+                        label = { Text(if (isEn) "${edge}p" else "${edge}格", fontFamily = FontFamily.Monospace, fontSize = 11.5.sp) }
                     )
                 }
             }
@@ -294,41 +186,129 @@ internal fun AiRedrawFreedomStudio(
             OutlinedTextField(
                 value = cust.preserveNotes,
                 onValueChange = { onUpdateCust(null, null, null, null, null, null, null, null, it, null, false) },
-                label = { Text(if (isEn) "Custom preservation notes (e.g. keep bow, text, pink nose)" else "自定义额外提示词（如：保留头顶文字、粉鼻头、蝴蝶结）") },
+                label = { Text(if (isEn) "Extra Notes (e.g. pink nose, bow)" else "补充要求（可选，如：粉鼻头、蝴蝶结）") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
 
             Row(
-                modifier = Modifier.fillMaxWidth().clickable { showPromptEditor = !showPromptEditor },
+                modifier = Modifier.fillMaxWidth().clickable { showAdvancedDials = !showAdvancedDials },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "${if (isEn) "Calibrated Prompt" else "实时标定 Prompt"}：${AiPromptBuilder.summarizeTag(cust, isEn)}",
-                    fontSize = 11.sp,
-                    color = SageCompletion,
-                    modifier = Modifier.weight(1f)
+                    if (isEn) "More Style Dials & Prompt" else "更多画风细节与 Prompt 编辑",
+                    fontSize = 11.5.sp,
+                    color = InkMuted
                 )
-                Text(
-                    if (showPromptEditor) (if (isEn) "Hide ▲" else "收起 Prompt ▲") else (if (isEn) "Edit ▼" else "编辑 Prompt ▼"),
-                    fontSize = 11.sp,
-                    color = TerracottaAccent
-                )
+                Text(if (showAdvancedDials) "▲" else "▼", fontSize = 11.sp, color = TerracottaAccent)
             }
 
-            if (showPromptEditor) {
-                OutlinedTextField(
-                    value = aiState.generatedPrompt,
-                    onValueChange = { onUpdateCust(null, null, null, null, null, null, null, null, null, it, false) },
-                    label = { Text(if (isEn) "Editable Prompt" else "完整可编辑 Prompt") },
-                    minLines = 4,
-                    maxLines = 8,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (cust.customPromptOverride != null) {
-                    TextButton(onClick = { onUpdateCust(null, null, null, null, null, null, null, null, null, null, true) }) {
-                        Text(if (isEn) "Reset to synced dials" else "恢复自动同步参数", fontSize = 11.5.sp)
+            if (showAdvancedDials) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(if (isEn) "Chibi Cuteness / Faithfulness" else "Q版萌化 / 原图忠实度", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            when {
+                                cust.chibiLevel >= 0.65f -> if (isEn) "Strong Chibi" else "强 Q 版萌系"
+                                cust.chibiLevel >= 0.35f -> if (isEn) "Balanced Cute" else "适度圆润俏皮"
+                                else -> if (isEn) "100% Faithful" else "100% 忠实原图"
+                            },
+                            fontSize = 11.5.sp,
+                            color = TerracottaAccent
+                        )
+                    }
+                    Slider(
+                        value = cust.chibiLevel,
+                        onValueChange = { onUpdateCust(null, it, null, null, null, null, null, null, null, null, false) },
+                        valueRange = 0f..1f
+                    )
+
+                    Text(if (isEn) "Eyes & Expression" else "眼部与神态精修", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AiEyeStylePreset.entries.forEach { eye ->
+                            FilterChip(
+                                selected = cust.eyePreset == eye,
+                                onClick = { onUpdateCust(null, null, eye, null, null, null, null, null, null, null, false) },
+                                label = { Text(AppStrings.eyeLabel(eye, isEn), fontSize = 11.5.sp) }
+                            )
+                        }
+                    }
+
+                    Text(if (isEn) "Outline & Backdrop" else "轮廓描边 & 背景策略", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        AiContourMode.entries.forEach { cm ->
+                            FilterChip(
+                                selected = cust.contourMode == cm,
+                                onClick = { onUpdateCust(null, null, null, cm, null, null, null, null, null, null, false) },
+                                label = { Text(AppStrings.contourLabel(cm, isEn), fontSize = 11.5.sp) }
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        AiBgStrategy.entries.forEach { bg ->
+                            FilterChip(
+                                selected = cust.bgStrategy == bg,
+                                onClick = { onUpdateCust(null, null, null, null, bg, null, null, null, null, null, false) },
+                                label = { Text(AppStrings.bgLabel(bg, isEn), fontSize = 11.5.sp) }
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        DOMESTIC_BOARD_PRESETS.forEach { p ->
+                            FilterChip(
+                                selected = longest == p.width,
+                                onClick = { onSelectLongestEdge(p.width) },
+                                label = { Text(if (isEn) "${p.width}p" else "${p.width}格", fontFamily = FontFamily.Monospace, fontSize = 11.5.sp) }
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { showPromptEditor = !showPromptEditor },
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "${if (isEn) "Prompt" else "实时 Prompt"}：${AiPromptBuilder.summarizeTag(cust, isEn)}",
+                            fontSize = 11.sp,
+                            color = SageCompletion,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            if (showPromptEditor) (if (isEn) "Hide ▲" else "收起 ▲") else (if (isEn) "Edit ▼" else "编辑 ▼"),
+                            fontSize = 11.sp,
+                            color = TerracottaAccent
+                        )
+                    }
+
+                    if (showPromptEditor) {
+                        OutlinedTextField(
+                            value = aiState.generatedPrompt,
+                            onValueChange = { onUpdateCust(null, null, null, null, null, null, null, null, null, it, false) },
+                            label = { Text(if (isEn) "Editable Prompt" else "完整可编辑 Prompt") },
+                            minLines = 4,
+                            maxLines = 8,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (cust.customPromptOverride != null) {
+                            TextButton(onClick = { onUpdateCust(null, null, null, null, null, null, null, null, null, null, true) }) {
+                                Text(if (isEn) "Reset to synced dials" else "恢复自动同步参数", fontSize = 11.5.sp)
+                            }
+                        }
                     }
                 }
             }

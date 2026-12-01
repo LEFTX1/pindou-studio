@@ -1,12 +1,17 @@
 {
-  "versionCode": 21,
-  "versionName": "2.1.0",
+  "versionCode": 22,
+  "versionName": "2.2.0",
   "forceUpdate": false,
-  "sha256": "4a581e5f8ed0985280e577185feb2b6de02a194d0c8f0046cc781fde2967e961",
-  "sizeBytes": 4550284,
+  "sha256": "ffd10f773707ce8e969e39da52d19c966d832955646249a14b9078631dd95460",
+  "sizeBytes": 4583052,
   "repoUrl": "https://github.com/LEFTX1/pindou-studio",
-  "changelog": "1. 全球 9 大拼豆品牌 SSOT 互通：新增 Perler (103色) / Hama Midi (92色) / Artkal-C (174色) / Artkal-S (199色) 实心常规豆色卡与 221 基准全英文色名，同 SKU 自动合并去重；\n2. App + Web 双端一键 EN / 中文无缝切换：覆盖工作台、画布坐标提示、BOM 英寸(in)/厘米(cm)双单位规格、AI 像素精绘工作室及作品馆成就统计盘；\n3. 导出与打印全面出海适配：画布与施工图支持 4-5 位长色号自适应缩放，1:1 真实尺寸垫板 PDF 支持 A4 与 US Letter (8.5×11\") 双规格分页。",
+  "changelog": "1. 双端 10 秒地区/豆种极简开屏向导（无推销门槛）：首次打开只需选一次国内 2.6mm / 海外 5mm / 其他品牌并自动记住习惯，默认直接免费拍照转图；\n2. 主工作台全面减负：顶栏收拢为「作品库 / 导出 / 设置」，Web 与 Android 出图页精简为「选图 → 3 档尺寸 → 3 档画风 → 生成」，高级滑块、用色上限、描边、AI 接口等低频配置统一收进 3 标签页「设置」弹窗；\n3. 清单页与工具栏一眼清爽：BOM 页 4 个 KPI 砖块合为 1 张直观摘要卡 +「切换规格」快捷入口，Web 工具栏单行不折行，长色号与 1:1 A4/Letter 打印体验同步保留。",
   "releaseHistory": [
+    {
+      "versionCode": 22,
+      "versionName": "2.2.0",
+      "notes": "1. 双端 10 秒地区/豆种极简开屏向导（无推销门槛）：首次打开只需选一次国内 2.6mm / 海外 5mm / 其他品牌并自动记住习惯，默认直接免费拍照转图；\n2. 主工作台全面减负：顶栏收拢为「作品库 / 导出 / 设置」，Web 与 Android 出图页精简为「选图 → 3 档尺寸 → 3 档画风 → 生成」，高级滑块、用色上限、描边、AI 接口等低频配置统一收进 3 标签页「设置」弹窗；\n3. 清单页与工具栏一眼清爽：BOM 页 4 个 KPI 砖块合为 1 张直观摘要卡 +「切换规格」快捷入口，Web 工具栏单行不折行，长色号与 1:1 A4/Letter 打印体验同步保留。"
+    },
     {
       "versionCode": 21,
       "versionName": "2.1.0",
@@ -99,9 +104,9 @@
     }
   ],
   "apkMirrors": [
-    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v2.1.0/PindouStudio-v2.1.0-release.apk",
-    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v2.1.0/PindouStudio-v2.1.0-release.apk",
-    "https://github.com/LEFTX1/pindou-studio/releases/download/v2.1.0/PindouStudio-v2.1.0-release.apk"
+    "https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v2.2.0/PindouStudio-v2.2.0-release.apk",
+    "https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v2.2.0/PindouStudio-v2.2.0-release.apk",
+    "https://github.com/LEFTX1/pindou-studio/releases/download/v2.2.0/PindouStudio-v2.2.0-release.apk"
   ],
   "fallbackPageUrl": "https://github.com/LEFTX1/pindou-studio/releases"
 }

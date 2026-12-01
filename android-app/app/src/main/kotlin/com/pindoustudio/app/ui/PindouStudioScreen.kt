@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,9 +52,11 @@ import com.pindoustudio.app.model.MainTab
 import com.pindoustudio.app.model.localizedLabel
 import com.pindoustudio.app.ui.components.AboutUpdateDialog
 import com.pindoustudio.app.ui.components.ColorSubstituteDialog
+import com.pindoustudio.app.ui.components.OnboardingSetupDialog
 import com.pindoustudio.app.ui.components.PalettePickerSheet
 import com.pindoustudio.app.ui.components.RenameCurrentWorkDialog
 import com.pindoustudio.app.ui.components.SamplesLibraryDialog
+import com.pindoustudio.app.ui.components.StudioSettingsDialog
 import com.pindoustudio.app.ui.components.UpdateDownloadDialog
 import com.pindoustudio.app.ui.i18n.AppStrings
 import com.pindoustudio.app.ui.tabs.BomChecklistTab
@@ -79,6 +82,8 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
     var showExportMenu by remember { mutableStateOf(false) }
     var showPaletteSheet by remember { mutableStateOf(false) }
     var showRenameCurrentDialog by remember { mutableStateOf(false) }
+    var showSettingsDialog by remember { mutableStateOf(false) }
+    var showOnboardingDialog by rememberSaveable { mutableStateOf(!viewModel.isOnboarded()) }
     var fitTrigger by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(state.toastMessage) {
@@ -129,7 +134,11 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Surface(color = TerracottaSoft, shape = RoundedCornerShape(99.dp)) {
+                            Surface(
+                                onClick = { showSettingsDialog = true },
+                                color = TerracottaSoft,
+                                shape = RoundedCornerShape(99.dp)
+                            ) {
                                 Text(
                                     "${state.diameter.shortLabel}·${state.brand.localizedLabel(isEn)}",
                                     color = TerracottaAccent,
@@ -157,52 +166,9 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                 actions = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.padding(end = 6.dp)
                     ) {
-                        Surface(
-                            onClick = viewModel::toggleLanguage,
-                            shape = RoundedCornerShape(7.dp),
-                            color = ParchmentBg
-                        ) {
-                            Text(
-                                if (isEn) "中" else "EN",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.5.sp,
-                                color = InkCharcoal,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp)
-                            )
-                        }
-                        Surface(
-                            onClick = viewModel::openAboutUpdateDialog,
-                            shape = RoundedCornerShape(7.dp),
-                            color = Color.Transparent
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 6.dp)
-                            ) {
-                                Text(
-                                    AppStrings.updateAction(isEn),
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 12.sp,
-                                    color = TerracottaAccent,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                                if (state.hasAvailableUpdate) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(6.dp)
-                                            .clip(CircleShape)
-                                            .background(TerracottaAccent)
-                                    )
-                                }
-                            }
-                        }
                         Surface(
                             onClick = { showSamplesDialog = true },
                             shape = RoundedCornerShape(7.dp),
@@ -215,7 +181,7 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                                 color = InkCharcoal,
                                 maxLines = 1,
                                 softWrap = false,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
                             )
                         }
                         Box {
@@ -231,7 +197,7 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                                     color = TerracottaAccent,
                                     maxLines = 1,
                                     softWrap = false,
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp)
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
                                 )
                             }
                             DropdownMenu(expanded = showExportMenu, onDismissRequest = { showExportMenu = false }) {
@@ -272,6 +238,34 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                                     text = { Text(AppStrings.menuSharePng(isEn)) },
                                     onClick = { showExportMenu = false; viewModel.shareSheetPng() }
                                 )
+                            }
+                        }
+                        Surface(
+                            onClick = { showSettingsDialog = true },
+                            shape = RoundedCornerShape(7.dp),
+                            color = ParchmentBg
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp)
+                            ) {
+                                Text(
+                                    if (isEn) "Settings" else "设置",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 12.sp,
+                                    color = InkCharcoal,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                                if (state.hasAvailableUpdate) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(TerracottaAccent)
+                                    )
+                                }
                             }
                         }
                     }
@@ -327,8 +321,7 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                 )
                 MainTab.BOM -> BomChecklistTab(
                     state = state,
-                    onSelectBrand = viewModel::selectBrand,
-                    onSelectDiameter = viewModel::selectDiameter,
+                    onOpenSettings = { showSettingsDialog = true },
                     onColorClick = { code ->
                         viewModel.toggleHighlightColor(code)
                         viewModel.selectTab(MainTab.CANVAS)
@@ -340,7 +333,8 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
                 )
                 MainTab.CONVERT -> PhotoConvertTab(
                     state = state,
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    onOpenSettings = { showSettingsDialog = true }
                 )
                 MainTab.ARCHIVE -> ArchivePortfolioTab(
                     state = state,
@@ -373,5 +367,22 @@ fun PindouStudioScreen(viewModel: PindouViewModel) {
     }
     state.replaceTargetCode?.let { targetCode ->
         ColorSubstituteDialog(targetCode = targetCode, state = state, viewModel = viewModel)
+    }
+    if (showSettingsDialog) {
+        StudioSettingsDialog(
+            state = state,
+            viewModel = viewModel,
+            onRerunOnboarding = { showOnboardingDialog = true },
+            onDismiss = { showSettingsDialog = false }
+        )
+    }
+    if (showOnboardingDialog) {
+        OnboardingSetupDialog(
+            initialLang = state.language,
+            onFinish = { brand, mm, lang, paper, route ->
+                viewModel.applyOnboarding(brand, mm, lang, paper, route)
+                showOnboardingDialog = false
+            }
+        )
     }
 }

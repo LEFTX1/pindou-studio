@@ -1,5 +1,76 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v2.2.0",
+    "version": "v2.2.0",
+    "build": "22",
+    "title": "产品思维减负 100 倍 · 10秒地区/豆种向导 & 统一「设置」收拢",
+    "commit": "tag v2.2.0",
+    "apkInfo": "PindouStudio-v2.2.0-release.apk · 4.37 MB (4,583,052 B) · API 26+",
+    "releaseUrl": "https://github.com/LEFTX1/pindou-studio/releases/tag/v2.2.0",
+    "directions": [
+      "10 秒地区与豆种单步开屏向导（无 AI 收费推销门槛）：App 与 Web 端首次打开仅让玩家选择常用地区与豆种（国内 2.6mm MARD / 海外 5mm Perler-Hama-Artkal / 其他国内品牌），自动记住语言、豆径、品牌与打印纸张偏好，默认直接进入免费零门槛「拍照直转」工作台。",
+      "主工作台全面减负：Android 顶栏精简为「作品库 / 导出 / 设置」3 枚直观入口（当前规格胶囊可直达设置），Web Studio 顶栏与画布工具栏严格单行不折行（1280×800 实测高度 43px）。",
+      "出图页与清单页重构为人类可读工作流：照片转图收拢为「选图 → 3 档常用尺寸(29/52/72) → 3 档直观画风(卡通色块/还原原图/抠图挂件) → 生成」，AI 重绘与高级滑块、用色上限、描边等低频调节全部收拢进 3 标签页「工作台设置」与可折叠抽屉；BOM 清单页 4 张 KPI 砖块合并为 1 张直观摘要卡 +「切换规格」入口。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 首次启动减负（v2.1.0 复杂参数全展示 vs v2.2.0 纯净地区/品牌单步向导）",
+        "tag": "零门槛开屏",
+        "beforeLabel": "v2.1.0 · 复杂技术参数与多按钮并列",
+        "beforeImg": "assets/v2.1.0/v210_android_en_ai_studio.png",
+        "afterLabel": "v2.2.0 · 仅选地区与豆种 · 默认免费直转",
+        "afterImg": "assets/v2.2.0/v220_android_onboarding.png",
+        "note": "开屏完全剔除付费/BYOK 相关 AI 选项与专业术语，用户只需选一次常用地区与豆种即可直接开拼。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 用豆清单对照（v2.1.0 9 品牌+4 KPI 墙 vs v2.2.0 单摘要卡+切换规格）",
+        "tag": "BOM 清爽化",
+        "beforeLabel": "v2.1.0 · 9 品牌网格 + 4 格 KPI 砖块占满首屏",
+        "beforeImg": "assets/v2.1.0/v210_android_en_perler_bom.png",
+        "afterLabel": "v2.2.0 · 1 张摘要卡 + 首屏直接展示 7 组色号",
+        "afterImg": "assets/v2.2.0/v220_android_bom.png",
+        "note": "把 9 品牌与豆径切换移入统一设置弹窗（保留「切换规格」快捷按钮），首屏色号清单展示空间翻倍。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 照片出图与 Web 双端对照（v2.1.0 平铺杂项 vs v2.2.0 三步直转 & Web 单行工坊）",
+        "tag": "双端重构",
+        "beforeLabel": "v2.2.0 Android · 3 档尺寸 + 3 档直观画风",
+        "beforeImg": "assets/v2.2.0/v220_android_convert.png",
+        "afterLabel": "v2.2.0 Web · 单行工具栏 + Perler 合并清单",
+        "afterImg": "assets/v2.2.0/v220_web_studio.png",
+        "note": "App 与 Web 保持同一心智模型：常用大小与画面效果一目了然，宽高自定义与用色/描边微调默认折叠收起。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "Web Studio 10 秒地区/豆种向导：清爽毛玻璃弹窗，无 AI 推销门槛",
+        "img": "assets/v2.2.0/v220_web_onboarding.png"
+      },
+      {
+        "code": "S02",
+        "title": "Android 极简工作台：顶栏收拢为「作品库 / 导出 / 设置」，保留锐利纯色块画布",
+        "img": "assets/v2.2.0/v220_android_studio.png"
+      },
+      {
+        "code": "S03",
+        "title": "Android 统一「工作台设置」弹窗：品牌与打印 / 出图效果 / AI与更新 3 标签页收拢",
+        "img": "assets/v2.2.0/v220_android_settings.png"
+      }
+    ],
+    "pros": [
+      "App 与 Web 双端同步落实「一次选定习惯、后续页面极简、设置里随时修改」产品理念，剔除开屏 AI 付费入口与满屏专业参数。",
+      "所有修改经 Playwright 真实浏览器与 Android emulator-5554 真机全流程验收，无 JS/HTTP 报错及 AndroidRuntime 崩溃，并通过 verify_repo 与 12 项 pytest / Android Lint 门禁。"
+    ],
+    "cons": [
+      "旧版本已手动设置过自定义默认出图流的用户，若通过「重新运行新手选择向导」将重新按干净的免费拍照直转重置默认习惯；可在「设置 → 出图效果」中随时切回 AI 萌化重绘。"
+    ],
+    "date": "2026-12-02 05:32"
+  },
+  {
     "id": "v2.1.0",
     "version": "v2.1.0",
     "build": "21",

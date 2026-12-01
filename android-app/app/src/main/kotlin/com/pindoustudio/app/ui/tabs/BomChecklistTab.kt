@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,10 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.BeadBrand
-import com.pindoustudio.app.model.BeadDiameter
 import com.pindoustudio.app.ui.PindouUiState
-import com.pindoustudio.app.ui.components.DomesticStandardStrip
-import com.pindoustudio.app.ui.components.KpiCard
 import com.pindoustudio.app.ui.i18n.AppStrings
 import com.pindoustudio.app.ui.theme.CraftSurface
 import com.pindoustudio.app.ui.theme.HairlineBorder
@@ -49,8 +44,7 @@ import com.pindoustudio.app.ui.theme.TerracottaSoft
 @Composable
 internal fun BomChecklistTab(
     state: PindouUiState,
-    onSelectBrand: (BeadBrand) -> Unit,
-    onSelectDiameter: (BeadDiameter) -> Unit,
+    onOpenSettings: () -> Unit,
     onColorClick: (String) -> Unit,
     onClearHighlight: () -> Unit,
     onCopyBom: () -> Unit,
@@ -65,43 +59,63 @@ internal fun BomChecklistTab(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
-            DomesticStandardStrip(
-                selectedBrand = state.brand,
-                selectedDiameter = state.diameter,
-                bomSummaryText = AppStrings.bomHeaderSummary(phys, isEn),
-                isEn = isEn,
-                onSelectBrand = onSelectBrand,
-                onSelectDiameter = onSelectDiameter
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KpiCard(
-                    if (isEn) "Peg Grid" else "网格尺寸",
-                    if (isEn) "${phys.width}×${phys.height} pegs" else "${phys.width}×${phys.height} 格",
-                    Modifier.weight(1f)
-                )
-                KpiCard(
-                    if (isEn) "Beads / +10%" else "实拼 / 备豆",
-                    "${state.bom.totalBeads} / ${state.bom.totalSpareBeads}",
-                    Modifier.weight(1f)
-                )
+            Card(
+                colors = CardDefaults.cardColors(containerColor = CraftSurface),
+                border = BorderStroke(1.dp, HairlineBorder)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "${state.brand.localizedLabel(isEn)} · ${state.diameter.shortLabel}",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = InkCharcoal
+                            )
+                            Text(
+                                if (isEn) "${phys.width}×${phys.height} · ${AppStrings.formatPhysicalHeadline(phys, true)}"
+                                else "${phys.width}×${phys.height} 格 · ${AppStrings.formatPhysicalHeadline(phys, false)}",
+                                fontSize = 11.5.sp,
+                                color = InkMuted
+                            )
+                        }
+                        Surface(
+                            onClick = onOpenSettings,
+                            shape = RoundedCornerShape(7.dp),
+                            color = TerracottaSoft
+                        ) {
+                            Text(
+                                if (isEn) "Change Spec" else "切换规格",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TerracottaAccent,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                    Text(
+                        if (isEn) {
+                            "${state.bom.totalBeads} beads (+10%: ${state.bom.totalSpareBeads}) · ${phys.totalBoards}× ${phys.boardSize}p board"
+                        } else {
+                            "共 ${state.bom.totalBeads} 颗（含备豆 ${state.bom.totalSpareBeads} 颗）· ${phys.totalBoards} 块 ${phys.boardSize} 拼板"
+                        },
+                        fontSize = 11.5.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = TerracottaAccent
+                    )
+                }
             }
-            Spacer(Modifier.height(8.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KpiCard(
-                    if (isEn) "${phys.beadMm}mm Size" else "${phys.beadMm}mm 成品",
-                    AppStrings.formatPhysicalHeadline(phys, isEn),
-                    Modifier.weight(1f)
-                )
-                KpiCard(
-                    if (isEn) "${phys.boardSize}×${phys.boardSize} Board" else "${phys.boardSize}×${phys.boardSize} 拼板",
-                    if (isEn) "${phys.boardsX}×${phys.boardsY} (${phys.totalBoards})" else "${phys.boardsX}×${phys.boardsY} (${phys.totalBoards}块)",
-                    Modifier.weight(1f)
-                )
-            }
-            Spacer(Modifier.height(10.dp))
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {

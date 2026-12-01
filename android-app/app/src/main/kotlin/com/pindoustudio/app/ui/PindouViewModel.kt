@@ -7,7 +7,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.pindoustudio.app.data.PaletteRepository
@@ -15,6 +14,8 @@ import com.pindoustudio.app.data.PindouJsonCodec
 import com.pindoustudio.app.data.PortfolioRepository
 import com.pindoustudio.app.data.PortfolioStats
 import com.pindoustudio.app.data.PortfolioWork
+import com.pindoustudio.app.data.StudioPrefs
+import com.pindoustudio.app.data.StudioPrefsStore
 import com.pindoustudio.app.engine.BeadIntegrityAnalyzer
 import com.pindoustudio.app.engine.DetectedSourceType
 import com.pindoustudio.app.engine.ExternalBeadRecognizer
@@ -23,6 +24,7 @@ import com.pindoustudio.app.engine.IntegrityReport
 import com.pindoustudio.app.engine.NativeBeadConverter
 import com.pindoustudio.app.engine.RecognitionResult
 import com.pindoustudio.app.engine.ai.AiStudioState
+import com.pindoustudio.app.engine.ai.ConvertPipelineRoute
 import com.pindoustudio.app.export.AndroidSheetExporter
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadDiameter
@@ -140,11 +142,12 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _uiState: MutableStateFlow<PindouUiState>
     val uiState: StateFlow<PindouUiState>
-    private val _aiState = MutableStateFlow(AiStudioState())
-    val aiState: StateFlow<AiStudioState> = _aiState.asStateFlow()
+    private val _aiState: MutableStateFlow<AiStudioState>
+    val aiState: StateFlow<AiStudioState>
     internal val ai: AiPipelineDelegate
 
     init {
+        val prefs = StudioPrefsStore.load(application)
         val samples = PindouJsonCodec.loadSamplesIndex(application)
         val firstPattern = if (samples.isNotEmpty()) {
             PindouJsonCodec.loadFromAsset(application, samples.first().file)
@@ -156,14 +159,20 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             application.assets.open("samples/demo_cat.jpg").use { BitmapFactory.decodeStream(it) }
         }.getOrNull()
 
-        val initialBom = paletteRepo.computeBom(firstPattern, BeadBrand.MARD, BeadDiameter.MM_26)
+        val initialBom = paletteRepo.computeBom(firstPattern, prefs.brand, prefs.diameter)
         val initialIntegrity = BeadIntegrityAnalyzer.analyze(firstPattern)
-        val initialRle = BeadIntegrityAnalyzer.buildRowRlePrompt(firstPattern, 0, BeadBrand.MARD, paletteRepo, false)
+        val initialRle = BeadIntegrityAnalyzer.buildRowRlePrompt(firstPattern, 0, prefs.brand, paletteRepo, false)
         val ver = AppUpdater.getCurrentVersion(application)
         val initialWorks = portfolioRepo.loadAll()
         val initialStats = portfolioRepo.computeStats(initialWorks)
+        _aiState = MutableStateFlow(AiStudioState(route = prefs.route))
+        aiState = _aiState.asStateFlow()
         _uiState = MutableStateFlow(
             PindouUiState(
+                brand = prefs.brand,
+                diameter = prefs.diameter,
+                language = prefs.language,
+                paperFormat = prefs.paperFormat,
                 pattern = firstPattern,
                 bom = initialBom,
                 samples = samples,
@@ -196,39 +205,56 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun selectTab(tab: MainTab) {
-        _uiState.update { it.copy(activeTab = tab) }
+    private fun persistPrefs(onboarded: Boolean = true) {
+        val st = _uiState.value
+        StudioPrefsStore.save(getApplication(), StudioPrefs(onboarded, st.brand, st.diameter, st.language, st.paperFormat, _aiState.value.route))
     }
+
+    fun isOnboarded(): Boolean = StudioPrefsStore.load(getApplication()).onboarded
+
+    fun applyOnboarding(brand: BeadBrand, diameter: BeadDiameter, lang: AppLanguage, paper: PaperFormat, route: ConvertPipelineRoute) {
+        _uiState.update { st ->
+            st.copy(
+                brand = brand,
+                diameter = diameter,
+                language = lang,
+                paperFormat = paper,
+                bom = paletteRepo.computeBom(st.pattern, brand, diameter),
+                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(st.pattern, st.guidedRow, brand, paletteRepo, st.mirrored)
+            )
+        }
+        ai.selectRoute(route)
+        persistPrefs(onboarded = true)
+    }
+
+    fun setPreferredRoute(route: ConvertPipelineRoute) {
+        ai.selectRoute(route)
+        persistPrefs()
+    }
+
+    fun selectTab(tab: MainTab) = _uiState.update { it.copy(activeTab = tab) }
 
     fun selectBrand(brand: BeadBrand) {
         _uiState.update { st ->
             val msg = if (st.language == AppLanguage.EN) "Brand: ${brand.localizedLabel(true)}" else "已切换为 ${brand.label}"
-            st.copy(
-                brand = brand,
-                bom = paletteRepo.computeBom(st.pattern, brand, st.diameter),
-                guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(st.pattern, st.guidedRow, brand, paletteRepo, st.mirrored),
-                toastMessage = msg
-            )
+            st.copy(brand = brand, bom = paletteRepo.computeBom(st.pattern, brand, st.diameter), guidedRlePrompt = BeadIntegrityAnalyzer.buildRowRlePrompt(st.pattern, st.guidedRow, brand, paletteRepo, st.mirrored), toastMessage = msg)
         }
+        persistPrefs()
     }
 
-    fun toggleLanguage() = _uiState.update { st ->
-        val next = if (st.language == AppLanguage.ZH) AppLanguage.EN else AppLanguage.ZH
-        st.copy(language = next, toastMessage = AppStrings.langSwitchedToast(next))
+    fun toggleLanguage() {
+        _uiState.update { st -> val next = if (st.language == AppLanguage.ZH) AppLanguage.EN else AppLanguage.ZH; st.copy(language = next, toastMessage = AppStrings.langSwitchedToast(next)) }
+        persistPrefs()
     }
 
-    fun togglePaperFormat() = _uiState.update { st ->
-        val next = if (st.paperFormat == PaperFormat.A4) PaperFormat.LETTER else PaperFormat.A4
-        st.copy(paperFormat = next, toastMessage = AppStrings.paperSwitchedToast(next, st.language == AppLanguage.EN))
+    fun togglePaperFormat() {
+        _uiState.update { st -> val next = if (st.paperFormat == PaperFormat.A4) PaperFormat.LETTER else PaperFormat.A4; st.copy(paperFormat = next, toastMessage = AppStrings.paperSwitchedToast(next, st.language == AppLanguage.EN)) }
+        persistPrefs()
     }
 
     fun selectDiameter(diameter: BeadDiameter) {
-        _uiState.update { st ->
-            st.copy(
-                diameter = diameter,
-                bom = paletteRepo.computeBom(st.pattern, st.brand, diameter)
-            )
-        }
+        _uiState.update { st -> st.copy(diameter = diameter, bom = paletteRepo.computeBom(st.pattern, st.brand, diameter)) }
+        persistPrefs()
     }
 
     fun setIroningHeat(heat: Float) {
@@ -632,7 +658,7 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             val ctx = getApplication<Application>()
             val (bmp, name) = withContext(Dispatchers.IO) {
                 val decoded = ExternalBeadRecognizer.decodeBoundedBitmap(ctx, uri, maxSide = 2048)
-                val cleanName = resolveCleanTitleFromUri(ctx, uri).ifBlank { "相册图片" }
+                val cleanName = StudioPrefsStore.resolveCleanTitleFromUri(ctx, uri).ifBlank { "相册图片" }
                 decoded to cleanName
             }
             if (bmp != null) {
@@ -1108,7 +1134,7 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             val ctx = getApplication<Application>()
             val (bmp, fileName) = withContext(Dispatchers.IO) {
                 val decoded = ExternalBeadRecognizer.decodeBoundedBitmap(ctx, uri, maxSide = 2048)
-                val name = resolveCleanTitleFromUri(ctx, uri)
+                val name = StudioPrefsStore.resolveCleanTitleFromUri(ctx, uri)
                 decoded to name
             }
             if (bmp == null) {
@@ -1302,39 +1328,16 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         applyNewPattern(finalPattern, "已载入识别图纸《$finalTitle》(${finalPattern.width}×${finalPattern.height})")
     }
 
-    private fun resolveCleanTitleFromUri(context: Context, uri: Uri): String {
-        val rawName = runCatching {
-            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                if (c.moveToFirst()) c.getString(0) else null
-            }
-        }.getOrNull()
-        val clean = rawName?.substringBeforeLast('.')?.trim().orEmpty()
-        val isJunkId = clean.isEmpty() ||
-            clean.matches(Regex("^\\d+$")) ||
-            clean.startsWith("image:", ignoreCase = true) ||
-            clean.startsWith("IMG_", ignoreCase = true) ||
-            clean.startsWith("Screenshot_", ignoreCase = true) ||
-            clean.startsWith("mmexport", ignoreCase = true)
-        return if (isJunkId) "" else clean
-    }
+    fun clearToast() { _uiState.update { it.copy(toastMessage = null) } }
 
-    fun clearToast() {
-        _uiState.update { it.copy(toastMessage = null) }
-    }
-
-    private fun showToast(msg: String) {
-        _uiState.update { it.copy(toastMessage = msg) }
-    }
+    private fun showToast(msg: String) { _uiState.update { it.copy(toastMessage = msg) } }
 
     fun searchPalette(series: String, query: String): List<PaletteColor> {
         val q = query.trim().uppercase()
         return paletteRepo.palette.filter { entry ->
-            (series == "ALL" || entry.series == series) &&
-                (q.isEmpty() ||
-                    entry.code.contains(q) ||
-                    entry.nameZh.uppercase().contains(q) ||
-                    entry.nameEn.uppercase().contains(q) ||
-                    entry.brands.values.any { it.uppercase().contains(q) })
+            (series == "ALL" || entry.series == series) && (q.isEmpty() || entry.code.contains(q) ||
+                entry.nameZh.uppercase().contains(q) || entry.nameEn.uppercase().contains(q) ||
+                entry.brands.values.any { it.uppercase().contains(q) })
         }
     }
 }

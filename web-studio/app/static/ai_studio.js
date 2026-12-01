@@ -22,7 +22,7 @@
   let customPromptDirty = false;
 
   function init(ctx) {
-    const { state, getEls, applyLoadedPattern, showToast } = ctx;
+    const { state, getEls, applyLoadedPattern, showToast, openSettingsTab } = ctx;
     const els = getEls();
     const selProto = document.getElementById("selAiProtocol");
     const selStyle = document.getElementById("selAiStyle");
@@ -46,6 +46,9 @@
     const chkNative = document.getElementById("chkStage2Native");
     const selDenoise = document.getElementById("selStage2Denoise");
     const btnRealign = document.getElementById("btnRealignStage2");
+    const simpleStyleGroup = document.getElementById("simpleAiStyleGroup");
+    const noKeyNotice = document.getElementById("aiNoKeyNotice");
+    const btnQuickKey = document.getElementById("btnOpenAiSettingsQuick");
 
     const STYLE_EN = {
       chibi_cute: "Chibi Cute",
@@ -60,6 +63,12 @@
       pastel_backdrop: "Cream BG",
     };
     let lastZhSummary = "";
+
+    function syncKeyHint() {
+      if (!noKeyNotice) return;
+      const hasKey = Boolean((txtKey?.value || "").trim());
+      noKeyNotice.classList.toggle("hidden", hasKey);
+    }
 
     function updateChibiText() {
       const val = Number(rngChibi?.value || 45);
@@ -76,8 +85,8 @@
       if (state.lang === "en") {
         const s = STYLE_EN[selStyle?.value || "chibi_cute"] || "Pixel Redraw";
         const b = BG_EN[selBg?.value || "keep_simplified"] || "Simplified BG";
-        const w = els.inputWidth.value || "80";
-        const h = els.inputHeight.value || "60";
+        const w = els.inputWidth.value || "52";
+        const h = els.inputHeight.value || "52";
         const c = els.inputMaxColors.value || "20";
         lblSummary.textContent = `${s} · ${w}×${h} · ${c} colors · ${b}`;
       } else if (lastZhSummary) {
@@ -88,14 +97,15 @@
     async function refreshAutoPrompt() {
       updateChibiText();
       updateSummaryText();
+      syncKeyHint();
       if (customPromptDirty) return;
       try {
         const fd = new FormData();
-        fd.append("target_w", els.inputWidth.value || "80");
-        fd.append("target_h", els.inputHeight.value || "60");
+        fd.append("target_w", els.inputWidth.value || "52");
+        fd.append("target_h", els.inputHeight.value || "52");
         fd.append("max_colors", els.inputMaxColors.value || "20");
         fd.append("style_preset", selStyle?.value || "chibi_cute");
-        fd.append("chibi_level", String((Number(rngChibi?.value || 45)) / 100));
+        fd.append("chibi_level", String(Number(rngChibi?.value || 45) / 100));
         fd.append("eye_preset", selEye?.value || "sparkling_anime");
         fd.append("contour_mode", selContour?.value || "soft_tinted");
         fd.append("bg_strategy", selBg?.value || "keep_simplified");
@@ -103,10 +113,7 @@
         const resp = await fetch("/api/ai-prompt", { method: "POST", body: fd });
         if (!resp.ok) return;
         const data = await resp.json();
-        if (txtPrompt && data.prompt) {
-          txtPrompt.value = data.prompt;
-          txtPrompt.classList.remove("hidden");
-        }
+        if (txtPrompt && data.prompt) txtPrompt.value = data.prompt;
         if (data.summary) {
           lastZhSummary = data.summary;
           updateSummaryText();
@@ -117,7 +124,24 @@
     window.PindouAiStudio.refreshLang = () => {
       updateChibiText();
       updateSummaryText();
+      syncKeyHint();
     };
+
+    if (simpleStyleGroup && selStyle) {
+      simpleStyleGroup.addEventListener("click", (e) => {
+        const card = e.target.closest(".choice-card[data-aistyle]");
+        if (!card) return;
+        selStyle.value = card.dataset.aistyle;
+        for (const c of simpleStyleGroup.querySelectorAll(".choice-card")) {
+          c.classList.toggle("active", c === card);
+        }
+        refreshAutoPrompt();
+      });
+    }
+
+    if (btnQuickKey && openSettingsTab) {
+      btnQuickKey.addEventListener("click", () => openSettingsTab("ai"));
+    }
 
     if (selProto) {
       selProto.addEventListener("change", () => {
@@ -128,6 +152,8 @@
         }
       });
     }
+
+    if (txtKey) txtKey.addEventListener("input", syncKeyHint);
 
     [selStyle, rngChibi, selEye, selContour, selBg, txtNotes, els.inputWidth, els.inputHeight, els.inputMaxColors]
       .filter(Boolean)
@@ -147,9 +173,9 @@
         const isEn = state.lang === "en";
         try {
           await navigator.clipboard.writeText(prompt);
-          showToast(isEn ? "Copied AI pixel redraw prompt" : "已复制定制 AI 像素重绘提示词");
+          showToast(isEn ? "Prompt copied — paste into any AI generator then import back" : "提示词已复制，生图后点「导入 AI 图」即可入格");
         } catch (_) {
-          showToast(isEn ? "Prompt updated below — select all to copy" : "提示词已更新到下方文本框，可全选复制");
+          showToast(isEn ? "Open Settings → AI API to copy prompt manually" : "可在「设置 → AI 接口」中复制完整提示词");
         }
       });
     }
@@ -167,24 +193,24 @@
 
     if (btnRun) {
       btnRun.addEventListener("click", async () => {
+        const isEnRun = state.lang === "en";
         if (!state.selectedFile) {
-          showToast("请先上传原图");
+          showToast(isEnRun ? "Please pick an image first" : "请先选一张照片");
           return;
         }
         btnRun.disabled = true;
-        const isEnRun = state.lang === "en";
-        btnRun.textContent = isEnRun ? "Generating AI pixel art…" : "AI 重绘像素图中…";
+        btnRun.textContent = isEnRun ? "Generating…" : "正在生成像素图…";
         try {
           const fd = new FormData();
           fd.append("file", state.selectedFile);
-          fd.append("target_w", els.inputWidth.value || "80");
-          fd.append("target_h", els.inputHeight.value || "60");
+          fd.append("target_w", els.inputWidth.value || "52");
+          fd.append("target_h", els.inputHeight.value || "52");
           fd.append("max_colors", els.inputMaxColors.value || "20");
           fd.append("remove_bg", (els.chkRemoveBg.checked || selBg?.value === "pure_white") ? "true" : "false");
           fd.append("add_outline", els.chkOutline.checked ? "true" : "false");
           fd.append("denoise_level", selDenoise?.value || "1");
           fd.append("style_preset", selStyle?.value || "chibi_cute");
-          fd.append("chibi_level", String((Number(rngChibi?.value || 45)) / 100));
+          fd.append("chibi_level", String(Number(rngChibi?.value || 45) / 100));
           fd.append("eye_preset", selEye?.value || "sparkling_anime");
           fd.append("contour_mode", selContour?.value || "soft_tinted");
           fd.append("bg_strategy", selBg?.value || "keep_simplified");
@@ -200,26 +226,23 @@
 
           const resp = await fetch("/api/ai-redraw", { method: "POST", body: fd });
           const data = await resp.json().catch(() => ({}));
-          if (!resp.ok) throw new Error(data.detail || (isEnRun ? "AI redraw failed" : "AI 重绘请求失败"));
-          if (data.prompt && txtPrompt) {
-            txtPrompt.value = data.prompt;
-            txtPrompt.classList.remove("hidden");
-          }
+          if (!resp.ok) throw new Error(data.detail || (isEnRun ? "AI generation failed" : "AI 生成失败"));
+          if (data.prompt && txtPrompt) txtPrompt.value = data.prompt;
           if (data.status === "prompt_only") {
             showToast(isEnRun
-              ? "No API Key: prompt ready below — copy or import AI pixel art for 1:1 align"
-              : "未填写 API Key：已生成标定提示词，复制出图后点击「导入 AI 图」即可 1:1 对齐");
+              ? "No API key set — tap Copy Prompt or add key in Settings"
+              : "未填 Key：可点「复制提示词」去外部生图，或在「设置」中填 Key");
             return;
           }
           showStage2Result(data, data.ai_preview_data_url);
           showToast(isEnRun
-            ? `AI redraw & grid aligned: ${data.width}×${data.height} (${data.bom.color_count} colors)`
-            : `AI 重绘并对齐 ${data.width}×${data.height}（${data.bom.color_count} 色）`);
+            ? `Done: ${data.width}×${data.height} · ${data.bom.color_count} colors`
+            : `已对齐入格 ${data.width}×${data.height}（${data.bom.color_count} 色）`);
         } catch (err) {
-          showToast(err.message || (isEnRun ? "AI redraw error" : "AI 重绘出错"));
+          showToast(err.message || (isEnRun ? "AI error" : "AI 生图出错"));
         } finally {
           btnRun.disabled = false;
-          btnRun.textContent = state.lang === "en" ? "One-Click AI Pixel Art" : "一键 AI 生成像素图";
+          btnRun.textContent = state.lang === "en" ? "Generate & Snap Grid" : "AI 生成并入格";
         }
       });
     }
@@ -240,17 +263,14 @@
     }
 
     async function runStage2Realign() {
-      if (!lastAiDataUrl) {
-        showToast("请先生成或导入一张 AI 像素图");
-        return;
-      }
+      if (!lastAiDataUrl) return;
       if (btnRealign) btnRealign.disabled = true;
       try {
         const fd = new FormData();
         fd.append("ai_image_data_url", lastAiDataUrl);
         fd.append("use_native_grid", chkNative?.checked ? "true" : "false");
-        fd.append("target_w", els.inputWidth.value || "80");
-        fd.append("target_h", els.inputHeight.value || "60");
+        fd.append("target_w", els.inputWidth.value || "52");
+        fd.append("target_h", els.inputHeight.value || "52");
         fd.append("max_colors", els.inputMaxColors.value || "20");
         fd.append("denoise_level", selDenoise?.value || "1");
         fd.append("suppress_green_cast", els.chkSuppressGreen.checked ? "true" : "false");
@@ -261,11 +281,13 @@
         fd.append("board_size", String(state.beadMm > 4 ? 29 : 52));
         const resp = await fetch("/api/realign-pixel-art", { method: "POST", body: fd });
         const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) throw new Error(data.detail || "重新入格失败");
+        if (!resp.ok) throw new Error(data.detail || "对齐失败");
         showStage2Result(data, lastAiDataUrl);
-        showToast(`本地重算完成：${data.width}×${data.height} · ${data.bom.color_count} 色`);
+        showToast(state.lang === "en"
+          ? `Aligned ${data.width}×${data.height} · ${data.bom.color_count} colors`
+          : `对齐完成：${data.width}×${data.height} · ${data.bom.color_count} 色`);
       } catch (err) {
-        showToast(err.message || "Stage 2 精调失败");
+        showToast(err.message || "对齐失败");
       } finally {
         if (btnRealign) btnRealign.disabled = false;
       }
