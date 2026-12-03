@@ -14,12 +14,14 @@ from typing import Any
 import urllib.parse
 import uuid
 
+import numpy as np
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
+from pindou_core.face_landmarks import detect_all_faces
 from pindou_core import (
     ALL_BRANDS,
     BEAD_SPECS,
@@ -229,6 +231,43 @@ async def api_convert(
         return out
 
     return JSONResponse(await run_in_threadpool(_run_convert_sync))
+
+
+@router.post("/api/detect-face")
+async def api_detect_face(file: UploadFile = File(...)) -> JSONResponse:
+    """检测图片中的人脸/动物脸/动漫脸，返回归一化建议框（供前端「框选脸部」预填）。"""
+    raw = await file.read()
+    if not raw or len(raw) > 25 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="请上传 25MB 以内的有效图片")
+    try:
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+    except (UnidentifiedImageError, OSError) as exc:
+        raise HTTPException(status_code=400, detail=f"无法识别图片格式: {exc}") from exc
+
+    def _detect_sync() -> dict[str, Any]:
+        rgb = np.asarray(img.convert("RGB"))
+        faces = detect_all_faces(rgb)
+        if not faces:
+            return {"face_box": None}
+        f = faces[0]
+        # bbox 不可靠（Haar/LBP 级联粗检）不预填，让前端回退「从零画框」
+        if not getattr(f, "bbox_reliable", True):
+            return {"face_box": None}
+        fx, fy, fw, fh = f.bbox
+        h, w = rgb.shape[:2]
+        mx, my = fw * 0.35, fh * 0.40
+        x0 = max(0.0, (fx - mx) / w)
+        y0 = max(0.0, (fy - my) / h)
+        x1 = min(1.0, (fx + fw + mx) / w)
+        y1 = min(1.0, (fy + fh + my) / h)
+        return {
+            "face_box": [round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4)],
+            "category": getattr(f, "category", "human"),
+            "score": round(float(f.score), 3),
+        }
+
+    return JSONResponse(await run_in_threadpool(_detect_sync))
 
 
 @router.post("/api/import-pindou")

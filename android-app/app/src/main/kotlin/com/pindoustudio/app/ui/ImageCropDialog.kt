@@ -2,6 +2,7 @@ package com.pindoustudio.app.ui
 
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.graphics.RectF
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -95,6 +96,7 @@ private enum class CropDragTarget {
 fun ImageCropDialog(
     sourceBitmap: Bitmap,
     title: String = "放大框选区域",
+    initialCrop: RectF? = null,
     onConfirmCrop: (Bitmap) -> Unit,
     onUseOriginal: () -> Unit,
     onDismiss: () -> Unit
@@ -125,7 +127,7 @@ fun ImageCropDialog(
     var cropT by remember(workingBmp) { mutableFloatStateOf(0f) }
     var cropR by remember(workingBmp) { mutableFloatStateOf(0f) }
     var cropB by remember(workingBmp) { mutableFloatStateOf(0f) }
-    var initializedForKey by remember { mutableStateOf<Pair<Bitmap, IntSize>?>(null) }
+    var initializedForKey by remember { mutableStateOf<Triple<Bitmap, IntSize, RectF?>?>(null) }
 
     fun baseScaleOf(bmp: Bitmap, vs: IntSize): Float {
         if (vs.width <= 0 || vs.height <= 0) return 1f
@@ -170,6 +172,26 @@ fun ImageCropDialog(
         val safeB = min(vs.height - padPx, b[3])
         val safeW = max(32f, safeR - safeL)
         val safeH = max(32f, safeB - safeT)
+
+        // 模型预填的建议框优先（归一化坐标映射到显示区），无效则回退默认居中框
+        val suggested = initialCrop
+        if (suggested != null) {
+            val imgW = b[2] - b[0]
+            val imgH = b[3] - b[1]
+            val minCrop = min(32f, min(safeW, safeH) * 0.3f)
+            val nl = (b[0] + suggested.left * imgW).coerceIn(safeL, safeR - minCrop)
+            val nt = (b[1] + suggested.top * imgH).coerceIn(safeT, safeB - minCrop)
+            val nr = (b[0] + suggested.right * imgW).coerceIn(nl + minCrop, safeR)
+            val nb = (b[1] + suggested.bottom * imgH).coerceIn(nt + minCrop, safeB)
+            if (nr - nl >= minCrop && nb - nt >= minCrop) {
+                cropL = nl
+                cropT = nt
+                cropR = nr
+                cropB = nb
+                return
+            }
+        }
+
         val cx = (safeL + safeR) * 0.5f
         val cy = (safeT + safeB) * 0.5f
         val targetW: Float
@@ -236,8 +258,8 @@ fun ImageCropDialog(
         clampPanToCrop(workingBmp, viewSize, zoom)
     }
 
-    LaunchedEffect(workingBmp, viewSize) {
-        val key = workingBmp to viewSize
+    LaunchedEffect(workingBmp, viewSize, initialCrop) {
+        val key = Triple(workingBmp, viewSize, initialCrop)
         if (viewSize.width > 0 && viewSize.height > 0 && initializedForKey != key) {
             zoom = 1f
             panX = 0f

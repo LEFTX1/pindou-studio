@@ -585,6 +585,7 @@ internal fun PhotoConvertTab(
         ImageCropDialog(
             sourceBitmap = cropSrc,
             title = if (isEn) "Crop Target Area" else "放大框选目标区域",
+            initialCrop = state.convertSuggestCrop,
             onConfirmCrop = viewModel::applyConvertCrop,
             onUseOriginal = viewModel::resetConvertCropToOriginal,
             onDismiss = viewModel::dismissConvertCropDialog

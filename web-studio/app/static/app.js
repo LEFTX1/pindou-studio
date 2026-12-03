@@ -910,6 +910,15 @@
     if (!els.btnFocusFace || !els.cropModal) return;
 
     let dragState = null;
+    let suggestBox = null;
+
+    function renderCropBox(b) {
+      els.cropBox.style.left = b.left + "px";
+      els.cropBox.style.top = b.top + "px";
+      els.cropBox.style.width = (b.right - b.left) + "px";
+      els.cropBox.style.height = (b.bottom - b.top) + "px";
+      els.cropBox.classList.add("visible");
+    }
 
     function openCropModal() {
       if (!state.selectedFile) {
@@ -917,9 +926,34 @@
         return;
       }
       const url = URL.createObjectURL(state.selectedFile);
-      els.cropCanvasImg.onload = () => {
+      els.cropCanvasImg.onload = async () => {
         els.cropBox.classList.remove("visible");
         els.cropBox.style.cssText = "";
+        dragState = null;
+        suggestBox = null;
+        // 模型预填建议框：检测脸框 → 高亮给用户，用户可微调或直接确认
+        try {
+          const fd = new FormData();
+          fd.append("file", state.selectedFile);
+          const resp = await fetch("/api/detect-face", { method: "POST", body: fd });
+          const data = await resp.json();
+          if (data && data.face_box && Array.isArray(data.face_box) && data.face_box.length === 4) {
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            const r = els.cropCanvasImg.getBoundingClientRect();
+            if (r.width && r.height) {
+              const [nx0, ny0, nx1, ny1] = data.face_box;
+              const left = nx0 * r.width;
+              const top = ny0 * r.height;
+              const right = nx1 * r.width;
+              const bottom = ny1 * r.height;
+              suggestBox = { left, top, right, bottom };
+              dragState = { startX: 0, startY: 0, box: suggestBox };
+              renderCropBox(suggestBox);
+            }
+          }
+        } catch (e) {
+          // 检测失败回退「从零画框」
+        }
       };
       els.cropCanvasImg.src = url;
       els.cropModal.classList.remove("hidden");
@@ -959,7 +993,7 @@
       if (e.target !== els.cropCanvasImg && e.target !== wrap) return;
       e.preventDefault();
       const p = toImageLocal(e.clientX, e.clientY);
-      dragState = { startX: p.x, startY: p.y, box: null };
+      dragState = { startX: p.x, startY: p.y, box: suggestBox };
       els.cropBox.classList.remove("visible");
     });
     window.addEventListener("mousemove", (e) => {
@@ -985,7 +1019,7 @@
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
       const p = toImageLocal(t.clientX, t.clientY);
-      dragState = { startX: p.x, startY: p.y, box: null };
+      dragState = { startX: p.x, startY: p.y, box: suggestBox };
       els.cropBox.classList.remove("visible");
       e.preventDefault();
     }, { passive: false });

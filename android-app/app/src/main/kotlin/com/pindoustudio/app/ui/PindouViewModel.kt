@@ -3,6 +3,7 @@ package com.pindoustudio.app.ui
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.RectF
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,6 +24,7 @@ import com.pindoustudio.app.engine.ai.AiPromptBuilder
 import com.pindoustudio.app.engine.ai.AiStudioState
 import com.pindoustudio.app.engine.ai.ConvertPipelineRoute
 import com.pindoustudio.app.engine.converter.AnimeFaceDetector
+import com.pindoustudio.app.engine.converter.FaceLandmarkDetector
 import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadDiameter
@@ -79,6 +81,7 @@ data class PindouUiState(
     val convertPreviewBmp: Bitmap? = null,
     val isConvertCropped: Boolean = false,
     val showConvertCropDialog: Boolean = false,
+    val convertSuggestCrop: RectF? = null,
     val convertSourceName: String = "内置猫咪示例照片",
     val convertWorkTitle: String = "",
     val convertMode: ConvertMode = ConvertMode.PHOTO_FUSION,
@@ -442,7 +445,31 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             showToast("请先选择一张图片")
             return
         }
-        _uiState.update { it.copy(showConvertCropDialog = true) }
+        _uiState.update { it.copy(showConvertCropDialog = true, convertSuggestCrop = null) }
+        // 后台检测脸框，预填建议框（未检出则从默认居中框开始）
+        val bmp = st.convertPreviewBmp ?: st.convertOriginalBmp ?: return
+        viewModelScope.launch {
+            val suggest = withContext(Dispatchers.Default) {
+                try {
+                    AnimeFaceDetector.ensureLoaded(getApplication())
+                    val faces = FaceLandmarkDetector.detectAllFaces(bmp, maxFaces = 1)
+                    if (faces.isEmpty()) return@withContext null
+                    val f = faces[0]
+                    val bw = bmp.width.toFloat()
+                    val bh = bmp.height.toFloat()
+                    val mx = f.bbox.w * 0.35f
+                    val my = f.bbox.h * 0.40f
+                    val l = ((f.bbox.x - mx) / bw).coerceIn(0f, 1f)
+                    val t = ((f.bbox.y - my) / bh).coerceIn(0f, 1f)
+                    val r = ((f.bbox.x + f.bbox.w + mx) / bw).coerceIn(0f, 1f)
+                    val b = ((f.bbox.y + f.bbox.h + my) / bh).coerceIn(0f, 1f)
+                    if (r - l < 0.05f || b - t < 0.05f) null else RectF(l, t, r, b)
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            _uiState.update { it.copy(convertSuggestCrop = suggest) }
+        }
     }
 
     fun dismissConvertCropDialog() = _uiState.update { it.copy(showConvertCropDialog = false) }

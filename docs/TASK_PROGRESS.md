@@ -140,3 +140,9 @@ Web/Python 端已完成人脸关键点 + 多类别 + focus_face，但 Android �
 - **修复**：`Face` 增加 `bbox_reliable` 标志（YuNet/YOLO=True，Haar/LBP 级联=False）；focus_face 对 `bbox_reliable=False` 的脸**跳过裁切**回退整张图，避免「裁错比不裁更糟」。
 - **验证**：chelsea focus_face 现与整张转一致（不再失真）；动漫女（YOLO bbox 可靠）focus_face 仍生效（1576/2704 格变化）。Web 端 `pytest` 17 passed。
 - **说明**：Android 端无此问题——其 `detectAllFaces` 仅 ML Kit + YOLO（bbox 均可靠），真实动物脸走 EyeDetector 暗斑猜眼、不参与 focus_face 裁切。
+
+### 6. 模型预填建议框 + 用户微调确认（框选脸部引导）
+- **交互**：点「框选脸部」→ 弹窗内模型检测的脸框**已预填为黄色建议框** → 用户直接「确认」或拖拽微调 → 用此框裁切。补齐了「纯自动（focus_face）」与「纯手动（从零画框）」之间的最佳形态。
+- **Web 端**：新增 `/api/detect-face`（POST 图片 → 返回归一化建议框 `[x0,y0,x1,y1]` + category/score；bbox 不可靠的 Haar 脸返回 null）；前端 `openCropModal` 调接口预填 `suggestBox`，`mousedown/touchstart` 保留建议框作 fallback。
+- **Android 端**：`ImageCropDialog` 新增 `initialCrop`（归一化 RectF）参数，`fitInitialCrop` 用建议框替代默认居中框；`PindouViewModel.openConvertCropDialog` 后台 `detectAllFaces` 检测并更新 `convertSuggestCrop`。
+- **验证**：接口实测——动漫女返回 `[0.146,0.125,0.895,0.918]`(anime 0.863)、真人 astronaut 返回 `[0.286,0.034,0.586,0.432]`(human 0.93)、真实猫 chelsea 返回 null（bbox 不可靠跳过）。Web `pytest` 17 passed；Android `compileDebugKotlin` + `testDebugUnitTest` 31 passed。
