@@ -7,6 +7,8 @@ import com.pindoustudio.app.engine.converter.BeadGridRefiner
 import com.pindoustudio.app.engine.converter.BeadGridSampler
 import com.pindoustudio.app.engine.converter.ColorPhotoEnhancer
 import com.pindoustudio.app.engine.converter.EyeAnatomyRenderer
+import com.pindoustudio.app.engine.converter.FaceFeatureRefiner
+import com.pindoustudio.app.engine.converter.FaceLandmarkDetector
 import com.pindoustudio.app.engine.converter.ForegroundSegmenter
 import com.pindoustudio.app.engine.converter.GridEye
 import com.pindoustudio.app.engine.converter.OklabQuantizer
@@ -46,17 +48,20 @@ object NativeBeadConverter {
         stripSecondaryBg: Boolean = false,
         style: ConvertStyle = ConvertStyle.PHOTO_REFINED,
         ditherAtkinson: Boolean = false,
+        focusFace: Boolean = false,
         brand: BeadBrand = BeadBrand.MARD
     ): BeadPattern {
+        // 聚焦脸部：检测人脸框并按边距裁切放大（对应 Web 端 focus_face），未检出则回退原图。
+        val srcBitmap = if (focusFace) FaceLandmarkDetector.cropToFace(bitmap) ?: bitmap else bitmap
         val tw = targetW.coerceIn(12, 128)
         val th = targetH.coerceIn(12, 128)
         val cap = maxColors.coerceIn(4, 64)
         // Auto-purify genuine/AI pixel art instead of smearing through photo bilateral filters
-        if (style != ConvertStyle.PHOTO_REFINED && bitmap.width >= 32 && bitmap.height >= 32) {
-            val bw = bitmap.width
-            val bh = bitmap.height
+        if (style != ConvertStyle.PHOTO_REFINED && srcBitmap.width >= 32 && srcBitmap.height >= 32) {
+            val bw = srcBitmap.width
+            val bh = srcBitmap.height
             val px = IntArray(bw * bh)
-            bitmap.getPixels(px, 0, bw, 0, 0, bw, bh)
+            srcBitmap.getPixels(px, 0, bw, 0, 0, bw, bh)
             val det = PixelArtGridAligner.detectPixelGrid(px, bw, bh)
             if (det != null && det.isPixelArt && bw.toFloat() / det.gw >= 2.5f) {
                 val al = IntArray(bw * bh)
@@ -103,7 +108,7 @@ object NativeBeadConverter {
 
         if (mode == ConvertMode.CUTOUT_OUTLINE) {
             BeadGridSampler.sampleCutoutSubject(
-                src = bitmap,
+                src = srcBitmap,
                 tw = tw,
                 th = th,
                 margin = if (addOutline) 1 else 0,
@@ -122,7 +127,7 @@ object NativeBeadConverter {
             ForegroundSegmenter.cleanupIsolatedForeground(mask, tw, th, minSize = max(8, (tw * th) / 70))
         } else {
             BeadGridSampler.sampleCoverPhoto(
-                src = bitmap,
+                src = srcBitmap,
                 tw = tw,
                 th = th,
                 suppressGreen = suppressGreenCast,
@@ -139,6 +144,16 @@ object NativeBeadConverter {
                 outCelProtect = celProtect
             )
         }
+
+        // 人脸关键点引导的五官精修：眉弓深色 + 唇红润色（眼睛交给 EyeDetector），与 Web 端对齐。
+        FaceFeatureRefiner.applyFaceFeatures(
+            bitmap = srcBitmap,
+            sampledRgb = sampledRgb,
+            mask = mask,
+            eyeBoost = eyeBoost,
+            tw = tw,
+            th = th
+        )
 
         return quantizeSampledGrid(
             sampledRgb = sampledRgb,

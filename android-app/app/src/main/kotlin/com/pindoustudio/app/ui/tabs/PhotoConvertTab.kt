@@ -515,6 +515,15 @@ internal fun PhotoConvertTab(
                         Switch(checked = state.stripSecondaryBg, onCheckedChange = { viewModel.updateConvertSettings(stripSecondaryBg = it) })
                     }
                 }
+                if (state.convertMode == ConvertMode.PHOTO_FUSION) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(if (isEn) "Focus Face" else "聚焦脸部（自动裁切放大五官）", fontSize = 12.5.sp)
+                            Text(if (isEn) "Auto-detect & crop to face for clearer eyes / lips" else "自动检测人脸并裁切，眼睛·唇·眉更清晰", fontSize = 10.sp, color = InkMuted)
+                        }
+                        Switch(checked = state.focusFace, onCheckedChange = { viewModel.updateConvertSettings(focusFace = it) })
+                    }
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth().clickable { showAdvancedTuning = !showAdvancedTuning },

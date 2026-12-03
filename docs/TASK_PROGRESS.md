@@ -103,3 +103,25 @@
 - **效果**：四类脸检测全部干净——真人 human 0.93 / 真猫 animal 0.55 / 动漫女 anime 0.86 / 动漫猫 animal 0.89；微调后动漫人物、真人不再被误报为动物；Safebooru 动物图 7/8 检出。
 - **集成**：`face_landmarks.py` 的 `_detect_yolo` 泛化为按模型路径缓存 session，`detect_animal_faces` 优先自训动漫动物 YOLO（输入 320）回退猫脸级联；`detect_all_faces` 按类别优先级去重（human > anime > animal）。
 - 模型/数据集/下载图均已 gitignore，仅提交 `anime_animal_yolo.onnx`（12MB）与训练/生成脚本；验证：`pytest` 17 passed、`verify_repo.py` PASSED。
+
+---
+
+## 六、Android 端人脸关键点对齐（双端一致）
+
+### 背景
+Web/Python 端已完成人脸关键点 + 多类别 + focus_face，但 Android 端只有自研 `EyeDetector`（暗斑猜眼，仅检测眼睛），缺人脸框 / 眉 / 鼻 / 嘴 / 轮廓 + 自动聚焦脸部。
+
+### 实现
+- 新增 [FaceLandmarkDetector.kt](../android-app/app/src/main/kotlin/com/pindoustudio/app/engine/converter/FaceLandmarkDetector.kt)：封装 Google **ML Kit Face Detection**（bundled 离线模型，无需 Play Services），输出人脸框 + 双眼/鼻底/双嘴角 + 按人体测量学比例估计眉弓/下颌（对齐 Web 端 `_estimate_derived`），含 `cropToFace` 自动裁脸。
+- 新增 [FaceFeatureRefiner.kt](../android-app/app/src/main/kotlin/com/pindoustudio/app/engine/converter/FaceFeatureRefiner.kt)：锁定眉弓深色 + 唇红润色（眼睛仍交给 Android 端更成熟的 `EyeDetector`/`EyeAnatomyRenderer`），并把对应 cell 标记进 `eyeBoost` 防止被 ICM 平滑抹掉；核心 `computeLockCells`/`toGrid` 抽成纯 Kotlin 可 JVM 单测。
+- [NativeBeadConverter.kt](../android-app/app/src/main/kotlin/com/pindoustudio/app/engine/NativeBeadConverter.kt) 新增 `focusFace` 参数（自动裁脸），采样后接入 `FaceFeatureRefiner`。
+- [PindouViewModel.kt](../android-app/app/src/main/kotlin/com/pindoustudio/app/ui/PindouViewModel.kt) + [PhotoConvertTab.kt](../android-app/app/src/main/kotlin/com/pindoustudio/app/ui/tabs/PhotoConvertTab.kt)：新增「聚焦脸部」开关。
+- 依赖：`com.google.mlkit:face-detection:16.1.7`（bundled）。
+
+### 关键修正
+- ML Kit 的 `FaceLandmark` 是**类**（非接口），嘴部常量是 `MOUTH_LEFT/MOUTH_RIGHT`（非 `LEFT_MOUTH/RIGHT_MOUTH`）；`LEFT_EYE/RIGHT_EYE` 是被摄者视角（图像坐标下与 YuNet 相反），已统一映射为图像坐标语义。
+
+### 验证
+- `./gradlew :app:compileDebugKotlin` **BUILD SUCCESSFUL**。
+- `./gradlew :app:testDebugUnitTest` **26 passed**（新增 `FaceFeatureRefinerTest` 3 项，验证坐标映射 + 眉弓/唇锁定）。
+- 双端算法现已一致：真人脸关键点引导（眉/唇/眼）+ focus_face 自动裁脸 + 手动框选。

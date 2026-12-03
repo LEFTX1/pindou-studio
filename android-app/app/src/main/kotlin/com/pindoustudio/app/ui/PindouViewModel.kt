@@ -90,6 +90,7 @@ data class PindouUiState(
     val maxColors: Int = 32,
     val suppressGreenCast: Boolean = true,
     val smoothEyes: Boolean = true,
+    val focusFace: Boolean = false,
     val addOutline: Boolean = false,
     val stripSecondaryBg: Boolean = false,
     val ironingHeat: Float = 0.72f,
@@ -514,6 +515,7 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
         maxColors: Int = _uiState.value.maxColors,
         suppressGreenCast: Boolean = _uiState.value.suppressGreenCast,
         smoothEyes: Boolean = _uiState.value.smoothEyes,
+        focusFace: Boolean = _uiState.value.focusFace,
         addOutline: Boolean = _uiState.value.addOutline,
         stripSecondaryBg: Boolean = _uiState.value.stripSecondaryBg,
         ditherAtkinson: Boolean = _uiState.value.ditherAtkinson
@@ -528,6 +530,7 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                 maxColors = maxColors.coerceIn(4, 64),
                 suppressGreenCast = suppressGreenCast,
                 smoothEyes = smoothEyes,
+                focusFace = focusFace,
                 addOutline = addOutline,
                 stripSecondaryBg = stripSecondaryBg,
                 ditherAtkinson = ditherAtkinson
@@ -559,6 +562,7 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
                         maxColors = st.maxColors,
                         suppressGreenCast = st.suppressGreenCast,
                         smoothEyes = st.smoothEyes,
+                        focusFace = st.focusFace,
                         addOutline = st.addOutline,
                         stripSecondaryBg = st.stripSecondaryBg,
                         style = st.convertStyle,

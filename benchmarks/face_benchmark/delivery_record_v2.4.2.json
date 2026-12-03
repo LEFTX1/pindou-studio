@@ -1,0 +1,74 @@
+{
+  "id": "v2.4.2-face-alignment",
+  "version": "v2.4.2-face-alignment",
+  "build": "31-face-alignment",
+  "title": "双端人脸关键点对齐 + 聚焦脸部裁切 + 四类脸检测（真人/真实动物/二次元人物/二次元动物）",
+  "commit": "Align Android with ML Kit face landmarks + brow/lip refinement + focus_face crop; extend to 4-category face detection incl. self-trained anime-animal YOLO",
+  "apkInfo": "Android 端新增 FaceLandmarkDetector（ML Kit 人脸关键点）+ FaceFeatureRefiner（眉弓/唇精修）+ focusFace 自动裁脸，与 Web 端 face_landmarks.py/_refine_face_features_grid 对齐；Web 端扩展四类脸检测并自训动漫动物 YOLO；Android 26 项单测通过",
+  "directions": [
+    "双端一致：Web(Python) 端已完成人脸关键点引导精修，Android 端此前只有自研 EyeDetector（仅检测眼睛），本轮用 Google ML Kit Face Detection（离线 bundled 模型）补齐人脸框 + 双眼/鼻底/双嘴角 + 眉弓/下颌估计，输出结构与 Web 端 Face 类对齐。",
+    "五官精修对齐：Android 新增 FaceFeatureRefiner 锁定眉弓深色 + 唇红润色（眼睛仍交给 Android 端更成熟的 EyeDetector/EyeAnatomyRenderer），核心 computeLockCells/toGrid 抽成纯 Kotlin 可 JVM 单测。",
+    "聚焦脸部（focus_face）：convert_image(focus_face=True) 与 Android convert(focusFace=true) 均自动检测人脸框并按边距裁切放大五官，是脸部细节的第一杠杆（脸从 ~11 格宽变为填满 52×52）。",
+    "四类脸检测扩展：真人(YuNet) / 真实动物(Haar 猫脸级联) / 二次元人物(YOLOv8 deepghs) / 二次元动物(自训 YOLOv8n：合成 500 张 + Safebooru 300 张伪标注 + 负样本微调)，精修类别感知（动物锁深色鼻头、跳过红唇）。"
+  ],
+  "comparisons": [
+    {
+      "code": "01",
+      "title": "#01 · 聚焦脸部（小脸+大场景）：整张转脸仅 ~11 格宽五官不可辨 → focus_face 裁脸后填满 52×52 五官清晰",
+      "tag": "聚焦脸部裁切",
+      "refImg": "assets/v2.4.2-face-alignment/focus_face_ref.jpg",
+      "beforeLabel": "不裁切（整张场景转，脸 ~11 格）",
+      "beforeImg": "assets/v2.4.2-face-alignment/focus_face_before.png",
+      "afterLabel": "focus_face（自动裁脸填满 52×52）",
+      "afterImg": "assets/v2.4.2-face-alignment/focus_face_after.png"
+    },
+    {
+      "code": "02",
+      "title": "#02 · 真实猫脸 focus_face：整张转五官糊 → 裁切后猫眼/鼻头更清晰",
+      "tag": "动物脸检测",
+      "refImg": "assets/v2.4.2-face-alignment/cat_focus_ref.jpg",
+      "beforeLabel": "整张猫图转",
+      "beforeImg": "assets/v2.4.2-face-alignment/cat_focus_before.png",
+      "afterLabel": "focus_face（自动裁猫脸）",
+      "afterImg": "assets/v2.4.2-face-alignment/cat_focus_after.png"
+    },
+    {
+      "code": "03",
+      "title": "#03 · 二次元人物脸：YOLOv8 动漫检测器（旧 lbpcascade/YuNet 召回 0 → 新 0.86）裁切后大眼更清晰",
+      "tag": "二次元人脸检测",
+      "refImg": "assets/v2.4.2-face-alignment/anime_girl_ref.jpg",
+      "beforeLabel": "整张动漫图转",
+      "beforeImg": "assets/v2.4.2-face-alignment/anime_girl_before.png",
+      "afterLabel": "focus_face（自动裁动漫脸）",
+      "afterImg": "assets/v2.4.2-face-alignment/anime_girl_after.png"
+    },
+    {
+      "code": "04",
+      "title": "#04 · 二次元动物脸：自训 YOLOv8n 检出（0.89）→ focus_face 裁切后大眼+鼻头更清晰",
+      "tag": "二次元动物脸检测",
+      "refImg": "assets/v2.4.2-face-alignment/anime_cat_ref.jpg",
+      "beforeLabel": "整张动漫动物图转",
+      "beforeImg": "assets/v2.4.2-face-alignment/anime_cat_before.png",
+      "afterLabel": "focus_face（自动裁动物脸）",
+      "afterImg": "assets/v2.4.2-face-alignment/anime_cat_after.png"
+    }
+  ],
+  "showcase": [
+    { "code": "S01", "title": "聚焦脸部：整张转 vs 裁脸转（脸从 ~11 格 → 52 格）", "img": "assets/v2.4.2-face-alignment/focus_face_demo.png" },
+    { "code": "S02", "title": "真实猫脸 focus_face 前后", "img": "assets/v2.4.2-face-alignment/cat_focus_hires.png" },
+    { "code": "S03", "title": "二次元人物脸 focus_face 前后", "img": "assets/v2.4.2-face-alignment/anime_girl_compare.png" },
+    { "code": "S04", "title": "二次元动物脸 focus_face 前后", "img": "assets/v2.4.2-face-alignment/anime_cat_compare.png" }
+  ],
+  "pros": [
+    "双端对齐：Android 用 ML Kit Face Detection（离线 bundled，无需 Play Services）补齐人脸框 + 眼/鼻/嘴关键点 + 眉弓/下颌估计，输出结构与 Web 端一致；眉弓/唇精修与 focus_face 裁脸双端同逻辑。",
+    "四类脸检测闭环：真人(YuNet 0.93) / 真实猫(Haar 0.55) / 二次元人物(YOLOv8 0.86) / 二次元动物(自训 YOLOv8n 0.89)，精修类别感知——动物锁深色鼻头、跳过红唇。",
+    "focus_face 是脸部细节第一杠杆：小脸+大场景下脸从 ~11 格宽变为填满 52×52，五官清晰度数量级提升，优于任何算法微调。",
+    "Android 核心逻辑可测：computeLockCells/toGrid 抽成纯 Kotlin，26 项单元测试全过（新增 3 项），不依赖 Bitmap/ML Kit。"
+  ],
+  "cons": [
+    "二次元动物脸依赖自训 YOLOv8n（合成数据 + Safebooru 公开图伪标注），对极小脸/极端侧脸/重遮挡仍可能漏检（所有检测器通病），漏检时回退暗斑猜眼启发式。",
+    "Android 端 ML Kit 只提供 5 个关键点（双眼/鼻底/双嘴角），与 Web 端 YuNet 一致但缺唇中点/唇线/轮廓多点，52×52 下唇仍偏细；需升级 68/106 点级模型才能进一步优化。",
+    "ML Kit 检测需在后台线程同步等待（Tasks.await），首次加载模型有冷启动开销（约数百 ms）；已通过 viewModelScope + Dispatchers.Default 规避主线程卡顿。",
+    "动漫/二次元动物脸检测在 Android 端尚未对齐（Android 目前用 ML Kit 真人脸 + EyeDetector 猫脸近似，未接 YOLO 动漫/动漫动物 ONNX），二次元动物 Android 端仍需后续接入。"
+  ]
+}

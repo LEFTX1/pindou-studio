@@ -106,4 +106,7 @@ dependencies {
   implementation(libs.androidx.navigation3.ui)
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+
+  // Face landmark detection (bundled/offline, no Play Services required)
+  implementation(libs.mlkit.face.detection)
 }
