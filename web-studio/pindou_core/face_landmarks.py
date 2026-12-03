@@ -38,13 +38,18 @@ _ANIME_YOLO_PATH = os.path.join(
     "models",
     "anime_face_yolo.onnx",
 )
+_ANIME_ANIMAL_YOLO_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "models",
+    "anime_animal_yolo.onnx",
+)
 _ANIME_YOLO_INPUT = 640
 
 # 按 (w, h) 缓存检测器，避免每次重建
 _detector_cache: dict[tuple[int, int], Any] = {}
 _anime_cascade: Any = None
 _cat_cascade: Any = None
-_anime_yolo_sess: Any = None
+_yolo_sessions: dict[str, Any] = {}
 
 try:
     import cv2  # type: ignore
@@ -215,22 +220,24 @@ def _iou(a: tuple[float, float, float, float], b: tuple[float, float, float, flo
 
 
 def detect_animal_faces(rgb: np.ndarray) -> list[Face]:
-    """检测真实/二次元动物脸（猫脸级联）。"""
+    """检测真实/二次元动物脸：优先自训动漫动物 YOLO（输入 320），失败回退猫脸级联。"""
+    faces = _detect_yolo(rgb, _ANIME_ANIMAL_YOLO_PATH, "animal", min_score=0.45, inp_size=320)
+    if faces:
+        return faces
     return _detect_cascade(rgb, "cat", min_neighbors=3, min_size_ratio=0.10)
 
 
 def detect_anime_faces(rgb: np.ndarray) -> list[Face]:
     """检测二次元人物脸：优先 YOLO ONNX（deepghs/anime_face_detection），失败回退动漫级联。"""
-    faces = _detect_anime_yolo(rgb)
+    faces = _detect_yolo(rgb, _ANIME_YOLO_PATH, "anime", min_score=0.50, inp_size=_ANIME_YOLO_INPUT)
     if faces:
         return faces
     return _detect_cascade(rgb, "anime", min_neighbors=5, min_size_ratio=0.08)
 
 
-def _detect_anime_yolo(rgb: np.ndarray, min_score: float = 0.35) -> list[Face]:
-    """用 deepghs/anime_face_detection (YOLOv8 ONNX) 检测二次元脸。"""
-    global _anime_yolo_sess
-    if not _HAS_CV2 or not os.path.exists(_ANIME_YOLO_PATH):
+def _detect_yolo(rgb: np.ndarray, model_path: str, category: str, min_score: float, inp_size: int) -> list[Face]:
+    """通用 YOLOv8 ONNX 脸检测（deepghs anime_face / 自训 anime_animal）。"""
+    if not _HAS_CV2 or not os.path.exists(model_path):
         return []
     try:
         import onnxruntime as ort
@@ -241,8 +248,7 @@ def _detect_anime_yolo(rgb: np.ndarray, min_score: float = 0.35) -> list[Face]:
     if w < 32 or h < 32:
         return []
 
-    # letterbox 到 640×640（保持纵横比 + 灰度填充）
-    inp_size = _ANIME_YOLO_INPUT
+    # letterbox 到 inp_size×inp_size（保持纵横比 + 灰度填充）
     r = inp_size / float(max(h, w))
     new_w, new_h = int(round(w * r)), int(round(h * r))
     dw, dh = (inp_size - new_w) // 2, (inp_size - new_h) // 2
@@ -252,22 +258,24 @@ def _detect_anime_yolo(rgb: np.ndarray, min_score: float = 0.35) -> list[Face]:
     blob = np.ascontiguousarray(canvas[:, :, ::-1].transpose(2, 0, 1)[None]).astype(np.float32) / 255.0
 
     try:
-        if _anime_yolo_sess is None:
-            _anime_yolo_sess = ort.InferenceSession(_ANIME_YOLO_PATH, providers=["CPUExecutionProvider"])
-        out = _anime_yolo_sess.run(None, {_anime_yolo_sess.get_inputs()[0].name: blob})[0]
+        sess = _yolo_sessions.get(model_path)
+        if sess is None:
+            sess = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+            _yolo_sessions[model_path] = sess
+        out = sess.run(None, {sess.get_inputs()[0].name: blob})[0]
     except Exception:
         return []
 
-    pred = out[0]  # (5, 8400): cx, cy, w, h, score
+    pred = out[0]  # (4+nc, anchors): cx, cy, w, h, [class scores...]
     if pred.shape[0] < 5:
         return []
     cx, cy, bw, bh = pred[0], pred[1], pred[2], pred[3]
-    scores = pred[4]
+    # 分数取所有类别通道的最大值（单类时即第 5 行）
+    scores = pred[4:].max(axis=0) if pred.shape[0] > 5 else pred[4]
     keep = np.where(scores >= min_score)[0]
     if keep.size == 0:
         return []
 
-    # cxcywh -> xyxy（模型坐标空间），再映射回原图
     x1 = (cx - bw / 2.0 - dw) / r
     y1 = (cy - bh / 2.0 - dh) / r
     x2 = (cx + bw / 2.0 - dw) / r
@@ -284,7 +292,7 @@ def _detect_anime_yolo(rgb: np.ndarray, min_score: float = 0.35) -> list[Face]:
         if bx2 - bx1 < 8 or by2 - by1 < 8:
             continue
         out_faces.append(
-            _face_from_bbox("anime", (float(bx1), float(by1), float(bx2 - bx1), float(by2 - by1)), float(sc[i]))
+            _face_from_bbox(category, (float(bx1), float(by1), float(bx2 - bx1), float(by2 - by1)), float(sc[i]))
         )
     out_faces.sort(key=lambda f: -f.score)
     return out_faces
@@ -311,16 +319,23 @@ def _nms_xyxy(boxes: np.ndarray, scores: np.ndarray, iou_thr: float) -> list[int
     return keep
 
 
+_CATEGORY_PRIORITY = {"human": 0, "anime": 1, "animal": 2}
+
+
 def detect_all_faces(rgb: np.ndarray, max_faces: int = 6) -> list[Face]:
-    """多类别脸检测：YuNet(真人) + 动漫级联 + 猫脸级联，去重后按置信度/面积排序。"""
+    """多类别脸检测：YuNet(真人) + 动漫人物 YOLO + 自训动漫动物 YOLO/猫脸级联。
+
+    去重时按类别优先级（human > anime > animal）保留，避免动物检测器把动漫人物脸误判为动物。
+    """
     results: list[Face] = []
     results.extend(detect_faces(rgb))
     results.extend(detect_anime_faces(rgb))
     results.extend(detect_animal_faces(rgb))
 
-    # 去重：同类或跨类 IoU 高则保留置信度更高者
+    # 类别优先级 + 置信度排序：重叠时保留更「具体」的类别（真人 > 动漫人 > 动物）
+    results.sort(key=lambda f: (_CATEGORY_PRIORITY.get(f.category, 3), -f.score))
     deduped: list[Face] = []
-    for f in sorted(results, key=lambda f: -f.score):
+    for f in results:
         if any(_iou(f.bbox, g.bbox) > 0.55 for g in deduped):
             continue
         deduped.append(f)

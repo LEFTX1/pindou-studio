@@ -169,7 +169,7 @@ python real_faces_check.py
 | 真人脸 | YuNet（5 点） | 双眼/鼻/嘴角（精确） | 眼+白高光+眉+红润唇 |
 | 真实动物脸 | Haar 猫脸级联 | bbox 按猫科比例估计 | 眼+白高光+眉+**深色鼻头**（无红唇） |
 | 二次元人物脸 | YOLO ONNX（deepghs/anime_face_detection）+ 动漫级联兜底 | bbox 按动漫比例估计 | 眼+白高光+眉+唇 |
-| 二次元动物脸 | 无专用检测器 → 回退暗斑猜眼启发式 | 无 | 眼+高光（大眼启发式） |
+| 二次元动物脸 | **自训 YOLOv8n**（合成动物 + Safebooru 公开图微调） | bbox | 眼+白高光+**深色鼻头**（无红唇） |
 
 - `face_landmarks.py` 新增 `detect_animal_faces` / `detect_anime_faces` / `detect_all_faces`（按 IoU 去重、按置信度排序），`Face.category` 标注类别；动漫人物脸改用 **YOLOv8 ONNX**（`deepghs/anime_face_detection`，12MB，MIT）检测，召回远高于旧 lbpcascade。
 - `_refine_face_features_grid` 类别感知：动物锁定**深色鼻头**、跳过红唇；人/动漫保留红润唇色。
@@ -178,4 +178,4 @@ python real_faces_check.py
 
 ### 9.2 实测
 - 真人（astronaut）：`human` 0.93；真猫（chelsea + 高清猫脸照）：`animal` 检出，`focus_face` 裁切后眼/鼻更清晰。
-- 已知限制：二次元动物脸暂无专用检测器（YOLO 动漫模型训练于人物脸、猫脸级联训练于真实猫），回退暗斑猜眼启发式（大眼+高光仍可保）；极端侧脸/极小脸/重遮挡下各类检测器均可能漏检。
+- 二次元动物脸通过**自训 YOLOv8n** 解决（合成动物脸 500 张精确标注 + Safebooru 公开动漫动物图 300 张伪标注 + 动漫人物/真人 200+ 张负样本微调），不再依赖暗斑猜眼；极端侧脸/极小脸/重遮挡下各类检测器仍可能漏检。

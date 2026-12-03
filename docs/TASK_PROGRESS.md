@@ -92,3 +92,14 @@
 ### 3. 验证
 - `verify_repo.py` PASSED；`pytest`（根 4 + web-studio 12，新增多类别检测单测）**16 passed**。
 - 实测：真人(astronaut)=human 0.93；真猫(chelsea + 高清猫脸照)=animal 检出且 focus_face 后眼/鼻更清晰；动漫级联对任意图召回偏低（已知限制，YuNet 兜底）。
+
+---
+
+## 五、自训动漫动物脸检测器（二次元动物脸）
+
+### 方案（解决「二次元动物脸无专用检测器」）
+- **数据**：程序化合成 4 类动漫动物脸（猫/狗/兔/熊，大眼+平涂+精确 bbox，`synthetic_anime_animals.py`）500 张训练 + Safebooru 公开动漫动物图 300 张（伪标注）+ 负样本 212 张（动漫人物/真人/真猫，空标签）。
+- **训练**：RTX 5070 上 `yolov8n` 两阶段——先合成数据集 60 epoch（mAP50-95 0.978），再用合成+公开+负样本微调 40 epoch（mAP50-95 0.935）。
+- **效果**：四类脸检测全部干净——真人 human 0.93 / 真猫 animal 0.55 / 动漫女 anime 0.86 / 动漫猫 animal 0.89；微调后动漫人物、真人不再被误报为动物；Safebooru 动物图 7/8 检出。
+- **集成**：`face_landmarks.py` 的 `_detect_yolo` 泛化为按模型路径缓存 session，`detect_animal_faces` 优先自训动漫动物 YOLO（输入 320）回退猫脸级联；`detect_all_faces` 按类别优先级去重（human > anime > animal）。
+- 模型/数据集/下载图均已 gitignore，仅提交 `anime_animal_yolo.onnx`（12MB）与训练/生成脚本；验证：`pytest` 17 passed、`verify_repo.py` PASSED。

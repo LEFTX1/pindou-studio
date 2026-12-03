@@ -39,3 +39,11 @@ Thumbs.db
 # Face benchmark generated artifacts
 benchmarks/face_benchmark/out/
 benchmarks/face_benchmark/anime_samples/
+# 自训动漫动物检测器：下载图/合成数据集/训练产物不入库
+benchmarks/face_benchmark/real_anime_animals/
+benchmarks/face_benchmark/real_anime_humans/
+benchmarks/face_benchmark/dataset_anime_animal/
+benchmarks/face_benchmark/dataset_anime_animal_ft/
+benchmarks/face_benchmark/runs/
+*.pt
+sample_anime_cat.png

@@ -742,6 +742,35 @@ class TestPindouCoreAndApp(unittest.TestCase):
         from pindou_core.face_landmarks import detect_anime_faces
         _ = detect_anime_faces(astronaut)
 
+    def test_anime_animal_detector(self) -> None:
+        """自训的动漫动物脸检测器：合成动漫动物检出为 animal，真人脸不误报为 animal。"""
+        import sys as _sys
+
+        import numpy as np
+        from skimage import data as skdata
+
+        from pindou_core.face_landmarks import detect_all_faces, is_available
+
+        if not is_available():
+            self.skipTest("cv2 不可用")
+
+        bench = str(REPO_ROOT / "benchmarks" / "face_benchmark")
+        if bench not in _sys.path:
+            _sys.path.insert(0, bench)
+        try:
+            from synthetic_anime_animals import generate_animal
+        except Exception:
+            self.skipTest("合成生成器不可用")
+
+        cat = generate_animal(256, "cat", seed=0, rotation_deg=0)
+        animal_faces = detect_all_faces(cat.image)
+        self.assertTrue(any(f.category == "animal" for f in animal_faces), "合成动漫猫应被检出为 animal")
+
+        # 真人脸（astronaut）不应被自训动物检测器误报为 animal
+        astronaut_faces = detect_all_faces(skdata.astronaut())
+        self.assertTrue(any(f.category == "human" for f in astronaut_faces), "真人脸应被检出为 human")
+        self.assertFalse(any(f.category == "animal" for f in astronaut_faces), "真人脸不应误报为 animal")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
