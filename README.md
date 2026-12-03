@@ -190,3 +190,9 @@ pindou-studio/
   遇到 Bug 或有新功能建议？欢迎直接提交 <a href="https://github.com/LEFTX1/pindou-studio/issues">GitHub Issues</a> 💬<br />
   如果「豆绘工坊」对你的拼豆时光有帮助，别忘了点个 ⭐ <strong>Star</strong> 支持一下！
 </p>
+
+---
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=LEFTX1/pindou-studio&type=Date)](https://www.star-history.com/#LEFTX1/pindou-studio&Date)
