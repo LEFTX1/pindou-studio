@@ -33,11 +33,18 @@ _ANIME_CASCADE_PATH = os.path.join(
     "models",
     "lbpcascade_animeface.xml",
 )
+_ANIME_YOLO_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "models",
+    "anime_face_yolo.onnx",
+)
+_ANIME_YOLO_INPUT = 640
 
 # 按 (w, h) 缓存检测器，避免每次重建
 _detector_cache: dict[tuple[int, int], Any] = {}
 _anime_cascade: Any = None
 _cat_cascade: Any = None
+_anime_yolo_sess: Any = None
 
 try:
     import cv2  # type: ignore
@@ -213,8 +220,95 @@ def detect_animal_faces(rgb: np.ndarray) -> list[Face]:
 
 
 def detect_anime_faces(rgb: np.ndarray) -> list[Face]:
-    """检测二次元人物脸（动漫脸级联）。"""
+    """检测二次元人物脸：优先 YOLO ONNX（deepghs/anime_face_detection），失败回退动漫级联。"""
+    faces = _detect_anime_yolo(rgb)
+    if faces:
+        return faces
     return _detect_cascade(rgb, "anime", min_neighbors=5, min_size_ratio=0.08)
+
+
+def _detect_anime_yolo(rgb: np.ndarray, min_score: float = 0.35) -> list[Face]:
+    """用 deepghs/anime_face_detection (YOLOv8 ONNX) 检测二次元脸。"""
+    global _anime_yolo_sess
+    if not _HAS_CV2 or not os.path.exists(_ANIME_YOLO_PATH):
+        return []
+    try:
+        import onnxruntime as ort
+    except Exception:
+        return []
+
+    h, w = rgb.shape[:2]
+    if w < 32 or h < 32:
+        return []
+
+    # letterbox 到 640×640（保持纵横比 + 灰度填充）
+    inp_size = _ANIME_YOLO_INPUT
+    r = inp_size / float(max(h, w))
+    new_w, new_h = int(round(w * r)), int(round(h * r))
+    dw, dh = (inp_size - new_w) // 2, (inp_size - new_h) // 2
+    resized = cv2.resize(rgb, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
+    canvas = np.full((inp_size, inp_size, 3), 114, dtype=np.uint8)
+    canvas[dh : dh + new_h, dw : dw + new_w] = resized
+    blob = np.ascontiguousarray(canvas[:, :, ::-1].transpose(2, 0, 1)[None]).astype(np.float32) / 255.0
+
+    try:
+        if _anime_yolo_sess is None:
+            _anime_yolo_sess = ort.InferenceSession(_ANIME_YOLO_PATH, providers=["CPUExecutionProvider"])
+        out = _anime_yolo_sess.run(None, {_anime_yolo_sess.get_inputs()[0].name: blob})[0]
+    except Exception:
+        return []
+
+    pred = out[0]  # (5, 8400): cx, cy, w, h, score
+    if pred.shape[0] < 5:
+        return []
+    cx, cy, bw, bh = pred[0], pred[1], pred[2], pred[3]
+    scores = pred[4]
+    keep = np.where(scores >= min_score)[0]
+    if keep.size == 0:
+        return []
+
+    # cxcywh -> xyxy（模型坐标空间），再映射回原图
+    x1 = (cx - bw / 2.0 - dw) / r
+    y1 = (cy - bh / 2.0 - dh) / r
+    x2 = (cx + bw / 2.0 - dw) / r
+    y2 = (cy + bh / 2.0 - dh) / r
+    boxes = np.stack([x1, y1, x2, y2], axis=1)[keep]
+    sc = scores[keep]
+
+    idx = _nms_xyxy(boxes, sc, 0.45)
+    out_faces: list[Face] = []
+    for i in idx:
+        bx1, by1, bx2, by2 = boxes[i]
+        bx1, by1 = max(0.0, bx1), max(0.0, by1)
+        bx2, by2 = min(float(w), bx2), min(float(h), by2)
+        if bx2 - bx1 < 8 or by2 - by1 < 8:
+            continue
+        out_faces.append(
+            _face_from_bbox("anime", (float(bx1), float(by1), float(bx2 - bx1), float(by2 - by1)), float(sc[i]))
+        )
+    out_faces.sort(key=lambda f: -f.score)
+    return out_faces
+
+
+def _nms_xyxy(boxes: np.ndarray, scores: np.ndarray, iou_thr: float) -> list[int]:
+    order = np.argsort(-scores)
+    keep: list[int] = []
+    while order.size > 0:
+        i = int(order[0])
+        keep.append(i)
+        if order.size == 1:
+            break
+        rest = order[1:]
+        xx1 = np.maximum(boxes[i, 0], boxes[rest, 0])
+        yy1 = np.maximum(boxes[i, 1], boxes[rest, 1])
+        xx2 = np.minimum(boxes[i, 2], boxes[rest, 2])
+        yy2 = np.minimum(boxes[i, 3], boxes[rest, 3])
+        inter = np.clip(xx2 - xx1, 0, None) * np.clip(yy2 - yy1, 0, None)
+        area_i = (boxes[i, 2] - boxes[i, 0]) * (boxes[i, 3] - boxes[i, 1])
+        area_o = (boxes[rest, 2] - boxes[rest, 0]) * (boxes[rest, 3] - boxes[rest, 1])
+        iou = inter / (area_i + area_o - inter + 1e-6)
+        order = rest[iou <= iou_thr]
+    return keep
 
 
 def detect_all_faces(rgb: np.ndarray, max_faces: int = 6) -> list[Face]:
