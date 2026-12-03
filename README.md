@@ -23,9 +23,9 @@
 </p>
 
 <p align="center">
-  <a href="#-界面一览--真机实拍">界面预览</a> ·
+  <a href="#-界面一览--app--web-双端实拍">界面预览</a> ·
+  <a href="#-免费下载与安装">AI 一句话启动 / 免费下载</a> ·
   <a href="#-核心亮点">核心亮点</a> ·
-  <a href="#-免费下载与安装">免费下载</a> ·
   <a href="#-项目目录与开发者构建">目录与构建</a> ·
   <a href="#-请作者喝杯咖啡--支持独立开发">☕ 请作者喝杯咖啡</a>
 </p>
@@ -36,42 +36,96 @@
 
 做拼豆本是一件很治愈的手作，但市面上的拼豆工具常常让人劝退——要么开屏广告满天飞、导出一张高清图纸要开会员；要么只支持海外 Perler / Hama 色号，没有国内玩家常用的 **MARD / COCO / 漫漫 / 盼盼 / 咪小窝** 对照；要么被限制成死板的正方形比例，连横版猫咪或竖版挂件都裁不舒服。
 
-作为一个喜欢写点小工具的独立开发者，我干脆自己用 **Kotlin + Jetpack Compose** 从零搓了这个 **不到 4.4 MB、纯离线、零广告、无需登录** 的小工坊——所有照片算法、图纸识别和作品存档全部在你自己手机本地完成，把原本的快乐还给拼豆本身。
+作为一个喜欢写点小工具的独立开发者，我干脆自己用 **Kotlin + Jetpack Compose**（Android App）和 **FastAPI + 纯原生 Canvas**（电脑端 Web 工坊）从零搓了这个 **不到 4.4 MB、纯离线、零广告、无需登录** 的双端小工坊——所有照片算法、图纸识别和作品存档全部在你自己设备本地完成，把原本的快乐还给拼豆本身。
 
 ---
 
-## 📱 界面一览 · 真机实拍
+## 📱 界面一览 · App + Web 双端实拍
+
+### 🖥️ 电脑端 Web 工坊（Windows / macOS / Linux 纯离线）
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/web_01_studio_zh.png" width="100%" alt="电脑端 Web 工坊中文高清色号画布" /><br />
+      <sub><strong>🎨 高清图纸画布 &amp; 实时悬停取色（MARD · 2.6mm · A4）</strong><br />三栏清爽工作台 · 滚轮缩放涂色 · 右侧 9 品牌实时清单</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/web_02_studio_en_baked.png" width="100%" alt="Bead Craft Studio English UI & Melted Ironed Preview" /><br />
+      <sub><strong>🔥 EN/中文一键切换 &amp; 仿真熨烫融合预览（Perler · 5mm · US Letter）</strong><br />海外同 SKU 自动去重合并 · 英寸/厘米双单位 · 1:1 打印垫板导出</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="docs/screenshots/showcase_ai_realshot.jpg" width="100%" alt="真人实拍护眼保色与 AI 像素画 1:1 去线入格实测总览" /><br />
+      <sub><strong>✨ 实拍人像护眼保色 + AI 像素画（豆包 / 即梦 / ChatGPT / Gemini）1:1 无网格/去线入格实测对比</strong></sub>
+    </td>
+  </tr>
+</table>
+
+### 📱 Android 手机端真机实拍（v2.2+）
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/screenshots/01_workbench_grid.jpg" width="225" alt="高清色号画布工作台" /><br />
-      <sub><strong>🎨 高清色号画布工作台</strong><br />画笔 / 橡皮 / 吸管 / 填充 / 撤销重做</sub>
+      <img src="docs/screenshots/android_v2_onboarding.png" width="225" alt="10秒地区与豆种无痛开屏" /><br />
+      <sub><strong>🧭 10 秒地区 / 豆种无痛开屏</strong><br />国内 2.6mm MARD / 海外 5mm / 其他品牌一键定好</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/02_cutout_baked.jpg" width="225" alt="实拍抠图与热熨质感" /><br />
-      <sub><strong>🔥 实拍抠底 + 2.6mm 热熨预览</strong><br />测地线轮廓抠底 · 烘焙油纸平融质感</sub>
+      <img src="docs/screenshots/android_v2_studio.png" width="225" alt="高清色号画布与 Tarjan 体检工作台" /><br />
+      <sub><strong>🎨 画布工作台 · 跟拼 &amp; 防断体检</strong><br />镜像 / 色块图 / 跟拼播报 / Tarjan 悬空稳固检测</sub>
     </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/android_v2_bom.png" width="225" alt="9 大品牌实时换算与 CIEDE2000 平替" /><br />
+      <sub><strong>🧮 9 品牌互转 &amp; 一键平替清单</strong><br />MARD/COCO/漫漫/盼盼/咪小窝 + Perler/Hama/Artkal</sub>
+    </td>
+  </tr>
+  <tr>
     <td align="center" width="33%">
       <img src="docs/screenshots/03_rect_cropper.jpg" width="225" alt="长方形自由拉伸放大框选" /><br />
       <sub><strong>✂️ 长方形自由拉伸放大框选</strong><br />四边独立拖拽 · 双指缩放 · 比例自适应</sub>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="33%">
       <img src="docs/screenshots/04_smart_import.jpg" width="225" alt="历史图纸与成品照智能识别" /><br />
       <sub><strong>🔍 历史图纸 / 成品智能识别</strong><br />自动定格 · 剥离标尺 · 避让字码采色</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/05_five_brand_bom.jpg" width="225" alt="国内五品牌色号与备豆清单" /><br />
-      <sub><strong>🧮 五大品牌实时换算清单</strong><br />MARD / COCO / 漫漫 / 盼盼 / 咪小窝 +10%备豆</sub>
-    </td>
-    <td align="center" width="33%">
       <img src="docs/screenshots/06_portfolio_dashboard.jpg" width="225" alt="作品馆与拼豆成就战绩盘" /><br />
-      <sub><strong>🏆 作品馆与成就战绩盘</strong><br />6大勋章墙 · 配色指纹环 · 四图档案对比</sub>
+      <sub><strong>🏆 作品馆与成就战绩盘</strong><br />6 大勋章墙 · 配色指纹环 · 四图档案对比</sub>
     </td>
   </tr>
 </table>
+
+---
+
+## 📥 免费下载与安装
+
+### 🤖 电脑端 Web 工坊 · 一句话让 AI 自动安装启动（零门槛推荐）
+
+> 打开 **Google Antigravity** / **Claude Code** / **Codex** / **Cursor** 对话框，**直接把下面这句话发给 AI**，它会自动帮你克隆仓库、装好 `web-studio` 的 Python 依赖并启动本地浏览器工作台（纯离线运行）：
+
+```text
+请帮我克隆并安装运行 https://github.com/LEFTX1/pindou-studio 里的 web-studio 本地拼豆工坊，安装好 Python 依赖后启动服务并在浏览器帮我打开。
+```
+
+**English Prompt:**
+
+```text
+Please clone https://github.com/LEFTX1/pindou-studio, install the Python dependencies for web-studio, start the local server, and open Pindou Studio in my browser.
+```
+
+### 📱 Android 手机直装 APK（纯离线免电脑）
+
+> **安装包体积约 4.3 MB · 支持 Android 8.0 及以上 · 永久免费 · 无广告 · 无内购 · 无需联网与登录**  
+> 安装后在 App 右上角点击「**更新**」或前往「**作品馆 → 检查更新**」，即可免梯通过国内加速镜像一键检测并校验 SHA-256 升级，保留全部历史作品数据。
+
+| 下载渠道 | 适用网络 | 直达链接 |
+| :--- | :--- | :--- |
+| 🚀 **国内加速镜像 1（推荐）** | 国内直连 | [立即下载 v2.2.0 正式签名 APK (ghfast)](https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v2.2.0/PindouStudio-v2.2.0-release.apk) |
+| ⚡ **国内加速镜像 2（备用）** | 国内直连 | [立即下载 v2.2.0 正式签名 APK (gh-proxy)](https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v2.2.0/PindouStudio-v2.2.0-release.apk) |
+| 🌐 **GitHub Releases 官方发布页** | 全部版本与更新日志 | [前往 Releases 页面](https://github.com/LEFTX1/pindou-studio/releases/latest) |
+
+> 💡 也可以直接对 AI 说：`帮我从 https://github.com/LEFTX1/pindou-studio/releases 下载最新签名 APK 或从源码编译一份 Android 安装包`。
 
 ---
 
@@ -100,19 +154,6 @@
 - **🏆 作品馆四图档案与成就统计盘**
   - 每件作品支持选填关联【参考图 / 拼豆图纸 / 拼好的图 / 烫好的图】4 个过程槽位并支持点击大图对照；
   - 自动累计总拼豆数、完工面积与豆链长度，解锁 **6 大成就勋章**，生成专属配色指纹环形图与用豆量排行，支持随时重命名。
-
----
-
-## 📥 免费下载与安装
-
-> **安装包体积约 4.3 MB · 支持 Android 8.0 及以上 · 永久免费 · 无广告 · 无内购 · 无需联网与登录**  
-> 安装后在 App 右上角点击「**更新**」或前往「**作品馆 → 检查更新**」，即可免梯通过国内加速镜像一键检测并校验 SHA-256 升级，保留全部历史作品数据。
-
-| 下载渠道 | 适用网络 | 直达链接 |
-| :--- | :--- | :--- |
-| 🚀 **国内加速镜像 1（推荐）** | 国内直连 | [立即下载 v2.2.0 正式签名 APK (ghfast)](https://ghfast.top/https://github.com/LEFTX1/pindou-studio/releases/download/v2.2.0/PindouStudio-v2.2.0-release.apk) |
-| ⚡ **国内加速镜像 2（备用）** | 国内直连 | [立即下载 v2.2.0 正式签名 APK (gh-proxy)](https://gh-proxy.com/https://github.com/LEFTX1/pindou-studio/releases/download/v2.2.0/PindouStudio-v2.2.0-release.apk) |
-| 🌐 **GitHub Releases 官方发布页** | 全部版本与更新日志 | [前往 Releases 页面](https://github.com/LEFTX1/pindou-studio/releases/latest) |
 
 ---
 
