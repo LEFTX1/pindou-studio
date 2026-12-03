@@ -1,6 +1,5 @@
 package com.pindoustudio.app.ui.i18n
 
-import com.pindoustudio.app.engine.ai.AiApiProtocol
 import com.pindoustudio.app.engine.ai.AiBgStrategy
 import com.pindoustudio.app.engine.ai.AiContourMode
 import com.pindoustudio.app.engine.ai.AiEyeStylePreset
@@ -65,7 +64,6 @@ internal object AppStrings {
 
     fun routeLabel(r: ConvertPipelineRoute, isEn: Boolean) = if (isEn) r.labelEn else r.label
     fun routeBadge(r: ConvertPipelineRoute, isEn: Boolean) = if (isEn) r.badgeEn else r.badge
-    fun protoLabel(p: AiApiProtocol, isEn: Boolean) = if (isEn) p.labelEn else p.label
     fun styleLabel(p: AiPixelStylePreset, isEn: Boolean) = if (isEn) p.labelEn else p.label
     fun styleDesc(p: AiPixelStylePreset, isEn: Boolean) = if (isEn) p.descEn else p.desc
     fun eyeLabel(p: AiEyeStylePreset, isEn: Boolean) = if (isEn) p.labelEn else p.label

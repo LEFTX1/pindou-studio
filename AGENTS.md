@@ -50,7 +50,7 @@ pindou-studio/
 │
 ├── tests/                    # 仓库级自动化测试（脚本、交付校验、资产一致性）
 ├── deliveries/               # 可追溯前后对照展示馆（index.html + styles.css + app.js + data/）
-├── docs/                     # README 图片、Logo 与赞赏码资源
+├── docs/                     # README 资源与任务进度记录（TASK_PROGRESS.md，按需留档）
 └── update/                   # App 云端自更新 manifest（version.json）
 ```
 
@@ -95,4 +95,4 @@ pytest -v
 cd android-app && ./gradlew testDebugUnitTest lintDebug assembleRelease --no-daemon
 ```
 
-- 涉及界面或出图算法改动时，须在模拟器/真机跑通端到端实测并目视核查截图，更新 `deliveries/` 对比记录，**严禁提交 `.apk`、`.jks`、`.keystore` 或敏感配置**。
+- **每次任务交付只要有跑通并产生测试对照，都必须将前后对比写进效果对比 HTML 档案**（即更新 [deliveries/data/deliveries.json](deliveries/data/deliveries.json) 并运行 `python scripts/archive_delivery.py --add-json ...` 同步 `deliveries/data/deliveries.js`，由 [deliveries/index.html](deliveries/index.html) 呈现完整前后图、图纸与优缺点复盘），并同步更新 [docs/TASK_PROGRESS.md](docs/TASK_PROGRESS.md) 任务进度记录（无需写入 `README.md`）——**这是本项目的强制交付 Rule**；涉及界面或出图算法改动时，须跑通端到端实测并目视核查截图，**严禁提交 `.apk`、`.jks`、`.keystore` 或敏感配置**。

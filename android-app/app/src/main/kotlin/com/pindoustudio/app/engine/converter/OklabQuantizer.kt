@@ -139,7 +139,8 @@ internal object OklabQuantizer {
         }
 
         val lab = PaletteRepository.rgbToLab(rc, gc, bc)
-        val applyHighlightBias = highlightAntiYellowBias && okL >= 0.78 && okC <= 0.06
+        val applyHighlightBias = highlightAntiYellowBias && okL >= 0.84 && okC <= 0.048
+        val applyBlackInkGuard = okL <= 0.225 && okC <= 0.042
         val suppressOliveDrift = okA >= -0.014
         var bestIdx = topIdx[0].coerceAtLeast(0)
         var bestScore = Double.MAX_VALUE
@@ -153,7 +154,13 @@ internal object OklabQuantizer {
             if (applyHighlightBias) {
                 val warmExcess = max(0.0, table.okB[p] - okB)
                 val darkExcess = max(0.0, okL - table.okL[p])
-                score += warmExcess * 36.0 + table.okChroma[p] * 16.0 + darkExcess * 12.0
+                score += warmExcess * 52.0 + table.okChroma[p] * 22.0 + darkExcess * 12.0
+            }
+            if (applyBlackInkGuard) {
+                if (table.okL[p] > 0.23) {
+                    score += 5.5 + (table.okL[p] - 0.225) * 45.0
+                }
+                score += table.okChroma[p] * 12.0
             }
             if (suppressOliveDrift && table.okA[p] < -0.004 && table.okB[p] > 0.015 && table.okL[p] < 0.78) {
                 score += 8.5
@@ -185,6 +192,9 @@ internal object OklabQuantizer {
             if (!mask[i]) continue
             val col = sampledRgb[i]
             val ok = rgbToOklab(argbRed(col), argbGreen(col), argbBlue(col))
+            val okC = hypot(ok[1], ok[2])
+            val applyHi = ok[0] >= 0.84 && okC <= 0.048
+            val applyBlk = ok[0] <= 0.225 && okC <= 0.042
             val suppressOlive = ok[1] >= -0.014
             val l0 = cellLabL[i]
             val a0 = cellLabA[i]
@@ -195,6 +205,16 @@ internal object OklabQuantizer {
                     l0, a0, b0,
                     table.labL[p], table.labA[p], table.labB[p]
                 )
+                if (applyHi) {
+                    val warmEx = max(0.0, table.okB[p] - ok[2])
+                    de += warmEx * 52.0 + table.okChroma[p] * 22.0
+                }
+                if (applyBlk) {
+                    if (table.okL[p] > 0.23) {
+                        de += 5.5 + (table.okL[p] - 0.225) * 45.0
+                    }
+                    de += table.okChroma[p] * 12.0
+                }
                 if (suppressOlive && table.okA[p] < -0.004 && table.okB[p] > 0.015 && table.okL[p] < 0.78) {
                     de += 8.5
                 }

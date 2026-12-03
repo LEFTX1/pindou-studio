@@ -415,6 +415,60 @@ html, body {
   flex-direction: column;
   gap: 8px;
 }
+.grid-stepper-box {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.grid-stepper-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mini-stepper-title { font-size: 11px; color: var(--ink-muted); font-weight: 600; white-space: nowrap; }
+.grid-step-readout { font-size: 11px; white-space: nowrap; }
+.nowrap-btn { white-space: nowrap; flex-shrink: 0; }
+.grid-stepper-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.step-pill-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--ink-primary);
+  border-radius: 6px;
+  padding: 2px 5px;
+  min-width: 26px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.step-pill-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.stepper-slider { flex: 1; min-width: 0; margin: 0; }
+.grid-stepper-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.step-head-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.step-aspect-pill {
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  color: var(--sage);
+  background: var(--sage-soft);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.mini-lock-aspect { font-size: 11.5px; color: var(--ink-muted); }
 
 .preset-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .preset-chip {
@@ -469,6 +523,8 @@ html, body {
   line-height: 1.4;
 }
 .ai-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ai-lang-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ai-lang-row .seg-btn { padding: 3px 8px; font-size: 11px; }
 .ai-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mini-field { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--ink-muted); }
 

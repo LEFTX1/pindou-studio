@@ -394,7 +394,7 @@ internal fun ColorSubstituteDialog(
                     )
                 }
                 Text(
-                    "基于 CIEDE2000 感知色差推荐最接近的可替代色号，点击即可将整幅图纸中的该色号一键替换（支持撤销）：",
+                    "按视觉最接近的颜色为你推荐可替代色号，点击即可将整幅图纸中的该色号一键替换（支持撤销）：",
                     fontSize = 12.sp,
                     color = InkMuted
                 )

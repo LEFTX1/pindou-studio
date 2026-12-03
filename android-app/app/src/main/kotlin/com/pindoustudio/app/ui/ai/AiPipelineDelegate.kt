@@ -8,15 +8,13 @@ import android.graphics.Bitmap
 import android.net.Uri
 import com.pindoustudio.app.data.PaletteRepository
 import com.pindoustudio.app.data.PortfolioRepository
+import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.engine.DetectedSourceType
 import com.pindoustudio.app.engine.ExternalBeadRecognizer
 import com.pindoustudio.app.engine.RecognitionResult
 import com.pindoustudio.app.engine.ai.AiBgStrategy
-import com.pindoustudio.app.engine.ai.AiConfigStore
 import com.pindoustudio.app.engine.ai.AiContourMode
-import com.pindoustudio.app.engine.ai.AiEndpointConfig
 import com.pindoustudio.app.engine.ai.AiEyeStylePreset
-import com.pindoustudio.app.engine.ai.AiPixelRedrawClient
 import com.pindoustudio.app.engine.ai.AiPixelStylePreset
 import com.pindoustudio.app.engine.ai.AiPromptBuilder
 import com.pindoustudio.app.engine.ai.AiRedrawCustomization
@@ -28,14 +26,16 @@ import com.pindoustudio.app.model.BeadPattern
 import com.pindoustudio.app.model.PhotoSlot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Modular controller owning Stage-1 AI pixel redraw, BYOK config persistence, prompt customization,
- * and Stage-2 real-time local MARD alignment/freedom dials so PindouViewModel stays lean.
+ * Modular controller owning Prompt customization, clipboard export, and Stage-2
+ * real-time local MARD alignment/freedom dials so PindouViewModel stays lean.
  */
 internal class AiPipelineDelegate(
     private val app: Application,
@@ -51,44 +51,39 @@ internal class AiPipelineDelegate(
     private var cachedHasAlpha: Boolean = false
     private var cachedW: Int = 0
     private var cachedH: Int = 0
+    private var currentLanguage: AppLanguage = AppLanguage.ZH
+    private var stage2Job: Job? = null
 
     init {
-        val loaded = runCatching { AiConfigStore.loadConfig(app) }.getOrDefault(AiEndpointConfig())
         val cust = AiRedrawCustomization()
         aiStateFlow.value = AiStudioState(
-            config = loaded,
             customization = cust,
-            generatedPrompt = AiPromptBuilder.buildPrompt(cust)
+            generatedPrompt = AiPromptBuilder.buildPrompt(cust, defaultLang = effectiveDefaultLang())
         )
+    }
+
+    private fun effectiveDefaultLang(lang: AppLanguage = currentLanguage): String =
+        if (lang == AppLanguage.EN) "en" else "zh"
+
+    fun syncLanguage(lang: AppLanguage) {
+        currentLanguage = lang
+        aiStateFlow.update { st ->
+            st.copy(generatedPrompt = AiPromptBuilder.buildPrompt(st.customization, defaultLang = effectiveDefaultLang(lang)))
+        }
+    }
+
+    fun updatePromptLang(promptLang: String) {
+        aiStateFlow.update { st ->
+            val nextCust = st.customization.copy(promptLang = promptLang, customPromptOverride = null)
+            st.copy(
+                customization = nextCust,
+                generatedPrompt = AiPromptBuilder.buildPrompt(nextCust, defaultLang = effectiveDefaultLang())
+            )
+        }
     }
 
     fun selectRoute(route: ConvertPipelineRoute) {
         aiStateFlow.update { it.copy(route = route) }
-    }
-
-    fun openSettingsDialog() {
-        aiStateFlow.update { it.copy(showSettingsDialog = true, connectionTestMsg = null) }
-    }
-
-    fun dismissSettingsDialog() {
-        aiStateFlow.update { it.copy(showSettingsDialog = false) }
-    }
-
-    fun saveEndpointConfig(cfg: AiEndpointConfig) {
-        AiConfigStore.saveConfig(app, cfg)
-        aiStateFlow.update { it.copy(config = cfg, showSettingsDialog = false) }
-        onToast("已加密保存 AI 接口配置（${cfg.protocol.label}）")
-    }
-
-    fun testEndpointConfig(cfg: AiEndpointConfig) {
-        aiStateFlow.update { it.copy(isTestingConnection = true, connectionTestMsg = null) }
-        scope.launch {
-            val resText = withContext(Dispatchers.IO) {
-                runCatching { AiPixelRedrawClient.testConnection(cfg) }
-                    .getOrElse { err -> "连接失败：${err.message ?: "请检查网络或配置"}" }
-            }
-            aiStateFlow.update { it.copy(isTestingConnection = false, connectionTestMsg = resText) }
-        }
     }
 
     fun syncGridDimsFromSource(w: Int, h: Int) {
@@ -97,7 +92,7 @@ internal class AiPipelineDelegate(
             st.copy(
                 customization = cust,
                 stage2Options = st.stage2Options.copy(customW = w.coerceIn(12, 128), customH = h.coerceIn(12, 128)),
-                generatedPrompt = AiPromptBuilder.buildPrompt(cust)
+                generatedPrompt = AiPromptBuilder.buildPrompt(cust, defaultLang = effectiveDefaultLang())
             )
         }
     }
@@ -132,64 +127,17 @@ internal class AiPipelineDelegate(
             )
             st.copy(
                 customization = nextCust,
-                generatedPrompt = AiPromptBuilder.buildPrompt(nextCust)
+                generatedPrompt = AiPromptBuilder.buildPrompt(nextCust, defaultLang = effectiveDefaultLang())
             )
         }
     }
 
     fun copyPromptToClipboard() {
         val st = aiStateFlow.value
-        val prompt = st.generatedPrompt.ifBlank { AiPromptBuilder.buildPrompt(st.customization) }
+        val prompt = st.generatedPrompt.ifBlank { AiPromptBuilder.buildPrompt(st.customization, defaultLang = effectiveDefaultLang()) }
         val cm = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         cm?.setPrimaryClip(ClipData.newPlainText("pindou_ai_prompt", prompt))
-        onToast("已复制定制 AI 像素重绘提示词（${st.customization.targetW}×${st.customization.targetH}）")
-    }
-
-    fun runAiRedraw(sourceBmp: Bitmap, workTitle: String) {
-        val st = aiStateFlow.value
-        val prompt = st.generatedPrompt.ifBlank { AiPromptBuilder.buildPrompt(st.customization) }
-        if (!st.config.hasKey) {
-            aiStateFlow.update { it.copy(showSettingsDialog = true, aiErrorText = "请先填写 API Key（支持 Gemini 原生或 OpenAI 兼容接口）") }
-            return
-        }
-        aiStateFlow.update {
-            it.copy(
-                isGeneratingAi = true,
-                aiErrorText = null,
-                aiStatusText = "正在调用 ${st.config.protocol.label} 重绘像素画…"
-            )
-        }
-        scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching { AiPixelRedrawClient.redrawPixelArt(sourceBmp, prompt, st.config) }
-            }
-            result.onSuccess { aiBmp ->
-                val defaultRemoveBg = st.customization.bgStrategy == AiBgStrategy.PURE_WHITE ||
-                    st.customization.stylePreset == AiPixelStylePreset.STICKER_BADGE
-                val defaultOutline = st.customization.contourMode == AiContourMode.BLACK_1PX && defaultRemoveBg
-                aiStateFlow.update { cur ->
-                    cur.copy(
-                        isGeneratingAi = false,
-                        aiStatusText = "AI 重绘完成（${aiBmp.width}×${aiBmp.height}px），正在本地 1:1 对齐入格…",
-                        stage2Options = cur.stage2Options.copy(
-                            maxColors = cur.customization.maxColors,
-                            removeWhiteBg = defaultRemoveBg,
-                            addOutline = defaultOutline
-                        )
-                    )
-                }
-                ingestAiBitmapAndAlign(aiBmp, workTitle)
-            }.onFailure { err ->
-                aiStateFlow.update { cur ->
-                    cur.copy(
-                        isGeneratingAi = false,
-                        aiStatusText = null,
-                        aiErrorText = err.message ?: "AI 重绘调用失败"
-                    )
-                }
-                onToast("AI 生成失败，请检查配置或改用「复制 Prompt」导入外部图")
-            }
-        }
+        onToast("已复制拼豆 Prompt（${st.customization.targetW}×${st.customization.targetH}），去 Gemini / ChatGPT / 豆包生图后导回即可")
     }
 
     fun importExternalAiBitmapFromUri(uri: Uri, workTitle: String) {
@@ -232,7 +180,9 @@ internal class AiPipelineDelegate(
     fun updateStage2Options(options: Stage2FreedomOptions, workTitle: String) {
         aiStateFlow.update { it.copy(stage2Options = options) }
         if (cachedPixels != null) {
-            scope.launch {
+            stage2Job?.cancel()
+            stage2Job = scope.launch {
+                delay(90)
                 runStage2Recompute(workTitle, options)
             }
         }

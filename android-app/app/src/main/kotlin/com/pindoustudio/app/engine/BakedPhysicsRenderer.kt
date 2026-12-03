@@ -95,41 +95,57 @@ object BakedPhysicsRenderer {
                 val half = cellPx * 0.5f
                 val centerX = x0 + half + jx
                 val centerY = y0 + half + jy
+                val invHalf = 1f / half
+                val wobAmp = 0.015f + 0.050f * heat
+                val holeOuterR = holeR * 1.5f
+                val holeOuterR2 = holeOuterR * holeOuterR
+                val holeR2 = holeR * holeR
+                val invHoleOuterR = if (holeR > 0f) 1f / holeOuterR else 0f
+                val invHoleR = if (holeR > 0f) 1f / holeR else 0f
+
+                val boxBlend: Float
+                val useBoxBlend: Boolean
+                val maxDist: Float
+                when {
+                    adj == 4 -> {
+                        boxBlend = 0.88f * heat
+                        useBoxBlend = true
+                        maxDist = 0.97f + 0.11f * heat
+                    }
+                    adj >= 2 -> {
+                        boxBlend = 0.50f * heat
+                        useBoxBlend = true
+                        maxDist = 0.95f + 0.08f * heat
+                    }
+                    else -> {
+                        boxBlend = 0f
+                        useBoxBlend = false
+                        maxDist = 0.95f + 0.05f * heat
+                    }
+                }
+                val invBoxBlend = 1f - boxBlend
 
                 for (py in oy0 until oy1) {
-                    val nyRaw = (py - centerY) / half
+                    val nyRaw = (py - centerY) * invHalf
+                    val pyAngle = py * 0.22f
                     val rowOff = py * cw
                     for (px in ox0 until ox1) {
-                        val nxRaw = (px - centerX) / half
-                        val wobble = (0.015f + 0.050f * heat) * kotlin.math.sin((nxRaw * 3.1f + py * 0.22f).toDouble()).toFloat()
+                        val nxRaw = (px - centerX) * invHalf
+                        val wobble = wobAmp * fastSin(nxRaw * 3.1f + pyAngle)
                         val nx = nxRaw + wobble
                         val ny = nyRaw - wobble * 0.85f
                         val absNx = abs(nx)
                         val absNy = abs(ny)
 
                         val boxD = max(absNx, absNy)
+                        // Because boxD <= cbrt(absNx^3+absNy^3) <= sqrt(nx^2+ny^2), boxD > maxDist guarantees outside
+                        if (boxD > maxDist) continue
+
                         val sq3 = cbrtApprox(absNx * absNx * absNx + absNy * absNy * absNy)
                         val circD = sqrt(nx * nx + ny * ny)
                         val meltSq = sq3 * heat + circD * (1f - heat)
-                        val dist: Float
-                        val inside: Boolean
-                        when {
-                            adj == 4 -> {
-                                val boxBlend = 0.88f * heat
-                                dist = boxBlend * boxD + (1f - boxBlend) * meltSq
-                                inside = dist <= (0.97f + 0.11f * heat)
-                            }
-                            adj >= 2 -> {
-                                val boxBlend = 0.50f * heat
-                                dist = boxBlend * boxD + (1f - boxBlend) * meltSq
-                                inside = dist <= (0.95f + 0.08f * heat)
-                            }
-                            else -> {
-                                dist = meltSq
-                                inside = dist <= (0.95f + 0.05f * heat)
-                            }
-                        }
-                        if (!inside) continue
+                        val dist = if (useBoxBlend) boxBlend * boxD + invBoxBlend * meltSq else meltSq
+                        if (dist > maxDist) continue
 
                         val pIdx = rowOff + px
                         if (pieceMask[pIdx] && dist >= 0.95f) continue
@@ -140,17 +156,19 @@ object BakedPhysicsRenderer {
                             if (nx < 0f) diffLeft else diffRight
                         }
 
-                        val radial = sqrt(nxRaw * nxRaw + nyRaw * nyRaw)
                         val d2 = dist * dist
                         val d4 = d2 * d2
                         var dome = (1f - 0.10f * d4 * (0.35f + 0.65f * seamWeight)).coerceIn(0.48f, 1f)
                         var hShade = 0f
-                        if (holeR > 0f && radial < holeR * 1.5f) {
-                            val t = (1f - radial / (holeR * 1.5f)).coerceIn(0f, 1f)
-                            dome *= (1f - 0.22f * t * t)
-                            if (radial < holeR) {
-                                // 浅色豆微孔仅轻微变暖变深（半透塑料内壁），避免白豆变黑洞
-                                hShade = ((1f - radial / holeR).coerceIn(0f, 1f)) * 0.20f
+                        if (holeR > 0f) {
+                            val rRaw2 = nxRaw * nxRaw + nyRaw * nyRaw
+                            if (rRaw2 < holeOuterR2) {
+                                val radial = sqrt(rRaw2)
+                                val t = (1f - radial * invHoleOuterR).coerceIn(0f, 1f)
+                                dome *= (1f - 0.22f * t * t)
+                                if (rRaw2 < holeR2) {
+                                    hShade = (1f - radial * invHoleR).coerceIn(0f, 1f) * 0.20f
+                                }
                             }
                         }
                         val groove = ((dist - 0.84f) / 0.22f).coerceIn(0f, 1f) * seamWeight
@@ -272,6 +290,16 @@ object BakedPhysicsRenderer {
         val bmp = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888)
         bmp.setPixels(outPixels, 0, cw, 0, 0, cw, ch)
         return bmp
+    }
+
+    private val SIN_LUT = FloatArray(1024) { i ->
+        kotlin.math.sin(i * (2.0 * kotlin.math.PI / 1024.0)).toFloat()
+    }
+
+    private fun fastSin(x: Float): Float {
+        val turns = x * 0.15915494f
+        val frac = turns - kotlin.math.floor(turns.toDouble()).toFloat()
+        return SIN_LUT[(frac * 1024f).toInt() and 1023]
     }
 
     private fun cbrtApprox(v: Float): Float =

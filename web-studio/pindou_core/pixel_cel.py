@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 from PIL import Image, ImageOps
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, uniform_filter
 from skimage import color as skcolor
 
 from .palette import delta_e2000_matrix
@@ -70,16 +70,16 @@ def _auto_studio_wb_and_cel_tone(
     valid_lums = lum[valid]
     if valid_lums.size >= 32:
         p82 = float(np.percentile(valid_lums, 82))
-        hi = valid & (lum >= p82) & (chroma <= 55.0)
+        hi = valid & (lum >= p82) & (chroma <= 22.0)
         if int(hi.sum()) >= 24:
             wr = float(np.median(f[:, :, 0][hi]))
             wg = float(np.median(f[:, :, 1][hi]))
             wb = float(np.median(f[:, :, 2][hi]))
             w_mean = (wr + wg + wb) / 3.0
             if w_mean > 120.0:
-                gr = 1.0 + (np.clip(w_mean / max(wr, 1.0), 0.88, 1.16) - 1.0) * 0.52
-                gg = 1.0 + (np.clip(w_mean / max(wg, 1.0), 0.88, 1.16) - 1.0) * 0.52
-                gb = 1.0 + (np.clip(w_mean / max(wb, 1.0), 0.88, 1.16) - 1.0) * 0.52
+                gr = 1.0 + (np.clip(w_mean / max(wr, 1.0), 0.90, 1.12) - 1.0) * 0.45
+                gg = 1.0 + (np.clip(w_mean / max(wg, 1.0), 0.90, 1.12) - 1.0) * 0.45
+                gb = 1.0 + (np.clip(w_mean / max(wb, 1.0), 0.90, 1.12) - 1.0) * 0.45
                 f[:, :, 0] = np.clip(f[:, :, 0] * gr, 0.0, 255.0)
                 f[:, :, 1] = np.clip(f[:, :, 1] * gg, 0.0, 255.0)
                 f[:, :, 2] = np.clip(f[:, :, 2] * gb, 0.0, 255.0)
@@ -113,24 +113,28 @@ def _auto_studio_wb_and_cel_tone(
             off = 1.0 if c_i == 2 else 0.0
             f[:, :, c_i] = np.where(soft_sh, f[:, :, c_i] * 0.25 + (lift_l + off) * 0.75, f[:, :, c_i])
     else:
-        # On multi-color/orange/calico cats, keep true neutral bright muzzles/text crisp white
-        # without touching warm ginger/cream fur!
-        bright_muzzle = valid & (lum2 >= 204.0) & (ch2 <= 28.0)
-        target_m = np.minimum(255.0, lum2 + 22.0)
+        # On multi-color portraits/illustrations, anchor only truly neutral snow-white highlights
+        # without bleaching warm cream/ivory fabrics.
+        bright_muzzle = valid & (lum2 >= 216.0) & (ch2 <= 16.0)
+        target_m = np.minimum(255.0, lum2 + 18.0)
         for c_i in range(3):
-            f[:, :, c_i] = np.where(bright_muzzle, f[:, :, c_i] * 0.32 + target_m * 0.68, f[:, :, c_i])
+            f[:, :, c_i] = np.where(bright_muzzle, f[:, :, c_i] * 0.40 + target_m * 0.60, f[:, :, c_i])
         if suppress_green_cast:
             neutral_hi = valid & (lum2 >= 210.0) & (ch2 <= 16.0) & (f[:, :, 1] > np.maximum(f[:, :, 0], f[:, :, 2]))
             f[:, :, 1] = np.where(neutral_hi, np.minimum(f[:, :, 1], np.maximum(f[:, :, 0], f[:, :, 2])), f[:, :, 1])
 
-    # Gentle cel vibrancy & deep-dark contrast anchor (gives clean ginger/pink/navy pop without touching neutrals)
+    # Subtle vibrant pop for already-saturated anime pigments without mutating muted sage/cream/skin
     u8_mid = np.clip(np.round(f), 0, 255).astype(np.uint8)
     ok_l, ok_a, ok_b = rgb_to_oklab_planes(u8_mid)
     ok_c = np.hypot(ok_a, ok_b)
-    boost = np.where(ok_c >= 0.032, 1.0 + np.clip((ok_c - 0.032) * 3.0, 0.0, 0.28), 1.0)
+    boost = np.where(ok_c >= 0.060, 1.0 + np.clip((ok_c - 0.060) * 1.8, 0.0, 0.14), 1.0)
     ok_a = ok_a * boost
     ok_b = ok_b * boost
-    ok_l = np.where(ok_l < 0.32, ok_l * 0.84, ok_l)
+    # Gently lift dark mid-tone structures (e.g. cat irises inside black mask fur) before MARD quantization
+    local_c = compute_local_oklab_contrast(ok_l, ok_a, ok_b, win_size=7)
+    dark_iris_like = valid & (ok_l >= 0.22) & (ok_l <= 0.46) & (local_c >= 0.075)
+    ok_l = np.where(dark_iris_like, np.minimum(0.54, ok_l + 0.08), ok_l)
+    ok_l = np.where(ok_l < 0.20, ok_l * 0.88, ok_l)
     return oklab_planes_to_rgb(ok_l, ok_a, ok_b), is_white_pet
 
 
@@ -255,7 +259,7 @@ def _merge_cel_regions(
         for idx_e in range(len(w_ord)):
             ru = find(int(u_ord[idx_e]))
             rv = find(int(v_ord[idx_e]))
-            if ru != rv and (size[ru] < min_region_px or size[rv] < min_region_px) and float(w_ord[idx_e]) <= 0.085:
+            if ru != rv and (size[ru] < min_region_px or size[rv] < min_region_px) and float(w_ord[idx_e]) <= 0.060:
                 if size[ru] < size[rv]:
                     ru, rv = rv, ru
                 parent[rv] = ru
@@ -280,15 +284,15 @@ def _post_quantize_cleanup(
     protected_codes: set[str],
     sub_pal: list[dict[str, Any]],
     sub_de_mat: np.ndarray,
-    icm_passes: int = 2,
-    max_island: int = 4,
-    max_de: float = 12.5,
+    icm_passes: int = 1,
+    max_island: int = 2,
+    max_de: float = 6.2,
 ) -> np.ndarray:
-    """Suppress ABAB checkerboard noise & tiny specks outside eyes/contours/text."""
+    """Suppress only near-duplicate background speckling without erasing real eyes/strokes/accents."""
     h, w = idx_grid.shape
     out = idx_grid.copy()
 
-    # Pass 1: Crisp neighbor-majority ICM smoothing on non-protected cells
+    # Pass 1: Gentle neighbor-majority ICM smoothing on non-protected uniform areas
     for _ in range(max(0, icm_passes)):
         prev = out.copy()
         for r in range(h):
@@ -306,7 +310,7 @@ def _post_quantize_cleanup(
                 if not nbrs:
                     continue
                 dom, dom_cnt = Counter(nbrs).most_common(1)[0]
-                if dom != cur and dom_cnt >= 3 and float(sub_de_mat[cur, dom]) <= 14.0:
+                if dom != cur and dom_cnt >= 3 and float(sub_de_mat[cur, dom]) <= 7.0:
                     out[r, c] = dom
 
     # Pass 2: Consolidate small non-protected islands (<= 4 cells) into dominant touching neighbor
@@ -348,6 +352,153 @@ def _post_quantize_cleanup(
                     out[cr, cc] = best_t
 
     return out
+
+
+def compute_local_oklab_contrast(
+    ok_l: np.ndarray,
+    ok_a: np.ndarray,
+    ok_b: np.ndarray,
+    win_size: int = 5,
+) -> np.ndarray:
+    """Per-pixel perceptual distance against local neighborhood mean (PixelOE detail map)."""
+    ml = uniform_filter(ok_l, size=win_size, mode="nearest")
+    ma = uniform_filter(ok_a, size=win_size, mode="nearest")
+    mb = uniform_filter(ok_b, size=win_size, mode="nearest")
+    dl = ok_l - ml
+    da = ok_a - ma
+    db = ok_b - mb
+    return np.sqrt(1.25 * dl * dl + 2.20 * (da * da + db * db))
+
+
+def pick_crisp_cell_color(
+    patch_rgb: np.ndarray,
+    weights: np.ndarray | None = None,
+    min_outlier_frac: float = 0.16,
+    allow_minority_rescue: bool = True,
+    nbr_patch_rgb: np.ndarray | None = None,
+    patch_oklab: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
+    nbr_oklab: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
+) -> tuple[np.ndarray, bool]:
+    """
+    Pick a non-muddy representative RGB from a cell patch (medoid of majority cluster,
+    rescuing ONLY genuinely thin/sparse PixelOE features whose occupancy in the 3x3 surround <= 0.27).
+    Accepts optional precomputed OKLab tuples to eliminate repetitive per-cell transforms.
+    """
+    n = len(patch_rgb)
+    if n == 1:
+        return patch_rgb[0].astype(np.uint8), False
+
+    wt = weights.astype(np.float64) if weights is not None else np.ones(n, dtype=np.float64)
+    wt = np.maximum(wt, 0.05)
+    if patch_oklab is not None:
+        ok_l, ok_a, ok_b = patch_oklab
+    else:
+        ok_l, ok_a, ok_b = rgb_to_oklab_planes(patch_rgb.reshape(1, -1, 3))
+        ok_l, ok_a, ok_b = ok_l.reshape(-1), ok_a.reshape(-1), ok_b.reshape(-1)
+    vecs = np.stack([ok_l * 1.12, ok_a * 1.45, ok_b * 1.45], axis=1)
+
+    buckets = (patch_rgb.astype(np.int32) >> 4)
+    keys = (buckets[:, 0] << 8) | (buckets[:, 1] << 4) | buckets[:, 2]
+    b_scores: dict[int, float] = {}
+    for k, wv in zip(keys.tolist(), wt.tolist()):
+        b_scores[k] = b_scores.get(k, 0.0) + wv
+    mode_key = max(b_scores.items(), key=lambda kv: kv[1])[0]
+    mode_mask = keys == mode_key
+    m_vec = np.average(vecs[mode_mask], axis=0, weights=wt[mode_mask]) if np.any(mode_mask) else np.average(vecs, axis=0, weights=wt)
+
+    dist_m = np.linalg.norm(vecs - m_vec[None, :], axis=1)
+    c0_mask = dist_m <= 0.125
+    if not np.any(c0_mask):
+        c0_mask = np.zeros(n, dtype=bool)
+        c0_mask[int(np.argmin(dist_m))] = True
+    c0_vec = np.average(vecs[c0_mask], axis=0, weights=wt[c0_mask])
+    dom_idx_local = int(np.argmin(np.linalg.norm(vecs[c0_mask] - c0_vec[None, :], axis=1)))
+    dom_medoid = patch_rgb[c0_mask][dom_idx_local].astype(np.uint8)
+
+    if not allow_minority_rescue:
+        return dom_medoid, False
+
+    tot_w = float(wt.sum())
+    dist_c0 = np.linalg.norm(vecs - c0_vec[None, :], axis=1)
+    lum = patch_rgb[:, 0] * 0.299 + patch_rgb[:, 1] * 0.587 + patch_rgb[:, 2] * 0.114
+    ch = patch_rgb.max(axis=1).astype(np.int32) - patch_rgb.min(axis=1).astype(np.int32)
+    dom_lum = float(dom_medoid[0]) * 0.299 + float(dom_medoid[1]) * 0.587 + float(dom_medoid[2]) * 0.114
+
+    nbr_vecs = None
+    c0_nbr_frac = 0.5
+    if nbr_oklab is not None and len(nbr_oklab[0]) >= 4:
+        nl, na, nb = nbr_oklab
+        nbr_vecs = np.stack([nl * 1.12, na * 1.45, nb * 1.45], axis=1)
+        c0_nbr_frac = float((np.linalg.norm(nbr_vecs - c0_vec[None, :], axis=1) <= 0.145).mean())
+    elif nbr_patch_rgb is not None and len(nbr_patch_rgb) >= 4:
+        # Subsample up to 256 neighbor pixels evenly for speed
+        step = max(1, len(nbr_patch_rgb) // 256)
+        n_pts = nbr_patch_rgb[::step].reshape(1, -1, 3)
+        nl, na, nb = rgb_to_oklab_planes(n_pts)
+        nbr_vecs = np.stack([nl.reshape(-1) * 1.12, na.reshape(-1) * 1.45, nb.reshape(-1) * 1.45], axis=1)
+        c0_nbr_frac = float((np.linalg.norm(nbr_vecs - c0_vec[None, :], axis=1) <= 0.145).mean())
+
+    out_mask = (dist_c0 >= 0.150) | ((lum <= 78.0) & ((dom_lum - lum) >= 36.0)) | (
+        (lum >= 218.0) & (ch <= 34) & ((lum - dom_lum) >= 40.0)
+    )
+    if np.any(out_mask):
+        out_vecs = vecs[out_mask]
+        out_wt = wt[out_mask]
+        out_pts = patch_rgb[out_mask]
+        sharp_i = int(np.argmax(dist_c0[out_mask]))
+        s_vec = out_vecs[sharp_i]
+        coh = np.linalg.norm(out_vecs - s_vec[None, :], axis=1) <= 0.135
+        coh_frac = float(out_wt[coh].sum()) / max(1e-6, tot_w)
+        contrast = float(np.linalg.norm(s_vec - c0_vec))
+
+        # True thin stroke/gem/eye detail MUST be sparser in 3x3 surround than the dominant body fill C0.
+        # Avoid 1px->2px border doubling on downscale: dark contours require >=0.33 cell weight unless completely surrounded.
+        sal_ok = True
+        if nbr_vecs is not None:
+            c1_nbr_frac = float((np.linalg.norm(nbr_vecs - s_vec[None, :], axis=1) <= 0.145).mean())
+            sal_ok = (c1_nbr_frac <= 0.25) and (c1_nbr_frac + 0.05 < c0_nbr_frac)
+
+        s_lum = float(out_pts[sharp_i][0]) * 0.299 + float(out_pts[sharp_i][1]) * 0.587 + float(out_pts[sharp_i][2]) * 0.114
+        is_catchlight = (s_lum >= 218.0) and (dom_lum <= 90.0)
+        eff_req = max(min_outlier_frac, 0.22 if is_catchlight else (0.33 if contrast >= 0.42 else 0.24))
+        if sal_ok and coh_frac >= eff_req:
+            target_v = np.average(out_vecs[coh], axis=0, weights=out_wt[coh])
+            pick_i = int(np.argmin(np.linalg.norm(out_vecs[coh] - target_v[None, :], axis=1)))
+            return out_pts[coh][pick_i].astype(np.uint8), True
+
+    return dom_medoid, False
+
+
+def oklab_palette_penalties(
+    fg_rgb: np.ndarray,
+    sub_pal: list[dict[str, Any]],
+    hi_l: float = 0.84,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Compute OKLab neutrality/white/black/anti-green-cast Delta-E penalty matrix + palette chroma."""
+    pal_ok_l, pal_ok_a, pal_ok_b = rgb_to_oklab_planes(
+        np.array([e["rgb"] for e in sub_pal], dtype=np.uint8).reshape(1, -1, 3)
+    )
+    pal_ok_l, pal_ok_a, pal_ok_b = pal_ok_l.reshape(-1), pal_ok_a.reshape(-1), pal_ok_b.reshape(-1)
+    pal_ok_c = np.hypot(pal_ok_a, pal_ok_b)
+
+    fg_ok_l, fg_ok_a, fg_ok_b = rgb_to_oklab_planes(fg_rgb.reshape(1, -1, 3))
+    fg_ok_l, fg_ok_a, fg_ok_b = fg_ok_l.reshape(-1), fg_ok_a.reshape(-1), fg_ok_b.reshape(-1)
+    fg_ok_c = np.hypot(fg_ok_a, fg_ok_b)
+
+    pen = np.zeros((len(fg_ok_l), len(pal_ok_l)), dtype=np.float64)
+    hi_mask = (fg_ok_l >= hi_l) & (fg_ok_c <= 0.048)
+    if hi_mask.any():
+        warm_ex = np.maximum(0.0, pal_ok_b[None, :] - fg_ok_b[hi_mask, None])
+        pen[hi_mask] += warm_ex * 52.0 + pal_ok_c[None, :] * 22.0
+    black_mask = (fg_ok_l <= 0.225) & (fg_ok_c <= 0.042)
+    if black_mask.any():
+        gray_ex = np.maximum(0.0, pal_ok_l[None, :] - 0.225)
+        pen[black_mask] += np.where(pal_ok_l[None, :] > 0.23, 5.5 + gray_ex * 45.0, 0.0) + pal_ok_c[None, :] * 12.0
+    non_green = (fg_ok_a >= -0.004) & (fg_ok_c <= 0.048)
+    olive_pal = (pal_ok_a < -0.004) & (pal_ok_b > 0.015) & (pal_ok_l < 0.78)
+    if non_green.any() and olive_pal.any():
+        pen[np.ix_(non_green, olive_pal)] += 8.5
+    return pen, (pal_ok_l, pal_ok_a, pal_ok_b, pal_ok_c)
 
 
 def convert_pixel_art_cel(
@@ -396,14 +547,18 @@ def convert_pixel_art_cel(
     grad_y = np.abs(np.diff(lum_hi, axis=0, prepend=lum_hi[:1, :]))
     grad_x = np.abs(np.diff(lum_hi, axis=1, prepend=lum_hi[:, :1]))
     edge_hi = grad_y + grad_x
-    protect_hi = ((lum_hi <= 42.0) & (edge_hi >= 34.0)) | ((lum_hi >= 232.0) & (chroma_hi <= 28.0) & (edge_hi >= 52.0))
 
     ok_l, ok_a, ok_b = rgb_to_oklab_planes(enh_rgb)
-    # Also shield clearly rose-pink regions (noses/inner ears) from merging into pale tan fur
-    pink_hi = (ok_a >= 0.052) & (ok_l >= 0.52)
+    local_contrast = compute_local_oklab_contrast(ok_l, ok_a, ok_b, win_size=5)
+    protect_hi = (
+        (local_contrast >= 0.092)
+        | ((lum_hi <= 68.0) & (edge_hi >= 22.0))
+        | ((lum_hi >= 220.0) & (chroma_hi <= 34.0) & (edge_hi >= 34.0))
+    )
+    pink_hi = ((ok_a >= 0.046) & (ok_l >= 0.30)) | ((np.hypot(ok_a, ok_b) >= 0.085) & (local_contrast >= 0.060))
     protect_merge = protect_hi | pink_hi
     sm_l, sm_a, sm_b = _oklab_bilateral_passes(
-        ok_l, ok_a, ok_b, valid_hi, passes=3, radius=2, sigma_r=0.048, protect_mask=protect_merge
+        ok_l, ok_a, ok_b, valid_hi, passes=2, radius=2, sigma_r=0.045, protect_mask=protect_merge
     )
     region_ids, region_sizes, flat_l, flat_a, flat_b = _merge_cel_regions(
         sm_l,
@@ -411,8 +566,8 @@ def convert_pixel_art_cel(
         sm_b,
         valid_hi,
         protect_merge,
-        k_scale=0.115,
-        min_region_px=max(10, (enh_rgb.shape[0] * enh_rgb.shape[1]) // 1600),
+        k_scale=0.085,
+        min_region_px=max(3, (enh_rgb.shape[0] * enh_rgb.shape[1]) // 6400),
     )
     flat_rgb = oklab_planes_to_rgb(flat_l, flat_a, flat_b)
 
@@ -421,6 +576,8 @@ def convert_pixel_art_cel(
     mask = np.zeros((target_h, target_w), dtype=bool)
     cell_protect = np.zeros((target_h, target_w), dtype=bool)
 
+    # Downweight blurry edge transitions when finding dominant region color, while rescuing crisp high-contrast strokes
+    px_flat_w = 1.0 / (1.0 + 0.035 * edge_hi)
     for r in range(target_h):
         y0, y1 = int(np.floor(r * wh / target_h)), max(int(np.floor(r * wh / target_h)) + 1, int(np.ceil((r + 1) * wh / target_h)))
         for c in range(target_w):
@@ -434,24 +591,61 @@ def convert_pixel_art_cel(
             sub_enh = enh_rgb[y0:y1, x0:x1][v_p]
             sub_lum = lum_hi[y0:y1, x0:x1][v_p]
             sub_ch = sub_enh.max(axis=1).astype(np.int32) - sub_enh.min(axis=1).astype(np.int32)
-            dark_frac = float((sub_lum <= 50.0).mean())
-            glint_mask = (np.min(sub_enh, axis=1) >= 232) & (sub_ch <= 24)
+            sub_prot = protect_merge[y0:y1, x0:x1][v_p]
+            sub_wt = px_flat_w[y0:y1, x0:x1][v_p]
+            dark_frac = float((sub_lum <= 52.0).mean())
+            glint_mask = (np.min(sub_enh, axis=1) >= 224) & (sub_ch <= 32)
             bright_frac = float(glint_mask.mean())
-            # Preserve corneal white glint right inside/next to dark pupils
-            if dark_frac >= 0.22 and int(glint_mask.sum()) >= 1 and float(sub_lum.mean()) <= 145.0:
+
+            # Preserve local catchlight highlights even inside dark irises/sockets (lum 135..220 next to lum <= 50)
+            dark_eye_glint = (
+                (dark_frac >= 0.20)
+                & ((sub_lum.max() - np.percentile(sub_lum, 25)) >= 58.0)
+                & (float(sub_lum.mean()) <= 155.0)
+            )
+            if dark_frac >= 0.20 and int(glint_mask.sum()) >= 1 and float(sub_lum.mean()) <= 155.0:
                 grid_rgb[r, c] = np.array([255, 255, 255], dtype=np.uint8)
                 cell_protect[r, c] = True
-            elif dark_frac >= 0.34 and float(sub_lum.mean()) - float(sub_lum[sub_lum <= 50.0].mean()) >= 48.0:
-                grid_rgb[r, c] = np.median(sub_enh[sub_lum <= 50.0], axis=0).round().astype(np.uint8)
+            elif bool(dark_eye_glint):
+                hi_pts = sub_enh[sub_lum >= np.percentile(sub_lum, 82)]
+                col_hi, _ = pick_crisp_cell_color(hi_pts, allow_minority_rescue=False)
+                # Gently boost dim specular iris reflection so it reads cleanly against dark H7/H6 fur
+                grid_rgb[r, c] = np.clip(col_hi.astype(np.int32) + 28, 0, 255).astype(np.uint8)
                 cell_protect[r, c] = True
-            elif bright_frac >= 0.22 and float(sub_lum.mean()) <= 192.0:
+            elif dark_frac >= 0.30 and float(sub_lum.mean()) - float(sub_lum[sub_lum <= 52.0].mean()) >= 42.0:
+                grid_rgb[r, c] = np.median(sub_enh[sub_lum <= 52.0], axis=0).round().astype(np.uint8)
+                cell_protect[r, c] = True
+            elif bright_frac >= 0.18 and float(sub_lum.mean()) <= 198.0:
                 grid_rgb[r, c] = np.median(sub_enh[glint_mask], axis=0).round().astype(np.uint8)
                 cell_protect[r, c] = True
             else:
-                rids = region_ids[y0:y1, x0:x1][v_p]
-                dom_rid = int(Counter(rids.tolist()).most_common(1)[0][0])
-                pick = (rids == dom_rid)
-                grid_rgb[r, c] = np.median(sub_rgb[pick], axis=0).round().astype(np.uint8)
+                rescued_col, was_rescued = pick_crisp_cell_color(
+                    sub_enh,
+                    weights=sub_wt,
+                    min_outlier_frac=0.16,
+                    allow_minority_rescue=True,
+                    nbr_patch_rgb=enh_rgb[max(0, y0 - (y1 - y0)):min(wh, y1 + (y1 - y0)), max(0, x0 - (x1 - x0)):min(ww, x1 + (x1 - x0))].reshape(-1, 3),
+                )
+                if was_rescued:
+                    grid_rgb[r, c] = rescued_col
+                    cell_protect[r, c] = True
+                elif float(sub_prot.mean()) >= 0.24:
+                    prot_pts = sub_enh[sub_prot]
+                    prot_med, _ = pick_crisp_cell_color(prot_pts, allow_minority_rescue=False)
+                    grid_rgb[r, c] = prot_med
+                    cell_protect[r, c] = True
+                else:
+                    rids = region_ids[y0:y1, x0:x1][v_p]
+                    dom_rid = int(Counter(rids.tolist()).most_common(1)[0][0])
+                    pick = (rids == dom_rid)
+                    dom_med, _ = pick_crisp_cell_color(sub_rgb[pick], allow_minority_rescue=False)
+                    grid_rgb[r, c] = dom_med
+
+    # Protect cell-grid boundaries with strong OKLab step contrast so lines/eyes/text survive post-cleanup
+    if mask.any():
+        g_l, g_a, g_b = rgb_to_oklab_planes(grid_rgb)
+        c_contrast = compute_local_oklab_contrast(g_l, g_a, g_b, win_size=3)
+        cell_protect |= (mask & (c_contrast >= 0.135))
 
     if remove_bg:
         mask = _cleanup_isolated_fg(mask, min_component=max(6, (target_w * target_h) // 120))
@@ -460,28 +654,12 @@ def convert_pixel_art_cel(
     if not mask.any():
         return idx_grid, mask
 
-    pal_ok_l, pal_ok_a, pal_ok_b = rgb_to_oklab_planes(
-        np.array([e["rgb"] for e in sub_pal], dtype=np.uint8).reshape(1, -1, 3)
-    )
-    pal_ok_l, pal_ok_a, pal_ok_b = pal_ok_l.reshape(-1), pal_ok_a.reshape(-1), pal_ok_b.reshape(-1)
-    pal_ok_c = np.hypot(pal_ok_a, pal_ok_b)
-
     fg_rgb = grid_rgb[mask]
     fg_lab = skcolor.rgb2lab((fg_rgb.astype(np.float64) / 255.0).reshape(1, -1, 3)).reshape(-1, 3)
     de_mat = delta_e2000_matrix(fg_lab, sub_pal_lab)
-    fg_ok_l, fg_ok_a, fg_ok_b = rgb_to_oklab_planes(fg_rgb.reshape(1, -1, 3))
-    fg_ok_l, fg_ok_a, fg_ok_b = fg_ok_l.reshape(-1), fg_ok_a.reshape(-1), fg_ok_b.reshape(-1)
-    fg_ok_c = np.hypot(fg_ok_a, fg_ok_b)
-
-    pen = np.zeros_like(de_mat)
-    hi_mask = (fg_ok_l >= (0.78 if is_white_pet else 0.84)) & (fg_ok_c <= 0.055)
-    if hi_mask.any():
-        warm_ex = np.maximum(0.0, pal_ok_b[None, :] - fg_ok_b[hi_mask, None])
-        pen[hi_mask] += warm_ex * 36.0 + pal_ok_c[None, :] * 16.0
-    non_green = fg_ok_a >= -0.014
-    olive_pal = (pal_ok_a < -0.004) & (pal_ok_b > 0.015) & (pal_ok_l < 0.78)
-    if non_green.any() and olive_pal.any():
-        pen[np.ix_(non_green, olive_pal)] += 8.5
+    pen, (_, pal_ok_a, pal_ok_b, pal_ok_c) = oklab_palette_penalties(
+        fg_rgb, sub_pal, hi_l=0.78 if is_white_pet else 0.84
+    )
 
     idx_grid[mask] = np.argmin(de_mat + pen, axis=1).astype(np.int32)
 
@@ -495,10 +673,10 @@ def convert_pixel_art_cel(
     chrom_scored.sort(key=lambda x: -x[1])
     chosen_hues: list[float] = []
     for p_idx, _ in chrom_scored:
-        if len(chosen_hues) >= 3:
+        if len(chosen_hues) >= 6:
             break
         hue = float(np.arctan2(pal_ok_b[p_idx], pal_ok_a[p_idx]))
-        if all(min(abs(hue - h0), 2 * np.pi - abs(hue - h0)) >= 0.65 for h0 in chosen_hues):
+        if all(min(abs(hue - h0), 2 * np.pi - abs(hue - h0)) >= 0.48 for h0 in chosen_hues):
             chosen_hues.append(hue)
             protected.add(sub_pal[p_idx]["code"])
 

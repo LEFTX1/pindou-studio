@@ -9,14 +9,13 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -79,8 +78,6 @@ internal fun AiRedrawFreedomStudio(
     sourceBmpProvider: () -> android.graphics.Bitmap?,
     onSelectLongestEdge: (Int) -> Unit,
     onDecodeAiUri: (android.net.Uri) -> Unit,
-    onOpenAiSettings: () -> Unit,
-    onRunAiRedraw: () -> Unit,
     onCopyPrompt: () -> Unit,
     onUpdateCust: (
         stylePreset: AiPixelStylePreset?,
@@ -95,6 +92,7 @@ internal fun AiRedrawFreedomStudio(
         customPromptOverride: String?,
         clearCustomPrompt: Boolean
     ) -> Unit,
+    onSelectPromptLang: (String) -> Unit = {},
     onUpdateStage2: (com.pindoustudio.app.engine.ai.Stage2FreedomOptions) -> Unit,
     onCommitToCanvas: () -> Unit
 ) {
@@ -113,36 +111,19 @@ internal fun AiRedrawFreedomStudio(
         border = BorderStroke(1.dp, TerracottaAccent.copy(alpha = 0.45f))
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        if (isEn) "AI Pixel Redraw" else "AI 像素风重绘",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = TerracottaAccent
-                    )
-                    Text(
-                        if (aiState.config.hasKey) {
-                            if (isEn) "Connected: ${AppStrings.protoLabel(aiState.config.protocol, true)} (${aiState.config.model})"
-                            else "已配置：${aiState.config.protocol.label} (${aiState.config.model})"
-                        } else {
-                            if (isEn) "Optional Key · Copy Prompt or connect API"
-                            else "不配 Key 也能复制提示词外部生图"
-                        },
-                        fontSize = 11.sp,
-                        color = InkMuted
-                    )
-                }
-                OutlinedButton(onClick = onOpenAiSettings) {
-                    Text(
-                        if (aiState.config.hasKey) (if (isEn) "API Setup" else "接口设置") else (if (isEn) "Set Key" else "配 API"),
-                        fontSize = 11.5.sp
-                    )
-                }
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    if (isEn) "AI Prompt Studio & External Import" else "AI 提示词定制 · 生图导回",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = TerracottaAccent
+                )
+                Text(
+                    if (isEn) "Copy tailored prompt → generate in Gemini/ChatGPT/Doubao → import image to snap grid"
+                    else "复制提示词 → 去 Gemini / ChatGPT / 豆包出图 → 点导入无损入格",
+                    fontSize = 11.sp,
+                    color = InkMuted
+                )
             }
 
             Text(if (isEn) "Pixel Art Style" else "画风选择", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
@@ -153,7 +134,17 @@ internal fun AiRedrawFreedomStudio(
                 AiPixelStylePreset.entries.forEach { preset ->
                     FilterChip(
                         selected = cust.stylePreset == preset,
-                        onClick = { onUpdateCust(preset, null, null, null, null, null, null, null, null, null, false) },
+                        onClick = {
+                            val autoChibi = when (preset) {
+                                AiPixelStylePreset.CHIBI_CUTE -> 0.65f
+                                else -> 0.0f
+                            }
+                            val autoEye = when (preset) {
+                                AiPixelStylePreset.CHIBI_CUTE -> AiEyeStylePreset.SPARKLING_ANIME
+                                else -> AiEyeStylePreset.NATURAL_OPTICAL
+                            }
+                            onUpdateCust(preset, autoChibi, autoEye, null, null, null, null, null, null, null, false)
+                        },
                         label = { Text(AppStrings.styleLabel(preset, isEn), fontSize = 12.sp) }
                     )
                 }
@@ -170,23 +161,43 @@ internal fun AiRedrawFreedomStudio(
                 )
             }
             val longest = max(cust.targetW, cust.targetH)
+            val srcBmp = sourceBmpProvider()
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf(29, 52, 72).forEach { edge ->
+                    val dims = if (srcBmp != null) {
+                        AiPromptBuilder.computeAspectGrid(srcBmp.width, srcBmp.height, edge)
+                    } else {
+                        edge to edge
+                    }
                     FilterChip(
                         selected = longest == edge,
                         onClick = { onSelectLongestEdge(edge) },
-                        label = { Text(if (isEn) "${edge}p" else "${edge}格", fontFamily = FontFamily.Monospace, fontSize = 11.5.sp) }
+                        label = {
+                            Text(
+                                if (srcBmp != null) "${dims.first}×${dims.second}" else if (isEn) "${edge}p" else "${edge}格",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.5.sp
+                            )
+                        }
                     )
                 }
             }
 
+            ProportionalGridStepperBar(
+                currentW = cust.targetW,
+                currentH = cust.targetH,
+                longestEdge = longest,
+                isEn = isEn,
+                onSelectEdge = onSelectLongestEdge
+            )
+
             OutlinedTextField(
                 value = cust.preserveNotes,
                 onValueChange = { onUpdateCust(null, null, null, null, null, null, null, null, it, null, false) },
-                label = { Text(if (isEn) "Extra Notes (e.g. pink nose, bow)" else "补充要求（可选，如：粉鼻头、蝴蝶结）") },
+                label = { Text(if (isEn) "Extra Notes (e.g. glasses, text, logo)" else "补充要求（可选，如：眼镜、文字字样、配饰颜色）") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -296,6 +307,24 @@ internal fun AiRedrawFreedomStudio(
                     }
 
                     if (showPromptEditor) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(if (isEn) "Prompt Lang:" else "提示词语言:", fontSize = 11.sp, color = InkMuted)
+                            listOf(
+                                "auto" to (if (isEn) "Auto" else "跟随界面"),
+                                "zh" to "中文",
+                                "en" to "EN"
+                            ).forEach { (code, lbl) ->
+                                FilterChip(
+                                    selected = cust.promptLang == code,
+                                    onClick = { onSelectPromptLang(code) },
+                                    label = { Text(lbl, fontSize = 11.sp) }
+                                )
+                            }
+                        }
                         OutlinedTextField(
                             value = aiState.generatedPrompt,
                             onValueChange = { onUpdateCust(null, null, null, null, null, null, null, null, null, it, false) },
@@ -313,35 +342,26 @@ internal fun AiRedrawFreedomStudio(
                 }
             }
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onCopyPrompt, modifier = Modifier.weight(1f)) {
-                    Text(if (isEn) "Copy Prompt" else "复制 Prompt", fontSize = 12.sp)
-                }
-                OutlinedButton(onClick = { aiImagePicker.launch(Unit) }, modifier = Modifier.weight(1f)) {
-                    Text(if (isEn) "Import AI Image" else "导入 AI 图", fontSize = 12.sp)
-                }
-            }
-
             Button(
-                onClick = onRunAiRedraw,
-                enabled = !aiState.isGeneratingAi && sourceBmpProvider() != null,
+                onClick = onCopyPrompt,
                 colors = ButtonDefaults.buttonColors(containerColor = TerracottaAccent),
                 modifier = Modifier.fillMaxWidth().height(46.dp)
             ) {
-                if (aiState.isGeneratingAi) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = CraftSurface, strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (isEn) "Generating Pixel Art…" else "AI 像素风重绘中…")
-                } else {
-                    Text(
-                        if (aiState.aiImageBmp != null) {
-                            if (isEn) "Re-roll AI Pixel Art" else "重新抽卡生成 AI 像素图"
-                        } else {
-                            if (isEn) "Generate AI Pixel Art" else "一键直连 AI 生成像素图"
-                        },
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                Text(
+                    if (isEn) "Copy Prompt (${cust.targetW}×${cust.targetH})" else "复制定制 Prompt (${cust.targetW}×${cust.targetH})",
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            OutlinedButton(
+                onClick = { aiImagePicker.launch(Unit) },
+                modifier = Modifier.fillMaxWidth().height(42.dp)
+            ) {
+                Text(
+                    if (isEn) "Import AI Image & Snap Grid" else "导入 AI 像素图并无损入格",
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = SageCompletion
+                )
             }
 
             aiState.aiErrorText?.let { err ->
@@ -423,6 +443,27 @@ internal fun AiRedrawFreedomStudio(
                     )
                 }
 
+                val activeStage2W = if (opts.useNativeDetectedGrid) (pat?.width ?: opts.customW) else opts.customW
+                val activeStage2H = if (opts.useNativeDetectedGrid) (pat?.height ?: opts.customH) else opts.customH
+                ProportionalGridStepperBar(
+                    currentW = activeStage2W,
+                    currentH = activeStage2H,
+                    longestEdge = max(activeStage2W, activeStage2H),
+                    isEn = isEn,
+                    title = if (isEn) "Step Grid & Re-roll Sweet Spot" else "按比例增减格数 · 抽卡找甜品点",
+                    onSelectEdge = { edge ->
+                        val dims = AiPromptBuilder.computeAspectGrid(aiBmp.width, aiBmp.height, edge)
+                        onUpdateStage2(
+                            opts.copy(
+                                useNativeDetectedGrid = false,
+                                customW = dims.first,
+                                customH = dims.second,
+                                brand = brand
+                            )
+                        )
+                    }
+                )
+
                 if (!opts.useNativeDetectedGrid) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(if (isEn) "Custom Grid Width × Height" else "自定义宽×高格数", fontSize = 12.sp)
@@ -447,30 +488,26 @@ internal fun AiRedrawFreedomStudio(
                 Slider(
                     value = opts.maxColors.toFloat(),
                     onValueChange = { onUpdateStage2(opts.copy(maxColors = it.roundToInt(), brand = brand)) },
-                    valueRange = 6f..48f
+                    valueRange = 6f..64f
                 )
 
-                Text(if (isEn) "AA / Stray Speckle Cleanup" else "抗锯齿杂点净化强度", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val lvls = if (isEn) listOf(0 to "Raw", 1 to "Gentle", 2 to "Clean Flat") else listOf(0 to "保留原样", 1 to "轻度净噪", 2 to "强力平坦")
-                    lvls.forEach { (lvl, lbl) ->
-                        FilterChip(
-                            selected = opts.denoiseLevel == lvl,
-                            onClick = { onUpdateStage2(opts.copy(denoiseLevel = lvl, brand = brand)) },
-                            label = { Text(lbl, fontSize = 11.5.sp) }
-                        )
-                    }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (isEn) "Filter AI Edge Speckles" else "过滤 AI 边缘杂点（颜色更纯净）", fontSize = 12.5.sp)
+                    Switch(
+                        checked = opts.denoiseLevel > 0,
+                        onCheckedChange = { onUpdateStage2(opts.copy(denoiseLevel = if (it) 1 else 0, brand = brand)) }
+                    )
                 }
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (isEn) "Strip Outer Solid Backdrop" else "白底 / 纯色背景自动镂空", fontSize = 12.5.sp)
+                    Text(if (isEn) "Remove Solid Backdrop (Keychain)" else "纯色/白底自动抠成挂件", fontSize = 12.5.sp)
                     Switch(
                         checked = opts.removeWhiteBg,
                         onCheckedChange = { onUpdateStage2(opts.copy(removeWhiteBg = it, brand = brand)) }
                     )
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (isEn) "Add 1-Bead Charcoal Outline" else "外圈补 1 格 H5 炭灰描边", fontSize = 12.5.sp)
+                    Text(if (isEn) "Add 1-Bead Dark Outline" else "外圈加 1 格深灰描边", fontSize = 12.5.sp)
                     Switch(
                         checked = opts.addOutline,
                         onCheckedChange = { onUpdateStage2(opts.copy(addOutline = it, brand = brand)) }
@@ -487,6 +524,73 @@ internal fun AiRedrawFreedomStudio(
                         if (isEn) "Load into Studio & 1:1 Print PDF" else "载入工作台继续精修 · 1:1 导图打印",
                         fontWeight = FontWeight.Bold
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ProportionalGridStepperBar(
+    currentW: Int,
+    currentH: Int,
+    longestEdge: Int,
+    isEn: Boolean,
+    title: String = if (isEn) "Step Grid · Hunt Sweet Spot" else "按比例增减格数 · 找甜品点",
+    onSelectEdge: (Int) -> Unit,
+    onSlideFinished: (() -> Unit)? = null
+) {
+    val clamped = longestEdge.coerceIn(16, 128)
+    Surface(
+        color = ParchmentBg,
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, HairlineBorder)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(title, fontSize = 11.5.sp, color = InkMuted, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (isEn) "${currentW}×${currentH}" else "${currentW}×${currentH} 格",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TerracottaAccent
+                )
+            }
+            Slider(
+                value = clamped.toFloat(),
+                onValueChange = { onSelectEdge(it.roundToInt()) },
+                onValueChangeFinished = { onSlideFinished?.invoke() },
+                valueRange = 16f..128f,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(-4, -1, 1, 4).forEach { delta ->
+                    OutlinedButton(
+                        onClick = {
+                            onSelectEdge((clamped + delta).coerceIn(16, 128))
+                            onSlideFinished?.invoke()
+                        },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                        modifier = Modifier.weight(1f).height(32.dp)
+                    ) {
+                        Text(
+                            if (delta > 0) "+$delta" else "$delta",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }

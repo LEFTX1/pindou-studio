@@ -33,13 +33,13 @@ internal object BeadGridRefiner {
             scoredChrom.add(p to sc)
         }
         scoredChrom.sortByDescending { it.second }
-        val chosenHues = ArrayList<Double>(3)
+        val chosenHues = ArrayList<Double>(6)
         for ((p, _) in scoredChrom) {
-            if (anchors.size >= 3) break
+            if (anchors.size >= 6) break
             val h = atan2(pal[p].okB, pal[p].okA)
             val farEnough = chosenHues.all { prevH ->
                 val rawD = abs(h - prevH)
-                min(rawD, kotlin.math.PI * 2.0 - rawD) >= 0.55
+                min(rawD, kotlin.math.PI * 2.0 - rawD) >= 0.48
             }
             if (farEnough) {
                 anchors.add(p)

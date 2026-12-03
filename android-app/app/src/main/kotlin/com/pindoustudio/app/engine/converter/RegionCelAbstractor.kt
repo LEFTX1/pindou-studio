@@ -28,14 +28,71 @@ internal class CelRegionResult(
  */
 internal object RegionCelAbstractor {
 
-    fun buildEyeAndFeatureProtectMask(
-        px: IntArray,
+    fun rgbArrayToOklabPlanes(px: IntArray): Array<FloatArray> {
+        val n = px.size
+        val okL = FloatArray(n)
+        val okA = FloatArray(n)
+        val okB = FloatArray(n)
+        for (i in 0 until n) {
+            val col = px[i]
+            val ok = OklabQuantizer.rgbToOklab(argbRed(col), argbGreen(col), argbBlue(col))
+            okL[i] = ok[0].toFloat()
+            okA[i] = ok[1].toFloat()
+            okB[i] = ok[2].toFloat()
+        }
+        return arrayOf(okL, okA, okB)
+    }
+
+    private fun boxMeanPlane(src: FloatArray, w: Int, h: Int, radius: Int): FloatArray {
+        val n = w * h
+        val tmp = FloatArray(n)
+        val out = FloatArray(n)
+        val pRow = DoubleArray(w + 1)
+        for (r in 0 until h) {
+            val rowOff = r * w
+            pRow[0] = 0.0
+            for (c in 0 until w) pRow[c + 1] = pRow[c] + src[rowOff + c]
+            for (c in 0 until w) {
+                val x0 = max(0, c - radius)
+                val x1 = min(w, c + radius + 1)
+                tmp[rowOff + c] = ((pRow[x1] - pRow[x0]) / (x1 - x0)).toFloat()
+            }
+        }
+        val pCol = DoubleArray(h + 1)
+        for (c in 0 until w) {
+            pCol[0] = 0.0
+            for (r in 0 until h) pCol[r + 1] = pCol[r] + tmp[r * w + c]
+            for (r in 0 until h) {
+                val y0 = max(0, r - radius)
+                val y1 = min(h, r + radius + 1)
+                out[r * w + c] = ((pCol[y1] - pCol[y0]) / (y1 - y0)).toFloat()
+            }
+        }
+        return out
+    }
+
+    fun computeLocalOklabContrast(
+        okL: FloatArray,
+        okA: FloatArray,
+        okB: FloatArray,
         w: Int,
         h: Int,
-        rawEyes: List<RawEyeCand>
-    ): BooleanArray {
+        radius: Int = 2
+    ): FloatArray {
+        val mL = boxMeanPlane(okL, w, h, radius)
+        val mA = boxMeanPlane(okA, w, h, radius)
+        val mB = boxMeanPlane(okB, w, h, radius)
         val n = w * h
-        val prot = BooleanArray(n)
+        return FloatArray(n) { i ->
+            val dl = okL[i] - mL[i]
+            val da = okA[i] - mA[i]
+            val db = okB[i] - mB[i]
+            sqrt(1.25f * dl * dl + 2.40f * (da * da + db * db))
+        }
+    }
+
+    private fun buildRawEyeMask(w: Int, h: Int, rawEyes: List<RawEyeCand>): BooleanArray {
+        val lock = BooleanArray(w * h)
         for (e in rawEyes) {
             val radY = max(3.5, e.ryPx * 1.45)
             val radX = max(3.5, e.rxPx * 1.45)
@@ -46,11 +103,22 @@ internal object RegionCelAbstractor {
             for (r in y0..y1) {
                 for (c in x0..x1) {
                     if (((r - e.cy) / radY).pow(2.0) + ((c - e.cx) / radX).pow(2.0) <= 1.0) {
-                        prot[r * w + c] = true
+                        lock[r * w + c] = true
                     }
                 }
             }
         }
+        return lock
+    }
+
+    fun buildEyeAndFeatureProtectMask(
+        px: IntArray,
+        w: Int,
+        h: Int,
+        rawEyes: List<RawEyeCand>
+    ): BooleanArray {
+        val n = w * h
+        val prot = buildRawEyeMask(w, h, rawEyes)
         val lum = FloatArray(n)
         val ch = IntArray(n)
         for (i in 0 until n) {
@@ -61,26 +129,33 @@ internal object RegionCelAbstractor {
             lum[i] = 0.299f * r + 0.587f * g + 0.114f * b
             ch[i] = max(r, max(g, b)) - min(r, min(g, b))
         }
+        val okPlanes = rgbArrayToOklabPlanes(px)
+        val localC = computeLocalOklabContrast(okPlanes[0], okPlanes[1], okPlanes[2], w, h, radius = 2)
         for (r in 0 until h) {
             val rowOff = r * w
             for (c in 0 until w) {
                 val i = rowOff + c
                 if (prot[i]) continue
                 val l = lum[i]
-                val dlY = if (r > 0) abs(l - lum[i - w]) else 0f
-                val dlX = if (c > 0) abs(l - lum[i - 1]) else 0f
+                val dlY = max(
+                    if (r > 0) abs(l - lum[i - w]) else 0f,
+                    if (r + 1 < h) abs(l - lum[i + w]) else 0f
+                )
+                val dlX = max(
+                    if (c > 0) abs(l - lum[i - 1]) else 0f,
+                    if (c + 1 < w) abs(l - lum[i + 1]) else 0f
+                )
                 val edge = dlY + dlX
-                // Protect only crisp high-contrast dark details (pupils/whiskers/text), not blurry shadow pockets
-                if (l <= 42f && edge >= 34f) {
-                    prot[i] = true
-                    continue
-                }
-                val ok = OklabQuantizer.rgbToOklab(argbRed(px[i]), argbGreen(px[i]), argbBlue(px[i]))
-                if (ok[1] >= 0.052 && ok[0] >= 0.52) {
-                    prot[i] = true
-                    continue
-                }
-                if (l >= 232f && ch[i] <= 28 && edge >= 52f) {
+                val okL = okPlanes[0][i]
+                val okA = okPlanes[1][i]
+                val okC = hypot(okA, okPlanes[2][i])
+                if (
+                    localC[i] >= 0.110f ||
+                    (l <= 68f && edge >= 24f) ||
+                    (l >= 220f && ch[i] <= 34 && edge >= 34f) ||
+                    (okA >= 0.052f && okL >= 0.52f) ||
+                    (okC >= 0.085f && localC[i] >= 0.065f)
+                ) {
                     prot[i] = true
                 }
             }
@@ -103,22 +178,9 @@ internal object RegionCelAbstractor {
         } else {
             enhPx.copyOf()
         }
-        val eyeLock = BooleanArray(n)
-        for (e in rawEyes) {
-            val radY = max(3.5, e.ryPx * 1.45)
-            val radX = max(3.5, e.rxPx * 1.45)
-            val y0 = max(0, floor(e.cy - radY).toInt())
-            val y1 = min(h - 1, ceil(e.cy + radY).toInt())
-            val x0 = max(0, floor(e.cx - radX).toInt())
-            val x1 = min(w - 1, ceil(e.cx + radX).toInt())
-            for (r in y0..y1) {
-                for (c in x0..x1) {
-                    if (((r - e.cy) / radY).pow(2.0) + ((c - e.cx) / radX).pow(2.0) <= 1.0) {
-                        eyeLock[r * w + c] = true
-                    }
-                }
-            }
-        }
+        val eyeLock = buildRawEyeMask(w, h, rawEyes)
+        val okPre = rgbArrayToOklabPlanes(working)
+        val localC7 = computeLocalOklabContrast(okPre[0], okPre[1], okPre[2], w, h, radius = 3)
 
         var validCnt = 0
         var whiteCnt = 0
@@ -189,7 +251,12 @@ internal object RegionCelAbstractor {
                 val ok = OklabQuantizer.rgbToOklab(rc, gc, bc)
                 val okC = hypot(ok[1], ok[2])
                 val boost = if (okC >= 0.032) 1.0 + ((okC - 0.032) * 2.8).coerceIn(0.0, 0.25) else 1.0
-                val okL = if (ok[0] < 0.32) ok[0] * 0.85 else ok[0]
+                val darkIris = ok[0] in 0.22..0.46 && localC7[i] >= 0.075f
+                val okL = when {
+                    darkIris -> min(0.54, ok[0] + 0.08)
+                    ok[0] < 0.20 -> ok[0] * 0.88
+                    else -> ok[0]
+                }
                 val vib = OklabQuantizer.oklabToRgb(okL, ok[1] * boost, ok[2] * boost)
                 out[i] = (a shl 24) or (vib and 0x00FFFFFF)
             }
@@ -296,8 +363,8 @@ internal object RegionCelAbstractor {
         h: Int,
         valid: BooleanArray?,
         protectMask: BooleanArray,
-        kScale: Float = 0.115f,
-        minRegionPx: Int = max(10, (w * h) / 1600)
+        kScale: Float = 0.085f,
+        minRegionPx: Int = max(3, (w * h) / 6400)
     ): CelRegionResult {
         val n = w * h
         val lArr = smPlanes[0]
@@ -382,7 +449,7 @@ internal object RegionCelAbstractor {
 
         if (minRegionPx > 1) {
             for (ei in sortedEdges) {
-                if (edgeW[ei] > 0.085f) break
+                if (edgeW[ei] > 0.060f) break
                 var ru = find(edgeU[ei])
                 var rv = find(edgeV[ei])
                 if (ru != rv && (size[ru] < minRegionPx || size[rv] < minRegionPx)) {

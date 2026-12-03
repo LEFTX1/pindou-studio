@@ -31,9 +31,9 @@ from .palette import (
     translate_code,
 )
 from .ai_redraw import (
+    SDXL_NEGATIVE_PROMPT,
     build_pixel_art_prompt,
-    call_ai_redraw,
-    call_openai_compatible_edit,
+    build_sdxl_pixel_prompt,
     summarize_prompt_tag,
 )
 from .pipeline import convert_image
@@ -65,11 +65,11 @@ __all__ = [
     "OVERSEAS_BRANDS",
     "PAPER_FORMATS",
     "PROJECT_ROOT",
+    "SDXL_NEGATIVE_PROMPT",
     "align_pixel_art_to_grid",
     "build_pixel_art_prompt",
+    "build_sdxl_pixel_prompt",
     "calc_physical_spec",
-    "call_ai_redraw",
-    "call_openai_compatible_edit",
     "summarize_prompt_tag",
     "compute_bom",
     "convert_image",

@@ -19,7 +19,6 @@ import json
 import math
 import os
 from pathlib import Path
-import tempfile
 from typing import Any
 import uuid
 
@@ -477,17 +476,13 @@ def render_baked_preview_jpg(
     seed: int = 42,
     out_path: str | Path | None = None,
 ) -> bytes:
-    """渲染真实热熨平融质感 JPG 预览图（返回 JPEG 字节并按需落盘）。"""
+    """渲染真实热熨平融质感 JPG 预览图（纯内存编码并自适应超大画布上限，秒级出图）。"""
     idx_grid, mask, pal = grid_to_idx_mask(grid)
-    fd, tmp_name = tempfile.mkstemp(suffix=".jpg")
-    os.close(fd)
-    tmp_path = Path(tmp_name)
-    try:
-        render_baked_flat_melt_preview(idx_grid, mask, pal, tmp_path, cell_px=cell_px, seed=seed)
-        data = tmp_path.read_bytes()
-    finally:
-        if tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
+    h, w = idx_grid.shape
+    eff_px = min(cell_px, max(10, 1440 // max(1, w, h))) if max(w, h) > 72 else cell_px
+    buf = io.BytesIO()
+    render_baked_flat_melt_preview(idx_grid, mask, pal, buf, cell_px=eff_px, seed=seed)
+    data = buf.getvalue()
     if out_path is not None:
         Path(out_path).write_bytes(data)
     return data

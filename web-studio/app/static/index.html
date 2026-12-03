@@ -82,8 +82,8 @@
               <img id="uploadPreviewImg" class="upload-preview hidden" alt="预览图" />
               <div class="upload-placeholder" id="uploadPlaceholder">
                 <div class="upload-icon">+</div>
-                <div class="upload-title" data-i18n="uploadPrompt">点击或拖入照片 / 像素图</div>
-                <div class="upload-desc" data-i18n="uploadSub">支持宠物照片、动漫图、现成像素画</div>
+                <div class="upload-title" data-i18n="uploadPrompt">点击、拖入或 Ctrl+V 粘贴图片</div>
+                <div class="upload-desc" data-i18n="uploadSub">专精 AI 像素画（豆包/即梦/Gemini/GPT）、像素图与照片</div>
               </div>
             </div>
             <div class="pixel-detect-banner hidden" id="pixelDetectBanner">
@@ -95,56 +95,83 @@
           <!-- Step 2: 选尺寸 -->
           <section class="step-block">
             <div class="step-head">
-              <span class="step-label" data-i18n="step2Label">2. 选成品大小</span>
+              <div class="step-head-left">
+                <span class="step-label" data-i18n="step2Label">2. 选成品大小</span>
+                <span class="step-aspect-pill hidden" id="sourceAspectBadge"></span>
+              </div>
               <button type="button" class="link-btn" id="btnToggleCustomDim" data-i18n="btnCustomSize">自定义 ▾</button>
             </div>
             <div class="size-cards" id="simpleSizeGroup">
-              <button type="button" class="choice-card" data-w="29" data-h="29">
+              <button type="button" class="choice-card" data-edge="29" data-w="29" data-h="29">
                 <strong data-i18n="sizeSmallTitle">小挂件</strong>
                 <span data-i18n="sizeSmallSub">29×29 格</span>
               </button>
-              <button type="button" class="choice-card active" data-w="52" data-h="52">
+              <button type="button" class="choice-card active" data-edge="52" data-w="52" data-h="52">
                 <strong data-i18n="sizeMidTitle">标准板</strong>
                 <span data-i18n="sizeMidSub">52×52 · 推荐</span>
               </button>
-              <button type="button" class="choice-card" data-w="72" data-h="72">
+              <button type="button" class="choice-card" data-edge="72" data-w="72" data-h="72">
                 <strong data-i18n="sizeLargeTitle">大摆件</strong>
                 <span data-i18n="sizeLargeSub">72×72 格</span>
               </button>
             </div>
+            <div class="grid-stepper-box" id="gridStepperBox">
+              <div class="grid-stepper-head">
+                <span class="mini-stepper-title" data-i18n="lblGridStepper">按比例调格</span>
+                <span class="mono-val grid-step-readout" id="gridStepReadout">52×52 格</span>
+              </div>
+              <div class="grid-stepper-row">
+                <button type="button" class="step-pill-btn" data-step="-4">−4</button>
+                <button type="button" class="step-pill-btn" data-step="-1">−1</button>
+                <input type="range" id="inputGridLongestEdge" min="16" max="128" value="52" class="range-slider stepper-slider" />
+                <button type="button" class="step-pill-btn" data-step="1">+1</button>
+                <button type="button" class="step-pill-btn" data-step="4">+4</button>
+              </div>
+              <div class="grid-stepper-foot">
+                <label class="check-item mini-lock-aspect">
+                  <input type="checkbox" id="chkAutoRerollOnResize" checked />
+                  <span data-i18n="chkAutoReroll">调格自动重算</span>
+                </label>
+                <button type="button" class="link-btn nowrap-btn" id="btnRerollGridNow" data-i18n="btnRerollNow">重算一版</button>
+              </div>
+            </div>
             <div class="custom-dim-drawer hidden" id="customDimDrawer">
               <div class="preset-chips" id="boardPresetChips"></div>
+              <label class="check-item mini-lock-aspect">
+                <input type="checkbox" id="chkLockAspect" checked />
+                <span data-i18n="chkLockAspect">按原图长宽比自动计算格数</span>
+              </label>
               <div class="dim-inputs">
                 <label class="num-field">
                   <span data-i18n="lblWidthCols">宽</span>
-                  <input type="number" id="inputWidth" min="12" max="128" value="52" />
+                  <input type="number" id="inputWidth" min="12" max="240" value="52" />
                 </label>
                 <span class="dim-times">×</span>
                 <label class="num-field">
                   <span data-i18n="lblHeightRows">高</span>
-                  <input type="number" id="inputHeight" min="12" max="128" value="52" />
+                  <input type="number" id="inputHeight" min="12" max="240" value="52" />
                 </label>
               </div>
             </div>
           </section>
 
-          <!-- Step 3A: 极速转图风格（离线默认工作流） -->
+          <!-- Step 3A: 图片类型选择（离线默认工作流） -->
           <section class="step-block" id="offlineStep3">
             <div class="step-head">
-              <span class="step-label" data-i18n="step3Label">3. 选出图效果</span>
+              <span class="step-label" data-i18n="step3Label">3. 选图片类型</span>
             </div>
             <div class="style-cards" id="convertModeGroup">
               <button type="button" class="choice-card active" data-mode="pixel_art_cel">
-                <strong data-i18n="styleCelTitle">卡通色块</strong>
-                <span data-i18n="styleCelSub">干净好拼 · 推荐</span>
+                <strong data-i18n="styleCelTitle">动漫 / 卡通</strong>
+                <span data-i18n="styleCelSub">色块干净 · 线条利落</span>
               </button>
               <button type="button" class="choice-card" data-mode="photo_fusion">
-                <strong data-i18n="stylePhotoTitle">还原原图</strong>
-                <span data-i18n="stylePhotoSub">保留光影细节</span>
+                <strong data-i18n="stylePhotoTitle">真人 / 宠物实拍</strong>
+                <span data-i18n="stylePhotoSub">还原肤色 · 眉眼精细</span>
               </button>
               <button type="button" class="choice-card" data-mode="cutout_outline">
-                <strong data-i18n="styleCutoutTitle">抠图挂件</strong>
-                <span data-i18n="styleCutoutSub">自动去底加描边</span>
+                <strong data-i18n="styleCutoutTitle">去底做挂件</strong>
+                <span data-i18n="styleCutoutSub">自动去背景 · 加描边</span>
               </button>
             </div>
             <button type="button" class="btn btn-primary btn-block btn-lg" id="btnConvert" data-i18n="btnConvert">
@@ -152,33 +179,40 @@
             </button>
           </section>
 
-          <!-- Step 3B: AI 像素重绘极简区（仅当新手向导/设置选了 AI 流程时展示） -->
+          <!-- Step 3B: AI 提示词与入格极简区（仅当新手向导/设置选了 AI 流程时展示） -->
           <section class="step-block hidden" id="aiStep3">
             <div class="step-head">
-              <span class="step-label" data-i18n="aiStep3Label">3. AI 像素重绘</span>
-              <button type="button" class="link-btn" id="btnOpenAiSettingsQuick" data-i18n="btnOpenAiConfig">配置 Key</button>
+              <span class="step-label" data-i18n="aiStep3Label">3. AI 提示词与入格</span>
+              <button type="button" class="link-btn" id="btnOpenAiPromptSettings" data-i18n="btnOpenAiPromptConfig">高阶选项</button>
             </div>
             <div class="style-cards" id="simpleAiStyleGroup">
-              <button type="button" class="choice-card active" data-aistyle="chibi_cute">
-                <strong data-i18n="aiStyleChibi">Q版萌化</strong>
+              <button type="button" class="choice-card active" data-aistyle="faithful_pixel">
+                <strong data-i18n="aiStyleFaithful">高保真拼豆</strong>
               </button>
-              <button type="button" class="choice-card" data-aistyle="faithful_pixel">
-                <strong data-i18n="aiStyleFaithful">写实像素</strong>
+              <button type="button" class="choice-card" data-aistyle="chibi_cute">
+                <strong data-i18n="aiStyleChibi">Q版萌化</strong>
               </button>
               <button type="button" class="choice-card" data-aistyle="sticker_badge">
                 <strong data-i18n="aiStyleSticker">白底贴纸</strong>
               </button>
             </div>
-            <input type="text" id="inputAiNotes" class="text-input" data-i18n-placeholder="aiNotesPlaceholder" placeholder="想保留的细节（可选，如：粉鼻头、蝴蝶结）" />
-            <p class="ai-simple-hint" id="aiNoKeyNotice" data-i18n="aiNoKeyHint">未配接口：点下方复制提示词出图后导回，或去「设置」填 Key</p>
-            <button type="button" class="btn btn-primary btn-block btn-lg" id="btnRunAiRedraw" data-i18n="btnRunAi">
-              AI 生成并入格
-            </button>
-            <div class="ai-btn-row">
-              <button type="button" class="btn btn-secondary btn-xs" id="btnCopyAiPrompt" data-i18n="btnCopyPrompt">复制提示词</button>
-              <input type="file" id="aiImageFileInput" accept="image/*" hidden />
-              <button type="button" class="btn btn-secondary btn-xs" id="btnImportAiImage" data-i18n="btnImportAi">导入 AI 图</button>
+            <input type="text" id="inputAiNotes" class="text-input" data-i18n-placeholder="aiNotesPlaceholder" placeholder="想保留的关键细节（可选，如：眼镜、文字字样、配饰颜色）" />
+            <div class="ai-lang-row">
+              <span class="mini-field" data-i18n="setLblPromptLang">提示词语言</span>
+              <div class="segmented" id="aiPromptLangGroup">
+                <button type="button" class="seg-btn active" data-plang="auto" data-i18n="optPromptAuto">跟随界面</button>
+                <button type="button" class="seg-btn" data-plang="zh" data-i18n="optPromptZh">中文</button>
+                <button type="button" class="seg-btn" data-plang="en" data-i18n="optPromptEn">EN</button>
+              </div>
             </div>
+            <p class="ai-simple-hint" data-i18n="aiExternalWorkflowHint">先复制提示词发给 Gemini / ChatGPT / 豆包生图，再 Ctrl+V 粘贴或点下方导回入格</p>
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="btnCopyAiPrompt" data-i18n="btnCopyPrompt">
+              复制提示词
+            </button>
+            <input type="file" id="aiImageFileInput" accept="image/*" hidden />
+            <button type="button" class="btn btn-secondary btn-block btn-sm" id="btnImportAiImage" data-i18n="btnImportAi">
+              导入 AI 图并入格
+            </button>
             <div class="stage2-card hidden" id="aiStage2Box">
               <div class="stage2-head">
                 <img id="aiResultThumb" class="stage2-thumb" alt="AI 像素图" />
@@ -321,7 +355,7 @@
     </div>
   </div>
 
-  <!-- 统一「设置」弹窗（容纳所有品牌、豆径、纸张、效果参数与 AI API 配置） -->
+  <!-- 统一「设置」弹窗（容纳所有品牌、豆径、纸张、效果参数与 Prompt 定制） -->
   <div class="modal-backdrop hidden" id="settingsModal">
     <div class="modal-dialog modal-settings" role="dialog" aria-modal="true">
       <div class="modal-head">
@@ -335,7 +369,7 @@
       <div class="settings-tabs" id="settingsTabs">
         <button type="button" class="set-tab active" data-stab="habit" data-i18n="setTabHabit">品牌与打印</button>
         <button type="button" class="set-tab" data-stab="tuning" data-i18n="setTabTuning">出图效果</button>
-        <button type="button" class="set-tab" data-stab="ai" data-i18n="setTabAi">AI 接口 (可选)</button>
+        <button type="button" class="set-tab" data-stab="ai" data-i18n="setTabAi">Prompt 定制</button>
       </div>
 
       <div class="settings-body">
@@ -396,65 +430,31 @@
             <label class="set-label" data-i18n="setLblWorkflow">默认出图方式</label>
             <div class="segmented" id="settingsWorkflowSwitcher">
               <button type="button" class="seg-btn active" data-swf="offline" data-i18n="optWfOffline">照片直接转图</button>
-              <button type="button" class="seg-btn" data-swf="ai" data-i18n="optWfAi">AI 萌化重绘</button>
+              <button type="button" class="seg-btn" data-swf="ai" data-i18n="optWfAi">AI 提示词 + 入格</button>
             </div>
           </div>
 
           <div class="set-row col">
             <div class="slider-head" style="width:100%">
               <label class="set-label" data-i18n="setLblMaxColors">最大用色数量</label>
-              <span class="mono-val" id="maxColorsLabel">20 色</span>
+              <span class="mono-val" id="maxColorsLabel">32 色</span>
             </div>
-            <input type="range" id="inputMaxColors" min="6" max="48" value="20" class="range-slider" />
+            <input type="range" id="inputMaxColors" min="6" max="64" value="32" class="range-slider" />
           </div>
 
           <label class="check-item">
-            <input type="checkbox" id="chkSuppressGreen" checked />
-            <span data-i18n="setChkGreen">防白毛偏绿（自动过滤灰绿杂色）</span>
-          </label>
-          <label class="check-item">
-            <input type="checkbox" id="chkSmoothEyes" checked />
-            <span data-i18n="setChkEyes">圆眼柔和抗锯齿（宠物更灵动）</span>
-          </label>
-          <label class="check-item">
-            <input type="checkbox" id="chkRemoveBg" />
-            <span data-i18n="setChkRemoveBg">转图时自动抠除四周纯色背景</span>
-          </label>
-          <label class="check-item">
             <input type="checkbox" id="chkOutline" />
-            <span data-i18n="setChkOutline">自动给主体外圈加 1 格深灰描边</span>
+            <span data-i18n="setChkOutline">外圈加 1 格深色描边（适合做挂件）</span>
           </label>
         </div>
 
-        <!-- Tab 3: AI 接口 (可选) -->
+        <!-- Tab 3: Prompt 高阶定制 -->
         <div class="set-pane" data-pane="ai">
-          <div class="set-row col">
-            <label class="set-label" data-i18n="setLblProto">AI 接口协议</label>
-            <select id="selAiProtocol" class="text-input">
-              <option value="gemini_native" data-i18n="optProtoGemini">Gemini 原生多模态</option>
-              <option value="openai_images_edit" data-i18n="optProtoOaiEdit">OpenAI 改图 (/images/edits)</option>
-              <option value="openai_chat_image" data-i18n="optProtoOaiChat">OpenAI Chat 中转</option>
-              <option value="managed_cloud" data-i18n="optProtoManaged">托管付费网关</option>
-            </select>
-          </div>
-          <div class="set-row col">
-            <label class="set-label" data-i18n="setLblKey">API Key / 授权码</label>
-            <input type="password" id="inputAiKey" class="text-input" data-i18n-placeholder="setKeyPlaceholder" placeholder="留空也可以直接复制提示词到外部免费生图" autocomplete="off" />
-          </div>
-          <div class="ai-grid-2">
-            <label class="mini-field"><span data-i18n="setLblBaseUrl">接口地址 (Base URL)</span>
-              <input type="text" id="inputAiBaseUrl" class="text-input" value="https://generativelanguage.googleapis.com/v1beta" />
-            </label>
-            <label class="mini-field"><span data-i18n="setLblModel">模型 ID</span>
-              <input type="text" id="inputAiModel" class="text-input" value="gemini-2.5-flash-image" />
-            </label>
-          </div>
-
           <div class="ai-grid-2">
             <label class="mini-field"><span data-i18n="setLblStyleOpt">画风</span>
               <select id="selAiStyle" class="text-input">
+                <option value="faithful_pixel" selected data-i18n="optStyleFaithful">高保真拼豆画（通用推荐）</option>
                 <option value="chibi_cute" data-i18n="optStyleChibi">Q版萌化</option>
-                <option value="faithful_pixel" data-i18n="optStyleFaithful">写实像素</option>
                 <option value="retro_8bit" data-i18n="optStyleRetro">复古 8-bit</option>
                 <option value="cel_soft" data-i18n="optStyleCel">赛璐珞</option>
                 <option value="sticker_badge" data-i18n="optStyleSticker">白底贴纸</option>
@@ -462,8 +462,8 @@
             </label>
             <label class="mini-field"><span data-i18n="setLblEye">眼部神态</span>
               <select id="selAiEye" class="text-input">
+                <option value="natural_optical" selected data-i18n="optEyeNatural">原图自然神态（无脸跳过）</option>
                 <option value="sparkling_anime" data-i18n="optEyeSparkling">水灵高光眼</option>
-                <option value="natural_optical" data-i18n="optEyeNatural">自然原眼神态</option>
                 <option value="cute_bead_dot" data-i18n="optEyeBeadDot">豆豆黑圆瞳</option>
               </select>
             </label>
@@ -486,9 +486,9 @@
           <div class="set-row col">
             <div class="slider-head" style="width:100%">
               <label class="set-label" data-i18n="setLblChibi">Q版萌化程度</label>
-              <span class="mono-val" id="chibiLevelLabel">适度圆润</span>
+              <span class="mono-val" id="chibiLevelLabel">100% 忠实</span>
             </div>
-            <input type="range" id="inputChibiLevel" min="0" max="100" value="45" class="range-slider" />
+            <input type="range" id="inputChibiLevel" min="0" max="100" value="0" class="range-slider" />
           </div>
 
           <div class="set-row col">
@@ -497,12 +497,9 @@
             <div id="aiPromptSummary" class="ai-tip"></div>
           </div>
 
-          <label class="mini-field"><span data-i18n="setLblDenoise">AI 图杂点净化</span>
-            <select id="selStage2Denoise" class="text-input">
-              <option value="0" data-i18n="optDenoise0">0 · 保留原像素</option>
-              <option value="1" selected data-i18n="optDenoise1">1 · 轻度净噪</option>
-              <option value="2" data-i18n="optDenoise2">2 · 强力平坦</option>
-            </select>
+          <label class="check-item">
+            <input type="checkbox" id="chkStage2FilterNoise" />
+            <span data-i18n="setChkStage2Noise">过滤 AI 边缘杂点（颜色更纯净）</span>
           </label>
         </div>
       </div>
@@ -545,6 +542,9 @@
   <div class="toast hidden" id="toastEl"></div>
 
   <script src="/static/i18n.js"></script>
+  <script src="/static/js/core_api.js"></script>
+  <script src="/static/js/canvas_renderer.js"></script>
+  <script src="/static/js/bom_ui.js"></script>
   <script src="/static/ai_studio.js"></script>
   <script src="/static/app.js"></script>
 </body>

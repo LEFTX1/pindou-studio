@@ -226,41 +226,149 @@ class TestPindouCoreAndApp(unittest.TestCase):
         self.assertEqual(aligned["height"], 24)
         self.assertLessEqual(aligned["bom"]["color_count"], 12)
 
-        buf.seek(0)
-        r_ai_prompt = self.client.post(
-            "/api/ai-redraw",
-            files={"file": ("pixel.png", buf, "image/png")},
+        import pindou_core
+        self.assertFalse(hasattr(pindou_core, "call_ai_redraw"))
+        self.assertEqual(
+            self.client.post("/api/ai-redraw", files={"file": ("pixel.png", io.BytesIO(buf.getvalue()), "image/png")}).status_code,
+            404,
+        )
+
+        r_prompt_api = self.client.post(
+            "/api/ai-prompt",
+            data={
+                "target_w": "54",
+                "target_h": "72",
+                "max_colors": "18",
+                "style_preset": "faithful_pixel",
+                "chibi_level": "0.0",
+            },
+        )
+        self.assertEqual(r_prompt_api.status_code, 200)
+        prompt_payload = r_prompt_api.json()
+        self.assertIn("54x72", prompt_payload["prompt"])
+        self.assertIn("54×72", prompt_payload["prompt_zh"])
+        self.assertNotIn("1:1", prompt_payload["prompt"])
+        self.assertNotIn("1:1", prompt_payload["prompt_zh"])
+        self.assertIn("Conditional Feature Lock", prompt_payload["prompt"])
+        self.assertIn("ZERO invented faces or eyes", prompt_payload["prompt"])
+        self.assertIn("peachy-warm skin undertones", prompt_payload["prompt"])
+        self.assertIn("NEVER bleach healthy skin into chalky pale white", prompt_payload["prompt"])
+        self.assertNotIn("keep cool fair skin pale", prompt_payload["prompt"])
+        self.assertIn("原图高保真拼豆像素画转绘", prompt_payload["prompt_zh"])
+        self.assertIn("红润自然的暖蜜桃肉感", prompt_payload["prompt_zh"])
+        self.assertIn("竖图保持竖版", prompt_payload["prompt_zh"])
+        self.assertIn("不添加任何多余五官", prompt_payload["prompt_zh"])
+        for risky in ("1:1", "强行", "娃娃", "剥离", "圆孔", "白皙"):
+            self.assertNotIn(risky, prompt_payload["prompt_zh"])
+        self.assertIn("NO film haze", prompt_payload["prompt"])
+        self.assertTrue(prompt_payload["sdxl_prompt"].startswith("pixel art,"))
+        self.assertNotIn("pupil", prompt_payload["sdxl_prompt"])
+        self.assertLessEqual(len(prompt_payload["sdxl_prompt"].split()), 64)
+        self.assertIn("asymmetric deformed eyes", prompt_payload["negative_prompt"])
+        self.assertIn("chalky pale bleached skin", prompt_payload["negative_prompt"])
+        self.assertNotIn("sharp 90-degree edges", prompt_payload["prompt"])
+        self.assertIn("Organic Curve Rule", prompt_payload["prompt"])
+        self.assertIn("boxy square jaw", prompt_payload["negative_prompt"])
+        self.assertIn("washed out gray blacks", prompt_payload["negative_prompt"])
+
+        r_prompt_chibi = self.client.post(
+            "/api/ai-prompt",
             data={
                 "target_w": "80",
                 "target_h": "60",
                 "max_colors": "20",
                 "style_preset": "chibi_cute",
                 "chibi_level": "0.8",
+                "eye_preset": "sparkling_anime",
                 "contour_mode": "black_1px",
                 "bg_strategy": "pure_white",
                 "preserve_notes": "白猫圆眼",
+                "prompt_lang": "zh",
             },
         )
-        self.assertEqual(r_ai_prompt.status_code, 200)
-        ai_data = r_ai_prompt.json()
-        self.assertEqual(ai_data["status"], "prompt_only")
-        self.assertIn("80x60", ai_data["prompt"])
-        self.assertIn("2-head Chibi", ai_data["prompt"])
-        self.assertIn("#FFFFFF", ai_data["prompt"])
-        self.assertIn("白猫圆眼", ai_data["prompt"])
+        self.assertEqual(r_prompt_chibi.status_code, 200)
+        chibi_payload = r_prompt_chibi.json()
+        self.assertIn("80×60", chibi_payload["prompt"])
+        self.assertIn("80x60", chibi_payload["prompt_en"])
+        self.assertIn("原图原始画面长宽比", chibi_payload["prompt"])
+        self.assertIn("width:height aspect ratio", chibi_payload["prompt_en"])
+        self.assertIn("2-head Chibi", chibi_payload["prompt_en"])
+        self.assertIn("#FFFFFF", chibi_payload["prompt_en"])
+        self.assertIn("#1E1E1E", chibi_payload["prompt_en"])
+        self.assertIn("白猫圆眼", chibi_payload["prompt"])
+        self.assertIn("二头身 Q 版", chibi_payload["prompt"])
+        self.assertNotIn("1:1", chibi_payload["prompt"])
+        self.assertNotIn("1:1", chibi_payload["prompt_en"])
 
-        r_prompt_api = self.client.post(
-            "/api/ai-prompt",
-            data={
-                "target_w": "64",
-                "target_h": "64",
-                "max_colors": "18",
-                "style_preset": "faithful_pixel",
-                "chibi_level": "0.1",
-            },
+        # Verify drawn dark grid lines (as seen in ChatGPT bead-chart outputs) are stripped cleanly
+        gw_g, gh_g, cell_px = 32, 32, 16
+        grid_arr = np.full((gh_g * cell_px, gw_g * cell_px, 3), [224, 152, 118], dtype=np.uint8)
+        for idx in range(gw_g + 1):
+            px_pos = min(gw_g * cell_px - 1, idx * cell_px)
+            grid_arr[:, max(0, px_pos - 1) : min(gw_g * cell_px, px_pos + 1)] = [20, 20, 20]
+            grid_arr[max(0, px_pos - 1) : min(gh_g * cell_px, px_pos + 1), :] = [20, 20, 20]
+        gridded_buf = io.BytesIO()
+        Image.fromarray(grid_arr, "RGB").save(gridded_buf, format="PNG")
+        gridded_buf.seek(0)
+        r_strip = self.client.post(
+            "/api/realign-pixel-art",
+            files={"file": ("gridded.png", gridded_buf, "image/png")},
+            data={"use_native_grid": "true", "max_colors": "8"},
         )
-        self.assertEqual(r_prompt_api.status_code, 200)
-        self.assertIn("64x64", r_prompt_api.json()["prompt"])
+        self.assertEqual(r_strip.status_code, 200)
+        stripped = r_strip.json()
+        self.assertEqual(stripped["width"], 32)
+        self.assertEqual(stripped["height"], 32)
+        flat_cells = [c for row in stripped["grid"] for c in row if c]
+        dark_codes = {c for c in flat_cells if c in {"H7", "H6", "H23"}}
+        self.assertEqual(len(dark_codes), 0)
+
+        # Verify localhost staged upload API works cleanly without needing interactive browser picker
+        gridded_buf.seek(0)
+        r_push = self.client.post(
+            "/api/staged-uploads",
+            files={"file": ("gridded_chart.png", gridded_buf, "image/png")},
+            data={"role": "ai", "slot": "test_grid_slot"},
+        )
+        self.assertEqual(r_push.status_code, 200)
+        pushed = r_push.json()
+        self.assertEqual(pushed["id"], "test_grid_slot")
+        self.assertEqual(pushed["width"], 512)
+        self.assertEqual(pushed["height"], 512)
+        self.assertEqual(self.client.get(pushed["url"]).status_code, 200)
+        latest = self.client.get("/api/staged-uploads/latest").json()
+        self.assertEqual(latest["ai"]["id"], "test_grid_slot")
+        bad_slot = self.client.post(
+            "/api/staged-uploads",
+            files={"file": ("bad.png", io.BytesIO(gridded_buf.getvalue()), "image/png")},
+            data={"slot": "../etc/passwd"},
+        )
+        self.assertEqual(bad_slot.status_code, 400)
+
+        # Verify proportional stepping + custom non-preset Stage-2 sweet-spot resampling (e.g. 42x56 portrait & 44x44)
+        gridded_buf.seek(0)
+        r_step_realign = self.client.post(
+            "/api/realign-pixel-art",
+            files={"file": ("gridded.png", gridded_buf, "image/png")},
+            data={"use_native_grid": "false", "target_w": "44", "target_h": "44", "max_colors": "8"},
+        )
+        self.assertEqual(r_step_realign.status_code, 200)
+        step_pat = r_step_realign.json()
+        self.assertEqual(step_pat["width"], 44)
+        self.assertEqual(step_pat["height"], 44)
+
+        img_portrait = io.BytesIO()
+        Image.new("RGB", (300, 400), (220, 145, 110)).save(img_portrait, format="PNG")
+        img_portrait.seek(0)
+        r_step_conv = self.client.post(
+            "/api/convert",
+            files={"file": ("portrait.png", img_portrait, "image/png")},
+            data={"mode": "pixel_art_cel", "width": "42", "height": "56", "max_colors": "8"},
+        )
+        self.assertEqual(r_step_conv.status_code, 200)
+        conv_pat = r_step_conv.json()
+        self.assertEqual(conv_pat["width"], 42)
+        self.assertEqual(conv_pat["height"], 56)
 
         buf.seek(0)
         r_realign = self.client.post(
@@ -342,6 +450,222 @@ class TestPindouCoreAndApp(unittest.TestCase):
         self.assertEqual(r_pdf.status_code, 200)
         self.assertEqual(r_pdf.headers["content-type"], "application/pdf")
         self.assertTrue(r_pdf.content.startswith(b"%PDF-"))
+
+    def test_detailed_48x48_sprite_preserves_native_grid_and_thin_accents(self) -> None:
+        import numpy as np
+        from pindou_core import align_pixel_art_to_grid, convert_image, detect_pixel_art_grid
+
+        # 48x48 sprite with 1px dark contour, flat tunic, 1px golden belt + red gem, and white catchlight
+        spr = np.full((48, 48, 3), 255, dtype=np.uint8)
+        spr[8:40, 14:34] = (72, 138, 224)  # flat blue body
+        spr[8:40, 14] = (24, 24, 28)       # 1px left dark outline
+        spr[8:40, 33] = (24, 24, 28)       # 1px right dark outline
+        spr[8, 14:34] = (24, 24, 28)       # 1px top dark outline
+        spr[39, 14:34] = (24, 24, 28)      # 1px bottom dark outline
+        spr[14:19, 18:22] = (28, 28, 32)   # dark eye socket
+        spr[15, 19] = (255, 255, 255)      # 1px eye catchlight inside dark eye
+        spr[26, 15:33] = (232, 188, 52)    # 1px horizontal gold belt
+        spr[26, 23:25] = (224, 48, 58)     # 2x1 ruby belt gem
+        spr[12:36, 15] = (46, 98, 178)     # 1px shading stripe
+
+        # Non-integer fractional upscale (NEAREST 11x -> BILINEAR 500x500, pitch=10.417px) + crisp NEAREST both recover 48x48
+        pil_near = Image.fromarray(spr, "RGB").resize((528, 528), Image.Resampling.NEAREST)
+        pil_frac = pil_near.resize((500, 500), Image.Resampling.BILINEAR)
+        for pil_var in (pil_near, pil_frac):
+            native_res = align_pixel_art_to_grid(pil_var, target_w=None, target_h=None, max_colors=36, denoise_level=0)
+            self.assertEqual(native_res["width"], 48)
+            self.assertEqual(native_res["height"], 48)
+            # Belt / dark outline / gem / blue / catchlight must not be wiped into coarse 12x12 blocks
+            self.assertIn(native_res["grid"][8][20], ("H7", "H16"))
+            self.assertEqual(native_res["grid"][15][19], "H1")
+            self.assertNotEqual(native_res["grid"][26][20], native_res["grid"][24][20])
+            self.assertNotEqual(native_res["grid"][26][23], native_res["grid"][26][20])
+
+        # Non-integer 48 -> 34 downscale with denoise=0 keeps contour crisp and retains thin gem/belt without halo bleed
+        down34 = align_pixel_art_to_grid(pil_frac, target_w=34, target_h=34, max_colors=36, denoise_level=0)
+        self.assertEqual(down34["width"], 34)
+        self.assertEqual(down34["height"], 34)
+        down34_colors = {code for row in down34["grid"] for code in row if code}
+        self.assertLessEqual(len(down34_colors), 12)
+        # Exterior border must stay pure background without catchlight overwriting dark outline
+        flat_outer = [down34["grid"][r][c] for r in range(34) for c in range(34) if r < 4 or r > 30]
+        self.assertTrue(all(code == "H1" for code in flat_outer))
+
+        # High-color photo mode (default cap raised to 64) supports >32 colors without artificial truncation
+        rainbow = np.zeros((64, 64, 3), dtype=np.uint8)
+        for idx in range(40):
+            r, c = (idx // 8) * 12, (idx % 8) * 8
+            rainbow[r:r + 12, c:c + 8] = ((idx * 37) % 240, (idx * 73) % 240, (idx * 131) % 240)
+        photo_res = convert_image(Image.fromarray(rainbow, "RGB"), mode="photo_fusion", target_w=32, target_h=32, max_colors=44)
+        photo_colors = {code for row in photo_res["grid"] for code in row if code}
+        self.assertGreater(len(photo_colors), 24)
+
+        # Fake PNG checkerboard + 1px AA grey halo + drifted cells must strip clean without halo bleed
+        ai_chk = np.zeros((320, 320, 3), dtype=np.uint8)
+        for r in range(32):
+            for c in range(32):
+                bg_val = 255 if ((r // 2 + c // 2) % 2 == 0) else 212
+                col = (bg_val, bg_val, bg_val)
+                if 7 <= r <= 24 and 7 <= c <= 24:
+                    col = (24, 24, 28) if (r in (7, 24) or c in (7, 24)) else (238, 152, 74)
+                elif 6 <= r <= 25 and 6 <= c <= 25 and (r in (6, 25) or c in (6, 25)):
+                    col = (196, 196, 198)  # 1px AA light grey fringe collar
+                ai_chk[r * 10:(r + 1) * 10, c * 10:(c + 1) * 10] = col
+        ai_chk[120:140, 110:130] = (20, 20, 22)
+        ai_chk[120:130, 110:120] = (255, 255, 255)  # 1-block eye catchlight
+        chk_res = align_pixel_art_to_grid(Image.fromarray(ai_chk, "RGB"), target_w=24, target_h=24, max_colors=12, remove_bg=True)
+        self.assertEqual(chk_res["width"], 24)
+        self.assertIsNone(chk_res["grid"][0][0])
+        self.assertIsNone(chk_res["grid"][1][2])  # alternate checker square also stripped
+        self.assertGreater(chk_res["bead_count"], 120)
+        self.assertLessEqual(chk_res["color_count"], 6)
+
+        # Exact 50/50 split (64x64 with 4x4 checks -> 126 vs 126 border counts) must still strip checkerboard!
+        ai_chk50 = np.zeros((384, 384, 3), dtype=np.uint8)
+        for r in range(64):
+            for c in range(64):
+                bg_v = 255 if ((r // 4 + c // 4) % 2 == 0) else 212
+                col = (24, 24, 28) if (r in (16, 47) and 16 <= c <= 47) or (c in (16, 47) and 16 <= r <= 47) else ((238, 152, 74) if 17 <= r <= 46 and 17 <= c <= 46 else (bg_v, bg_v, bg_v))
+                ai_chk50[r * 6:(r + 1) * 6, c * 6:(c + 1) * 6] = col
+        chk50_res = align_pixel_art_to_grid(Image.fromarray(ai_chk50, "RGB"), target_w=32, target_h=32, max_colors=12, remove_bg=True)
+        self.assertIsNone(chk50_res["grid"][0][0])
+        self.assertIsNone(chk50_res["grid"][0][3])
+        self.assertLess(chk50_res["bead_count"], 500)
+
+        # Progressive pitch drift + half-row offset + detached 1px debris must recover square native grid (no off-aspect squash)
+        # 60x40 logical sprite where top half rows are 22px and bottom half rows drift to 21px -> 1260x860 canvas
+        col_widths = [21] * 60
+        row_heights = [22] * 20 + [21] * 20
+        drift_img = np.full((sum(row_heights), sum(col_widths), 3), 255, dtype=np.uint8)
+        y_cur = 0
+        for r, rh in enumerate(row_heights):
+            x_cur = 0
+            for c, cw in enumerate(col_widths):
+                dist2 = ((c - 30) / 22.0) ** 2 + ((r - 20) / 14.0) ** 2
+                if dist2 <= 1.0:
+                    if dist2 >= 0.84:
+                        col = (24, 24, 28)
+                    elif c >= 34 and r <= 24:
+                        col = (228, 134, 62)
+                    else:
+                        col = (248, 248, 248)
+                    drift_img[y_cur:y_cur + rh, x_cur:x_cur + cw] = col
+                elif r == 38 and c == 55:
+                    drift_img[y_cur:y_cur + rh, x_cur:x_cur + cw] = (60, 56, 54)  # detached 1px halo debris
+                x_cur += cw
+            y_cur += rh
+        drift_det = detect_pixel_art_grid(drift_img)
+        self.assertEqual(drift_det["gw"], 60)
+        self.assertEqual(drift_det["gh"], 40)
+        drift_res = align_pixel_art_to_grid(Image.fromarray(drift_img, "RGB"), target_w=None, target_h=None, remove_bg=True, add_outline=True)
+        self.assertEqual(drift_res["width"], 60)
+        self.assertEqual(drift_res["height"], 40)
+        self.assertIsNone(drift_res["grid"][38][55])
+        self.assertIsNone(drift_res["grid"][39][55])
+
+        # Deep neutral black (#1E1E1E) must stay jet black (H7/H16, not H6 grey) & subtle off-white stays crisp white (H1/H2, not A1 cream)
+        tc_img = np.full((240, 240, 3), 255, dtype=np.uint8)
+        for r in range(24):
+            for c in range(24):
+                if 4 <= r <= 19 and 4 <= c <= 19:
+                    if r in (4, 19) or c in (4, 19) or r < 10:
+                        col = (28, 28, 30)  # deep digital black contour & fur
+                    elif r < 15:
+                        col = (138, 66, 24)  # deep chestnut brown
+                    else:
+                        col = (249, 246, 236)  # crisp warm-lit white fur
+                    tc_img[r * 10:(r + 1) * 10, c * 10:(c + 1) * 10] = col
+        tc_res = align_pixel_art_to_grid(Image.fromarray(tc_img, "RGB"), target_w=24, target_h=24, remove_bg=True)
+        self.assertIn(tc_res["grid"][6][8], ("H7", "H16"))
+        self.assertIn(tc_res["grid"][17][8], ("H1", "H2", "H19"))
+        self.assertNotEqual(tc_res["grid"][12][8], "A4")
+
+        # Smooth vignette studio backdrop (TL 164 -> BR 128) must strip both bright & dark sides without nibble
+        vig_img = np.zeros((384, 384, 3), dtype=np.uint8)
+        for r in range(48):
+            for c in range(48):
+                bg_r = int(round(164 - 0.38 * r - 0.38 * c))
+                bg_g = int(round(161 - 0.36 * r - 0.36 * c))
+                bg_b = int(round(133 - 0.26 * r - 0.26 * c))
+                if (r - 24) ** 2 + (c - 24) ** 2 <= 14 ** 2:
+                    dist2 = ((r - 24) ** 2 + (c - 24) ** 2)
+                    col = (24, 24, 28) if dist2 >= 11 ** 2 else ((220, 140, 64) if c < 24 else (250, 250, 250))
+                else:
+                    col = (bg_r, bg_g, bg_b)
+                vig_img[r * 8:(r + 1) * 8, c * 8:(c + 1) * 8] = col
+        vig_res = align_pixel_art_to_grid(Image.fromarray(vig_img, "RGB"), target_w=48, target_h=48, remove_bg=True, add_outline=False)
+        self.assertIsNone(vig_res["grid"][0][0])
+        self.assertIsNone(vig_res["grid"][47][47])
+        self.assertIsNone(vig_res["grid"][24][46])
+        self.assertIsNotNone(vig_res["grid"][24][24])
+
+        # Non-uniform horizontal column drift around 64x64 (checkerboard + multi-band fox face) must recover square 64x64
+        col_w64 = [16 if (i % 4 < 2) else (15 if i < 32 else 17) for i in range(64)]
+        drift64 = np.zeros((64 * 16, sum(col_w64), 3), dtype=np.uint8)
+        for r in range(64):
+            xc = 0
+            for c, cw in enumerate(col_w64):
+                if 12 <= r < 52 and 12 <= c < 52:
+                    if r in (12, 51) or c in (12, 51):
+                        col = (28, 28, 30)
+                    elif r in (26, 27) and c in (22, 23, 40, 41):
+                        col = (255, 255, 255) if (r == 26 and c in (22, 40)) else (20, 20, 22)
+                    elif r < 34:
+                        col = (228, 138, 60) if (r + c) % 7 else (246, 178, 86)
+                    else:
+                        col = (248, 248, 248)
+                else:
+                    v = 248 if ((r // 4 + c // 4) % 2 == 0) else 208
+                    col = (v, v, v)
+                drift64[r * 16:(r + 1) * 16, xc:xc + cw] = col
+                xc += cw
+        det64 = detect_pixel_art_grid(drift64)
+        self.assertEqual((det64["gw"], det64["gh"]), (64, 64))
+
+    def test_nonsquare_photo_and_cel_fidelity(self) -> None:
+        import numpy as np
+        from pindou_core import convert_image, load_standard_palette
+
+        by_code = {e["code"]: e for e in load_standard_palette()}
+
+        # 3:4 non-square portrait (360x480 -> 45x60) must keep small dark pupils and crimson lips instead of box-blurring into tan
+        portrait = np.full((480, 360, 3), (48, 44, 38), dtype=np.uint8)
+        portrait[60:320, 72:288] = (232, 186, 154)  # warm face/neck skin
+        portrait[144:162, 128:152] = (22, 18, 16)   # left pupil/lash (~2-3 bead cells)
+        portrait[144:162, 208:232] = (22, 18, 16)   # right pupil/lash
+        portrait[224:238, 152:208] = (188, 36, 44)  # crimson lips
+
+        res_photo = convert_image(
+            Image.fromarray(portrait, "RGB"),
+            mode="photo_fusion",
+            target_w=45,
+            target_h=60,
+            max_colors=24,
+            suppress_green_cast=True,
+            smooth_eyes=True,
+        )
+        self.assertEqual((res_photo["width"], res_photo["height"]), (45, 60))
+        eye_cell_rgb = by_code[res_photo["grid"][19][17]]
+        self.assertLess(max(eye_cell_rgb["r"], eye_cell_rgb["g"], eye_cell_rgb["b"]), 95)
+        lip_cell_rgb = by_code[res_photo["grid"][28][22]]
+        self.assertGreater(lip_cell_rgb["r"] - lip_cell_rgb["g"], 55)
+
+        # Muted sage + warm ivory + dark crimson in pixel_art_cel must not blowout sage into neon green or wash out ivory
+        cel_img = np.full((320, 320, 3), (118, 154, 114), dtype=np.uint8)  # muted sage arch
+        cel_img[120:280, 80:240] = (240, 232, 212)                         # warm ivory dress
+        cel_img[180:200, 130:190] = (175, 42, 48)                          # deep crimson bow
+        res_cel = convert_image(
+            Image.fromarray(cel_img, "RGB"),
+            mode="pixel_art_cel",
+            target_w=32,
+            target_h=32,
+            max_colors=20,
+            suppress_green_cast=True,
+        )
+        sage_rgb = by_code[res_cel["grid"][2][2]]
+        self.assertLess(sage_rgb["g"] - sage_rgb["r"], 60)
+        bow_rgb = by_code[res_cel["grid"][19][16]]
+        self.assertGreater(bow_rgb["r"] - bow_rgb["b"], 60)
 
 
 if __name__ == "__main__":

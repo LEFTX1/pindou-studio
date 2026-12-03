@@ -140,33 +140,8 @@ def _fit_rgba_to_canvas(rgba: np.ndarray, target_w: int, target_h: int, margin: 
 
 
 def _sample_tiles_exact(rgba: np.ndarray, out_w: int, out_h: int) -> tuple[np.ndarray, np.ndarray]:
-    """按目标 (out_h, out_w) 进行前景隔离的块采样（支持任意非正方形尺寸）。"""
-    src_h, src_w, _ = rgba.shape
-    # 若恰好正方形，直接复用 sample_photo_tiles 获得特征锚点保持
-    if out_w == out_h:
-        return sample_photo_tiles(rgba, longest_edge=out_w, force_square=out_w, mode="edge_aware")
-
-    # 否则先把长边放入 sample_photo_tiles 同等网格尺度采样，再精确映射每格
-    grid_rgb = np.zeros((out_h, out_w, 3), dtype=np.uint8)
-    mask = np.zeros((out_h, out_w), dtype=bool)
-    rgb_all = rgba[:, :, :3]
-    a_all = rgba[:, :, 3]
-
-    for oy in range(out_h):
-        y0 = int(round(oy * src_h / out_h))
-        y1 = max(y0 + 1, int(round((oy + 1) * src_h / out_h)))
-        for ox in range(out_w):
-            x0 = int(round(ox * src_w / out_w))
-            x1 = max(x0 + 1, int(round((ox + 1) * src_w / out_w)))
-            fg = a_all[y0:y1, x0:x1] >= 128
-            if float(fg.mean()) < 0.45:
-                continue
-            fg_px = rgb_all[y0:y1, x0:x1][fg].astype(np.float64)
-            lin = np.where(fg_px / 255.0 <= 0.04045, (fg_px / 255.0) / 12.92, ((fg_px / 255.0 + 0.055) / 1.055) ** 2.4).mean(axis=0)
-            srgb = np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * (np.maximum(lin, 0.0) ** (1.0 / 2.4)) - 0.055)
-            grid_rgb[oy, ox] = np.clip(np.round(srgb * 255.0), 0, 255).astype(np.uint8)
-            mask[oy, ox] = True
-    return grid_rgb, mask
+    """按目标 (out_h, out_w) 进行边缘感知前景超采样，确保任意长宽比下瞳孔、唇彩与高光都清晰锐利。"""
+    return sample_photo_tiles(rgba, longest_edge=max(out_w, out_h), force_size=(out_w, out_h), mode="edge_aware")
 
 
 def _cleanup_isolated_fg(mask: np.ndarray, min_component: int = 8) -> np.ndarray:
@@ -582,7 +557,7 @@ def convert_image(
     mode: str = "photo_fusion",
     target_w: int = 52,
     target_h: int = 52,
-    max_colors: int = 18,
+    max_colors: int = 32,
     suppress_green_cast: bool = True,
     smooth_eyes: bool = True,
     remove_bg: bool = False,
@@ -611,7 +586,7 @@ def convert_image(
 
     tw = max(12, min(128, int(target_w)))
     th = max(12, min(128, int(target_h)))
-    cap = max(4, min(48, int(max_colors)))
+    cap = max(4, min(64, int(max_colors)))
     valid_modes = ("photo_fusion", "cutout_outline", "grid_extract", "pixel_art_cel")
     clean_mode = mode if mode in valid_modes else "photo_fusion"
 
@@ -724,6 +699,14 @@ def convert_image(
             rgba_canvas = np.array(fit_pil)
             has_alpha = False
         grid_rgb, mask = _sample_tiles_exact(rgba_canvas, tw, th)
+        # Gentle photo grain smoothing while leaving sharp edges intact (zero cel blotching)
+        if mask.any():
+            from .pixel_cel import _oklab_bilateral_passes, compute_local_oklab_contrast, oklab_planes_to_rgb, rgb_to_oklab_planes
+
+            pl, pa, pb = rgb_to_oklab_planes(grid_rgb)
+            lc = compute_local_oklab_contrast(pl, pa, pb, win_size=3)
+            sm_l, sm_a, sm_b = _oklab_bilateral_passes(pl, pa, pb, mask, passes=1, radius=1, sigma_r=0.025, protect_mask=(lc >= 0.10))
+            grid_rgb = oklab_planes_to_rgb(sm_l, sm_a, sm_b)
         if not mask.any():
             mask[:, :] = True
         idx_sub, protected = pindou_studio_photo_quantize(

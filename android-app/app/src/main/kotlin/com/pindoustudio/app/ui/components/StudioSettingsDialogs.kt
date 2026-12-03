@@ -232,7 +232,7 @@ internal fun StudioSettingsDialog(
                 TabRow(selectedTabIndex = activeTab, containerColor = ParchmentBg) {
                     Tab(selected = activeTab == 0, onClick = { activeTab = 0 }, text = { Text(if (isEn) "Brand & Print" else "品牌与打印", fontSize = 12.sp) })
                     Tab(selected = activeTab == 1, onClick = { activeTab = 1 }, text = { Text(if (isEn) "Tuning" else "出图效果", fontSize = 12.sp) })
-                    Tab(selected = activeTab == 2, onClick = { activeTab = 2 }, text = { Text(if (isEn) "AI & App" else "AI与更新", fontSize = 12.sp) })
+                    Tab(selected = activeTab == 2, onClick = { activeTab = 2 }, text = { Text(if (isEn) "Prompt & App" else "Prompt与更新", fontSize = 12.sp) })
                 }
 
                 Column(
@@ -304,7 +304,7 @@ internal fun StudioSettingsDialog(
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf(
                                     ConvertPipelineRoute.OFFLINE_FALLBACK to (if (isEn) "Direct Photo" else "照片直转"),
-                                    ConvertPipelineRoute.AI_FIRST to (if (isEn) "AI Redraw" else "AI 萌化重绘"),
+                                    ConvertPipelineRoute.AI_FIRST to (if (isEn) "AI Prompt + Snap" else "AI 提示词 + 入格"),
                                     ConvertPipelineRoute.PIXEL_ALIGN to (if (isEn) "Align Pixel Art" else "像素图对齐")
                                 ).forEach { (r, lbl) ->
                                     FilterChip(
@@ -322,47 +322,29 @@ internal fun StudioSettingsDialog(
                             Slider(
                                 value = state.maxColors.toFloat(),
                                 onValueChange = { viewModel.updateConvertSettings(maxColors = it.roundToInt()) },
-                                valueRange = 6f..28f
+                                valueRange = 6f..64f
                             )
 
                             SettingSwitchRow(
-                                label = if (isEn) "Protect Whites (Avoid Green Cast)" else "防白毛偏绿",
-                                checked = state.suppressGreenCast,
-                                onToggle = { viewModel.updateConvertSettings(suppressGreenCast = it) }
-                            )
-                            SettingSwitchRow(
-                                label = if (isEn) "Bright Eyes Enhancement" else "圆眼高光优化",
-                                checked = state.smoothEyes,
-                                onToggle = { viewModel.updateConvertSettings(smoothEyes = it) }
-                            )
-                            SettingSwitchRow(
-                                label = if (isEn) "Add 1-Bead Dark Outline" else "主体加 1 格深灰描边",
+                                label = if (isEn) "Add 1-Bead Dark Outline (Keychain)" else "外圈加 1 格深灰描边（适合做挂件）",
                                 checked = state.addOutline,
                                 onToggle = { viewModel.updateConvertSettings(addOutline = it) }
                             )
-                            SettingSwitchRow(
-                                label = if (isEn) "Soft OKLab Dithering" else "柔光阶梯抖动",
-                                checked = state.ditherAtkinson,
-                                onToggle = { viewModel.updateConvertSettings(ditherAtkinson = it) }
-                            )
                         }
                         2 -> {
-                            Text(if (isEn) "AI Image API (Optional)" else "AI 生图接口配置（可选）", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                            Text(if (isEn) "External AI Prompt Workflow" else "AI 生图与入格工作流", fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                             Text(
-                                if (aiState.config.hasKey) {
-                                    if (isEn) "Connected: ${aiState.config.model}" else "已配置模型：${aiState.config.model}"
-                                } else {
-                                    if (isEn) "No API key set — you can still copy prompts for external generators." else "不配 Key 也可以直接复制提示词到免费 AI 平台生图后导回。"
-                                },
+                                if (isEn) "Tailor size & colors in Photo Convert tab, copy prompt into Gemini / ChatGPT / Doubao, then import result to snap cleanly onto pegs."
+                                else "在转图页定制尺寸与色数后复制 Prompt 发给 Gemini / ChatGPT / 豆包出图，再导回软件无损对齐入格。",
                                 fontSize = 11.5.sp,
                                 color = InkMuted
                             )
                             Button(
-                                onClick = { onDismiss(); viewModel.ai.openSettingsDialog() },
+                                onClick = { viewModel.ai.copyPromptToClipboard() },
                                 colors = ButtonDefaults.buttonColors(containerColor = TerracottaAccent),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(if (isEn) "Configure AI Protocol & Key" else "配置 API 协议与 Key", fontWeight = FontWeight.Bold)
+                                Text(if (isEn) "Copy Active Bead Prompt" else "复制当前拼豆 Prompt", fontWeight = FontWeight.Bold)
                             }
                             HorizontalDivider(color = HairlineBorder)
                             Text(

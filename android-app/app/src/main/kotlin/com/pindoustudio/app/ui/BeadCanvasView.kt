@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
@@ -43,14 +44,25 @@ import com.pindoustudio.app.data.PaletteRepository
 import com.pindoustudio.app.engine.BakedPhysicsRenderer
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadPattern
+import com.pindoustudio.app.model.PaletteColor
 import com.pindoustudio.app.model.ViewMode
 import com.pindoustudio.app.ui.theme.LinenTray
 import com.pindoustudio.app.ui.theme.TerracottaAccent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+
+private class PatternCellRenderCache(
+    val cellArgb: IntArray,
+    val cellPrefersDark: BooleanArray,
+    val cellWcagLum: DoubleArray,
+    val cellDispCode: Array<String?>,
+    val cellHighlighted: BooleanArray
+)
 
 @Composable
 fun BeadCanvasView(
@@ -143,6 +155,39 @@ fun BeadCanvasView(
             typeface = Typeface.MONOSPACE
             textAlign = Paint.Align.CENTER
         }
+    }
+    val pathBoardHalo = remember { Path() }
+    val pathBoardCore = remember { Path() }
+    val pathMajor10 = remember { Path() }
+    val pathMinor5 = remember { Path() }
+    val pathFine = remember { Path() }
+
+    val renderCache = remember(pattern, brand, highlightCode) {
+        val total = pattern.width * pattern.height
+        val cellArgb = IntArray(total) { -1 }
+        val cellPrefersDark = BooleanArray(total)
+        val cellWcagLum = DoubleArray(total)
+        val cellDispCode = arrayOfNulls<String>(total)
+        val cellHighlighted = BooleanArray(total)
+        val lookup = HashMap<String, PaletteColor>(48)
+        val highlightDisplay = if (highlightCode != null && brand.isOverseas) {
+            paletteRepo.findByMardCode(highlightCode)?.codeFor(brand)
+        } else {
+            null
+        }
+        for (i in 0 until total) {
+            val code = pattern.cells[i] ?: continue
+            val entry = lookup.getOrPut(code) { paletteRepo.findByMardCode(code) ?: continue }
+            val disp = entry.codeFor(brand)
+            cellArgb[i] = entry.argb
+            cellPrefersDark[i] = entry.prefersDarkText
+            cellWcagLum[i] = entry.wcagLuminance
+            cellDispCode[i] = disp
+            cellHighlighted[i] = highlightCode != null && (
+                highlightCode == entry.code || (highlightDisplay != null && disp == highlightDisplay)
+                )
+        }
+        PatternCellRenderCache(cellArgb, cellPrefersDark, cellWcagLum, cellDispCode, cellHighlighted)
     }
 
     fun mapOffsetToCell(x: Float, y: Float): Pair<Int, Int>? {
@@ -258,74 +303,72 @@ fun BeadCanvasView(
             val aoShadowBase = Color(0xFF211B17)
             val holeFillBase = Color(0xFFEAE2D4)
             val holeInnerBore = Color(0xFF28221E)
-            val highlightDisplay = if (highlightCode != null && brand.isOverseas) {
-                paletteRepo.findByMardCode(highlightCode)?.codeFor(brand)
-            } else {
-                null
-            }
+            val pegLight = Color(0xFFFAF7F1)
+            val pegDark = Color(0xFFF0EAE0)
+            val riskColor = Color(0xFFE53935)
+            val rimStroke = Stroke(width = (cellPx * 0.032f).coerceAtLeast(0.75f))
+            val boreStroke = Stroke(width = (cellPx * 0.028f).coerceAtLeast(0.6f))
+            val hlStroke = Stroke(width = (cellPx * 0.1f).coerceAtLeast(2f))
+            val riskStroke = Stroke(width = (cellPx * 0.12f).coerceAtLeast(2.2f))
 
-            for (r in 0 until pattern.height) {
+            val rStart = max(0, floor(-panY / cellPx).toInt())
+            val rEnd = min(pattern.height - 1, ceil((size.height - panY) / cellPx).toInt())
+            val cStart = max(0, floor(-panX / cellPx).toInt())
+            val cEnd = min(pattern.width - 1, ceil((size.width - panX) / cellPx).toInt())
+
+            for (r in rStart..rEnd) {
                 val cy = panY + r * cellPx
-                if (cy + cellPx < 0f || cy > size.height) continue
                 val rowDimmed = guidedRow != null && guidedRow != r
+                val rowBase = r * pattern.width
 
-                for (displayC in 0 until pattern.width) {
+                for (displayC in cStart..cEnd) {
                     val cx = panX + displayC * cellPx
-                    if (cx + cellPx < 0f || cx > size.width) continue
                     val patC = if (mirrored) (pattern.width - 1 - displayC) else displayC
-                    val cellIdx = r * pattern.width + patC
+                    val cellIdx = rowBase + patC
 
-                    val code = pattern.get(r, patC)
-                    if (code == null) {
+                    val argb = renderCache.cellArgb[cellIdx]
+                    if (argb == -1) {
                         drawRect(
-                            color = if ((r + displayC) % 2 == 0) Color(0xFFFAF7F1) else Color(0xFFF0EAE0),
+                            color = if (((r + displayC) and 1) == 0) pegLight else pegDark,
                             topLeft = Offset(cx, cy),
                             size = Size(cellPx + 0.5f, cellPx + 0.5f)
                         )
                         continue
                     }
 
-                    val entry = paletteRepo.findByMardCode(code) ?: continue
-                    val dispCode = entry.codeFor(brand)
-                    val isMatchedHighlight = highlightCode != null && (
-                        highlightCode == entry.code || (highlightDisplay != null && dispCode == highlightDisplay)
-                    )
+                    val isMatchedHighlight = renderCache.cellHighlighted[cellIdx]
                     val codeAlpha = if (highlightCode != null && !isMatchedHighlight) 0.14f else 1f
                     val guideAlpha = if (rowDimmed) 0.24f else 1f
                     val alpha = min(codeAlpha, guideAlpha)
-                    val beadCol = Color(entry.argb).copy(alpha = alpha)
+                    val beadCol = if (alpha >= 0.999f) Color(argb) else Color(argb).copy(alpha = alpha)
 
                     if (useCylinders) {
                         val halfCell = cellPx * 0.5f
                         val center = Offset(cx + halfCell, cy + halfCell)
                         val bodyRad = cellPx * 0.455f
+                        val wcagLum = renderCache.cellWcagLum[cellIdx]
 
-                        // Inter-bead gap contact shadow (top-left lighting)
                         drawCircle(
                             color = aoShadowBase.copy(alpha = 0.14f * alpha),
                             radius = bodyRad,
                             center = Offset(center.x + cellPx * 0.04f, center.y + cellPx * 0.04f)
                         )
-                        // Polymer cylinder body
                         drawCircle(
                             color = beadCol,
                             radius = bodyRad,
                             center = center
                         )
-                        // Subtle edge rim contrast so neighboring pure-white beads stay crisp on pegboard
                         drawCircle(
-                            color = aoShadowBase.copy(alpha = (if (entry.wcagLuminance > 0.72) 0.20f else 0.13f) * alpha),
+                            color = aoShadowBase.copy(alpha = (if (wcagLum > 0.72) 0.20f else 0.13f) * alpha),
                             radius = bodyRad,
                             center = center,
-                            style = Stroke(width = (cellPx * 0.032f).coerceAtLeast(0.75f))
+                            style = rimStroke
                         )
-                        // Upper-left polymer specular highlight
                         drawCircle(
-                            color = Color.White.copy(alpha = (if (entry.wcagLuminance > 0.78) 0.34f else 0.22f) * alpha),
+                            color = Color.White.copy(alpha = (if (wcagLum > 0.78) 0.34f else 0.22f) * alpha),
                             radius = cellPx * 0.135f,
                             center = Offset(center.x - cellPx * 0.165f, center.y - cellPx * 0.165f)
                         )
-                        // Centered 1:3 physical melt hole (subtly softened whenever code labels are visible)
                         val holeRad = cellPx * 0.145f
                         val holeAlpha = if (drawCodes) 0.16f * alpha else 0.76f * alpha
                         drawCircle(
@@ -337,7 +380,7 @@ fun BeadCanvasView(
                             color = holeInnerBore.copy(alpha = holeAlpha * 0.52f),
                             radius = holeRad,
                             center = Offset(center.x - cellPx * 0.012f, center.y - cellPx * 0.012f),
-                            style = Stroke(width = (cellPx * 0.028f).coerceAtLeast(0.6f))
+                            style = boreStroke
                         )
                     } else {
                         drawRect(
@@ -352,20 +395,20 @@ fun BeadCanvasView(
                             color = TerracottaAccent,
                             topLeft = Offset(cx + 1f, cy + 1f),
                             size = Size(cellPx - 2f, cellPx - 2f),
-                            style = Stroke(width = (cellPx * 0.1f).coerceAtLeast(2f))
+                            style = hlStroke
                         )
                     }
                     if (cellIdx in riskCells) {
                         drawRect(
-                            color = Color(0xFFE53935),
+                            color = riskColor,
                             topLeft = Offset(cx + 1.5f, cy + 1.5f),
                             size = Size(cellPx - 3f, cellPx - 3f),
-                            style = Stroke(width = (cellPx * 0.12f).coerceAtLeast(2.2f))
+                            style = riskStroke
                         )
                     }
                     if (drawCodes) {
-                        // Exact WCAG 2.1 linearized contrast selection ensures crisp legibility on yellow/cyan/neon beads.
-                        codeTextPaint.color = if (entry.prefersDarkText) {
+                        val dispCode = renderCache.cellDispCode[cellIdx] ?: ""
+                        codeTextPaint.color = if (renderCache.cellPrefersDark[cellIdx]) {
                             android.graphics.Color.argb((alpha * 255).toInt(), 25, 22, 20)
                         } else {
                             android.graphics.Color.argb((alpha * 255).toInt(), 255, 255, 255)
@@ -395,37 +438,61 @@ fun BeadCanvasView(
             if (showGrid) {
                 val effBoard = boardSize.coerceAtLeast(1)
                 val gridAlpha = if (useCylinders) 0.72f else 1f
-                val boardHalo = Color(0xFFFFFDF9).copy(alpha = 0.85f)
-                val boardCore = Color(0xFF9C3E24).copy(alpha = 0.92f)
-                for (c in 0..pattern.width) {
+                pathBoardHalo.reset()
+                pathBoardCore.reset()
+                pathMajor10.reset()
+                pathMinor5.reset()
+                pathFine.reset()
+
+                val visX0 = max(panX, 0f)
+                val visX1 = min(panX + gridW, size.width)
+                val visY0 = max(panY, 0f)
+                val visY1 = min(panY + gridH, size.height)
+
+                val gxStart = max(0, cStart)
+                val gxEnd = min(pattern.width, cEnd + 1)
+                for (c in gxStart..gxEnd) {
                     val x = panX + c * cellPx
                     if (x < -4f || x > size.width + 4f) continue
-                    if (c > 0 && c < pattern.width && c % effBoard == 0) {
-                        drawLine(boardHalo, Offset(x, panY), Offset(x, panY + gridH), strokeWidth = 3.8f)
-                        drawLine(boardCore, Offset(x, panY), Offset(x, panY + gridH), strokeWidth = 2.0f)
-                    } else {
-                        val (col, sw) = when {
-                            c % 10 == 0 -> Color(0xFF231F1D).copy(alpha = 0.56f * gridAlpha) to 2.1f
-                            c % 5 == 0 -> Color(0xFF231F1D).copy(alpha = 0.30f * gridAlpha) to 1.3f
-                            else -> Color(0xFF231F1D).copy(alpha = 0.11f * gridAlpha) to 0.75f
-                        }
-                        drawLine(col, Offset(x, panY), Offset(x, panY + gridH), strokeWidth = sw)
+                    val target = when {
+                        c > 0 && c < pattern.width && c % effBoard == 0 -> pathBoardHalo
+                        c % 10 == 0 -> pathMajor10
+                        c % 5 == 0 -> pathMinor5
+                        else -> pathFine
+                    }
+                    target.moveTo(x, visY0)
+                    target.lineTo(x, visY1)
+                    if (target === pathBoardHalo) {
+                        pathBoardCore.moveTo(x, visY0)
+                        pathBoardCore.lineTo(x, visY1)
                     }
                 }
-                for (r in 0..pattern.height) {
+
+                val gyStart = max(0, rStart)
+                val gyEnd = min(pattern.height, rEnd + 1)
+                for (r in gyStart..gyEnd) {
                     val y = panY + r * cellPx
                     if (y < -4f || y > size.height + 4f) continue
-                    if (r > 0 && r < pattern.height && r % effBoard == 0) {
-                        drawLine(boardHalo, Offset(panX, y), Offset(panX + gridW, y), strokeWidth = 3.8f)
-                        drawLine(boardCore, Offset(panX, y), Offset(panX + gridW, y), strokeWidth = 2.0f)
-                    } else {
-                        val (col, sw) = when {
-                            r % 10 == 0 -> Color(0xFF231F1D).copy(alpha = 0.56f * gridAlpha) to 2.1f
-                            r % 5 == 0 -> Color(0xFF231F1D).copy(alpha = 0.30f * gridAlpha) to 1.3f
-                            else -> Color(0xFF231F1D).copy(alpha = 0.11f * gridAlpha) to 0.75f
-                        }
-                        drawLine(col, Offset(panX, y), Offset(panX + gridW, y), strokeWidth = sw)
+                    val target = when {
+                        r > 0 && r < pattern.height && r % effBoard == 0 -> pathBoardHalo
+                        r % 10 == 0 -> pathMajor10
+                        r % 5 == 0 -> pathMinor5
+                        else -> pathFine
                     }
+                    target.moveTo(visX0, y)
+                    target.lineTo(visX1, y)
+                    if (target === pathBoardHalo) {
+                        pathBoardCore.moveTo(visX0, y)
+                        pathBoardCore.lineTo(visX1, y)
+                    }
+                }
+
+                drawPath(pathFine, Color(0xFF231F1D).copy(alpha = 0.11f * gridAlpha), style = Stroke(width = 0.75f))
+                drawPath(pathMinor5, Color(0xFF231F1D).copy(alpha = 0.30f * gridAlpha), style = Stroke(width = 1.3f))
+                drawPath(pathMajor10, Color(0xFF231F1D).copy(alpha = 0.56f * gridAlpha), style = Stroke(width = 2.1f))
+                if (!pathBoardHalo.isEmpty) {
+                    drawPath(pathBoardHalo, Color(0xFFFFFDF9).copy(alpha = 0.85f), style = Stroke(width = 3.8f))
+                    drawPath(pathBoardCore, Color(0xFF9C3E24).copy(alpha = 0.92f), style = Stroke(width = 2.0f))
                 }
             }
 
@@ -454,7 +521,7 @@ fun BeadCanvasView(
 
                 axisTextPaint.textAlign = Paint.Align.CENTER
                 axisTextPaint.color = android.graphics.Color.rgb(92, 83, 75)
-                for (displayC in 0 until pattern.width) {
+                for (displayC in cStart..cEnd) {
                     val labelNum = if (mirrored) (pattern.width - displayC) else (displayC + 1)
                     if (step > 1 && labelNum % 5 != 0 && displayC != 0) continue
                     val tx = panX + (displayC + 0.5f) * cellPx
@@ -462,7 +529,7 @@ fun BeadCanvasView(
                     drawContext.canvas.nativeCanvas.drawText("$labelNum", tx, stickyRulerY, axisTextPaint)
                 }
                 axisTextPaint.textAlign = Paint.Align.RIGHT
-                for (r in 0 until pattern.height) {
+                for (r in rStart..rEnd) {
                     if (step > 1 && (r + 1) % 5 != 0 && r != 0) continue
                     val ty = panY + (r + 0.62f) * cellPx
                     if (ty < (if (topSticky) 34f else 0f) || ty > size.height) continue

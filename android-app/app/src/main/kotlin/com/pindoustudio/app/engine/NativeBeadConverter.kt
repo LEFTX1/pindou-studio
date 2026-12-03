@@ -2,6 +2,7 @@ package com.pindoustudio.app.engine
 
 import android.graphics.Bitmap
 import com.pindoustudio.app.data.PaletteRepository
+import com.pindoustudio.app.engine.ai.Stage2FreedomOptions
 import com.pindoustudio.app.engine.converter.BeadGridRefiner
 import com.pindoustudio.app.engine.converter.BeadGridSampler
 import com.pindoustudio.app.engine.converter.ColorPhotoEnhancer
@@ -14,6 +15,7 @@ import com.pindoustudio.app.engine.converter.argbGreen
 import com.pindoustudio.app.engine.converter.argbRed
 import com.pindoustudio.app.engine.converter.percentileDouble
 import com.pindoustudio.app.engine.converter.pickNearestCode
+import com.pindoustudio.app.engine.recognizer.PixelArtGridAligner
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadPattern
 import com.pindoustudio.app.model.ConvertMode
@@ -48,7 +50,46 @@ object NativeBeadConverter {
     ): BeadPattern {
         val tw = targetW.coerceIn(12, 128)
         val th = targetH.coerceIn(12, 128)
-        val cap = maxColors.coerceIn(4, 32)
+        val cap = maxColors.coerceIn(4, 64)
+        // Auto-purify genuine/AI pixel art instead of smearing through photo bilateral filters
+        if (style != ConvertStyle.PHOTO_REFINED && bitmap.width >= 32 && bitmap.height >= 32) {
+            val bw = bitmap.width
+            val bh = bitmap.height
+            val px = IntArray(bw * bh)
+            bitmap.getPixels(px, 0, bw, 0, 0, bw, bh)
+            val det = PixelArtGridAligner.detectPixelGrid(px, bw, bh)
+            if (det != null && det.isPixelArt && bw.toFloat() / det.gw >= 2.5f) {
+                val al = IntArray(bw * bh)
+                var hasA = false
+                for (i in px.indices) {
+                    val a = (px[i] ushr 24) and 0xFF
+                    al[i] = a
+                    if (a < 250) hasA = true
+                }
+                val aligned = PixelArtGridAligner.alignWithFreedomOptions(
+                    rgb = px,
+                    alpha = al,
+                    hasAlpha = hasA,
+                    w = bw,
+                    h = bh,
+                    paletteRepo = paletteRepo,
+                    title = name,
+                    options = Stage2FreedomOptions(
+                        useNativeDetectedGrid = false,
+                        customW = tw,
+                        customH = th,
+                        maxColors = cap,
+                        denoiseLevel = 0,
+                        suppressGreenCast = suppressGreenCast,
+                        removeWhiteBg = (mode == ConvertMode.CUTOUT_OUTLINE || stripSecondaryBg),
+                        addOutline = addOutline,
+                        brand = brand
+                    ),
+                    forcePixelArt = true
+                )
+                if (aligned != null) return aligned.pattern
+            }
+        }
         val subPal = paletteRepo.filteredPalette(suppressGreenCast, brand)
 
         val sampledRgb = IntArray(tw * th)
@@ -141,7 +182,7 @@ object NativeBeadConverter {
     ): BeadPattern {
         val tw = targetW.coerceIn(12, 128)
         val th = targetH.coerceIn(12, 128)
-        val cap = maxColors.coerceIn(4, 32)
+        val cap = maxColors.coerceIn(4, 64)
         val subPal = paletteRepo.filteredPalette(suppressGreenCast)
 
         val sampledRgb = IntArray(tw * th)
@@ -363,13 +404,13 @@ object NativeBeadConverter {
             h = th,
             iterations = when {
                 skipIcmSmoothing -> 0
-                isCel -> 2
+                isCel -> 1
                 style == ConvertStyle.SLIC_ABSTRACTION -> 2
                 pxPerCell < 3.8 -> 1
                 else -> 3
             },
             spatialWeight = when {
-                isCel -> 0.08
+                isCel -> 0.045
                 pxPerCell < 3.8 || style == ConvertStyle.SLIC_ABSTRACTION -> 0.03
                 else -> 0.06
             }
@@ -384,9 +425,9 @@ object NativeBeadConverter {
                 palSize = palSize,
                 w = tw,
                 h = th,
-                maxIslandSize = if (isCel) 4 else 3,
-                maxProtection = if (isCel) 0.58 else 0.48,
-                maxDe = if (isCel) 11.5 else 6.8
+                maxIslandSize = if (isCel) 2 else 3,
+                maxProtection = if (isCel) 0.52 else 0.48,
+                maxDe = if (isCel) 6.2 else 6.8
             )
         }
 

@@ -1,5 +1,997 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v2.4.0-realshot-and-ux",
+    "version": "v2.4.0-realshot-and-ux",
+    "build": "29-realshot-ux",
+    "title": "非正方实拍保眉眼 & 赛璐珞校色升级 + 「按图片类型」场景化极简重构（实测用户上传赫本/Pro/ChatGPT 一句直出）",
+    "commit": "Unify edge_aware photo sampling across all aspect ratios, tighten pixel_cel gray-world WB & lip anchor, add proportional sweet-spot stepper, and group technical options into user picture types",
+    "apkInfo": "Web Studio（Python `pindou_core` + HTML/JS）与 Android Kotlin UI 同步完成：去除了晦涩算法开关并按「动漫 / 卡通」「真人 / 宠物实拍」「去底做挂件」打包；通过 `verify_repo.py`、10 项 `pytest`、Android 单测 + Lint 与 8787 实时浏览器验收",
+    "directions": [
+      "定位并根治“非正方形真人/宠物照转拼豆糊掉眉眼”的底层 Bug：`pipeline.py` 的 `_sample_tiles_exact` 此前只在 `out_w == out_h` 时走 `edge_aware` 主导色采集，非正方（如 `3:4` 的 `45×60` 赫本）全部退化为线性均值模糊，导致眼睛眉毛混成一团浅棕。",
+      "同步修复 `pixel_cel.py` 灰世界白平衡范围过宽与高彩度过拉导致柔和橄榄绿拱门变荧光薄荷绿、暖米白礼服泛青的问题，并抽取公用 `oklab_palette_penalties`、放宽 `_auto_detect_feature_anchors` 以锁住正红红唇细节。",
+      "完整实测你在本轮上传的所有参考与生成图：**`3:4` 赫本图**、**`ChatGPT 1:1` 无网格图**、**`ChatGPT` 一句话带方格直出拼豆图**、**`Gemini Pro` 生图**，以及配套新增的「按图片比例步进调格甜品点」与“去掉晦涩技术名词、按图片类型分类”的前端交互重构。",
+      "在 [AGENTS.md](AGENTS.md) 明确写入强制规则：**每次任务交付只要有跑通并产生测试对比，必须将前后对照写入效果对比 HTML 档案（`deliveries/index.html` + `deliveries/data/deliveries.json`）**。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 用户实测赫本 3:4 实拍参考图：修复非正方形图片眉眼模糊（45×60 真人/宠物实拍模式）",
+        "tag": "非正方人像核心修复",
+        "refImg": "assets/v2.4.0-realshot-and-ux/01_ref_hepburn_realshot.jpg",
+        "beforeLabel": "更新前（非正方走均值模糊 · 眉眼糊成浅棕块）",
+        "beforeImg": "assets/v2.4.0-realshot-and-ux/01_before_hepburn_45x60_pf_v1.jpg",
+        "afterLabel": "更新后（edge_aware 全比例生效 · 45×60 2700颗 32色）",
+        "afterImg": "assets/v2.4.0-realshot-and-ux/01_after_hepburn_45x60_latest_baked.jpg",
+        "altAfterLabel": "更新后直接可开工的 45×60 高清施工图纸（H6 803 / G3 188 / H19 174）",
+        "altAfterImg": "assets/v2.4.0-realshot-and-ux/01_after_hepburn_45x60_latest_sheet.png",
+        "note": "此前因长宽不等（45×60）绕过了边角保特征采样，眉毛、瞳孔和珍珠耳饰被周边肤色平均抹平；修复后在仅 45 格宽下仍清晰保住眉型、眼眶、F8 正红红唇与暖白礼服，拱门还原柔和 B32 橄榄灰绿。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 用户实测 ChatGPT 1:1 无网格图：修复 pixel_cel 过饱和导致的薄荷荧光绿偏色",
+        "tag": "动漫/平涂校色修复",
+        "refImg": "assets/v2.4.0-realshot-and-ux/02_ref_chatgpt_1to1_gridless.jpg",
+        "beforeLabel": "更新前（旧白平衡过拉 · 拱门变成荧光薄荷绿、白裙发青）",
+        "beforeImg": "assets/v2.4.0-realshot-and-ux/02_before_chatgpt_52x52_cel_v1.jpg",
+        "afterLabel": "更新后（52×52 动漫/卡通模式 · 2704颗 32色 · 橄榄绿与暖白回归）",
+        "afterImg": "assets/v2.4.0-realshot-and-ux/02_after_chatgpt_1to1_latest_baked.jpg",
+        "altAfterLabel": "52×52 标准板施工图纸（H6 828 / F16 282 / B32 135 / H19 132）",
+        "altAfterImg": "assets/v2.4.0-realshot-and-ux/02_after_chatgpt_1to1_latest_sheet.png",
+        "note": "通过收紧灰世界白平衡中性域与 chroma boost 增幅，消除大面积浅绿拱门与象牙白肩带在卡通色块模式下的异常漂移。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 用户实测 ChatGPT「一句话带方格直出」：AI 直接出拼豆图再进工坊无损定格去线",
+        "tag": "一句直出对齐验证",
+        "refImg": "assets/v2.4.0-realshot-and-ux/03_ref_chatgpt_oneshot_chat.jpg",
+        "beforeLabel": "用户输入：ChatGPT 一句直出带黑色方格线的拼豆图（1024×1024）",
+        "beforeImg": "assets/v2.4.0-realshot-and-ux/03_before_chatgpt_gridded_full.jpg",
+        "afterLabel": "更新后原生自动定格入格（精确识别 54×54 · 去黑格线 · 2916颗 32色）",
+        "afterImg": "assets/v2.4.0-realshot-and-ux/03_after_chatgpt_gridded_native_baked.jpg",
+        "altAfterLabel": "54×54 原格高清施工图纸（F15 正红 / H16 深黑 / E14 浅肤）",
+        "altAfterImg": "assets/v2.4.0-realshot-and-ux/03_after_chatgpt_gridded_native_sheet.png",
+        "note": "验证了“让 AI 直接按拼豆图纸格子出图 → 进工坊去线入格”的高保真链路：`detect_pixel_art_grid` 无需手动数格即准确识别出 54×54 网格（step 18.96px），完整剥除细黑网格线并保住眼中白色高光与红唇。"
+      },
+      {
+        "code": "04",
+        "title": "#04 · 用户实测 Gemini Pro 版（五官好但肤白绿漂）：真人实拍模式 vs 动漫卡通模式效果对照",
+        "tag": "Pro 版双模式对照",
+        "refImg": "assets/v2.4.0-realshot-and-ux/04_ref_gemini_pro.jpg",
+        "beforeLabel": "更新前（直接按像素转换 · 拱门爆荧光绿、眼神发散、皮肤惨白）",
+        "beforeImg": "assets/v2.4.0-realshot-and-ux/04_before_pro_52_v1_baked.jpg",
+        "afterLabel": "更新后 · 真人/宠物实拍 45×60（眉毛双眼立体清晰 · 2700颗 32色）",
+        "afterImg": "assets/v2.4.0-realshot-and-ux/04_after_pro_45x60_pf_v2_baked.jpg",
+        "altAfterLabel": "更新后 · 动漫/卡通 45×60（色块平铺偏硬对比供用户按喜好切换）",
+        "altAfterImg": "assets/v2.4.0-realshot-and-ux/04_after_pro_45x60_cel_v2_baked.jpg",
+        "note": "同图在两种「图片类型」下的真实对比：实拍人像走「真人 / 宠物实拍」时眼窝眉弓明显比旧版清晰；同时因为 Pro 原图本身底色偏高饱和青绿与偏白肤，也忠实说明单靠后期转图无法凭空补回源图缺失的暖血色（源图 Prompt 阶段仍需控绿、控白）。"
+      },
+      {
+        "code": "05",
+        "title": "#05 · 交互与易用性重构：去掉晦涩算法参数，合并为 3 类图片类型 + 按比例甜品点调格",
+        "tag": "UI 重构与端到端验收",
+        "refImg": "assets/v2.4.0-realshot-and-ux/05_ref_democat_52_pf_v2.jpg",
+        "beforeLabel": "改版前界面（散落“防白毛偏绿/抗锯齿/杂点净化0·1·2”与偏白冷对齐截图）",
+        "beforeImg": "assets/v2.4.0-realshot-and-ux/05_before_studio_old_ui.png",
+        "afterLabel": "改版后界面（8787 实机验收 · Step3 直选「动漫/卡通」「真人/宠物实拍」「去底做挂件」）",
+        "afterImg": "assets/v2.4.0-realshot-and-ux/05_after_studio_new_ui.png",
+        "altAfterLabel": "同步回归纸箱小白猫 52×52 真人/宠物实拍版（白毛零绿偏稳态验证）",
+        "altAfterImg": "assets/v2.4.0-realshot-and-ux/05_ref_democat_52_pf_v2.jpg",
+        "note": "把普通玩家看不懂的技术选项收归后台默认护航；按原图比例增加 -4/-1/滑杆/+1/+4 调格步进条与自动重算，右栏实拍赫本 45×60 实测零报错、2700 颗 32 色可立即出图。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "v2.4.0 全量用户实传样本（赫本 3:4 / ChatGPT 1:1 / 一句直出 / Pro / 纸箱白猫 / 重构 UI）六联对照总览",
+        "img": "assets/v2.4.0-realshot-and-ux/v240_overview_showcase.png"
+      }
+    ],
+    "pros": [
+      "彻底补齐非正方形人像（3:4 赫本等）的 edge_aware 采样子格路径，45×60 实拍眉眼、珍珠耳饰与正红唇色不再被均值抹糊。",
+      "实测验证 ChatGPT 一句直出带方格拼豆图可被 `detect_pixel_art_grid` 零手调精确识别（54×54）并干净去线入格，直接产出可开工施工图纸。",
+      "Web 与 Android 全端移除晦涩算法开关，统一按「动漫 / 卡通」「真人 / 宠物实拍」「去底做挂件」打包呈现，大幅降低拼豆玩家上手门槛，同时完善项目 Rule（每次交付跑通对比必入 deliveries HTML 档案）。"
+    ],
+    "cons": [
+      "对于源图本身明显过曝偏冷白或背景泛荧光青绿的 AI 图（如 Pro 版与 ChatGPT 直出拱门高光区），入格引擎会忠实遵循输入像素色相（例如 `B28 浅薄荷`、`E15 淡粉`），需要配合合适色温的源图或切换「真人 / 宠物实拍」后再微调色数。"
+    ],
+    "date": "2026-12-03 18:46"
+  },
+  {
+    "id": "v2.3.9-famous-4branches",
+    "version": "v2.3.9-famous-4branches",
+    "build": "29-four-branch",
+    "title": "动漫/现实 × 人物/物品 四大分支对比 + 阿尼亚 1:1 忠实重绘修复验证",
+    "commit": "Four-branch famous benchmark gallery: anime/real x character/object comparing direct vs pixel-redraw routes",
+    "apkInfo": "Web Studio 新模块化核心实测出图：覆盖 9 组知名 IP 与现实摄影样本，按「动漫×人物 / 动漫×物品 / 现实×人物 / 现实×物品」4 分支对比",
+    "directions": [
+      "【分支 01 · 动漫 × 人物】路飞与阿尼亚原图直接转拼豆虽可辨识，但受原画抗锯齿与背景色影响颗粒感较重；先生成方正 1px 轮廓像素画再对齐后，路飞仅 2655 颗（64×64·19 色）即可精准保留左眼刀疤、大笑齿舌与草帽红带。",
+      "【分支 02 · 动漫 × 物品】精灵球直接按贴图出豆外圈会有灰白抗锯齿碎边，火影四代目飞雷神苦无横置直接抠图则丢失刀锋与符文汉字；AI 45° 斜构图重绘再对齐（100×100·仅 1849 颗·15 色），刀刃明暗倒角、黑框与手写封印符文清晰锐利。",
+      "【分支 03 · 现实 × 人物】赫本、泰勒·斯威夫特与爱因斯坦真实写真受舞台反光与背景色彩抢占有限色数影响，直转 68×96 需要 6300~6500 颗且眉眼细节糊化；先生成 Q 版/像素肖像再对齐，背景零杂点，赫本红唇珍珠耳坠、泰勒多层次金银项链与爱因斯坦纯净灰度白发全数毕现。",
+      "【分支 04 · 现实 × 物品】宝丽来 SX-70 相机直转容易受金属高光噪点影响，3×3 立体魔方白色顶面在直转模式下易与白底混融并出现杂点；经过 AI 像素重建后再对齐，每个贴纸黑边方格完整闭合、镜头青光与红色快门一颗不差。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "分支 01 动漫·人物 #01：蒙奇·D·路飞（海贼王）— 2655 颗还原草帽/刀疤/大笑",
+        "tag": "动漫 × 人物",
+        "refImg": "assets/v2.3.9-famous-4branches/ref_01_luffy.png",
+        "beforeImg": "assets/v2.3.9-famous-4branches/01_luffy_direct_pf_baked.jpg",
+        "beforeLabel": "① 原图直转 (64×96 · 6144颗 · 32色)",
+        "afterImg": "assets/v2.3.9-famous-4branches/01_luffy_ai_bead_baked.jpg",
+        "afterLabel": "② AI 像素再出豆 (64×64 · 2655颗 · 19色)",
+        "altAfterImg": "assets/v2.3.9-famous-4branches/01_luffy_ai_bead_sheet.png",
+        "altAfterLabel": "② 路飞 64×64 高清施工图纸",
+        "note": "路线②用豆量不足路线①一半（2655 vs 6144 颗）且去掉杂乱蓝天边缘，左眼下刀疤与白牙红舌极其爽利。"
+      },
+      {
+        "code": "02",
+        "title": "分支 01 动漫·人物 #02：阿尼亚·福杰 — 1:1 忠实重绘（旧 Q版缩头漂移 vs 新 72×108 锁定原图）",
+        "tag": "动漫 × 人物",
+        "refImg": "assets/v2.3.9-famous-4branches/ref_02_anya.png",
+        "beforeImg": "assets/v2.3.9-famous-4branches/02_anya_ai_bead_baked.jpg",
+        "beforeLabel": "修复前②（擅自Q版缩头、偏浓黑边、换掉奶黄底）",
+        "afterImg": "assets/v2.3.9-famous-4branches/02_anya_faithful_v2_baked.jpg",
+        "afterLabel": "修复后② 1:1忠实像素→拼豆 (72×108 · 7776颗 · 28色)",
+        "altAfterImg": "assets/v2.3.9-famous-4branches/02_anya_faithful_v2_sheet.png",
+        "altAfterLabel": "② 阿尼亚 1:1 高保真 72×108 施工图纸",
+        "note": "接受用户「与原图一致性差距过大」反馈：升级 Web/Android 双端 `faithful_pixel` 1:1 原位锁定规则后，阿尼亚完整保住原画 2:3 近景构图、#FFF6D6 奶油底、浅桃粉发色、柔褐细线轮廓与橄榄绿渐变眸，仅在生成其余 5 组时遇生图模型 HTTP 429 额度限制。"
+      },
+      {
+        "code": "03",
+        "title": "分支 02 动漫·物品 #01：经典红白精灵球（宝可梦）— 仅 8 色纯正黑框圆球",
+        "tag": "动漫 × 物品",
+        "refImg": "assets/v2.3.9-famous-4branches/ref_06_pokeball.jpg",
+        "beforeImg": "assets/v2.3.9-famous-4branches/06_pokeball_direct_cel_baked.jpg",
+        "beforeLabel": "① 原图直转 (52×52 · 2127颗 · 16色)",
+        "afterImg": "assets/v2.3.9-famous-4branches/06_pokeball_ai_bead_baked.jpg",
+        "afterLabel": "② AI 像素再出豆 (100×100 · 7780颗 · 8色)",
+        "altAfterImg": "assets/v2.3.9-famous-4branches/06_pokeball_ai_bead_sheet.png",
+        "altAfterLabel": "② 精灵球施工图纸 (8色极简)",
+        "note": "路线②消除原图锯齿边缘残余，仅用 8 种豆色即可呈现红顶高光弧、立体背影与纯黑圆扣外圈。"
+      },
+      {
+        "code": "04",
+        "title": "分支 02 动漫·物品 #02：四代目飞雷神三叉苦无（火影）— 45° 斜构图 1849 颗还原符文",
+        "tag": "动漫 × 物品",
+        "refImg": "assets/v2.3.9-famous-4branches/ref_07_kunai_yondaime.jpg",
+        "beforeImg": "assets/v2.3.9-famous-4branches/07_kunai_direct_tight_baked.jpg",
+        "beforeLabel": "① 紧裁后直转 (88×28 · 541颗 · 18色)",
+        "afterImg": "assets/v2.3.9-famous-4branches/07_kunai_ai_bead_baked.jpg",
+        "afterLabel": "② AI 斜向像素再出豆 (100×100 · 1849颗 · 15色)",
+        "altAfterImg": "assets/v2.3.9-famous-4branches/07_kunai_ai_bead_sheet.png",
+        "altAfterLabel": "② 飞雷神苦无高清图纸",
+        "note": "长条形道具直接转图极易丢失刀刃边缘，路线②改用 45° 等距RPG道具构图，仅 1849 颗完整保留刃面分色与握柄封印字符。"
+      },
+      {
+        "code": "05",
+        "title": "分支 03 现实·人物 #01：奥黛丽·赫本 — 真人彩照直转 vs 像素肖像化",
+        "tag": "现实 × 人物",
+        "refImg": "assets/v2.3.9-famous-4branches/ref_03_hepburn.jpg",
+        "beforeImg": "assets/v2.3.9-famous-4branches/03_hepburn_direct_pf_baked.jpg",
+        "beforeLabel": "① 照片直转 (68×94 · 6392颗 · 32色)",
+        "afterImg": "assets/v2.3.9-famous-4branches/03_hepburn_ai_bead_baked.jpg",
+        "afterLabel": "② AI 像素肖像再出豆 (100×100 · 4268颗 · 28色)",
+        "altAfterImg": "assets/v2.3.9-famous-4branches/03_hepburn_ai_bead_sheet.png",
+        "altAfterLabel": "② 赫本 100×100 施工图纸",
+        "note": "照片直转保留深绿门拱与灰柱背景；AI 重绘去除杂景并将眉弓、红唇、珍珠耳环及礼服褶皱提炼为 4268 颗干净肖像。"
+      },
+      {
+        "code": "06",
+        "title": "分支 03 现实·人物 #02：泰勒·斯威夫特 — 复杂霓虹舞台照去噪成画",
+        "tag": "现实 × 人物",
+        "refImg": "assets/v2.3.9-famous-4branches/ref_04_taylor.jpg",
+        "beforeImg": "assets/v2.3.9-famous-4branches/04_taylor_direct_pf_baked.jpg",
+        "beforeLabel": "① 舞台照直转 (68×96 · 6528颗 · 32色)",
+        "afterImg": "assets/v2.3.9-famous-4branches/04_taylor_ai_bead_baked.jpg",
+        "afterLabel": "② AI 像素肖像再出豆 (100×100 · 5369颗 · 28色)",
+        "altAfterImg": "assets/v2.3.9-famous-4branches/04_taylor_ai_bead_sheet.png",
+        "altAfterLabel": "② 泰勒·斯威夫特高清施工图纸",
+        "note": "原图右上彩棱背景直转时会抢占大量高饱和色名额，使脸部色阶变粗；路线②专注人物主体，完整画出层叠金银项链与眼线眼神光。"
+      },
+      {
+        "code": "07",
+        "title": "分支 03 现实·人物 #03：爱因斯坦 — 黑白银盐肖像的 13 色纯净灰度拼豆",
+        "tag": "现实 × 人物",
+        "refImg": "assets/v2.3.9-famous-4branches/ref_05_einstein.jpg",
+        "beforeImg": "assets/v2.3.9-famous-4branches/05_einstein_direct_pf_baked.jpg",
+        "beforeLabel": "① 黑白写真直转 (72×90 · 6480颗 · 24色)",
+        "afterImg": "assets/v2.3.9-famous-4branches/05_einstein_ai_bead_baked.jpg",
+        "afterLabel": "② AI 黑白像素画再出豆 (100×100 · 6662颗 · 13色)",
+        "altAfterImg": "assets/v2.3.9-famous-4branches/05_einstein_ai_bead_sheet.png",
+        "altAfterLabel": "② 爱因斯坦 13 色灰度施工图纸",
+        "note": "真实黑白照直转可能因胶片颗粒落出微量色偏豆；路线②全白卷发、浓密胡须与粗花呢衣领仅用 13 种高纯度黑白灰豆即立体呈现。"
+      },
+      {
+        "code": "08",
+        "title": "分支 04 现实·物品 #01：宝丽来 SX-70 复古折叠相机 — 机械质感与玻璃反光",
+        "tag": "现实 × 物品",
+        "refImg": "assets/v2.3.9-famous-4branches/ref_08_polaroid.jpg",
+        "beforeImg": "assets/v2.3.9-famous-4branches/08_polaroid_direct_pf_baked.jpg",
+        "beforeLabel": "① 实拍直转 (72×68 · 4896颗 · 28色)",
+        "afterImg": "assets/v2.3.9-famous-4branches/08_polaroid_ai_bead_baked.jpg",
+        "afterLabel": "② AI 像素重绘再出豆 (135×135 · 8972颗 · 24色)",
+        "altAfterImg": "assets/v2.3.9-famous-4branches/08_polaroid_ai_bead_sheet.png",
+        "altAfterLabel": "② 宝丽来相机高清图纸",
+        "note": "直转仅能表达大致块面且背景占据一半篇幅；AI 像素重绘清晰分离棕红蒙皮、银灰金属倒角、黑色风箱与镜头青蓝反光点。"
+      },
+      {
+        "code": "09",
+        "title": "分支 04 现实·物品 #02：3×3 立体魔方 — 解决白色顶面与白底黏连溃散",
+        "tag": "现实 × 物品",
+        "refImg": "assets/v2.3.9-famous-4branches/ref_10_rubiks.jpg",
+        "beforeImg": "assets/v2.3.9-famous-4branches/10_rubiks_direct_pf_baked.jpg",
+        "beforeLabel": "① 实拍直转 (64×64 · 4096颗 · 24色)",
+        "afterImg": "assets/v2.3.9-famous-4branches/10_rubiks_ai_bead_baked.jpg",
+        "afterLabel": "② AI 等距像素再出豆 (150×150 · 11191颗 · 16色)",
+        "altAfterImg": "assets/v2.3.9-famous-4branches/10_rubiks_ai_bead_sheet.png",
+        "altAfterLabel": "② 3×3 魔方施工图纸",
+        "note": "最典型的对比样本：白底实拍魔方直转时顶面 9 块白贴纸轮廓直接融化到白底中；路线②以严格黑线锁住白色顶格与三面 27 个饱满纯色方块。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S05",
+        "title": "阿尼亚一致性根治四联对照（原图 vs ①直出 vs 旧②Q版漂移 vs 新② 1:1 忠实锁定）",
+        "img": "assets/v2.3.9-famous-4branches/anya_consistency_fix.png"
+      },
+      {
+        "code": "S01",
+        "title": "分支 01 · 动漫 × 人物对比总览（路飞 / 阿尼亚）",
+        "img": "assets/v2.3.9-famous-4branches/branch_01_anime_people.png"
+      },
+      {
+        "code": "S02",
+        "title": "分支 02 · 动漫 × 物品对比总览（精灵球 / 飞雷神苦无）",
+        "img": "assets/v2.3.9-famous-4branches/branch_02_anime_items.png"
+      },
+      {
+        "code": "S03",
+        "title": "分支 03 · 现实 × 人物对比总览（赫本 / 泰勒·斯威夫特 / 爱因斯坦）",
+        "img": "assets/v2.3.9-famous-4branches/branch_03_real_people.png"
+      },
+      {
+        "code": "S04",
+        "title": "分支 04 · 现实 × 物品对比总览（宝丽来 SX-70 / 立体魔方）",
+        "img": "assets/v2.3.9-famous-4branches/branch_04_real_items.png"
+      }
+    ],
+    "pros": [
+      "完整建立「动漫/现实 × 人物/物品」四大象限实战测试集，双路线全数经豆绘工坊新引擎实际出图渲染验证。",
+      "路线①适合追求「照片马赛克还原度」或完整保留背景氛围的大画幅挂画；路线②适合追求「低颗数、免去背景杂色、手工好拼且五官/边框绝对锐利」的精品挂件与摆件。"
+    ],
+    "cons": [
+      "泰勒·斯威夫特右肩微卷发环与爱因斯坦左侧发丝闭合环内极小纯白间隙会被外背景泛洪一并镂空，极细封闭白孔建议在画布手动补回几颗 H1。",
+      "长宽比极扁的物品（如横置苦无）若原图带大片白边直接转 Cel 模式会压扁主图，推荐先裁剪或采用 45° 斜构图 AI 像素化。"
+    ]
+  },
+  {
+    "id": "v2.3.8-multi-case",
+    "version": "v2.3.8-multi-case",
+    "build": "28-multi-case",
+    "title": "多图跨品类实战压力测试 + 修复两项核心去背/网格瑕疵（梗图文字/动漫少女/抹茶蛋糕/柯基/漂移棋盘格）",
+    "commit": "DP cut-aware grid scoring + smooth vignette backdrop flood-fill + multi-category E2E verification",
+    "apkInfo": "Web Studio + Android Kotlin 同步落盘：新增 DP 非均匀偏移打分 `score_dp_cuts_axis` 与渐变背景剔除；通过 pytest、Android 单测/lint 与多品类 14 组实机成图",
+    "directions": [
+      "使用最新精修 Prompt 新生成 4 大非睡姿三花猫品类图像（`干嘛......` 汉字表情包、日系大眼动漫头像、草莓抹茶蛋糕、蜂蜜暖橘柯基），并联合存量 10 组难度与对照图（总计 14 组端到端任务）全部投入实跑中的 Web Studio 接口验证。",
+      "目检存量高压测试图时揪出并立即修复了 **2 个真实隐藏边界漏洞**：① `ref_torture_1024`（存在 X 轴局部漂移）此前因硬尺格网打分落成 `65×64`，加入 DP 割线自适应评估 (`dp_sx_cache`) 后稳稳锁定精确 **`64×64`**（仅 9 色 1301 颗）；② `cn05` 渐变压暗橄榄背景此前右半残余 `6413` 颗，新增低饱和渐变边缘连通跟踪后 360° 干净去除全部底色（降至 `4929` 颗），且零误伤前景毛发。",
+      "4 大新品类成图全数达标：`干嘛......` 白色汉字笔画分明零泥点串色（`H2+M15+H7`）、动漫少女下颌圆润无 90° 切角且 1px 海军领白边清晰、抹茶蛋糕 `B8` 红绿对比浓郁与雪白奶油 `H2` 无泛黄、柯基 `A6` 暖橘配纯白胸毛 `H1`。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 跨品类测试 01：三花猫「干嘛......」白字梗图（汉字叠加 + 不对称黑橘斑块 + 双眼高光）",
+        "tag": "梗图白字还原",
+        "refImg": "assets/v2.3.8-multi-case/ref_caseA_calico_meme.png",
+        "beforeLabel": "AI 精修像素原图（干嘛...... 笔画清晰 + H7 纯黑）",
+        "beforeImg": "assets/v2.3.8-multi-case/ai_caseA_calico_meme.jpg",
+        "afterLabel": "Web Studio 100×100 热熨成品（21 色 · H7 4182 / M15 1898 / H2 847）",
+        "afterImg": "assets/v2.3.8-multi-case/baked_caseA_100x100.jpg",
+        "altAfterLabel": "72×72 压缩版热熨图 & 100×100 施工图纸 PNG",
+        "altAfterImg": "assets/v2.3.8-multi-case/sheet_caseA_100x100.png",
+        "note": "顶部白色像素汉字「干嘛......」无黑边糊字或断笔；猫脸黑耳落正 `H7` 纯黑，鼻头 `F14` 粉嫩，双眼橄榄绿虹膜与左上 `1` 格雪白高光严格对称。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 跨品类测试 02：日系大眼二次元少女头像（圆润下颌 + 1px 海军领白边 + 星形发夹）",
+        "tag": "动漫二次元人物",
+        "refImg": "assets/v2.3.8-multi-case/ai_caseC_anime_girl.jpg",
+        "beforeLabel": "72×72 原生拼豆热熨成品（3093 颗 · 26 色 · G8/C12/H7）",
+        "beforeImg": "assets/v2.3.8-multi-case/baked_caseC_72x72.jpg",
+        "afterLabel": "52×52 单板挂件缩小版（1653 颗 · 保留双眼高光与发夹轮廓）",
+        "afterImg": "assets/v2.3.8-multi-case/baked_caseC_52x52.jpg",
+        "altAfterLabel": "72×72 高清施工图纸 PNG",
+        "altAfterImg": "assets/v2.3.8-multi-case/sheet_caseC_72x72.png",
+        "note": "脸颊与下颌严格走柔和斜阶圆弧（绝无 90° 方脸切角）；桃橙暖肤色零泛绿，蓝色星形发夹 `C6` 与领口 `1px` 白色滚边 `H1` 全部精准保真。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 跨品类测试 03/04：非动物甜品「草莓抹茶蛋糕」与宠物「蜂蜜柯基挂件」（白底去背实战）",
+        "tag": "甜品 & 萌宠挂件",
+        "refImg": "assets/v2.3.8-multi-case/ai_caseD1_matcha_cake.jpg",
+        "beforeLabel": "草莓抹茶千层 100×100 去背热熨（B8 1112 / A26 924 / H2 雪白奶油）",
+        "beforeImg": "assets/v2.3.8-multi-case/baked_caseD1_100x100.jpg",
+        "afterLabel": "蜂蜜暖橘柯基 100×100 去背热熨（A6 994 / H1 雪白 / B28 薄荷铃）",
+        "afterImg": "assets/v2.3.8-multi-case/baked_caseD2_100x100.jpg",
+        "altAfterLabel": "柯基 52×52 缩小挂件 & 抹茶蛋糕高清图纸 PNG",
+        "altAfterImg": "assets/v2.3.8-multi-case/sheet_caseD1_100x100.png",
+        "note": "验证甜品与宠物多色高饱和场景：鲜红草莓与亮绿叶片零偏灰、纯白奶油与柯基白胸零黄染/零绿偏、纯白外背景 100% 干净切除。"
+      },
+      {
+        "code": "04",
+        "title": "#04 · 本次巡检定位并修复两项算法瑕疵：假棋盘漂移网格 65→64 & 渐变橄榄底残影全净",
+        "tag": "缺陷复现与根治",
+        "refImg": "assets/v2.3.8-multi-case/after_torture_64x64.jpg",
+        "beforeLabel": "修复前 cn05 渐变压暗橄榄底（右半边 1484 颗残底未去除 · 6413 颗）",
+        "beforeImg": "assets/v2.3.8-multi-case/before_cn05_half_bg.jpg",
+        "afterLabel": "修复后 cn05 全景去底（4929 颗 · 右侧渐变灰底完整清零）",
+        "afterImg": "assets/v2.3.8-multi-case/after_cn05_clean.jpg",
+        "altAfterLabel": "同步修复 torture_1024 漂移格网精确归位 64×64（9 色 · 1301 颗）",
+        "altAfterImg": "assets/v2.3.8-multi-case/after_torture_64x64.jpg",
+        "note": "左图可清晰看见修复前渐变背景因四角明度差超单一固定容差导致右半留底；修复后通过平滑低饱和梯度连通洪泛与 DP 割线打分同时消除了两项问题。"
+      },
+      {
+        "code": "05",
+        "title": "#05 · 存量复杂多画风回归过检：sdxl05 柔影三花 / 橘猫特写 / 纸箱小白猫 / v237 睡姿三花",
+        "tag": "全套存量回归",
+        "refImg": "assets/v2.3.8-multi-case/baked_cn_orange_96x96.jpg",
+        "beforeLabel": "sdxl05 棕灰柔影三花 64×64 去背成图（保留胡须与绿眼高光）",
+        "beforeImg": "assets/v2.3.8-multi-case/baked_sdxl05_64x64.jpg",
+        "afterLabel": "v237 原景条纹床单睡姿三花 192×107（零回归波动）",
+        "afterImg": "assets/v2.3.8-multi-case/baked_v237_scene_192x107.jpg",
+        "altAfterLabel": "纸箱小白猫 52×52 标准板热熨成图",
+        "altAfterImg": "assets/v2.3.8-multi-case/baked_sdxl_box_52x52.jpg",
+        "note": "所有历史对照样本在新版算法下均无一例退化，跨分辨率、跨风格稳态运行。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "「多图跨品类实测总览 · AI像素重绘 × 豆绘工坊全链路验收」六联对比总览图",
+        "img": "assets/v2.3.8-multi-case/v238_multi_case_showcase.png"
+      }
+    ],
+    "pros": [
+      "14 组涵盖汉字梗图、二次元人形、甜品食物、萌宠挂件、假棋盘格、渐变影棚底与复杂条纹床单的样本全数通过实机 Web Studio 全链路生成。",
+      "发现并从算法层彻底修复了 X 漂移 65×64 误差与渐变 studio 底去背残余，Web Python 与 Android Kotlin 核心保持 1:1 逻辑同构并新增双端单测锁死。"
+    ],
+    "cons": [
+      "云端 `gemini-3.1-flash-image` 偶发高峰期 `HTTP 503` 限流时，原图阶段 `Case B（蓝床单纯白猫）` AI 重绘未能出图（诚实记录并继续验证 `Case A/C/D1/D2` 及全量存量样本）。"
+    ],
+    "date": "2026-12-03 01:09"
+  },
+  {
+    "id": "v2.3.7-lit-192",
+    "version": "v2.3.7-lit-192",
+    "build": "27-lit-tone",
+    "title": "按反馈轻提亮一丢丢：保留「192×107 质感原景风格」，将暗砖棕/重阴影调回通透暖金棕与浅灰床单",
+    "commit": "midtone gamma 0.85 calibration + v4 192x107/179x120",
+    "apkInfo": "保持 Web + Android 同构核心零回退；deliveries v2.3.7 对比入库并重跑全套 pytest/repo 校验",
+    "directions": [
+      "针对你在 `v2.3.5 #03` 上指出的「这个风格好 不过颜色太深了一丢丢」：锁定纯黑毛发暗区不动（继续稳稳落回 `H7 纯黑`），仅对中调至暗部灰/棕色做柔和 γ=0.85~0.88 轻提亮。",
+      "原景 `192×107` 实拼配比变化：原本偏暗的 `F10 红棕 (620)` 全部退出主力区，变为 **`G10 橙棕 (1677)` + `G8 深棕 (876)` + `G7 棕色 (818)` + `G13 中棕 (654)`**，条纹床单也由偏深黑的 `H5/M15` 提亮回自然清透的 **`H4 深灰 (3815)` + `H3 中灰 (1039)`**；主黑 (`H7 5240`) 与雪白 (`H2 2962`) 毫发无损。",
+      "白底抠底版 (`179×120` 与 `96×64`) 同步完成同样轻提亮校准：卷尾暗斑纹不再像之前黑成一片，而是通透分明的 **`G8 深棕` 虎斑条纹配 `G10 橙棕` 绒毛**。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 正中对比你指出的 #03 原景版：修复前（颜色太深一丢丢） vs 修复后 v2.3.7（轻提亮一格 · 通透自然）",
+        "tag": "你点名喜欢的原景风格 · 轻提亮",
+        "refImg": "assets/v2.3.7-lit-192/ref_sleeping_calico.jpg",
+        "beforeLabel": "修改前 v2.3.5 #03（192×107 · F10偏暗砖红 + 床单偏黑）",
+        "beforeImg": "assets/v2.3.7-lit-192/before_v235_scene_dark.jpg",
+        "afterLabel": "修改后 v2.3.7（192×107 轻提亮 · H7纯黑/H4浅灰床单/G10+G8+G7暖棕）",
+        "afterImg": "assets/v2.3.7-lit-192/baked_scene_lit_192x107.jpg",
+        "altAfterLabel": "同色调 96×54 四板兼容热熨图",
+        "altAfterImg": "assets/v2.3.7-lit-192/baked_scene_lit_96x54.jpg",
+        "note": "一眼看对比：床单变得清亮不发闷，猫背与尾巴从暗红黑变成跟实拍猫一致的通透暖金橘配深棕条纹，头部黑斑依然深邃纯正。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 可直接打印的原景施工图（192×107 原生格网 & 96×54 四板版）",
+        "tag": "原景施工图纸 PNG",
+        "refImg": "assets/v2.3.7-lit-192/after_ai_scene_v4.jpg",
+        "beforeLabel": "96×54 四板兼容施工图纸（5184 颗 · 25 色 · 25.0×14.0 cm）",
+        "beforeImg": "assets/v2.3.7-lit-192/sheet_scene_lit_96x54.png",
+        "afterLabel": "192×107 原生超精细施工图纸（20544 颗 · 28 色）",
+        "afterImg": "assets/v2.3.7-lit-192/sheet_scene_lit_192x107.png",
+        "note": "两个规格均已彻底告别 F10/F11 偏暗砖红，全猫毛发阴影均由 G10 / G13 / G7 / G8 同色系天然阶梯衔接。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 同步轻提亮白底挂件版（179×120 & 96×64）",
+        "tag": "白底去背版轻提亮",
+        "refImg": "assets/v2.3.7-lit-192/ref_sleeping_calico.jpg",
+        "beforeLabel": "179×120 原生白底热熨成品（G10 2417 + G8 843 + G7 741 + H7 6566 + H2 2870）",
+        "beforeImg": "assets/v2.3.7-lit-192/baked_white_lit_179x120.jpg",
+        "afterLabel": "96×64 四板拼板白底热熨成品（21 色 · 4189 颗 · 25.0×16.6 cm）",
+        "afterImg": "assets/v2.3.7-lit-192/baked_white_lit_96x64.jpg",
+        "altAfterLabel": "96×64 白底施工图纸",
+        "altAfterImg": "assets/v2.3.7-lit-192/sheet_white_lit_96x64.png",
+        "note": "如果制作纯猫抠底摆件，这一版的尾巴虎斑（G8+G10）与白毛明度比前面更亮堂通透。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "「轻提亮一丢丢 · 保留原景风格」v2.3.7 修改前后六格总览",
+        "img": "assets/v2.3.7-lit-192/v237_lit_showcase.png"
+      }
+    ],
+    "pros": [
+      "完整保留你认可的 192×107 真实像素毛发与床单风格，同时精准提亮中暗部一阶，彻底去掉闷暗砖红感和床单偏黑感。",
+      "尾巴虎斑条纹转为暖深棕 G8 + 金橘 G10，层次一目了然，不会在热熨成品图里糊成一团黑。"
+    ],
+    "cons": [
+      "本次轻量提亮（γ=0.85）作为校准后成图输出到档案；Web Studio 对用户日常上传图默认仍保持像素级忠实直读，避免意外改动他人自带高亮像素画的原色。"
+    ],
+    "date": "2026-12-03 00:10"
+  },
+  {
+    "id": "v2.3.6-exact-color",
+    "version": "v2.3.6-exact-color",
+    "build": "26-exact-color",
+    "title": "校色精准收口：纠正「棕变暗砖红」色偏，精准还原实拍三花猫「暖金橘棕 + 纯黑 + 雪白 + 虎斑纹尾」",
+    "commit": "exact golden-ginger calibration (remove auburn bias)",
+    "apkInfo": "Web Studio + Android Prompt 去除 auburn/brick-red 诱导；全套测试与 live UI 通过",
+    "directions": [
+      "定位到 v2.3.5 虽然修好了纯黑（H7）与纯白（H1/H2），但因 Prompt 中引入了 `reddish-chestnut / auburn` 描述，导致原本三花猫温暖的金橘/焦糖毛色落成了过暗偏红的砖棕 `F10 / F11`。",
+      "通过对实拍原照做物理白平衡校准（计算中性灰床单与白胸毛色温增益后对比 MARD 色卡），精确锚定真实三花猫的「暖金橘棕 G10 (#DA8C42) / F18 (#D07F4A) / G7 (#985C3A) + H7 纯黑 + H2 极浅灰(#FBFBFB) + 虎斑深棕尾」，同步去除 `ai_redraw.py` 与 `AiPromptBuilder.kt` 中的砖红偏色词汇。",
+      "重绘产出白底（原生 `179×120`、精细 `96×64`、单板 `52×35`）与原景（`96×54`）多规格图纸与热熨预览，对比原照达到高度一致。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 修复砖红偏深：v2.3.5（F10/F11 暗砖红） vs v2.3.6（G10/F18/G7 暖金橘棕 + H7 纯黑 + H2 雪白）",
+        "tag": "校色 1:1 收口",
+        "refImg": "assets/v2.3.6-exact-color/ref_sleeping_calico.jpg",
+        "beforeLabel": "修复前 v2.3.5（黑/白已正，但棕色过暗偏砖红 F10/F11）",
+        "beforeImg": "assets/v2.3.6-exact-color/before_v235_brick_red.jpg",
+        "afterLabel": "修复后 v2.3.6 热熨图（96×64 · H7纯黑/H2雪白/G10橙棕/F18/G7）",
+        "afterImg": "assets/v2.3.6-exact-color/baked_white_96x64.jpg",
+        "altAfterLabel": "1:1 原生像素热熨图（179×120 · 全虎斑尾纹与耳廓细节）",
+        "altAfterImg": "assets/v2.3.6-exact-color/baked_white_179x120.jpg",
+        "note": "并排对照左上实拍原照：三花橘背、左臀焦糖斑、橘颊高光、右下浅橘内耳与深棕黑虎斑条纹尾全部回到真实自然亮度与暖度。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 可直接打印开拼：96×64 精细图纸 vs 52×35 单板兼容图纸",
+        "tag": "96×64 & 单板 52×35",
+        "refImg": "assets/v2.3.6-exact-color/after_ai_exact_white_v4.jpg",
+        "beforeLabel": "96×64 精细施工图纸（4189 颗 · 21 色 · 25.0×16.6 cm）",
+        "beforeImg": "assets/v2.3.6-exact-color/sheet_white_96x64.png",
+        "afterLabel": "52×35 单板兼容热熨成品（1261 颗 · 16 色 · 1×1 标准板）",
+        "afterImg": "assets/v2.3.6-exact-color/baked_white_52x35.jpg",
+        "altAfterLabel": "52×35 施工图纸",
+        "altAfterImg": "assets/v2.3.6-exact-color/sheet_white_52x35.png",
+        "note": "即便缩放到单板 52×35，纯黑 H7 (622)、雪白 H2 (253)、金橘 G10 (151) 与尾巴深棕条纹仍然层次分明。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 原景保留床单纹理对照（96×54 四板版）",
+        "tag": "原景全还原",
+        "refImg": "assets/v2.3.6-exact-color/ref_sleeping_calico.jpg",
+        "beforeLabel": "原景真色 AI 像素画（原生 192×107）",
+        "beforeImg": "assets/v2.3.6-exact-color/after_ai_exact_scene_v4.jpg",
+        "afterLabel": "豆绘工坊 96×54 原景热熨成品（G10 314 + G7 207 + H7 1346 + H2 774）",
+        "afterImg": "assets/v2.3.6-exact-color/baked_scene_96x54.jpg",
+        "note": "背景条纹灰床单还原中性灰调，主体猫咪温暖金橘毛与黑/白区高度吻合原片。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "「精确校色 1:1 还原」v2.3.6 修复砖红偏深前后全对比",
+        "img": "assets/v2.3.6-exact-color/v236_exact_color_showcase.png"
+      }
+    ],
+    "pros": [
+      "彻底平衡了之前两版的正反色偏：既不泛黄泛灰（v2.3.4），也不偏暗偏砖红（v2.3.5），实现真黑、洁白与暖金橘虎斑的真实还原。",
+      "双端测试、240px 高密原格直入导出与两地服务器视觉对照全部一次性通过。"
+    ],
+    "cons": [
+      "实拍白毛含极轻微室内阴影折叠，因此主白落在 MARD H2（#FBFBFB，与 H1 #FFFFFF 肉眼几乎纯白一致）；若备豆习惯统一只买 H1，可在右侧「用豆清单」一键把 H2 换色为 H1。"
+    ],
+    "date": "2026-12-02 23:45"
+  },
+  {
+    "id": "v2.3.5-truecolor-1to1",
+    "version": "v2.3.5-truecolor-1to1",
+    "build": "25-truecolor",
+    "title": "「颜色 1:1 还原 · 纹路细节 1:1 还原」：修复黑变灰/棕变黄/白变米偏色与高密像素原格截断",
+    "commit": "palette ink guard + 1:1 color prompt + 240px native align",
+    "apkInfo": "Web Studio + Android OklabQuantizer / AiPromptBuilder / PixelArtGridAligner 同构升级并全绿验证",
+    "directions": [
+      "1:1 真色防偏色量化保护（pixel_align.py / pixel_cel.py / OklabQuantizer.kt）：发现数字图像中的纯黑毛发/描边（#181818~#242424，okL <= 0.225）因 CIEDE2000 数值距离更靠近灰黑 H6 [44,44,44] 而整体灰化，同时轻微暖白毛发落入米黄 A1。现加入 Deep-Black Ink Guard（okL <= 0.225 & okC <= 0.042 时重罚灰阶 H6/H5，忠实锁回 H7 纯黑 / H16 深黑）与收紧的微暖纯白去黄偏置，让黑归纯黑、白归纯白。",
+      "精修 Prompt 1:1 色彩深度与毛发纹理锁定（ai_redraw.py / AiPromptBuilder.kt）：彻底禁用粉彩/复古暖黄滤镜词汇，新增 `1:1 True Color Value & Fine Texture Lock`，强制保持纯黑 `#060606-#121212`、纯雪白 `#F8F8F8-#FFFFFF`、深栗赤棕 `#5A2B10/#8C4418/#B8642A`，以及猫背边界错落毛发、螺旋卷尾深焦糖与栗棕虎斑纹路。",
+      "高密像素原格检测上限从 160 提升至 240（pixel_align.py / PixelArtGridAligner.kt / server.py / app.js / index.html）：此前模型生成的精细 179×120（白底）与 192×107（原景）像素图被 160 截断成 160×120 拉扁或 64×36 三倍混叠丢纹路；放开至 240 后可直接 1:1 还原 `179×120`、`192×107` 全纹路，并在 Stage-2 向下重采样至 `96×64` / `52×35` 时完整保住尾巴条纹与圆脸弧线。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 色彩彻底纠偏：修复前 v2.3.4（H6 灰+A1 米+G10 亮黄） vs 修复后 v2.3.5（H7 纯黑+H1 纯白+F10/F11/G8 深栗棕）",
+        "tag": "1:1 色彩与纹路修复",
+        "refImg": "assets/v2.3.5-truecolor-1to1/ref_sleeping_calico.jpg",
+        "beforeLabel": "修复前 v2.3.4（黑变H6灰、白变A1米、棕变亮橙、尾条纹丢失）",
+        "beforeImg": "assets/v2.3.5-truecolor-1to1/before_v234_color_drift.jpg",
+        "afterLabel": "修复后 v2.3.5 热熨预览（96×64 · 14色 · H7纯黑/H1纯白/F10深红棕）",
+        "afterImg": "assets/v2.3.5-truecolor-1to1/baked_white_96x64.jpg",
+        "altAfterLabel": "1:1 原生高密像素热熨预览（179×120 · 23色 · 全毛发微纹路）",
+        "altAfterImg": "assets/v2.3.5-truecolor-1to1/baked_white_179x120.jpg",
+        "note": "实拼 MARD 用豆从「H6 1419 + A1 844 + G10 753（0 颗 H1）」彻底纠正为「H7 纯黑 2051 + H1 纯白 802 + F10 红棕 715 + F11 深棕红 189 + G8 深棕 123」，同时 1:1 重现深棕斑纹尾与柔和圆脸。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 精细施工图纸 vs 单板兼容图纸（1:1 颜色与纹路向下保真重采样）",
+        "tag": "高密原格 & 单板兼容",
+        "refImg": "assets/v2.3.5-truecolor-1to1/after_ai_truecolor_white.jpg",
+        "beforeLabel": "96×64 精细施工图纸（4239 颗 · 14 色 · 2×2 板 25.0×16.6 cm）",
+        "beforeImg": "assets/v2.3.5-truecolor-1to1/sheet_white_96x64.png",
+        "afterLabel": "52×35 单板兼容图纸（1271 颗 · 13 色 · 1×1 标准板）",
+        "afterImg": "assets/v2.3.5-truecolor-1to1/sheet_white_52x35.png",
+        "note": "因为先在原生 179×120 高清平面净化锁色再重采样，缩至单块 52×52 拼板（52×35）时依然保持纯黑 H7、纯白 H1、深栗棕尾条纹与圆润闭眼。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 连带原照灰纹床单 1:1 复现版（192×107 原生格网实证 240 上限突破）",
+        "tag": "原景全还原 192×107",
+        "refImg": "assets/v2.3.5-truecolor-1to1/ref_sleeping_calico.jpg",
+        "beforeLabel": "1:1 原景真色像素图（检测 192×107 · 7.17px 严格方格）",
+        "beforeImg": "assets/v2.3.5-truecolor-1to1/after_ai_truecolor_scene.jpg",
+        "afterLabel": "豆绘工坊 192×107 原生热熨预览（H7 5334 + H2 雪白 2619 + F10 2029）",
+        "afterImg": "assets/v2.3.5-truecolor-1to1/baked_scene_192x107.jpg",
+        "altAfterLabel": "96×54 四板版热熨预览",
+        "altAfterImg": "assets/v2.3.5-truecolor-1to1/baked_scene_96x54.jpg",
+        "note": "解除 160 格网截断上限后，连灰白条纹床单纹理、毛发飞丝交界及深棕阴影都能以 1:1 比例完整入格。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "「颜色 1:1 还原 · 纹路细节 1:1 还原」v2.3.5 修复前后总览对比",
+        "img": "assets/v2.3.5-truecolor-1to1/v235_truecolor_showcase.png"
+      }
+    ],
+    "pros": [
+      "彻底解决此前白变米黄(A1)、黑变灰黑(H6)、棕变浅橙黄(G10)三大偏色，实拼色号贴合实拍真猫的纯黑、纯白与深栗赤棕虎斑。",
+      "将像素原格检测上限提升至 240 并打通 Web 导出校验，真实保留了 `179×120` 与 `192×107` AI 像素画中的细密毛发条纹。"
+    ],
+    "cons": [
+      "若直接以 `179×120`（约 `46.5×31.2 cm`）或 `192×107` 满格拼制需要较大面积拼板；日常手工做摆件建议在导出前填目标宽高 `96×64`（2×2 拼板）或 `52×35`（单板）。"
+    ],
+    "date": "2026-12-02 23:32"
+  },
+  {
+    "id": "v2.3.4-round-fix",
+    "version": "v2.3.4-round-fix",
+    "build": "24-round-fix",
+    "title": "根治「圆脸变90°尖脸」：精修弧线 Prompt（去掉 90° 硬角引导）+ DP 平滑追踪齐帧 & 孤立碎屑清理",
+    "commit": "ai_redraw + AiPromptBuilder + pixel_align DP cuts",
+    "apkInfo": "Web Studio + Android PixelArtGridAligner & AiPromptBuilder 同构修复；Gradle 单测与 Lint + Repo 门禁全绿",
+    "directions": [
+      "Prompt 根因修复（ai_redraw.py / AiPromptBuilder.kt）：移除会导致图像模型将圆脸画出垂直直角墙的 `sharp 90-degree edges` / `geometric` 诱导词，新增 Organic Curve Rule（强制 3-2-1-1-2-3 多级像素圆弧过渡、禁止直角切面/尖楔角，并在 SDXL 负向词加入 boxy square jaw / harsh 90-degree sharp chin）。",
+      "像素对齐算法根因修复（pixel_align.py / PixelArtGridAligner.kt）：旧版仅按僵化等距格子评测平台纯度，导致 4% 逐行累积漂移下把真实 60×40（1:1 正方像素）误判为 60×37，并切出 28-29px 双倍跳行吃掉下颌与圆脸线条。现升级为 1D 单调平滑 DP 追踪切分（限制单格步长 [0.72p..1.28p]）+ DP 切分后重算平台纯度并提高纵横比权重，精准还原 1:1 原生方格。",
+      "去底描边碎屑防挂爪优化：在 _strip_ai_backdrop_and_halo / stripAiBackdropAndHalo 后新增 8 邻域 <=2 格孤立浮游碎屑清理，避免 `抠图挂件` 描边把耳下残留孤点框成尖爪；重绘后的圆润三花猫在 `96×54` 原格与 `52×29` 单板均保持圆头圆颊、闭眼弧度与卷尾。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 问题对比核心：旧版 60×37 错行尖角脸 vs 精修弧线 Prompt + DP 齐帧圆润 96×54 成品",
+        "tag": "圆脸一致性修复",
+        "refImg": "assets/v2.3.4-round-fix/ref_sleeping_calico.jpg",
+        "beforeLabel": "修复前（旧 Prompt + 60×37 错行拉伸 · 90° 尖角脸）",
+        "beforeImg": "assets/v2.3.4-round-fix/before_bead_crop.png",
+        "afterLabel": "修复后（圆润弧线 Prompt + DP 1:1 扣底 96×54 · 14色/3686颗）",
+        "afterImg": "assets/v2.3.4-round-fix/sheet_round_96x54_clean.png",
+        "altAfterLabel": "同源重采样单板版 · 52×29 (10色/1121颗)",
+        "altAfterImg": "assets/v2.3.4-round-fix/sheet_round_52x29.png",
+        "note": "对比实拍三花猫原照：右后脑勺弧线、橘色脸颊弧度、闭眼弧线及小巧收拢的右下耳廓全面恢复圆润饱满，无直角切面与孤立杂点。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · AI 原像素画源头对比：旧 `sticker_v3` 方壁尖颊 vs 新 `round_charm_v2` 圆弧像素画",
+        "tag": "Prompt 精修验证",
+        "refImg": "assets/v2.3.4-round-fix/ref_sleeping_calico.jpg",
+        "beforeLabel": "旧版 Prompt 产出 `sticker_v3`（右脑平直墙 + 橘颊生硬折角）",
+        "beforeImg": "assets/v2.3.4-round-fix/before_ai_sticker_v3.jpg",
+        "afterLabel": "新版精修弧线 Prompt 产出 `round_charm_v2`（96×54 标准 1:1 方格）",
+        "afterImg": "assets/v2.3.4-round-fix/after_ai_round_charm_v2.jpg",
+        "altAfterLabel": "软色边界风格备选 `round_soft_v2`（96×54）",
+        "altAfterImg": "assets/v2.3.4-round-fix/after_ai_round_soft_v2.jpg",
+        "note": "剔除 `90-degree` 诱导并在 ~96×54 网格分辨率下按 `3-2-1-1-2-3` 像素阶梯描绘弧度，使 AI 源头像素画彻底告别方脸尖颊。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 挂件加描边与 2.6mm 热熨平融仿真预览",
+        "tag": "挂件描边与热熨",
+        "refImg": "assets/v2.3.4-round-fix/after_ai_round_charm_v2.jpg",
+        "beforeLabel": "抠图挂件外加 H5 描边版 · 96×54 (14色/3912颗，0 浮游碎屑)",
+        "beforeImg": "assets/v2.3.4-round-fix/sheet_round_96x54_cutout.png",
+        "afterLabel": "2.6mm 热熨成品效果图 (25.0×14.0 cm)",
+        "afterImg": "assets/v2.3.4-round-fix/baked_round_96x54.jpg",
+        "altAfterLabel": "软色边界热熨效果图",
+        "altAfterImg": "assets/v2.3.4-round-fix/baked_soft_96x54.jpg",
+        "note": "孤立碎屑自动清理后再施以外框描边，耳底与下颌顺滑饱满；热熨成品还原度与观感自然。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "「圆脸变90°尖脸」问题溯源 → Prompt 与算法联合修复前后全对比",
+        "img": "assets/v2.3.4-round-fix/v234_round_fix_showcase.png"
+      }
+    ],
+    "pros": [
+      "双端同步解决「源头 AI 画方」与「中游切格拉扁」两大根本原因，原照圆润睡态、三花斑块、闭眼微表情及耳尾细节均已完整保真。",
+      "DP 平滑追踪切分在 60×40 渐变漂移合成图测试与实拍重绘图中均实现 100% 纵横比对齐与零跳行合并。"
+    ],
+    "cons": [
+      "白色胸毛若本身呈暖奶白 (#FAF5E3)，MARD 量化后会自然落入 A1 浅米黄而非冷白 H1；如需纯白高光效果可在用豆清单点击 A1 旁「换色」一键替换为 H1。"
+    ],
+    "date": "2026-12-02 22:45"
+  },
+  {
+    "id": "v2.3.3-live",
+    "version": "v2.3.3-live",
+    "build": "23-live",
+    "title": "真图端到端闭环实战：睡姿三花猫 → AI 像素画 → 豆绘工坊无损生成 MARD 拼豆图纸",
+    "commit": "live-pipeline-e2e (sleep calico user upload)",
+    "apkInfo": "已通过 live http://127.0.0.1:8787/api/realign-pixel-art 真实生成 MARD 施工图与 BOM",
+    "directions": [
+      "完整复现用户目标链路：1）针对实拍睡姿三花猫照片提炼高一致毛色锚点（右黑头橘颊、闭眼睡态、白胸腹配下圆黑斑、左背橘黑马鞍、底边橘渐黑卷尾），结合升级后的拼豆专用 Prompt 生成两版锐利像素画；2）直接导入豆绘工坊真实后端 `/api/realign-pixel-art` 执行两阶段伪像素净化入格并导出可拼图纸与用豆清单。",
+      "忠实条纹场景版：系统自动捕获原生格网 `96×54`（实拼 5184 颗 / 15 色），并演示重采样至单块 52×52 拼板（`52×32` · 10 色），闭合 1px 黑边与花纹斑点零失真。",
+      "纯白贴纸挂件版：自动剥离纯白背景及 JPEG 边缘灰米色过渡带，输出 `60×37`（实拼 1494 颗 / 仅 20 色 · 2.6mm 成品约 15.6×9.6 cm），另可一键缩至 `52×35` 放上单张 52×52 标准板。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 白底挂件款全流程：AI 像素画（精修 Prompt）→ 两阶段扣底去杂边生成 MARD 图纸",
+        "tag": "挂件成品推荐",
+        "refImg": "assets/v2.3.3-live/ref_sleeping_calico.jpg",
+        "beforeLabel": "精修 Prompt 生成 AI 像素画（含轻微 JPG 边噪与白底）",
+        "beforeImg": "assets/v2.3.3-live/ai_sticker_calico.jpg",
+        "afterLabel": "豆绘工坊扣底原格 MARD 施工图 · 60×37 (20色/1494颗)",
+        "afterImg": "assets/v2.3.3-live/sheet_sticker_native.png",
+        "altAfterLabel": "缩至单张 52 拼板 · 52×35 (18色/1300颗)",
+        "altAfterImg": "assets/v2.3.3-live/sheet_sticker_52x35.png",
+        "note": "原照中闭眼睡姿、头耳黑白橘拼接、白腹圆黑点、橘渐黑卷尾 100% 一致保留；导回系统后自动去掉白色底板与描边旁抗锯齿米灰噪点，MARD 仅需 20 色即可开拼。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 忠实场景款全流程：AI 锁构图像素画 → 豆绘工坊 1:1 入格 & 52×32 单板图纸",
+        "tag": "保留原被单构图",
+        "refImg": "assets/v2.3.3-live/ref_sleeping_calico.jpg",
+        "beforeLabel": "精修 Prompt 忠实场景版 AI 像素画（保留灰白条纹布景）",
+        "beforeImg": "assets/v2.3.3-live/ai_faithful_calico.jpg",
+        "afterLabel": "豆绘工坊 1:1 原格 MARD 施工图 · 96×54 (15色/5184颗)",
+        "afterImg": "assets/v2.3.3-live/sheet_faithful_native.png",
+        "altAfterLabel": "单板版 52×32 (10色/1664颗)",
+        "altAfterImg": "assets/v2.3.3-live/sheet_faithful_52x32.png",
+        "note": "保留灰调布纹背景的同时把摄影渐变压成大块干净纯色，黑橘白块清晰无噪，方便完整装框。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 挂件图纸 vs 热熨融合仿真成品效果（豆绘工坊真实导出渲染）",
+        "tag": "热熨效果预览",
+        "refImg": "assets/v2.3.3-live/ai_sticker_calico.jpg",
+        "beforeLabel": "施工图纸 (60×37 · 20色)",
+        "beforeImg": "assets/v2.3.3-live/sheet_sticker_native.png",
+        "afterLabel": "豆绘工坊仿真热熨图 (15.6×9.6 cm)",
+        "afterImg": "assets/v2.3.3-live/baked_sticker_native.jpg",
+        "note": "通过 `/api/export/baked` 真实导出热熨融合 preview，可直观判断成品比例与色彩协调度。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "「原照 → 精修 Prompt AI像素画 → 豆绘工坊拼豆图 → 热熨成品」端到端闭环总览",
+        "img": "assets/v2.3.3-live/e2e_sleeping_calico_showcase.png"
+      }
+    ],
+    "pros": [
+      "真正跑通「图片 → 精修 Prompt AI 像素画 → 本程序净化入格生成拼豆图纸」完整闭环，无损留存睡姿三花猫全部分区花纹与闭眼表情。",
+      "全程调用运行中的 Web Studio 真实接口 `/api/realign-pixel-art`、`/api/export/sheet` 与 `/api/export/baked` 生成，非手工捏造数据。"
+    ],
+    "cons": [
+      "若希望单块 52×52 拼板摆下且不拼板，建议选「52×35 白底挂件」或「52×32 忠实场景」规格；若追求 1:1 极致圆润轮廓与黑边闭合，选原生抓格版。"
+    ],
+    "date": "2026-12-02 20:35"
+  },
+  {
+    "id": "v2.3.2-pixel",
+    "version": "v2.3.2-pixel",
+    "build": "23-px",
+    "title": "聚焦「AI 像素画 -> 拼豆图纸」主链路 · 两阶段伪像素净化 & Web Ctrl+V 一键直转",
+    "commit": "working-tree (two-stage AI-pixel purifier + Ctrl+V + auto-dispatch)",
+    "apkInfo": "Web & Android 端同构升级完成（两阶段梯度纠偏/棋盘格AA灰边剥离/平涂锁色）",
+    "directions": [
+      "全面聚焦优化「(外部/大模型生成) AI 像素画 -> 高精度拼豆图纸」主链路，重塑 Web `pixel_align.py` 与 Android `PixelArtGridAligner.kt` 为两阶段净化引擎：即使指定 40×40 / 48×48 / 52×52 目标板数，也始终先通过单轴局部梯度峰值捕捉（±22% 节距纠偏，修复 ±2.5px AI 行列漂移）与 `2N` 谐波惩罚还原出原生网格，再进行轮廓与高光优先的面积重叠重采样。",
+      "专治大模型像素图四大顽疾：1) 双中性聚类识别并剥离「假透明 PNG 棋盘格」及其闭合内洞；2) 剥离黑轮廓外侧 1px 浅灰抗锯齿脏毛边；3) OKLab 非保护区平涂合拢消除人脸/毛色「波点杂色」；4) 亮底彩瞳与 1px 白高光点高优先级守护，大幅缩小至 40×40 也不掉眼神。",
+      "双端工作流直达化：Web 工作台新增全页 `Ctrl+V` 直接粘贴 AI 图与检测自动分流（上传/粘贴的 AI 像素图点「生成图纸」默认直走两阶段净化引擎，告别误经照片模糊滤镜）；Android `NativeBeadConverter` 同样自动侦测像素画并无缝路由至两阶段净化器，同时 `PIXEL_ALIGN` 卡内置「复制生图 Prompt」一键闭环。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 极端 AI 伪像素拷问（±2.5px 漂移 + 假棋盘格 + 1px AA 灰边 + 渐变噪点 → 44×44 扣底）",
+        "tag": "治假棋盘格与灰边",
+        "refImg": "assets/v2.3.2-pixel/ref_torture_1024.png",
+        "beforeLabel": "旧路由 Photo Cel · 16色 / 1074颗（残留假棋盘方格、黑边断裂、右瞳发糊）",
+        "beforeImg": "assets/v2.3.2-pixel/before_torture_cel.png",
+        "afterLabel": "NEW 两阶段净化器 (65×64→44×44) · 9色 / 648颗（0 棋盘格、闭合黑边、双瞳高光全保）",
+        "afterImg": "assets/v2.3.2-pixel/after_torture_purifier.png",
+        "note": "同图直转：旧路径直接切图造成外圈黑线断裂且假 PNG 灰白棋盘格未扣净；新两阶段净化先局部峰值还原原生格、剥除棋盘格与 AA 灰圈、合并光影波动再缩图，仅 9 色即可完美拼豆。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 纸箱白猫 AI 像素缩板至 40×40（64×64 → 40×40 小板保双绿瞳与粉耳）",
+        "tag": "缩板保彩瞳眼神",
+        "refImg": "assets/v2.3.2-pixel/ref_sdxl_box_512.png",
+        "beforeLabel": "Photo Cel · 20色 / 1600颗（左眼绿瞳严重褪色丢失）",
+        "beforeImg": "assets/v2.3.2-pixel/before_box_40_cel.png",
+        "afterLabel": "NEW 两阶段净化 (64×64→40×40) · 20色 / 1600颗（双绿瞳、粉耳与纸箱沿边全保）",
+        "afterImg": "assets/v2.3.2-pixel/after_box_40_purifier.png",
+        "note": "新增高对比度彩瞳与粉鼻微特征守护后，哪怕从 64×64 缩到 40×40 小拼板，白毛上的双侧绿瞳均不会再被白毛均值吞没。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 橘猫 AI 贴纸 768px 缩板至 48×48（96×96 → 48×48 锐利轮廓与高光）",
+        "tag": "AI 贴纸无损缩板",
+        "refImg": "assets/v2.3.2-pixel/ref_cn_orange_768.png",
+        "beforeLabel": "Photo Cel · 20色 / 2270颗（边角毛刺、高光略偏灰）",
+        "beforeImg": "assets/v2.3.2-pixel/before_orange_48_cel.png",
+        "afterLabel": "NEW 两阶段净化 (96×96→48×48) · 20色 / 2224颗（双瞳高光与轮廓利落）",
+        "afterImg": "assets/v2.3.2-pixel/after_orange_48_purifier.png",
+        "note": "先提取真实 96×96 块中心平台中值并合并柔光噪点，再通过特征优先重采样落到 48×48，避免直接抽样锯齿边缘。"
+      },
+      {
+        "code": "04",
+        "title": "#04 · 四路真实 AI 像素图转化全量矩阵总览",
+        "tag": "链路专项总结",
+        "beforeLabel": "左侧输入：1024px 漂移贴纸 / 768px 橘猫 / 512px 纸箱 / 768px 三花",
+        "beforeImg": "assets/v2.3.2-pixel/compare_ai_to_bead_purifier.png",
+        "afterLabel": "右列全量结果：NEW 两阶段净化器直转（含 MARD 色块净化）",
+        "afterImg": "assets/v2.3.2-pixel/after_torture_purifier.png",
+        "note": "程序专注把「像素画/AI 像素图 -> 拼豆图纸」做深做透；配合外部大模型（豆包/即梦/Gemini/ChatGPT）复制我们的精修 Prompt 生图后直接 Ctrl+V / 导入即可。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "四组代表性 AI 像素样本前后对比汇总矩阵（Photo Cel vs Two-Stage AI Purifier）",
+        "img": "assets/v2.3.2-pixel/compare_ai_to_bead_purifier.png"
+      }
+    ],
+    "pros": [
+      "真正打通了最实用最稳定的一手链条：用户可用任意强力外部 AI / API + 我们精修好的防走形/对称高光 Prompt 把图片变成高质量像素画，再由本程序专职完成高难度伪像素还原、去假棋盘/灰边、防杂点并豆与保眼神缩板。",
+      "Web 与 Android 引擎严格同构（已同步进 `pixel_align.py` 与 `PixelArtGridAligner.kt` / `NativeBeadConverter.kt`），在上传或 `Ctrl+V` 粘贴 AI 像素画时自动识别并切换两阶段净化器，无需繁琐手动开关。"
+    ],
+    "cons": [
+      "极度写实或完全没有离散像素边界的普通相机照片若主动点选「还原原图 (`photo_fusion`)」，仍按光学照片融合处理；推荐复杂真猫照片先经 AI 转像素画，再导入本工作台出图纸。"
+    ],
+    "date": "2026-12-02 20:23"
+  },
+  {
+    "id": "v2.3.1-ai",
+    "version": "v2.3.1-ai",
+    "build": "23-ai",
+    "title": "ControlNet 锁姿 + 精修 Prompt + PixelOE · 兼得原图一致性与大眼拼豆像素画",
+    "commit": "working-tree (ControlNet prompt tuning + dual-engine prompt upgrade)",
+    "apkInfo": "Web & Android Prompt 构造器已升级（含 CLIP <=62词 SDXL Prompt）· 5070 全量横评完成",
+    "directions": [
+      "解决无约束 AI 重绘丢失原图一致性的问题：在 RTX 5070 上引入 ControlNet Canny (`diffusers/controlnet-canny-sdxl-1.0`, `cn_scale=0.42~0.58`, `control_guidance_end=0.50~0.62`) + `SDXL-Turbo + Pixel-Art-XL`，锁定构图视角、动物斑纹与前景字样（如三花猫「干嘛......」与纸箱透视），释放末步让扩散模型重绘干净像素方块与对称高光眼，单张耗时仅 5.5~6.9 秒。",
+      "加入 `PixelOE` 对比度感知像素化后处理（关闭额外锐化噪点）：将 768px AI 原图先按对比度扩张关键轮廓再入格对齐，显著增强猫眼瞳仁与描边清晰度，并将最终可用色数收敛至 19~24 色，直接可串珠。",
+      "双端（Web `ai_redraw.py` & Android `AiPromptBuilder.kt`）升级拼豆精修 Prompt：强化姿态/裁剪边界与左右花纹锁定、要求双瞳使用纯黑瞳仁 (`#141414`) 并在左右眼同一角放置对称 `1×1` 纯白高光、禁止灰雾与抖动杂点；同步新增 `<=62` 词预算的 `SDXL + ControlNet` 专属短 Prompt 与负向词。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 橘猫大头（纯算法眼部阴影模糊 vs ControlNet Q萌精修 Prompt → 双瞳对称 1px 白高光 20色）",
+        "tag": "AI 救活五官眼神",
+        "refImg": "assets/v1.3.0/ref_orange_cat.png",
+        "beforeLabel": "纯算法 Cel · 31色（逆光眼区灰糊、胡须杂色）",
+        "beforeImg": "assets/v2.3.1-ai/before_03_orange_algo.png",
+        "afterLabel": "ControlNet + 精修 Q 萌 Prompt · 20色（双瞳黑仁与对称 1px 高光）",
+        "afterImg": "assets/v2.3.1-ai/after_03_orange_cn_chibi.png",
+        "altAfterLabel": "RTX 5070 控制网直出像素画原图 (768×768)",
+        "altAfterImg": "assets/v2.3.1-ai/cn_03_orange_chibi_sticker_raw.png",
+        "note": "对比证明：纯数学缩图无法给暗部猫眼凭空长出干净高光，而 ControlNet 锁住额头斑纹与鼻翼位置后，精修 Prompt 让左右两眼统一生成纯黑瞳仁与对称 1×1 白高光，用色仅 20 色。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 三花猫「干嘛......」（无 ControlNet 丢字变坐姿 vs ControlNet 锁原构图 + PixelOE）",
+        "tag": "锁姿锁字防魔改",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeLabel": "旧版无 ControlNet SDXL（变成全身坐猫、「干嘛」彻底消失）",
+        "beforeImg": "assets/v2.3.0-exp/sdxl_05_calico_aligned.png",
+        "afterLabel": "ControlNet 忠实像素 · 22色（原图构图、左橘右黑与干嘛字样全保）",
+        "afterImg": "assets/v2.3.1-ai/after_05_calico_cn_faithful.png",
+        "altAfterLabel": "ControlNet + PixelOE 去雾锐化 · 20色",
+        "altAfterImg": "assets/v2.3.1-ai/after_05_calico_cn_pixeloe.png",
+        "note": "使用 ControlNet Canny 锚定人脸与字体边缘并限制 CLIP <=66 Token 后，AI 在保持大头视角与左右毛色不对称的同时把暗眼重绘为清亮绿瞳。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 纸箱白猫（无约束乱改视角 vs ControlNet + PixelOE 锁住纸箱与卧姿 · 20色）",
+        "tag": "场景构图全锁定",
+        "refImg": "assets/v1.3.0/ref_box_cat_full.png",
+        "beforeLabel": "旧版无 ControlNet（擅自正面居中重画、箱耳变形）",
+        "beforeImg": "assets/v2.3.0-exp/sdxl_02_full_box_aligned.png",
+        "afterLabel": "ControlNet + PixelOE · 20色（右望猫姿、箱沿与粉耳全保）",
+        "afterImg": "assets/v2.3.1-ai/after_02_box_cn_pixeloe.png",
+        "altAfterLabel": "白底挂件贴纸模式 · 22色 (1px 深描边)",
+        "altAfterImg": "assets/v2.3.1-ai/after_02_box_cn_chibi.png",
+        "note": "同图既可输出保留纸箱质感的 PixelOE 写实像素（20色），也可切到纯白挂件贴纸模式（21色）剥离地面杂物，原姿均不漂移。"
+      },
+      {
+        "code": "04",
+        "title": "#04 · 蓝床单白猫（纯算法零碎白毛 vs ControlNet + PixelOE 锐利大眼像素 · 20色）",
+        "tag": "宠物全身实测",
+        "refImg": "assets/v1.3.0/ref_blue_bed_cat.png",
+        "beforeLabel": "纯算法 Cel · 32色（脸小五官发糊、条纹杂乱）",
+        "beforeImg": "assets/v2.3.1-ai/before_04_bed_algo.png",
+        "afterLabel": "ControlNet + PixelOE · 20色（五官分明、红耳粉鼻全锁定）",
+        "afterImg": "assets/v2.3.1-ai/after_04_bed_cn_pixeloe.png",
+        "altAfterLabel": "RTX 5070 忠实像素 768×640 原图",
+        "altAfterImg": "assets/v2.3.1-ai/cn_04_blue_bed_faithful_cel_raw.png",
+        "note": "全身白猫在低至 52×42 格时五官极小；AI 重绘先行放大清晰化双眼与耳廓再经 PixelOE 下采样，彻底消除盲斑。"
+      },
+      {
+        "code": "05",
+        "title": "#05 · 对称精灵缩图排查（修复测试图右偏高光点后 48→34 左右眼高光严格对称）",
+        "tag": "眼神对称自检",
+        "refImg": "assets/v2.3.1-ai/ref_sym_sprite_48.png",
+        "beforeLabel": "v2.3.0-exp 原用例（测试源图本身左高光x=16贴边、右x=29非镜像）",
+        "beforeImg": "assets/v2.3.0-exp/after_sprite_34.png",
+        "afterLabel": "对称镜像源图 48→34 新结果（左右两眼白高光对称保留）",
+        "afterImg": "assets/v2.3.1-ai/after_sym_sprite_34.png",
+        "note": "针对反馈的 #03 左眼缺高光排查：系此前测试基准脚本在构造左眼时把白点放在了边界像素上（非左右镜像）。修正为标准对称精灵图后，48→34 非整数降采样左右眼高光均完整落格。"
+      },
+      {
+        "code": "06",
+        "title": "#06 · RTX 5070 全矩阵横评：无 ControlNet vs ControlNet + 精修 Prompt + PixelOE",
+        "tag": "总矩阵对比",
+        "beforeLabel": "上一轮（无 ControlNet，姿势/字样频繁跑偏）",
+        "beforeImg": "assets/v2.3.0-exp/compare_rtx5070_inference.png",
+        "afterLabel": "本轮（ControlNet 锁姿 + 3 风格 Prompt + PixelOE 4×6 矩阵）",
+        "afterImg": "assets/v2.3.1-ai/compare_controlnet_prompts.png",
+        "note": "横向对比纯算法、忠实锁姿、Q萌白底贴纸与 PixelOE 20色方案，平均 5.5~6.9 秒出图（cpu offload 后零爆显存）。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "橘猫 Q 萌贴纸 768×768 直出细节（1px 黑色粗边 + 左右眼对称高光 + 额头斑纹锁定）",
+        "img": "assets/v2.3.1-ai/cn_03_orange_chibi_sticker_raw.png"
+      },
+      {
+        "code": "S02",
+        "title": "同一张 ControlNet 锁姿下三花猫双模式对比：左「忠实锁字像素」vs 右「Q萌贴纸重构」",
+        "img": "assets/v2.3.1-ai/showcase_calico_cn_modes.png"
+      },
+      {
+        "code": "S03",
+        "title": "PixelOE + ControlNet 纸箱猫像素块特写：无雾霾梯度，边线可直接被像素对齐引擎 1:1 拾取",
+        "img": "assets/v2.3.1-ai/cn_02_full_box_pixeloe_20c_pixeloe.png"
+      }
+    ],
+    "pros": [
+      "一致性问题已通过 ControlNet Canny 结构锁定 + `control_guidance_end=0.50~0.62` 实测闭环：姿势、视角、猫毛斑纹分界和纸箱前景稳定不漂移，单张 768px 在 RTX 5070 耗时约 5.5~6.9s。",
+      "双端 Prompt 升级已落地并通过静态与单元校验；VLM 完整 Prompt (1721 chars) 适合 Gemini/GPT-Image/Seedream/Qwen，新增 `SDXL` 短 Prompt (`49 words`) 适配本地 `pixel-art-xl` 不被 CLIP 77 Token 截断。"
+    ],
+    "cons": [
+      "纯本地开源 `SDXL-Turbo + ControlNet Canny` 若图片上方自带大字号白字（如「干嘛」），在低步数下仍可能轻微沾染主体配色或当成耳饰；对中文艺术字严格保真建议结合多模态大模型（如 Gemini Image / GPT-Image-1 / 豆包 Seedream）使用我们升级后的第 5 条严格保真 Prompt。",
+      "目前 Web Studio 与 Android App 的 `ai_redraw.py` / `AiPromptBuilder.kt` 已部署新 Prompt 构造器；如要在 Web Studio 本地一键调用 RTX 5070 控制网推理，后续可直接在工作台接一条本地推理后端开关。"
+    ],
+    "date": "2026-12-02 19:46"
+  },
+  {
+    "id": "v2.3.0-exp",
+    "version": "v2.3.0-exp",
+    "build": "23-exp",
+    "title": "像素画/照片内核精度升级 · 让拼豆忠于原图 + RTX 5070 本地推理实测对比",
+    "commit": "working-tree (kernel + RTX 5070 benchmark)",
+    "apkInfo": "Web 13 passed · Android testDebugUnitTest & lintDebug PASSED（待统一发版打包）",
+    "directions": [
+      "像素画自动网格对齐内核升级：改用覆盖率归一化梯度能量捕获率 (norm_cap³) + 1/3·1/4 谐波倒数展开 + 相位内 P96 校验，根治高精度精灵图（如 48×48）误检坍缩成 12×12 粗颗粒问题；并用梯度加权平台中值 + 3×3 邻域稀有度守卫消灭非整数缩图灰紫杂边与高光外溢。",
+      "照片与 Cel 赛璐珞细节保真升级：引入 5×5 / 7×7 局部 OKLab 感知对比度屏蔽层，保住深毛中绿褐色虹膜与高光/字幕文字，放宽色调保护锚点（3→6 色相）并收敛后处理抹平范围；默认用色放宽到 照片 32 色 / AI 与对齐 36 色，双端滑块上限扩充至 64 色。",
+      "本机 RTX 5070 (11.91 GB / torch 2.11+cu128) 真跑实测：D:\\ai_cache 隔离跑通 PixelOE（热跑 3.6 ms）与 SDXL-Turbo fp16 + Pixel-Art-XL LoRA（峰值 7.83 GB 显存，热跑 1.04~1.08 秒/张），实证「纯算法忠实还原 vs AI 语义萌化重构」的真实分工。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 三花猫照片对照（v2.2.0 默认 18 色 vs 新版局部对比度保护 28 色）",
+        "tag": "眼神与文字保真",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeLabel": "v2.2.0 · 18色（黑毛阴影较重、右侧眼睛细节易糊）",
+        "beforeImg": "assets/v2.3.0-exp/before_calico_52.png",
+        "afterLabel": "NEW · 28色（右眼虹膜/高光清晰、毛色阴影柔和立体）",
+        "afterImg": "assets/v2.3.0-exp/after_calico_52.png",
+        "note": "放开色数预算并加入 5×5/7×7 局部 OKLab 保护后，深色毛发下的绿褐色虹膜、高光和嘴周过渡显著改善。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 48×48 像素角色自动抓格对照（v2.2.0 误判 12×12 vs 新版无损还原 48×48）",
+        "tag": "自动抓格纠偏",
+        "refImg": "assets/v2.3.0-exp/ref_sprite_48.png",
+        "beforeLabel": "v2.2.0 · 误检 12×12（帽徽、高光与腰带彻底坍塌）",
+        "beforeImg": "assets/v2.3.0-exp/before_sprite_native.png",
+        "afterLabel": "NEW · 精准还原 48×48（11色零失真，1px 细节全保）",
+        "afterImg": "assets/v2.3.0-exp/after_sprite_native.png",
+        "note": "原算法因边界均值被大面积纯白背景稀释而选错 4 倍粗网格；新评分器按全图总边缘捕获占比打分，完整还原原像素。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 48→34 非整数缩图对照（v2.2.0 18色灰紫杂边 vs 新版 11色零晕染轮廓）",
+        "tag": "消除抗锯齿灰边",
+        "refImg": "assets/v2.3.0-exp/ref_sprite_48.png",
+        "beforeLabel": "v2.2.0 · 18色（外圈 H11/G21/M10 灰紫晕染、上眉眼发黑）",
+        "beforeImg": "assets/v2.3.0-exp/before_sprite_34.png",
+        "afterLabel": "NEW · 11色（外圈 0 杂色、H16 纯净轮廓与高光全保留）",
+        "afterImg": "assets/v2.3.0-exp/after_sprite_34.png",
+        "note": "通过梯度权重退火与 3×3 邻域稀疏特征筛选，高光不再外溢到外轮廓，边界混色减少 7 组无效过渡杂色。"
+      },
+      {
+        "code": "04",
+        "title": "#04 · 什么叫 GPU 模型语义重绘？三花猫原图 vs RTX 5070 (SDXL-Turbo + Pixel-Art-XL)",
+        "tag": "RTX 5070 · 1.04s 推理",
+        "refImg": "assets/v1.3.0/ref_calico_cat.png",
+        "beforeLabel": "SDXL-Turbo + Pixel-Art-XL 512×512 重绘原图（7.83GB 显存）",
+        "beforeImg": "assets/v2.3.0-exp/sdxl_05_calico_raw.png",
+        "afterLabel": "新版内核对齐入格：52×44 MARD 可拼图纸（34色）",
+        "afterImg": "assets/v2.3.0-exp/sdxl_05_calico_aligned.png",
+        "altAfterLabel": "RTX 5070 GPU PixelOE（对比度扩线，仅 3.6ms）对齐图",
+        "altAfterImg": "assets/v2.3.0-exp/pixeloe_05_calico_aligned.png",
+        "note": "纯算法与 PixelOE 忠实保留大头构图和字幕；而 SDXL+像素 LoRA 能脑补补全可爱小爪子、去掉字幕并重构为 Q 版像素贴纸形象。"
+      },
+      {
+        "code": "05",
+        "title": "#05 · 纸箱白猫对照：RTX 5070 AI 去杂纹 Q 版重绘（1.04s）→ 新内核入格",
+        "tag": "去杂纹萌化重构",
+        "refImg": "assets/v1.3.0/ref_box_cat_full.png",
+        "beforeLabel": "SDXL-Turbo + Pixel-Art-XL 1.04秒 重绘输出",
+        "beforeImg": "assets/v2.3.0-exp/sdxl_02_full_box_raw.png",
+        "afterLabel": "新版内核对齐入格：52×51 MARD 可拼图纸（34色）",
+        "afterImg": "assets/v2.3.0-exp/sdxl_02_full_box_aligned.png",
+        "note": "对比纯算法（保留纸箱葡萄图案与黄提绳），AI 模型重绘主动清理纸箱文字与透视杂物，画成极简卡通大眼白猫。"
+      },
+      {
+        "code": "06",
+        "title": "#06 · 全量 5 猫照片 vs RTX 5070 四路线总览矩阵",
+        "tag": "端到端大总览",
+        "beforeLabel": "五张真猫照片 v2.2.0 (18色) vs 新版内核 (32色)",
+        "beforeImg": "assets/v2.3.0-exp/compare_photos_v220_vs_new.png",
+        "afterLabel": "纯算法 Cel vs GPU PixelOE vs GPU SDXL-Turbo+PixelArtXL 横评",
+        "afterImg": "assets/v2.3.0-exp/compare_rtx5070_inference.png",
+        "note": "左侧总览展示了 01~05 五张真照在 Photo Fusion 与 Pixel Cel 下的全量提升；右侧展示了纯算法与两类 RTX 5070 GPU 推理的分工差异。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "Android Kotlin 引擎新版五图多风格对照总览（Photo Refined / SLIC / Cartoon / Pixel Cel）",
+        "img": "assets/v2.3.0-exp/kotlin_all5_v133_preview.png"
+      },
+      {
+        "code": "S02",
+        "title": "Android Kotlin 05_calico 三花猫四大画风细节特写（双眼虹膜与干嘛字幕完整保留）",
+        "img": "assets/v2.3.0-exp/kotlin_styles_05_calico.png"
+      },
+      {
+        "code": "S03",
+        "title": "500×500 双线性平滑像素画对照（原图 vs v2.2.0 vs 新版对齐）",
+        "img": "assets/v2.3.0-exp/compare_pixels_v220_vs_new.png"
+      }
+    ],
+    "pros": [
+      "双端（Web Python + Android Kotlin）算法严格同构：局部 OKLab 细节屏蔽 + 覆盖率归一化网格检测 + 3×3 稀疏度守卫让现成像素画与真照再也不会强行糊成粗颗粒或掉眼珠。",
+      "首次在用户本机 RTX 5070 (Blackwell sm_120, cu128) 上零 C 盘占用跑通 PixelOE (3.6ms) 与 SDXL-Turbo + Pixel-Art-XL (1.04s/张, 7.83GB VRAM)，直观跑出了纯算法 vs AI 重绘的真实画质差距。"
+    ],
+    "cons": [
+      "无 ControlNet 约束的 SDXL-Turbo 图生图虽能 1 秒生成超萌 Q 版，但会重构姿态并丢掉图片里的原文字（如三花猫顶部「干嘛......」）；若需既萌化又锁住原图字样/构图，下一步可测试叠加 ControlNet 或通过网页免费额度对比闭源大模型。",
+      "目前为内核实测对比预览档（v2.3.0-exp），Android 安装包与 Git Tag 待验收确认后统一发布 v2.3.0。"
+    ],
+    "date": "2026-12-02 19:18"
+  },
+  {
     "id": "v2.2.0",
     "version": "v2.2.0",
     "build": "22",

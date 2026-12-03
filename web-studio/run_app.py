@@ -43,7 +43,11 @@ def main() -> None:
 
     port = _find_available_port(args.port)
     url = f"http://{args.host}:{port}"
-    print(f"[豆绘工坊] 正在启动本地工坊服务: {url}")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(line_buffering=True)
+    print(f"[豆绘工坊] 正在启动本地工坊服务: {url}", flush=True)
 
     if not args.no_browser:
         def _open() -> None:
@@ -51,7 +55,8 @@ def main() -> None:
             webbrowser.open(url)
         threading.Thread(target=_open, daemon=True).start()
 
-    uvicorn.run("app.server:app", host=args.host, port=port, reload=False)
+    # Keep-alive > Chromium idle pool (60s+) prevents POST ERR_CONNECTION_RESET ("Failed to fetch")
+    uvicorn.run("app.server:app", host=args.host, port=port, reload=False, timeout_keep_alive=75)
 
 
 if __name__ == "__main__":

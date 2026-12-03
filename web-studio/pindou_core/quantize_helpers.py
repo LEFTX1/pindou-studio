@@ -9,7 +9,6 @@
 from __future__ import annotations
 
 from collections import Counter, deque
-from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
@@ -74,10 +73,13 @@ def sample_photo_tiles(
     longest_edge: int,
     force_square: int | None = None,
     mode: str = "edge_aware",
+    force_size: tuple[int, int] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """对高分辨率照片进行 alpha 隔离的前景网格超采样，并在特征边缘保留高对比轮廓与高光。"""
     src_h, src_w, _ = rgba.shape
-    if force_square is not None:
+    if force_size is not None:
+        out_w, out_h = max(1, int(force_size[0])), max(1, int(force_size[1]))
+    elif force_square is not None:
         out_w, out_h = force_square, force_square
     elif src_w >= src_h:
         out_w = longest_edge
@@ -274,13 +276,13 @@ def _auto_detect_feature_anchors(
         de_w = delta_e2000_matrix(fg_lab[w_best : w_best + 1], pal_lab)[0]
         protected.add(pal[int(np.argmin(de_w))]["code"])
 
-    hi_sat = np.where(chroma >= 82.0)[0]
-    if len(hi_sat) >= 2:
-        top_s = hi_sat[np.argsort(-chroma[hi_sat])[: min(8, len(hi_sat))]]
+    hi_sat = np.where(chroma >= 46.0)[0]
+    if len(hi_sat) >= 1:
+        top_s = hi_sat[np.argsort(-chroma[hi_sat])[: min(16, len(hi_sat))]]
         labs_s = fg_lab[top_s]
         de_s = delta_e2000_matrix(labs_s, pal_lab)
         best_p = [int(np.argmin(row)) for row in de_s]
-        for p_idx, _ in Counter(best_p).most_common(2):
+        for p_idx, _ in Counter(best_p).most_common(6):
             protected.add(pal[p_idx]["code"])
 
     return protected
@@ -393,9 +395,13 @@ def pindou_studio_photo_quantize(
         if not added:
             break
 
+    from .pixel_cel import oklab_palette_penalties
+
     active_pal_indices = active_pal_indices[:max_colors]
     active_labs = pal_lab[active_pal_indices]
-    de_grid_fg = delta_e2000_matrix(fg_labs, active_labs)
+    active_sub_pal = [pal[i] for i in active_pal_indices]
+    pen_fg, _ = oklab_palette_penalties(grid_rgb[mask], active_sub_pal, hi_l=0.84)
+    de_grid_fg = delta_e2000_matrix(fg_labs, active_labs) + pen_fg
     de_act_pair = pal_de_mat[np.ix_(active_pal_indices, active_pal_indices)]
 
     fg_pos = np.argwhere(mask)
@@ -406,8 +412,8 @@ def pindou_studio_photo_quantize(
         local_idx[r, c] = int(init_best[fi])
         fg_lookup[r, c] = fi
 
-    spatial_weight = 0.12
-    for _ in range(4):
+    spatial_weight = 0.030
+    for _ in range(2):
         changed = 0
         next_idx = local_idx.copy()
         for r, c in fg_pos:
@@ -534,7 +540,7 @@ def keep_exact_color_count_reduce(
                     nbrs.append(int(out[nr, nc]))
             if nbrs and all(n != col for n in nbrs):
                 dom_n, dom_cnt = Counter(nbrs).most_common(1)[0]
-                if dom_cnt >= 3 and float(pal_de_mat[col, dom_n]) < 18.0:
+                if dom_cnt >= 3 and int(c_rgb.max() - c_rgb.min()) <= 28 and float(pal_de_mat[col, dom_n]) < 6.0:
                     out[r, c] = dom_n
                     counts[col] -= 1
                     counts[dom_n] += 1
@@ -579,24 +585,23 @@ def render_baked_flat_melt_preview(
     idx_grid: np.ndarray,
     mask: np.ndarray,
     pal: list,
-    out_path: Path,
+    out_path,
     cell_px: int = 18,
     seed: int = 42,
 ) -> None:
-    """真实世界拼豆热熨定型物理质感渲染（Squircle 膨胀闭孔 + 烘焙油纸微哑光高光）。"""
+    """Vectorized physical melted-bead preview renderer (Squircle fusion + parchment sheen)."""
     rng = np.random.default_rng(seed)
     h, w = idx_grid.shape
     pad = max(44, int(round(min(h, w) * cell_px * 0.14)))
-    cw = w * cell_px + 2 * pad
-    ch = h * cell_px + 2 * pad
+    gh_px = h * cell_px
+    gw_px = w * cell_px
+    cw = gw_px + 2 * pad
+    ch = gh_px + 2 * pad
 
-    bg_base = np.zeros((ch, cw, 3), dtype=np.float32)
-    yy, xx = np.mgrid[0:ch, 0:cw]
-    vign = 1.0 - 0.085 * (((xx - cw / 2) / (cw / 2)) ** 2 + ((yy - ch / 2) / (ch / 2)) ** 2)
+    yy, xx = np.mgrid[0:ch, 0:cw].astype(np.float32)
+    vign = 1.0 - 0.085 * (((xx - cw * 0.5) / (cw * 0.5)) ** 2 + ((yy - ch * 0.5) / (ch * 0.5)) ** 2)
     grain = gaussian_filter(rng.normal(0.0, 2.0, (ch, cw)).astype(np.float32), sigma=0.75)
-    bg_base[:, :, 0] = 232.0 * vign + grain
-    bg_base[:, :, 1] = 225.0 * vign + grain * 0.96
-    bg_base[:, :, 2] = 216.0 * vign + grain * 0.92
+    bg_base = np.stack([232.0 * vign + grain, 225.0 * vign + grain * 0.96, 216.0 * vign + grain * 0.92], axis=2)
 
     piece_mask = np.zeros((ch, cw), dtype=bool)
     color_img = np.zeros((ch, cw, 3), dtype=np.float32)
@@ -604,78 +609,77 @@ def render_baked_flat_melt_preview(
     seam_shadow = np.zeros((ch, cw), dtype=np.float32)
     pinhole_map = np.zeros((ch, cw), dtype=np.float32)
 
-    hole_choices = np.array([0.0] * 10 + [0.13, 0.17], dtype=np.float32)
+    if mask.any():
+        has_top = np.zeros((h, w), dtype=bool)
+        has_bot = np.zeros((h, w), dtype=bool)
+        has_left = np.zeros((h, w), dtype=bool)
+        has_right = np.zeros((h, w), dtype=bool)
+        has_top[1:, :] = mask[:-1, :]
+        has_bot[:-1, :] = mask[1:, :]
+        has_left[:, 1:] = mask[:, :-1]
+        has_right[:, :-1] = mask[:, 1:]
+        adj_count = has_top.astype(np.int8) + has_bot.astype(np.int8) + has_left.astype(np.int8) + has_right.astype(np.int8)
 
-    for r in range(h):
-        for c in range(w):
-            if not mask[r, c]:
-                continue
-            y0 = pad + r * cell_px
-            x0 = pad + c * cell_px
-            cur_idx = int(idx_grid[r, c])
-            R, G, B = map(float, pal[cur_idx]["rgb"])
+        diff_top = np.full((h, w), 0.14, dtype=np.float32)
+        diff_bot = np.full((h, w), 0.14, dtype=np.float32)
+        diff_left = np.full((h, w), 0.14, dtype=np.float32)
+        diff_right = np.full((h, w), 0.14, dtype=np.float32)
+        diff_top[1:, :] = np.where(mask[:-1, :] & (idx_grid[:-1, :] != idx_grid[1:, :]), 1.0, 0.14)
+        diff_bot[:-1, :] = np.where(mask[1:, :] & (idx_grid[1:, :] != idx_grid[:-1, :]), 1.0, 0.14)
+        diff_left[:, 1:] = np.where(mask[:, :-1] & (idx_grid[:, :-1] != idx_grid[:, 1:]), 1.0, 0.14)
+        diff_right[:, :-1] = np.where(mask[:, 1:] & (idx_grid[:, 1:] != idx_grid[:, :-1]), 1.0, 0.14)
 
-            has_top = (r > 0) and mask[r - 1, c]
-            has_bot = (r + 1 < h) and mask[r + 1, c]
-            has_left = (c > 0) and mask[r, c - 1]
-            has_right = (c + 1 < w) and mask[r, c + 1]
-            adj_count = int(has_top) + int(has_bot) + int(has_left) + int(has_right)
+        dx_j = rng.uniform(-0.36, 0.36, (h, w)).astype(np.float32)
+        dy_j = rng.uniform(-0.36, 0.36, (h, w)).astype(np.float32)
+        hole_choices = np.array([0.0] * 10 + [0.13, 0.17], dtype=np.float32)
+        hole_r = rng.choice(hole_choices, size=(h, w))
 
-            diff_top = 1.0 if (has_top and int(idx_grid[r - 1, c]) != cur_idx) else 0.14
-            diff_bot = 1.0 if (has_bot and int(idx_grid[r + 1, c]) != cur_idx) else 0.14
-            diff_left = 1.0 if (has_left and int(idx_grid[r, c - 1]) != cur_idx) else 0.14
-            diff_right = 1.0 if (has_right and int(idx_grid[r, c + 1]) != cur_idx) else 0.14
+        pal_rgb = np.array([e["rgb"] for e in pal], dtype=np.float32)
+        cell_cols = np.clip(pal_rgb[idx_grid] + rng.uniform(-1.5, 1.5, (h, w, 3)).astype(np.float32), 0.0, 255.0)
 
-            dx_j = rng.uniform(-0.36, 0.36)
-            dy_j = rng.uniform(-0.36, 0.36)
+        half = cell_px * 0.5
+        def up(arr: np.ndarray) -> np.ndarray:
+            return np.repeat(np.repeat(arr, cell_px, axis=0), cell_px, axis=1)
 
-            oy0 = max(0, y0 - 1)
-            oy1 = min(ch, y0 + cell_px + 1)
-            ox0 = max(0, x0 - 1)
-            ox1 = min(cw, x0 + cell_px + 1)
-            ly, lx = np.mgrid[oy0:oy1, ox0:ox1]
-            ny = (ly - (y0 + cell_px * 0.5 + dy_j)) / (cell_px * 0.5)
-            nx = (lx - (x0 + cell_px * 0.5 + dx_j)) / (cell_px * 0.5)
-            nx = nx + 0.045 * np.sin(ny * 3.2 + c * 1.3)
-            ny = ny + 0.045 * np.cos(nx * 3.2 + r * 1.7)
+        m_up = up(mask)
+        adj_up = up(adj_count)
+        r_idx = np.repeat(np.arange(h, dtype=np.float32), cell_px)[:, None]
+        c_idx = np.repeat(np.arange(w, dtype=np.float32), cell_px)[None, :]
+        ly_sub = (np.arange(gh_px, dtype=np.float32) % cell_px)[:, None]
+        lx_sub = (np.arange(gw_px, dtype=np.float32) % cell_px)[None, :]
 
-            box_d = np.maximum(np.abs(nx), np.abs(ny))
-            squircle_d = (np.abs(nx) ** 3.1 + np.abs(ny) ** 3.1) ** (1.0 / 3.1)
-            if adj_count == 4:
-                dist_sq = 0.85 * box_d + 0.15 * squircle_d
-                inside = box_d <= 1.08
-            elif adj_count >= 2:
-                dist_sq = 0.45 * box_d + 0.55 * squircle_d
-                inside = dist_sq <= 1.03
-            else:
-                dist_sq = squircle_d
-                inside = dist_sq <= 0.99
+        ny = (ly_sub - (half + up(dy_j))) / half
+        nx = (lx_sub - (half + up(dx_j))) / half
+        nx_w = nx + 0.045 * np.sin(ny * 3.2 + c_idx * 1.3)
+        ny_w = ny + 0.045 * np.cos(nx_w * 3.2 + r_idx * 1.7)
 
-            seam_dir = np.where(
-                np.abs(ny) >= np.abs(nx),
-                np.where(ny < 0, diff_top, diff_bot),
-                np.where(nx < 0, diff_left, diff_right),
-            )
-            dome = np.clip(1.0 - 0.095 * (dist_sq ** 3.6) * (0.4 + 0.6 * seam_dir), 0.50, 1.0)
-            groove = np.clip((dist_sq - 0.87) / 0.19, 0.0, 1.0) * seam_dir
+        abs_nx = np.abs(nx_w)
+        abs_ny = np.abs(ny_w)
+        box_d = np.maximum(abs_nx, abs_ny)
+        squircle_d = np.cbrt(abs_nx * abs_nx * abs_nx + abs_ny * abs_ny * abs_ny)
 
-            hole_r = float(rng.choice(hole_choices))
-            pin = np.zeros_like(dist_sq)
-            if hole_r > 0.0:
-                radial = np.sqrt(nx * nx + ny * ny)
-                pin = np.clip(1.0 - radial / hole_r, 0.0, 1.0) ** 1.6
+        dist_sq = np.where(adj_up == 4, 0.85 * box_d + 0.15 * squircle_d, np.where(adj_up >= 2, 0.45 * box_d + 0.55 * squircle_d, squircle_d))
+        inside = m_up & np.where(adj_up == 4, box_d <= 1.08, np.where(adj_up >= 2, dist_sq <= 1.03, dist_sq <= 0.99))
 
-            jitter = rng.uniform(-1.5, 1.5, 3).astype(np.float32)
-            bead_col = np.clip(np.array([R, G, B], dtype=np.float32) + jitter, 0.0, 255.0)
+        seam_dir = np.where(
+            abs_ny >= abs_nx,
+            np.where(ny_w < 0, up(diff_top), up(diff_bot)),
+            np.where(nx_w < 0, up(diff_left), up(diff_right)),
+        )
+        d2 = dist_sq * dist_sq
+        dome = np.clip(1.0 - 0.095 * (d2 * dist_sq * np.sqrt(dist_sq)) * (0.4 + 0.6 * seam_dir), 0.50, 1.0)
+        groove = np.clip((dist_sq - 0.87) / 0.19, 0.0, 1.0) * seam_dir
 
-            write_mask = inside & (~piece_mask[oy0:oy1, ox0:ox1] | (dist_sq < 0.96))
-            piece_mask[oy0:oy1, ox0:ox1] |= inside
-            for ch_i in range(3):
-                color_img[oy0:oy1, ox0:ox1, ch_i] = np.where(write_mask, bead_col[ch_i], color_img[oy0:oy1, ox0:ox1, ch_i])
-            height_map[oy0:oy1, ox0:ox1] = np.where(write_mask, dome, height_map[oy0:oy1, ox0:ox1])
-            seam_shadow[oy0:oy1, ox0:ox1] = np.where(write_mask, np.maximum(seam_shadow[oy0:oy1, ox0:ox1], groove), seam_shadow[oy0:oy1, ox0:ox1])
-            if hole_r > 0.0:
-                pinhole_map[oy0:oy1, ox0:ox1] = np.where(write_mask, np.maximum(pinhole_map[oy0:oy1, ox0:ox1], pin), pinhole_map[oy0:oy1, ox0:ox1])
+        hr_up = up(hole_r)
+        pin_raw = np.where(hr_up > 0.0, np.clip(1.0 - np.hypot(nx_w, ny_w) / np.maximum(hr_up, 1e-4), 0.0, 1.0), 0.0)
+        pin = pin_raw * np.sqrt(pin_raw)
+
+        p_sl = (slice(pad, pad + gh_px), slice(pad, pad + gw_px))
+        piece_mask[p_sl] = inside
+        color_img[p_sl] = np.where(inside[:, :, None], up(cell_cols), 0.0)
+        height_map[p_sl] = np.where(inside, dome, 0.0)
+        seam_shadow[p_sl] = np.where(inside, groove, 0.0)
+        pinhole_map[p_sl] = np.where(inside, pin, 0.0)
 
     piece_f = piece_mask.astype(np.float32)
     alpha = np.clip((gaussian_filter(piece_f, sigma=0.65) - 0.15) / 0.68, 0.0, 1.0)
@@ -707,5 +711,5 @@ def render_baked_flat_melt_preview(
 
     comp = shaded * alpha[:, :, None] + bg_lit * (1.0 - alpha[:, :, None])
     out_u8 = np.clip(np.round(comp), 0, 255).astype(np.uint8)
-    Image.fromarray(out_u8, "RGB").save(out_path, quality=95)
+    Image.fromarray(out_u8, "RGB").save(out_path, format="JPEG", quality=95)
 
