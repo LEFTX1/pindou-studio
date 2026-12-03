@@ -76,6 +76,7 @@ class Face:
     chin: tuple[float, float] = (0.0, 0.0)  # 估计下颌中点
     contour: list[tuple[float, float]] = field(default_factory=list)  # 估计脸部轮廓多边形
     category: str = "human"  # human / animal / anime
+    bbox_reliable: bool = True  # False 表示 bbox 由 Haar/LBP 级联粗检（可能偏位），不宜用于 focus_face 裁切
 
 
 def is_available() -> bool:
@@ -115,7 +116,7 @@ def _estimate_derived(f: Face) -> None:
     f.contour = contour
 
 
-def _face_from_bbox(category: str, bbox: tuple[float, float, float, float], score: float) -> Face:
+def _face_from_bbox(category: str, bbox: tuple[float, float, float, float], score: float, bbox_reliable: bool = True) -> Face:
     """从只有 bbox 的检测结果（动物/动漫）按类别比例估计五官关键点。"""
     x, y, w, h = bbox
     cx = x + w / 2.0
@@ -160,6 +161,7 @@ def _face_from_bbox(category: str, bbox: tuple[float, float, float, float], scor
         brow_le=brow_le,
         chin=(cx, y + h * 0.97),
         category=category,
+        bbox_reliable=bbox_reliable,
     )
     _estimate_derived(f)
     return f
@@ -204,7 +206,7 @@ def _detect_cascade(rgb: np.ndarray, kind: str, min_neighbors: int, min_size_rat
         return []
     out: list[Face] = []
     for (bx, by, bw, bh) in boxes:
-        out.append(_face_from_bbox(category, (float(bx), float(by), float(bw), float(bh)), 0.55))
+        out.append(_face_from_bbox(category, (float(bx), float(by), float(bw), float(bh)), 0.55, bbox_reliable=False))
     out.sort(key=lambda f: -f.bbox[2] * f.bbox[3])
     return out
 

@@ -864,11 +864,16 @@ def convert_image(
                     if not faces:
                         raise RuntimeError("no face")
                     f = faces[0]
+                    # Haar/LBP 级联（真实动物/动漫粗检）bbox 可能偏位，裁切反而失真 → 跳过 focus_face 回退整张图；
+                    # YuNet/YOLO 的 bbox 较准确，才做裁切放大。
+                    if not getattr(f, "bbox_reliable", True):
+                        raise RuntimeError("bbox unreliable")
                     fx, fy, fw, fh = f.bbox
-                    x0 = max(0, int(fx - fw * 0.35))
-                    y0 = max(0, int(fy - fh * 0.40))
-                    x1 = min(sw, int(fx + fw + fw * 0.35))
-                    y1 = min(sh, int(fy + fh + fh * 0.40))
+                    mx, my = fw * 0.35, fh * 0.40
+                    x0 = max(0, int(fx - mx))
+                    y0 = max(0, int(fy - my))
+                    x1 = min(sw, int(fx + fw + mx))
+                    y1 = min(sh, int(fy + fh + my))
                 if x1 - x0 >= 12 and y1 - y0 >= 12:
                     rgba_arr = rgba_arr[y0:y1, x0:x1]
             except Exception:

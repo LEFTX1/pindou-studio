@@ -133,3 +133,10 @@ Web/Python 端已完成人脸关键点 + 多类别 + focus_face，但 Android �
 - [FaceFeatureRefiner.kt](../android-app/app/src/main/kotlin/com/pindoustudio/app/engine/converter/FaceFeatureRefiner.kt) 类别感知：动物锁深色鼻头（跳过红唇），人/动漫锁眉弓+红润唇。
 - 验证：`compileDebugKotlin` BUILD SUCCESSFUL；`testDebugUnitTest` **31 passed**（新增 AnimeFaceDetectorTest 5 项）。
 - 至此 Android 端四类脸检测（真人/真实动物/二次元人物/二次元动物）+ focus_face + 五官精修与 Web 端完全对齐。
+
+### 5. 修复 focus_face 动物脸裁切失真（真实猫 bbox 偏位）
+- **现象**：本地实测发现真实猫（chelsea 豹猫）focus_face 裁切后五官反而严重失真——Haar 猫脸级联检测的 bbox 完全偏位（只框到猫下巴 [270,208,64,64]，真实猫眼在画面 20%~70% 宽、30%~55% 高），裁切自然错误。
+- **根因**：`haarcascade_frontalcatface.xml` 对微侧/豹猫/纹理复杂猫脸检测 bbox 不可靠，不足以支撑 focus_face 裁切。
+- **修复**：`Face` 增加 `bbox_reliable` 标志（YuNet/YOLO=True，Haar/LBP 级联=False）；focus_face 对 `bbox_reliable=False` 的脸**跳过裁切**回退整张图，避免「裁错比不裁更糟」。
+- **验证**：chelsea focus_face 现与整张转一致（不再失真）；动漫女（YOLO bbox 可靠）focus_face 仍生效（1576/2704 格变化）。Web 端 `pytest` 17 passed。
+- **说明**：Android 端无此问题——其 `detectAllFaces` 仅 ML Kit + YOLO（bbox 均可靠），真实动物脸走 EyeDetector 暗斑猜眼、不参与 focus_face 裁切。
