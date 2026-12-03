@@ -40,8 +40,12 @@ def _dominant_cluster_rgb(samples_rgb: np.ndarray) -> np.ndarray:
     )
 
 
-def _representative_rgb(samples_rgb: np.ndarray, mode_kind: str = "bead") -> np.ndarray:
-    """保住黑色瞳孔与轮廓、白色高光眼珠点以及粉色/黄色等高饱和特征。"""
+def _representative_rgb(
+    samples_rgb: np.ndarray,
+    mode_kind: str = "bead",
+    weights: np.ndarray | None = None,
+) -> np.ndarray:
+    """保住瞳孔轮廓、白色高光眼珠点及正红高彩特征，同时防止边角 15%~20% 采样膨胀成大红唇/熊猫眼。"""
     mode = _dominant_cluster_rgb(samples_rgb)
     lum = samples_rgb[:, 0] * 0.299 + samples_rgb[:, 1] * 0.587 + samples_rgb[:, 2] * 0.114
     mode_lum = float(mode[0] * 0.299 + mode[1] * 0.587 + mode[2] * 0.114)
@@ -52,17 +56,24 @@ def _representative_rgb(samples_rgb: np.ndarray, mode_kind: str = "bead") -> np.
     mode_max = float(mode.max())
     mode_sat = (mode_max - float(mode.min())) / max(1.0, mode_max)
 
-    n = samples_rgb.shape[0]
-    dark_mask = lum <= min(72.0, mode_lum - 28.0)
-    if mode_lum > 75.0 and float(dark_mask.sum()) / n >= 0.15:
+    if weights is not None and len(weights) == len(samples_rgb):
+        w = weights.astype(np.float64)
+        w_sum = max(1e-6, float(w.sum()))
+    else:
+        w = np.ones(len(samples_rgb), dtype=np.float64)
+        w_sum = float(max(1, len(samples_rgb)))
+
+    dark_mask = lum <= min(68.0, mode_lum - 30.0)
+    if mode_lum > 78.0 and float(w[dark_mask].sum()) / w_sum >= 0.34:
         return _dominant_cluster_rgb(samples_rgb[dark_mask])
 
-    bright_mask = (lum >= 225.0) & (sat <= 0.18)
-    if mode_lum < 155.0 and float(bright_mask.sum()) / n >= 0.12:
+    bright_mask = (lum >= 228.0) & (sat <= 0.16)
+    if mode_lum < 150.0 and float(w[bright_mask].sum()) / w_sum >= 0.22:
         return _dominant_cluster_rgb(samples_rgb[bright_mask])
 
-    accent_mask = sat >= max(0.32, mode_sat + 0.15)
-    if float(accent_mask.sum()) / n >= (0.18 if mode_kind == "cartoon" else 0.22):
+    accent_mask = sat >= max(0.36, mode_sat + 0.18)
+    accent_thr = 0.36 if mode_kind == "cartoon" else 0.40
+    if float(w[accent_mask].sum()) / w_sum >= accent_thr:
         return _dominant_cluster_rgb(samples_rgb[accent_mask])
 
     return mode
@@ -114,16 +125,22 @@ def sample_photo_tiles(
             fg_px = rgb_all[y0:y1, x0:x1][fg]
             fg_f = fg_px.astype(np.float64)
 
+            bh_t, bw_t = y1 - y0, x1 - x0
+            wy = 1.0 - 0.55 * np.abs((np.arange(bh_t, dtype=np.float64) + 0.5) / max(1.0, bh_t) - 0.5) * 2.0
+            wx = 1.0 - 0.55 * np.abs((np.arange(bw_t, dtype=np.float64) + 0.5) / max(1.0, bw_t) - 0.5) * 2.0
+            tile_wt = (wy[:, None] * wx[None, :])[fg]
+            tile_wt /= max(1e-6, float(tile_wt.sum()))
+
             rope_px = (fg_px[:, 0] > 200) & (fg_px[:, 1] > 175) & (fg_px[:, 2] < 85)
-            if float(rope_px.mean()) >= 0.16:
+            if float(rope_px.mean()) >= 0.24:
                 rope_mask_grid[oy, ox] = True
                 rope_rgb_grid[oy, ox] = np.clip(np.round(np.median(fg_px[rope_px], axis=0)), 0, 255).astype(np.uint8)
 
             lum_px = fg_f[:, 0] * 0.299 + fg_f[:, 1] * 0.587 + fg_f[:, 2] * 0.114
-            if float(lum_px.min()) < 60.0:
+            if float(lum_px.min()) < 55.0 and float(tile_wt[lum_px <= 58.0].sum()) >= 0.25:
                 dark_pupil_grid[oy, ox] = True
             catch_px = np.min(fg_px, axis=1) >= 245
-            if int(catch_px.sum()) >= 1:
+            if int(catch_px.sum()) >= 1 and float(catch_px.mean()) >= 0.12:
                 catch_cand_grid[oy, ox] = True
                 catch_rgb_grid[oy, ox] = np.clip(np.round(fg_px[catch_px].mean(axis=0)), 0, 255).astype(np.uint8)
 
@@ -131,10 +148,13 @@ def sample_photo_tiles(
                 fg_f / 255.0 <= 0.04045,
                 (fg_f / 255.0) / 12.92,
                 ((fg_f / 255.0 + 0.055) / 1.055) ** 2.4,
-            ).mean(axis=0)
+            )
+            lin = np.sum(lin * tile_wt[:, None], axis=0)
             srgb = np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * (np.maximum(lin, 0.0) ** (1.0 / 2.4)) - 0.055)
             avg_grid[oy, ox] = np.clip(np.round(srgb * 255.0), 0, 255).astype(np.uint8)
-            rep_grid[oy, ox] = _representative_rgb(fg_px, mode_kind="bead" if mode != "edge_aware" else "cartoon")
+            rep_grid[oy, ox] = _representative_rgb(
+                fg_px, mode_kind="bead" if mode != "edge_aware" else "cartoon", weights=tile_wt
+            )
             mask[oy, ox] = True
 
     feature_override = np.zeros((out_h, out_w), dtype=bool)
@@ -167,7 +187,7 @@ def sample_photo_tiles(
             for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                 ny, nx = y + dy, x + dx
                 if 0 <= ny < out_h and 0 <= nx < out_w and mask[ny, nx]:
-                    if np.linalg.norm(avg_lab[y, x] - avg_lab[ny, nx]) >= 9.0:
+                    if np.linalg.norm(avg_lab[y, x] - avg_lab[ny, nx]) >= 17.5:
                         strong_edge = True
                         break
             if strong_edge:
@@ -297,6 +317,7 @@ def pindou_studio_photo_quantize(
     max_colors: int = 20,
     has_outer_alpha: bool = True,
     seed: int = 20261116,
+    priority_map: np.ndarray | None = None,
 ) -> tuple[np.ndarray, set[str]]:
     """5-step photo quantization: protection map + weighted Lab K-means++ + CIEDE2000 + ICM + despeckle."""
     h, w, _ = grid_rgb.shape
@@ -329,6 +350,10 @@ def pindou_studio_photo_quantize(
     raw_sal = np.where(mask, (0.52 * bg_dist + 0.48 * edge_strength) * center_prior, 0.0)
     saliency = raw_sal / max(1e-6, float(raw_sal.max()))
     protection = np.clip(0.5 * edge_strength + 0.5 * saliency, 0.0, 1.0)
+
+    # 人脸五官优先级注入：眼睛/眉/唇所在格获得额外保护，避免被 ICM 平滑或孤点清理抹掉
+    if priority_map is not None and priority_map.shape == (h, w):
+        protection = np.maximum(protection, np.clip(priority_map.astype(np.float64), 0.0, 1.0))
 
     lum_fg = grid_rgb[:, :, 0] * 0.299 + grid_rgb[:, :, 1] * 0.587 + grid_rgb[:, :, 2] * 0.114
     extreme_face = mask & ((lum_fg <= 48.0) | (lum_fg >= 242.0))

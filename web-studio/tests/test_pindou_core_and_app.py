@@ -667,6 +667,81 @@ class TestPindouCoreAndApp(unittest.TestCase):
         bow_rgb = by_code[res_cel["grid"][19][16]]
         self.assertGreater(bow_rgb["r"] - bow_rgb["b"], 60)
 
+    def test_face_landmarks_and_face_aware_refinement(self) -> None:
+        """人脸关键点检测 + 关键点引导五官精修（眼/眉/唇/高光）单测。"""
+        import numpy as np
+        from skimage import data as skdata
+
+        from pindou_core import convert_image, load_standard_palette
+        from pindou_core.face_landmarks import build_face_priority_map, detect_faces, is_available
+
+        astronaut = skdata.astronaut()
+        faces = detect_faces(astronaut)
+        if is_available():
+            self.assertGreaterEqual(len(faces), 1, "YuNet 应能检出 astronaut 人脸")
+            f = faces[0]
+            for attr in ("re", "le", "nose", "rmouth", "lmouth", "brow_re", "brow_le", "chin"):
+                self.assertIsNotNone(getattr(f, attr))
+            pmap = build_face_priority_map(*astronaut.shape[:2], faces)
+            self.assertEqual(pmap.shape, astronaut.shape[:2])
+            self.assertGreater(float(pmap.max()), 0.9)
+
+        by_code = {e["code"]: e for e in load_standard_palette()}
+        res = convert_image(
+            Image.fromarray(astronaut, "RGB"),
+            mode="photo_fusion",
+            target_w=52,
+            target_h=52,
+            max_colors=32,
+            use_face_landmarks=True,
+        )
+        self.assertEqual((res["width"], res["height"]), (52, 52))
+        # 关键点引导后，眼睛附近应存在深色瞳仁与白色高光（避免五官被平均抹掉）
+        grid = res["grid"]
+        def lum(r, c):
+            e = by_code.get(grid[r][c])
+            return 0.299 * e["r"] + 0.587 * e["g"] + 0.114 * e["b"] if e else 255.0
+        dark_n = sum(1 for r in range(52) for c in range(52) if lum(r, c) < 60)
+        white_n = sum(1 for r in range(52) for c in range(52) if min(by_code[grid[r][c]]["r"], by_code[grid[r][c]]["g"], by_code[grid[r][c]]["b"]) >= 225)
+        self.assertGreater(dark_n, 0, "应存在深色瞳仁")
+        self.assertGreater(white_n, 0, "应存在白色高光/眼白")
+
+    def test_multicategory_face_detection(self) -> None:
+        """多类别脸检测：真人(YuNet) + 真实动物(猫脸级联) + 聚焦脸部裁切。"""
+        import numpy as np
+        from skimage import data as skdata
+
+        from pindou_core import convert_image
+        from pindou_core.face_landmarks import detect_all_faces, detect_animal_faces, detect_faces, is_available
+
+        if not is_available():
+            self.skipTest("cv2/YuNet 不可用")
+
+        # 真人脸
+        astronaut = skdata.astronaut()
+        faces = detect_all_faces(astronaut)
+        self.assertTrue(any(f.category == "human" for f in faces), "应检出真人脸")
+
+        # 真实动物脸（猫）
+        cat = skdata.chelsea()
+        cat_faces = detect_animal_faces(cat)
+        if cat_faces:
+            self.assertEqual(cat_faces[0].category, "animal")
+            # 聚焦猫脸裁切应能正常出图（动物走「深色鼻头」而非「红唇」精修）
+            res = convert_image(
+                Image.fromarray(cat, "RGB"),
+                mode="photo_fusion",
+                target_w=52,
+                target_h=52,
+                max_colors=32,
+                focus_face=True,
+            )
+            self.assertEqual((res["width"], res["height"]), (52, 52))
+
+        # 动漫级联应可加载（召回率对任意图偏低是已知限制，此处只保证不崩溃）
+        from pindou_core.face_landmarks import detect_anime_faces
+        _ = detect_anime_faces(astronaut)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

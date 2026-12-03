@@ -35,3 +35,6 @@ node_modules/
 *.orig
 .DS_Store
 Thumbs.db
+
+# Face benchmark generated artifacts
+benchmarks/face_benchmark/out/

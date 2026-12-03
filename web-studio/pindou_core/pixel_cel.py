@@ -558,7 +558,7 @@ def convert_pixel_art_cel(
     pink_hi = ((ok_a >= 0.046) & (ok_l >= 0.30)) | ((np.hypot(ok_a, ok_b) >= 0.085) & (local_contrast >= 0.060))
     protect_merge = protect_hi | pink_hi
     sm_l, sm_a, sm_b = _oklab_bilateral_passes(
-        ok_l, ok_a, ok_b, valid_hi, passes=2, radius=2, sigma_r=0.045, protect_mask=protect_merge
+        ok_l, ok_a, ok_b, valid_hi, passes=2, radius=2, sigma_r=0.040, protect_mask=protect_merge
     )
     region_ids, region_sizes, flat_l, flat_a, flat_b = _merge_cel_regions(
         sm_l,
@@ -566,8 +566,8 @@ def convert_pixel_art_cel(
         sm_b,
         valid_hi,
         protect_merge,
-        k_scale=0.085,
-        min_region_px=max(3, (enh_rgb.shape[0] * enh_rgb.shape[1]) // 6400),
+        k_scale=0.055,
+        min_region_px=max(2, (enh_rgb.shape[0] * enh_rgb.shape[1]) // 9000),
     )
     flat_rgb = oklab_planes_to_rgb(flat_l, flat_a, flat_b)
 
@@ -576,10 +576,12 @@ def convert_pixel_art_cel(
     mask = np.zeros((target_h, target_w), dtype=bool)
     cell_protect = np.zeros((target_h, target_w), dtype=bool)
 
-    # Downweight blurry edge transitions when finding dominant region color, while rescuing crisp high-contrast strokes
+    # Downweight blurry edge transitions AND outer tile fringes so delicate eyes/brows/lips never vanish or bloat
     px_flat_w = 1.0 / (1.0 + 0.035 * edge_hi)
     for r in range(target_h):
         y0, y1 = int(np.floor(r * wh / target_h)), max(int(np.floor(r * wh / target_h)) + 1, int(np.ceil((r + 1) * wh / target_h)))
+        bh_c = y1 - y0
+        wy_c = 1.0 - 0.55 * np.abs((np.arange(bh_c, dtype=np.float32) + 0.5) / max(1.0, bh_c) - 0.5) * 2.0
         for c in range(target_w):
             x0, x1 = int(np.floor(c * ww / target_w)), max(int(np.floor(c * ww / target_w)) + 1, int(np.ceil((c + 1) * ww / target_w)))
             v_p = valid_hi[y0:y1, x0:x1]
@@ -587,56 +589,54 @@ def convert_pixel_art_cel(
                 continue
             mask[r, c] = True
 
+            bw_c = x1 - x0
+            wx_c = 1.0 - 0.55 * np.abs((np.arange(bw_c, dtype=np.float32) + 0.5) / max(1.0, bw_c) - 0.5) * 2.0
+            ctr_w = (wy_c[:, None] * wx_c[None, :])[v_p]
+
             sub_rgb = flat_rgb[y0:y1, x0:x1][v_p]
             sub_enh = enh_rgb[y0:y1, x0:x1][v_p]
             sub_lum = lum_hi[y0:y1, x0:x1][v_p]
             sub_ch = sub_enh.max(axis=1).astype(np.int32) - sub_enh.min(axis=1).astype(np.int32)
             sub_prot = protect_merge[y0:y1, x0:x1][v_p]
-            sub_wt = px_flat_w[y0:y1, x0:x1][v_p]
-            dark_frac = float((sub_lum <= 52.0).mean())
-            glint_mask = (np.min(sub_enh, axis=1) >= 224) & (sub_ch <= 32)
-            bright_frac = float(glint_mask.mean())
+            sub_wt = px_flat_w[y0:y1, x0:x1][v_p] * ctr_w
+            cw_sum = max(1e-6, float(ctr_w.sum()))
+            dark_mask = sub_lum <= 52.0
+            dark_w_frac = float(ctr_w[dark_mask].sum()) / cw_sum
+            glint_mask = (np.min(sub_enh, axis=1) >= 228) & (sub_ch <= 24)
+            bright_w_frac = float(ctr_w[glint_mask].sum()) / cw_sum
 
-            # Preserve local catchlight highlights even inside dark irises/sockets (lum 135..220 next to lum <= 50)
-            dark_eye_glint = (
-                (dark_frac >= 0.20)
-                & ((sub_lum.max() - np.percentile(sub_lum, 25)) >= 58.0)
-                & (float(sub_lum.mean()) <= 155.0)
-            )
-            if dark_frac >= 0.20 and int(glint_mask.sum()) >= 1 and float(sub_lum.mean()) <= 155.0:
+            # Only rescue pure specular eye catchlight inside predominantly dark eyes (never overwrite eye+skin with pale skin!)
+            if dark_w_frac >= 0.34 and bright_w_frac >= 0.14 and float(sub_lum.mean()) <= 115.0:
                 grid_rgb[r, c] = np.array([255, 255, 255], dtype=np.uint8)
                 cell_protect[r, c] = True
-            elif bool(dark_eye_glint):
-                hi_pts = sub_enh[sub_lum >= np.percentile(sub_lum, 82)]
-                col_hi, _ = pick_crisp_cell_color(hi_pts, allow_minority_rescue=False)
-                # Gently boost dim specular iris reflection so it reads cleanly against dark H7/H6 fur
-                grid_rgb[r, c] = np.clip(col_hi.astype(np.int32) + 28, 0, 255).astype(np.uint8)
+            elif dark_w_frac >= 0.34 and float(sub_lum.mean()) - float(sub_lum[dark_mask].mean()) >= 42.0:
+                grid_rgb[r, c] = np.median(sub_enh[dark_mask], axis=0).round().astype(np.uint8)
                 cell_protect[r, c] = True
-            elif dark_frac >= 0.30 and float(sub_lum.mean()) - float(sub_lum[sub_lum <= 52.0].mean()) >= 42.0:
-                grid_rgb[r, c] = np.median(sub_enh[sub_lum <= 52.0], axis=0).round().astype(np.uint8)
-                cell_protect[r, c] = True
-            elif bright_frac >= 0.18 and float(sub_lum.mean()) <= 198.0:
+            elif bright_w_frac >= 0.24 and float(sub_lum.mean()) <= 185.0:
                 grid_rgb[r, c] = np.median(sub_enh[glint_mask], axis=0).round().astype(np.uint8)
                 cell_protect[r, c] = True
             else:
                 rescued_col, was_rescued = pick_crisp_cell_color(
                     sub_enh,
                     weights=sub_wt,
-                    min_outlier_frac=0.16,
+                    min_outlier_frac=0.28,
                     allow_minority_rescue=True,
                     nbr_patch_rgb=enh_rgb[max(0, y0 - (y1 - y0)):min(wh, y1 + (y1 - y0)), max(0, x0 - (x1 - x0)):min(ww, x1 + (x1 - x0))].reshape(-1, 3),
                 )
                 if was_rescued:
                     grid_rgb[r, c] = rescued_col
                     cell_protect[r, c] = True
-                elif float(sub_prot.mean()) >= 0.24:
+                elif float(ctr_w[sub_prot].sum()) / cw_sum >= 0.34:
                     prot_pts = sub_enh[sub_prot]
-                    prot_med, _ = pick_crisp_cell_color(prot_pts, allow_minority_rescue=False)
+                    prot_med, _ = pick_crisp_cell_color(prot_pts, weights=ctr_w[sub_prot], allow_minority_rescue=False)
                     grid_rgb[r, c] = prot_med
                     cell_protect[r, c] = True
                 else:
                     rids = region_ids[y0:y1, x0:x1][v_p]
-                    dom_rid = int(Counter(rids.tolist()).most_common(1)[0][0])
+                    rid_scores: dict[int, float] = {}
+                    for rid_v, wt_v in zip(rids.tolist(), ctr_w.tolist()):
+                        rid_scores[rid_v] = rid_scores.get(rid_v, 0.0) + wt_v
+                    dom_rid = max(rid_scores.items(), key=lambda x: x[1])[0]
                     pick = (rids == dom_rid)
                     dom_med, _ = pick_crisp_cell_color(sub_rgb[pick], allow_minority_rescue=False)
                     grid_rgb[r, c] = dom_med

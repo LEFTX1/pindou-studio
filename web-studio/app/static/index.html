@@ -90,6 +90,10 @@
               <span class="pixel-detect-text" id="pixelDetectText">检测到像素图</span>
               <button type="button" class="btn btn-xs btn-sage" id="btnApplyPixelDetect" data-i18n="btnAlignPixel">1:1 对齐像素</button>
             </div>
+            <div class="focus-face-row hidden" id="focusFaceRow">
+              <button type="button" class="btn btn-xs btn-outline" id="btnFocusFace" data-i18n="btnFocusFace">框选脸部</button>
+              <span class="focus-face-hint" id="focusFaceHint" data-i18n="focusFaceHint">拖动框出人脸（占画面 30%~80%、整头+下巴都框进去效果最好）</span>
+            </div>
           </section>
 
           <!-- Step 2: 选尺寸 -->
@@ -540,6 +544,24 @@
   </div>
 
   <div class="toast hidden" id="toastEl"></div>
+
+  <div class="modal-backdrop hidden" id="cropModal">
+    <div class="modal-dialog crop-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle">
+      <div class="modal-head">
+        <span class="modal-title" id="cropModalTitle" data-i18n="btnFocusFace">框选脸部</span>
+        <button type="button" class="icon-btn" id="btnCropClose" aria-label="close">&times;</button>
+      </div>
+      <div class="crop-guide" id="cropGuide" data-i18n="cropGuide">框选建议：让脸占画面约 1/2~3/4，竖版，含完整头部与下巴</div>
+      <div class="crop-canvas-wrap" id="cropCanvasWrap">
+        <img id="cropCanvasImg" alt="框选预览" draggable="false" />
+        <div class="crop-box hidden" id="cropBox"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCropCancel" data-i18n="cropCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="btnCropApply" data-i18n="cropApply">使用此框</button>
+      </div>
+    </div>
+  </div>
 
   <script src="/static/i18n.js"></script>
   <script src="/static/js/core_api.js"></script>

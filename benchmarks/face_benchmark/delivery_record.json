@@ -1,0 +1,72 @@
+{
+  "id": "v2.4.1-face-landmarks",
+  "version": "v2.4.1-face-landmarks",
+  "build": "30-face-landmarks",
+  "title": "脸部五官关键点引导精修（眼·眉·鼻·嘴·轮廓）+ 可复现量化基准（YuNet 5点 + 人体测量学估计）",
+  "commit": "Add OpenCV YuNet face landmark detection + landmark-guided facial feature refinement and a reproducible synthetic+real face benchmark",
+  "apkInfo": "Web 端新增 pindou_core/face_landmarks.py 与 pipeline.py 关键点引导精修；新增 benchmarks/face_benchmark/（合成人脸生成器 + 指标 + 真实人脸验证）；verify_repo.py PASSED、pytest 11+4 项通过",
+  "directions": [
+    "根因：旧管线对眼睛/眉/唇的保护完全依赖「暗色斑块猜眼 + 强行圆化 + 注入高光」，不知道眼睛到底在哪，导致真实照片上眼睛被吹圆、眼白抹成肤色、唇色融进皮肤、暖白肤色被 accent 过检染成橙红。",
+    "新增 face_landmarks.py：用 OpenCV YuNet（约 232KB ONNX，随仓库）检出人脸框 + 5 关键点（双眼/鼻尖/双嘴角），按人体测量学比例估计眉弓与下颌轮廓，并输出「眼睛>眉>唇>鼻>面部」优先级图；cv2 缺失时优雅降级回旧路径。",
+    "新增 pipeline.py::_refine_face_features_grid：采样后、量化前对眼睛格锁深色瞳仁+白高光、眉弓锁深色、唇锁红润色，并把网格级 priority 注入量化保护图，避免被 ICM 平滑/孤点清理抹掉。",
+    "建立可复现基准 benchmarks/face_benchmark/：42 张合成人脸（姿态/光照/遮挡/分辨率/肤色差异，精确 ground-truth 关键点）+ 7 张真实公开领域肖像（YuNet 高分辨率自标注），量化眼/高光/眉/唇保持率、脸ΔE 与耗时。"
+  ],
+  "comparisons": [
+    {
+      "code": "01",
+      "title": "#01 · 真实人脸 Obama 官方照 52×52：旧算法眼区糊成棕块、脸颊橙红、笑容断裂 → 新算法瞳仁/眼白对比清晰、笑容连贯、肤色还原",
+      "tag": "真实人脸五官还原",
+      "refImg": "assets/v2.4.1-face-landmarks/obama_ref.jpg",
+      "beforeLabel": "旧·暗斑猜眼（眼糊、脸颊橙红、笑容断裂）",
+      "beforeImg": "assets/v2.4.1-face-landmarks/obama_before.png",
+      "afterLabel": "新·关键点引导（瞳仁/眼白/笑容/肤色还原）",
+      "afterImg": "assets/v2.4.1-face-landmarks/obama_after.png"
+    },
+    {
+      "code": "02",
+      "title": "#02 · 真实人脸 astronaut 52×52：旧算法眼糊、唇色消失 → 新算法黑瞳+白高光+红润唇+清晰轮廓",
+      "tag": "真实人脸五官还原",
+      "refImg": "assets/v2.4.1-face-landmarks/astronaut_ref.jpg",
+      "beforeLabel": "旧·暗斑猜眼（眼糊成浅色、唇色消失）",
+      "beforeImg": "assets/v2.4.1-face-landmarks/astronaut_before.png",
+      "afterLabel": "新·关键点引导（黑瞳+白高光+红润唇）",
+      "afterImg": "assets/v2.4.1-face-landmarks/astronaut_after.png"
+    },
+    {
+      "code": "03",
+      "title": "#03 · 真实人脸 Mossell（19世纪黑白肖像）52×52：五官对比度与轮廓更锐利",
+      "tag": "真实人脸五官还原",
+      "refImg": "assets/v2.4.1-face-landmarks/mossell_ref.jpg",
+      "beforeLabel": "旧·暗斑猜眼",
+      "beforeImg": "assets/v2.4.1-face-landmarks/mossell_before.png",
+      "afterLabel": "新·关键点引导",
+      "afterImg": "assets/v2.4.1-face-landmarks/mossell_after.png"
+    },
+    {
+      "code": "04",
+      "title": "#04 · 合成人脸基准（36×48/52×52/72×72/96×96）新旧对照，量化指标见报告",
+      "tag": "受控合成基准",
+      "refImg": "assets/v2.4.1-face-landmarks/face_metric_chart.png",
+      "beforeLabel": "52×52 合成脸 · 旧",
+      "beforeImg": "assets/v2.4.1-face-landmarks/compare_52x52.png",
+      "afterLabel": "真实人脸指标（旧 vs 新）",
+      "afterImg": "assets/v2.4.1-face-landmarks/face_metric_chart.png"
+    }
+  ],
+  "showcase": [
+    { "code": "S01", "title": "真实人脸三联对照总览（原图 | 旧 | 新）", "img": "assets/v2.4.1-face-landmarks/face_showcase.png" },
+    { "code": "S02", "title": "真实人脸 52×52 五官保持率柱状图", "img": "assets/v2.4.1-face-landmarks/face_metric_chart.png" }
+  ],
+  "pros": [
+    "真实人脸 52×52 眼睛保持率 71.4%→85.7%（眼丢失率减半），白色高光 0%→40%（从无到有），眉弓 64.3%→71.4%；肤色橙红偏色显著消除，笑容/牙齿/轮廓结构恢复。",
+    "关键点引导精修 + 优先级保护双重机制：既在采样后锁五官颜色，又在量化阶段保护五官格不被 ICM 平滑/孤点清理抹掉，且人脸未检出时自动回退旧路径，不破坏既有行为。",
+    "引入可复现量化基准：42 张受控合成人脸（姿态/光照/遮挡/分辨率/肤色差异，精确 ground-truth）+ 7 张真实公开领域肖像，四档格数新旧对照全部量化，结果落盘可复跑。",
+    "性能持平：YuNet 检测 + 精修开销约 20~30ms/张，与旧算法基本无差异，未引入可感知回退。"
+  ],
+  "cons": [
+    "唇保持率在真实脸上持平（57.1%）：YuNet 只有「嘴角」两点、缺少唇中点/唇线，且 52×52 下唇是 1~2 格细带，需升级到 68/106 点级关键点模型才能进一步解决。",
+    "白高光仅对眼睛 ≥ 3 格的场景生效：全身照/远景照里人脸 < 40px、单眼 < 2 格时，物理上无法容纳「黑瞳+白高光」两色（奈奎斯特分辨率下限，非算法缺陷）。",
+    "遮挡（墨镜/口罩/刘海）与极端侧脸（>±30°）下 YuNet 关键点为估计值或漏检，此时增益回退到旧启发式；需进一步做「人脸占比提示 + 建议先裁脸」的交互兜底。",
+    "Android 端尚未对齐：本次先落地 Web（Python）端算法与基准，Kotlin 引擎需用 ML Kit FaceDetection 或同一 YuNet ONNX 复刻 _refine_face_features_grid 保持双端一致。"
+  ]
+}

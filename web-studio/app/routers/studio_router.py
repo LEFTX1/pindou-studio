@@ -173,6 +173,8 @@ async def api_convert(
     brand: str = Form(DEFAULT_BRAND),
     bead_mm: float = Form(DEFAULT_BEAD_MM),
     board_size: int = Form(DEFAULT_BOARD_SIZE),
+    focus_face: bool = Form(False),
+    face_box: str = Form(""),
 ) -> JSONResponse:
     raw = await file.read()
     if not raw or len(raw) > 25 * 1024 * 1024:
@@ -182,6 +184,17 @@ async def api_convert(
         img.load()
     except (UnidentifiedImageError, OSError) as exc:
         raise HTTPException(status_code=400, detail=f"无法识别图片格式: {exc}") from exc
+
+    face_box_tuple: tuple[float, float, float, float] | None = None
+    if face_box:
+        try:
+            parts = [float(v) for v in face_box.split(",")]
+            if len(parts) == 4 and all(0.0 <= v <= 1.0 for v in parts):
+                x0, y0, x1, y1 = parts
+                if x1 > x0 and y1 > y0:
+                    face_box_tuple = (x0, y0, x1, y1)
+        except ValueError:
+            face_box_tuple = None
 
     def _run_convert_sync() -> dict[str, Any]:
         res = convert_image(
@@ -197,6 +210,8 @@ async def api_convert(
             style=style,
             auto_detect_grid=auto_detect_grid,
             brand=brand,
+            focus_face=focus_face,
+            face_box=face_box_tuple,
         )
         stem = Path(file.filename or "新建拼豆图").stem
         bom = compute_bom(res["grid"], brand=brand, bead_mm=bead_mm, board_size=board_size)

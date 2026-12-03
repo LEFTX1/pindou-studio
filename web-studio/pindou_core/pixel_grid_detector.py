@@ -257,6 +257,59 @@ def compute_local_cut_bounds(
     return cuts
 
 
+def _detect_drawn_grid_lines_axis(lum_prof: np.ndarray, dim_len: int) -> np.ndarray | None:
+    """Detect explicit dark grid lines drawn on bead charts (pure NumPy) -> exact [0..dim_len] cut bounds."""
+    if dim_len < 120:
+        return None
+    k = 11
+    pad = k // 2
+    padded = np.pad(lum_prof.astype(np.float64), pad, mode="edge")
+    cs = np.concatenate(([0.0], np.cumsum(padded)))
+    smooth = (cs[k:] - cs[:-k]) / float(k)
+    dip = smooth - lum_prof
+
+    pos = dip[dip > 0]
+    if len(pos) < 12:
+        return None
+    thr = max(3.2, float(np.percentile(dip, 90)) * 0.45)
+
+    peaks: list[int] = []
+    min_dist = 9
+    for idx in range(1, dim_len - 1):
+        v = float(dip[idx])
+        if v >= thr and v >= float(dip[idx - 1]) and v >= float(dip[idx + 1]):
+            if not peaks or idx - peaks[-1] >= min_dist:
+                peaks.append(idx)
+            elif v > float(dip[peaks[-1]]):
+                peaks[-1] = idx
+
+    if len(peaks) < 12:
+        return None
+    diffs = np.diff(peaks)
+    med_p = float(np.median(diffs))
+    if med_p < 9.0 or med_p > 64.0:
+        return None
+    in_band = (diffs >= med_p * 0.72) & (diffs <= med_p * 1.32)
+    if float(in_band.mean()) < 0.78:
+        return None
+    span = peaks[-1] - peaks[0]
+    if span < dim_len * 0.72:
+        return None
+
+    cuts: list[int] = [0]
+    if peaks[0] >= max(5, int(round(med_p * 0.28))):
+        cuts.extend(peaks)
+    else:
+        cuts.extend(peaks[1:])
+    if dim_len - cuts[-1] >= max(5, int(round(med_p * 0.28))):
+        cuts.append(dim_len)
+    else:
+        cuts[-1] = dim_len
+    if len(cuts) < 13 or len(cuts) > 241:
+        return None
+    return np.array(cuts, dtype=np.int32)
+
+
 def detect_pixel_art_grid(rgb: np.ndarray) -> dict[str, Any]:
     """
     Detect whether an image is ungridded square-block pixel art and recover its exact (gw, gh).
@@ -266,6 +319,39 @@ def detect_pixel_art_grid(rgb: np.ndarray) -> dict[str, Any]:
     f = rgb.astype(np.float32)
     dx = np.abs(np.diff(f, axis=1)).sum(axis=2).mean(axis=0)
     dy = np.abs(np.diff(f, axis=0)).sum(axis=2).mean(axis=1)
+
+    lum = 0.299 * f[:, :, 0] + 0.587 * f[:, :, 1] + 0.114 * f[:, :, 2]
+    drawn_xc = _detect_drawn_grid_lines_axis(lum.mean(axis=0), w)
+    drawn_yc = _detect_drawn_grid_lines_axis(lum.mean(axis=1), h)
+    if drawn_xc is not None and drawn_yc is not None:
+        dgw, dgh = len(drawn_xc) - 1, len(drawn_yc) - 1
+        dpx, dpy = w / float(dgw), h / float(dgh)
+        if abs(dpx - dpy) / max(dpx, dpy) <= 0.14:
+            # Verify flat bead interiors inside detected grid cells
+            x0s = np.clip(drawn_xc[:-1] + np.maximum(1, (drawn_xc[1:] - drawn_xc[:-1]) // 4), 0, w - 1)
+            x1s = np.clip(drawn_xc[1:] - np.maximum(1, (drawn_xc[1:] - drawn_xc[:-1]) // 4), x0s + 1, w)
+            y0s = np.clip(drawn_yc[:-1] + np.maximum(1, (drawn_yc[1:] - drawn_yc[:-1]) // 4), 0, h - 1)
+            y1s = np.clip(drawn_yc[1:] - np.maximum(1, (drawn_yc[1:] - drawn_yc[:-1]) // 4), y0s + 1, h)
+            stds = [
+                float(f[int(y0s[r]):int(y1s[r]), int(x0s[c]):int(x1s[c])].std(axis=(0, 1)).mean())
+                for r in range(0, dgh, max(1, dgh // 16))
+                for c in range(0, dgw, max(1, dgw // 16))
+            ]
+            med_std = float(np.median(stds)) if stds else 99.0
+            if med_std <= 11.0:
+                return {
+                    "gw": int(dgw),
+                    "gh": int(dgh),
+                    "pitch_x": round(dpx, 3),
+                    "pitch_y": round(dpy, 3),
+                    "phase_x": float(drawn_xc[1] if len(drawn_xc) > 2 else 0.0),
+                    "phase_y": float(drawn_yc[1] if len(drawn_yc) > 2 else 0.0),
+                    "edge_score": 16.0,
+                    "median_intra_std": round(med_std, 3),
+                    "is_pixel_art": True,
+                    "x_cuts": drawn_xc.tolist(),
+                    "y_cuts": drawn_yc.tolist(),
+                }
 
     cands_x = top_fft_pitches(dx, min_p=max(4.0, w / 240.0), max_p=min(64.0, w / 12.0))
     cands_y = top_fft_pitches(dy, min_p=max(4.0, h / 240.0), max_p=min(64.0, h / 12.0))

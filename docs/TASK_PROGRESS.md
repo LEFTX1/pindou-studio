@@ -19,6 +19,7 @@
 | **v2.3.8-multi-case** | 2026-12-03 01:09 | 跨品类压力测试，修复 X 漂移假棋盘定格（`65→64`）与渐变影棚背景全周去底漏洞 | 已归档 |
 | **v2.3.9-famous-4branches** | 2026-12-03 | 动漫人物 / 动漫物品 / 现实人物 / 现实物品四大分支实战对照 & 阿尼亚 1:1 锁定验证 | 已归档 |
 | **v2.4.0-realshot-and-ux** | 2026-12-03 18:46 | 1. 放弃内置付费 AI API 调用，全面精简为纯净 Prompt 复制 + 本地入格重构架构<br>2. 新增本地 Staged Upload API，实现命令行/自动化静默传图闭环<br>3. 修复 `_sample_tiles_exact` 非正方照片走均值导致眉眼糊掉的缺陷<br>4. 修复 `pixel_cel` 灰世界白平衡导致橄榄绿/象牙白荧光绿漂移，统一重构为「动漫/卡通」「真人/宠物实拍」「去底做挂件」三类图片入口 + 按比例增减格数甜品点调格<br>5. 同步完成用户上传赫本 `3:4` / ChatGPT `1:1` / ChatGPT 一句直出 / Gemini Pro / 纸箱白猫全部对比归档 | 已归档并实测通过 |
+| **v2.4.1-face-landmarks** | 2026-12-03 23:10 | 1. 新增 `face_landmarks.py`（OpenCV YuNet 5点 + 人体测量学估计眉弓/下颌）<br>2. 新增 `pipeline.py::_refine_face_features_grid` 关键点引导五官精修 + 量化优先级保护<br>3. 建立可复现量化基准 `benchmarks/face_benchmark/`（42 张受控合成人脸 + 7 张真实公开领域肖像，四档格数新旧对照）<br>4. 诚实评估「100×」不可达，量化真实脸眼保持率 71.4%→85.7%、高光 0%→40% | 已归档并实测通过 |
 
 ---
 
@@ -41,3 +42,53 @@
   - `cd web-studio && python -m pytest -v`：**10 passed**
   - `cd android-app && .\gradlew.bat testDebugUnitTest lintDebug`：**BUILD SUCCESSFUL**
   - Web Studio（`8787`）与对比档案馆（`18320`）浏览器真实访问验收：`0` console 报错、`0` 断链图片。
+
+---
+
+## 三、脸部五官处理系统性优化（v2.4.1-face-landmarks）
+
+### 1. 目标与根因
+- 围绕「眼·眉·鼻·嘴·脸部轮廓」建立可复现量化基准，并诚实评估「相对现有方案 100× 提升」的可达性。
+- **根因**：旧管线对眼睛/眉/唇的保护完全依赖「暗色斑块猜眼 + 强行圆化 + 注入高光」（`pipeline.py::_smooth_round_eyes_and_aa`），
+  不知道眼睛到底在哪，导致真实照片上眼睛被吹圆、眼白抹成肤色、唇色融进皮肤、暖白肤色被 accent 过检染成橙红。
+
+### 2. 实现（Web / Python 端）
+- 新增 [web-studio/pindou_core/face_landmarks.py](../web-studio/pindou_core/face_landmarks.py)：OpenCV YuNet（约 232KB ONNX，随仓库）
+  检出人脸框 + 5 关键点（双眼/鼻尖/双嘴角），按人体测量学比例估计眉弓与下颌；输出「眼睛>眉>唇>鼻>面部」优先级图；cv2 缺失时优雅降级。
+- 新增 [web-studio/pindou_core/pipeline.py](../web-studio/pindou_core/pipeline.py) `_refine_face_features_grid`：采样后量化前锁深色瞳仁+白高光、
+  眉弓深色、唇红润色，并把网格级 priority 注入量化保护图（`quantize_helpers.py::pindou_studio_photo_quantize(priority_map=...)`）。
+
+### 3. 量化基准（新增 benchmarks/face_benchmark/）
+- 合成人脸生成器（42 张：姿态/光照/遮挡/分辨率/肤色差异，精确 ground-truth 关键点）+ 真实公开领域肖像（7 张，YuNet 高分辨率自标注）。
+- 指标：眼保持率 / 白高光率 / 眉保持率 / 唇保持率 / 脸ΔE / 耗时。
+- 结果（详见 [benchmarks/face_benchmark/REPORT.md](../benchmarks/face_benchmark/REPORT.md)）：
+  - 真实人脸 52×52：眼 **71.4%→85.7%**、高光 **0%→40%**、眉 **64.3%→71.4%**、唇持平 57.1%；
+  - 合成人脸（干净/受控）：高光 52×52 **+13pp**、低格数眼/眉小幅提升，脸ΔE 略升 0.2（强行点高光/锁深色的局部代价）。
+
+### 4. 「100×」诚实结论
+- **不可达**，三条硬下限：网格分辨率（奈奎斯特，1 格眼无法容纳虹膜+瞳+高光+眼白）、人脸检测可靠性（极小脸/侧脸/遮挡漏检）、
+  221 色（海外 92/103 色）色卡断层。
+- **最大可实现改进幅度 ≈ 关键失败率维度 2~5×**（眼丢失率减半、高光从无到有），感知质量主观 3~5×。
+
+### 5. 验证门禁（末次改动后实测）
+- `python scripts/verify_repo.py`：**PASSED**
+- `python -m pytest -v`（根目录 `tests/` 4 项 + `web-studio/tests/` 11 项，含新增人脸关键点单测）：**15 passed**
+- 交付档案已写入 `deliveries/index.html`（`v2.4.1-face-landmarks`，25 个版本），浏览器对比档案馆 `http://127.0.0.1:18320/` 待复核。
+
+---
+
+## 四、聚焦脸部裁切 + 手动框选 + 多类别脸检测（v2.4.1 续）
+
+### 1. 聚焦脸部（focus_face / face_box）
+- `convert_image` 新增 `focus_face`（自动检测人脸并裁切放大）与 `face_box=(x0,y0,x1,y1)`（用户手动框选，归一化坐标，优先于自动检测）。
+- `/api/convert` 新增 `focus_face` / `face_box` 表单项；Web 端新增「框选脸部」按钮 + 拖拽画框弹窗 + 框选引导提示。
+- 量化结论：脸占画面 30%~80%（理想 50%~70%）时五官保真最好；<25% 检测不到、>90% 检测器失效。
+
+### 2. 多类别「脸」检测（真人 / 真实动物 / 二次元人物 / 二次元动物）
+- [face_landmarks.py](../web-studio/pindou_core/face_landmarks.py) 新增 `detect_animal_faces`（Haar 猫脸级联）、`detect_anime_faces`（lbpcascade_animeface）与 `detect_all_faces`（IoU 去重 + 置信度排序），`Face.category` 标注类别。
+- `_refine_face_features_grid` 类别感知：动物锁深色鼻头、跳过红唇；人/动漫保留唇色。
+- **依赖**：需 `opencv-python-headless>=4.x`（OpenCV 5.0 移除了 `CascadeClassifier`；已在本机 venv 固定 4.10，YuNet + 猫脸/动漫级联共存）。
+
+### 3. 验证
+- `verify_repo.py` PASSED；`pytest`（根 4 + web-studio 12，新增多类别检测单测）**16 passed**。
+- 实测：真人(astronaut)=human 0.93；真猫(chelsea + 高清猫脸照)=animal 检出且 focus_face 后眼/鼻更清晰；动漫级联对任意图召回偏低（已知限制，YuNet 兜底）。

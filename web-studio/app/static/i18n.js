@@ -29,6 +29,11 @@
       uploadSub: "专精 AI 像素画（豆包/即梦/Gemini/GPT）、像素图与照片",
       btnChangePhoto: "换一张图",
       btnAlignPixel: "1:1 原格入图",
+      btnFocusFace: "框选脸部",
+      focusFaceHint: "拖动框出人脸（占画面 30%~80%、整头+下巴都框进去效果最好）",
+      cropApply: "使用此框",
+      cropCancel: "取消",
+      cropGuide: "框选建议：让脸占画面约 1/2~3/4，竖版，含完整头部与下巴",
 
       step2Label: "2. 选成品大小",
       sizeSmallTitle: "小挂件",
@@ -175,6 +180,11 @@
       uploadSub: "Built for AI pixel art, pixel sprites, or photos",
       btnChangePhoto: "Change",
       btnAlignPixel: "Snap 1:1",
+      btnFocusFace: "Crop to face",
+      focusFaceHint: "Drag to frame the face (30%~80% of the frame, full head + chin = best results)",
+      cropApply: "Use this box",
+      cropCancel: "Cancel",
+      cropGuide: "Tip: keep the face ~1/2~3/4 of the frame, portrait, with the full head and chin",
 
       step2Label: "2. Finished size",
       sizeSmallTitle: "Charm",

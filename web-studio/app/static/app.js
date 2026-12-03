@@ -29,6 +29,17 @@
     pixelDetectBanner: $("pixelDetectBanner"),
     pixelDetectText: $("pixelDetectText"),
     btnApplyPixelDetect: $("btnApplyPixelDetect"),
+    focusFaceRow: $("focusFaceRow"),
+    btnFocusFace: $("btnFocusFace"),
+    focusFaceHint: $("focusFaceHint"),
+    cropModal: $("cropModal"),
+    cropCanvasWrap: $("cropCanvasWrap"),
+    cropCanvasImg: $("cropCanvasImg"),
+    cropBox: $("cropBox"),
+    cropGuide: $("cropGuide"),
+    btnCropApply: $("btnCropApply"),
+    btnCropCancel: $("btnCropCancel"),
+    btnCropClose: $("btnCropClose"),
 
     btnToggleCustomDim: $("btnToggleCustomDim"),
     simpleSizeGroup: $("simpleSizeGroup"),
@@ -410,6 +421,7 @@
         els.uploadPreviewImg.classList.remove("hidden");
         els.uploadPlaceholder.classList.add("hidden");
         if (els.btnChangePhoto) els.btnChangePhoto.classList.remove("hidden");
+        if (els.focusFaceRow) els.focusFaceRow.classList.remove("hidden");
       };
       reader.onerror = () => resolve(null);
       reader.readAsDataURL(safeFile);
@@ -624,6 +636,10 @@
           fd.append("brand", state.brand);
           fd.append("bead_mm", String(state.beadMm));
           fd.append("board_size", String(state.beadMm > 4 ? 29 : 52));
+          fd.append("focus_face", state.focusFace ? "true" : "false");
+          if (state.faceBox && Array.isArray(state.faceBox) && state.faceBox.length === 4) {
+            fd.append("face_box", state.faceBox.map((v) => Number(v).toFixed(4)).join(","));
+          }
           return { method: "POST", body: fd, signal: ctrl.signal };
         });
         if (mySeq !== convertSeq) return;
@@ -878,6 +894,7 @@
     });
 
     canvasCtrl.bindCanvasEvents();
+    setupFocusFace();
 
     window.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
@@ -886,6 +903,115 @@
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); doRedo(); }
     });
     window.addEventListener("keyup", (e) => { if (e.code === "Space") { state.spaceHeld = false; els.canvasTray.style.cursor = "crosshair"; } });
+  }
+
+  // ---- 框选脸部（手动裁切） ----
+  function setupFocusFace() {
+    if (!els.btnFocusFace || !els.cropModal) return;
+
+    let dragState = null;
+
+    function openCropModal() {
+      if (!state.selectedFile) {
+        showToast(state.lang === "en" ? "Pick an image first" : "请先选一张图");
+        return;
+      }
+      const url = URL.createObjectURL(state.selectedFile);
+      els.cropCanvasImg.onload = () => {
+        els.cropBox.classList.remove("visible");
+        els.cropBox.style.cssText = "";
+      };
+      els.cropCanvasImg.src = url;
+      els.cropModal.classList.remove("hidden");
+    }
+
+    function closeCropModal() {
+      els.cropModal.classList.add("hidden");
+      if (dragState) { dragState = null; }
+    }
+
+    function toImageLocal(clientX, clientY) {
+      const r = els.cropCanvasImg.getBoundingClientRect();
+      return { x: clientX - r.left, y: clientY - r.top, w: r.width, h: r.height };
+    }
+
+    function applyCrop() {
+      const r = els.cropCanvasImg.getBoundingClientRect();
+      if (!r.width || !r.height || !dragState || !dragState.box) return;
+      const b = dragState.box;
+      const x0 = Math.max(0, Math.min(1, b.left / r.width));
+      const y0 = Math.max(0, Math.min(1, b.top / r.height));
+      const x1 = Math.max(0, Math.min(1, b.right / r.width));
+      const y1 = Math.max(0, Math.min(1, b.bottom / r.height));
+      if (x1 - x0 < 0.05 || y1 - y0 < 0.05) {
+        showToast(state.lang === "en" ? "Box too small" : "框太小，请重新框选");
+        return;
+      }
+      state.faceBox = [x0, y0, x1, y1];
+      state.focusFace = true;
+      state.userAdjustedGrid = false;
+      closeCropModal();
+      if (state.selectedFile) runActiveConversion({ isSweetSpot: false, force: true });
+    }
+
+    const wrap = els.cropCanvasWrap;
+    wrap.addEventListener("mousedown", (e) => {
+      if (e.target !== els.cropCanvasImg && e.target !== wrap) return;
+      e.preventDefault();
+      const p = toImageLocal(e.clientX, e.clientY);
+      dragState = { startX: p.x, startY: p.y, box: null };
+      els.cropBox.classList.remove("visible");
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!dragState) return;
+      const p = toImageLocal(e.clientX, e.clientY);
+      const left = Math.max(0, Math.min(dragState.startX, p.x));
+      const top = Math.max(0, Math.min(dragState.startY, p.y));
+      const right = Math.min(p.w, Math.max(dragState.startX, p.x));
+      const bottom = Math.min(p.h, Math.max(dragState.startY, p.y));
+      if (right - left < 3 || bottom - top < 3) return;
+      dragState.box = { left, top, right, bottom };
+      els.cropBox.style.left = left + "px";
+      els.cropBox.style.top = top + "px";
+      els.cropBox.style.width = (right - left) + "px";
+      els.cropBox.style.height = (bottom - top) + "px";
+      els.cropBox.classList.add("visible");
+    });
+    window.addEventListener("mouseup", () => {
+      if (dragState && !dragState.box) dragState = null;
+    });
+    // 触屏
+    wrap.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const p = toImageLocal(t.clientX, t.clientY);
+      dragState = { startX: p.x, startY: p.y, box: null };
+      els.cropBox.classList.remove("visible");
+      e.preventDefault();
+    }, { passive: false });
+    wrap.addEventListener("touchmove", (e) => {
+      if (!dragState || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const p = toImageLocal(t.clientX, t.clientY);
+      const left = Math.max(0, Math.min(dragState.startX, p.x));
+      const top = Math.max(0, Math.min(dragState.startY, p.y));
+      const right = Math.min(p.w, Math.max(dragState.startX, p.x));
+      const bottom = Math.min(p.h, Math.max(dragState.startY, p.y));
+      if (right - left < 3 || bottom - top < 3) return;
+      dragState.box = { left, top, right, bottom };
+      els.cropBox.style.left = left + "px";
+      els.cropBox.style.top = top + "px";
+      els.cropBox.style.width = (right - left) + "px";
+      els.cropBox.style.height = (bottom - top) + "px";
+      els.cropBox.classList.add("visible");
+      e.preventDefault();
+    }, { passive: false });
+
+    els.btnFocusFace.addEventListener("click", openCropModal);
+    els.btnCropApply.addEventListener("click", applyCrop);
+    els.btnCropCancel.addEventListener("click", closeCropModal);
+    els.btnCropClose.addEventListener("click", closeCropModal);
+    els.cropModal.addEventListener("click", (e) => { if (e.target === els.cropModal) closeCropModal(); });
   }
 
   async function init() {

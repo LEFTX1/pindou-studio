@@ -70,6 +70,8 @@ def _sample_aligned_cells(
     use_auto: bool = True,
     grad_dx: np.ndarray | None = None,
     grad_dy: np.ndarray | None = None,
+    x_cuts_override: list[int] | np.ndarray | None = None,
+    y_cuts_override: list[int] | np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Sample phase- and locally-gradient-aligned pixel cells with whole-image precomputed OKLab planes,
@@ -82,8 +84,8 @@ def _sample_aligned_cells(
     if grad_dy is None:
         grad_dy = np.abs(np.diff(f, axis=0)).sum(axis=2).mean(axis=1)
 
-    x_cuts = compute_local_cut_bounds(grad_dx, w, gw, phase_x)
-    y_cuts = compute_local_cut_bounds(grad_dy, h, gh, phase_y)
+    x_cuts = np.array(x_cuts_override, dtype=np.int32) if x_cuts_override is not None and len(x_cuts_override) == gw + 1 else compute_local_cut_bounds(grad_dx, w, gw, phase_x)
+    y_cuts = np.array(y_cuts_override, dtype=np.int32) if y_cuts_override is not None and len(y_cuts_override) == gh + 1 else compute_local_cut_bounds(grad_dy, h, gh, phase_y)
 
     lum_map = 0.299 * f[:, :, 0] + 0.587 * f[:, :, 1] + 0.114 * f[:, :, 2]
     has_drawn_grid = use_auto and (w / float(max(1, gw)) >= 7.0) and (h / float(max(1, gh)) >= 7.0) and _detect_drawn_grid_lines(lum_map, x_cuts, y_cuts)
@@ -198,14 +200,53 @@ def _resample_purified_sprite_to_target(
     scale_x = sw / float(tw)
     scale_y = sh / float(th)
     down_scale = max(scale_x, scale_y)
+
+    # Upscaling or ~1:1: dominant overlap mapping preserves crisp sprite lines/eyebrows/lips with zero zigzag
+    if scale_x <= 1.05 and scale_y <= 1.05:
+        for tr in range(th):
+            fy0, fy1 = tr * scale_y, (tr + 1) * scale_y
+            sr0, sr1 = max(0, int(np.floor(fy0))), min(sh, int(np.ceil(fy1)))
+            for tc in range(tw):
+                fx0, fx1 = tc * scale_x, (tc + 1) * scale_x
+                sc0, sc1 = max(0, int(np.floor(fx0))), min(sw, int(np.ceil(fx1)))
+                best_w = -1.0
+                fg_w = 0.0
+                tot_w = 0.0
+                best_src = None
+                for sr in range(sr0, sr1):
+                    oy = min(fy1, sr + 1.0) - max(fy0, float(sr))
+                    if oy <= 1e-6:
+                        continue
+                    for sc in range(sc0, sc1):
+                        ox = min(fx1, sc + 1.0) - max(fx0, float(sc))
+                        if ox <= 1e-6:
+                            continue
+                        w_ov = oy * ox
+                        tot_w += w_ov
+                        if not src_mask[sr, sc]:
+                            continue
+                        fg_w += w_ov
+                        if w_ov > best_w:
+                            best_w = w_ov
+                            best_src = (sr, sc)
+                if best_src is not None and tot_w > 0.0 and fg_w / tot_w >= 0.45:
+                    out_rgb[tr, tc] = src_rgb[best_src]
+                    out_mask[tr, tc] = True
+                    out_prot[tr, tc] = bool(src_prot[best_src])
+        return out_rgb, out_mask, out_prot
+
     src_f = src_rgb.astype(np.float32)
     src_lum = 0.299 * src_f[:, :, 0] + 0.587 * src_f[:, :, 1] + 0.114 * src_f[:, :, 2]
 
     for tr in range(th):
         fy0, fy1 = tr * scale_y, (tr + 1) * scale_y
+        fy_mid = 0.5 * (fy0 + fy1)
+        fy_half = max(0.5, 0.5 * (fy1 - fy0))
         sr0, sr1 = max(0, int(np.floor(fy0))), min(sh, int(np.ceil(fy1)))
         for tc in range(tw):
             fx0, fx1 = tc * scale_x, (tc + 1) * scale_x
+            fx_mid = 0.5 * (fx0 + fx1)
+            fx_half = max(0.5, 0.5 * (fx1 - fx0))
             sc0, sc1 = max(0, int(np.floor(fx0))), min(sw, int(np.ceil(fx1)))
 
             fg_cols: list[np.ndarray] = []
@@ -214,39 +255,45 @@ def _resample_purified_sprite_to_target(
             dark_wts: list[float] = []
             glint_cols: list[np.ndarray] = []
             glint_wts: list[float] = []
-            tot_area = fg_area = dark_area = glint_area = 0.0
+            tot_area = fg_area = dark_area = glint_area = fg_w_sum = 0.0
 
             for sr in range(sr0, sr1):
                 oy = min(fy1, sr + 1.0) - max(fy0, float(sr))
                 if oy <= 1e-6:
                     continue
+                cy_off = abs((sr + 0.5) - fy_mid) / fy_half
+                wy_ctr = 1.0 + 0.9 * max(0.0, 1.0 - cy_off)
                 for sc in range(sc0, sc1):
                     ox = min(fx1, sc + 1.0) - max(fx0, float(sc))
                     if ox <= 1e-6:
                         continue
                     w_ov = oy * ox
+                    cx_off = abs((sc + 0.5) - fx_mid) / fx_half
+                    w_ctr = w_ov * wy_ctr * (1.0 + 0.9 * max(0.0, 1.0 - cx_off))
                     tot_area += w_ov
                     if not src_mask[sr, sc]:
                         continue
                     fg_area += w_ov
+                    fg_w_sum += w_ctr
                     col = src_rgb[sr, sc]
                     lum = float(src_lum[sr, sc])
                     fg_cols.append(col)
-                    fg_wts.append(w_ov)
-                    if lum <= 58.0:
+                    fg_wts.append(w_ctr)
+                    if lum <= 50.0:
                         dark_area += w_ov
                         dark_cols.append(col)
-                        dark_wts.append(w_ov)
-                    if src_prot[sr, sc] and int(col.min()) >= 205:
+                        dark_wts.append(w_ctr)
+                    col_ch = int(col.max()) - int(col.min())
+                    if src_prot[sr, sc] and int(col.min()) >= 224 and col_ch <= 24:
                         glint_area += w_ov
                         glint_cols.append(col)
-                        glint_wts.append(w_ov)
+                        glint_wts.append(w_ctr)
 
             if tot_area <= 0.0 or not fg_cols:
                 continue
             fg_frac = fg_area / tot_area
             dark_frac = dark_area / tot_area
-            if fg_frac < 0.36 and dark_frac < 0.22:
+            if fg_frac < 0.38 and dark_frac < 0.25:
                 continue
 
             patch = np.array(fg_cols, dtype=np.uint8)
@@ -257,7 +304,7 @@ def _resample_purified_sprite_to_target(
             nbr_patch = src_rgb[nsr0:nsr1, nsc0:nsc1][nbr_fg]
             nbr_lum = float(src_lum[nsr0:nsr1, nsc0:nsc1][nbr_fg].mean()) if len(nbr_patch) else 255.0
 
-            if glint_cols and glint_area / max(1e-6, fg_area) >= 0.14 and dark_area / max(1e-6, fg_area) >= 0.24 and nbr_lum < 170.0:
+            if glint_cols and glint_area / max(1e-6, fg_area) >= 0.16 and dark_area / max(1e-6, fg_area) >= 0.28 and nbr_lum < 155.0:
                 best_col, _ = pick_crisp_cell_color(np.array(glint_cols, dtype=np.uint8), weights=np.array(glint_wts, dtype=np.float32), allow_minority_rescue=False)
                 out_rgb[tr, tc] = best_col
                 out_mask[tr, tc] = True
@@ -273,11 +320,11 @@ def _resample_purified_sprite_to_target(
                 span_c = cmax - cmin
                 sat_c = span_c / float(max(1, cmax))
                 lum_c = 0.299 * float(col_c[0]) + 0.587 * float(col_c[1]) + 0.114 * float(col_c[2])
-                if span_c >= 58 and sat_c >= 0.42 and lum_c > 64.0:
+                if span_c >= 64 and sat_c >= 0.44 and lum_c > 64.0:
                     chrom_acc_cols.append(col_c)
                     chrom_acc_wts.append(w_c)
                     chrom_area += w_c
-            if chrom_acc_cols and chrom_area >= max(dark_area, 0.30 * fg_area) and chrom_area / max(1e-6, fg_area) < 0.72:
+            if chrom_acc_cols and chrom_area >= max(dark_area, 0.42 * fg_w_sum) and chrom_area / max(1e-6, fg_w_sum) < 0.78:
                 best_ch, _ = pick_crisp_cell_color(np.array(chrom_acc_cols, dtype=np.uint8), weights=np.array(chrom_acc_wts, dtype=np.float32), allow_minority_rescue=False)
                 med_fg = np.median(patch, axis=0)
                 if float(np.linalg.norm(best_ch.astype(np.float32) - med_fg)) >= 48.0:
@@ -286,9 +333,9 @@ def _resample_purified_sprite_to_target(
                     out_prot[tr, tc] = True
                     continue
 
-            dark_ratio = dark_area / max(1e-6, fg_area)
-            dark_thresh = 0.30 if down_scale <= 1.35 else (0.32 if nbr_lum >= 170.0 else 0.44)
-            if dark_cols and dark_ratio >= dark_thresh:
+            dark_w_ratio = float(sum(dark_wts)) / max(1e-6, fg_w_sum)
+            dark_thresh = 0.36 if down_scale <= 1.35 else (0.38 if nbr_lum >= 168.0 else 0.44)
+            if dark_cols and dark_w_ratio >= dark_thresh:
                 best_col, _ = pick_crisp_cell_color(np.array(dark_cols, dtype=np.uint8), weights=np.array(dark_wts, dtype=np.float32), allow_minority_rescue=False)
                 out_rgb[tr, tc] = best_col
                 out_mask[tr, tc] = True
@@ -310,7 +357,7 @@ def _resample_purified_sprite_to_target(
                     prot_area += w_ov
                     prot_acc_cols.append(src_rgb[sr, sc])
                     prot_acc_wts.append(w_ov)
-            if down_scale <= 1.65 and prot_acc_cols and 0.22 <= prot_area / max(1e-6, fg_area) < 0.50:
+            if down_scale <= 1.65 and prot_acc_cols and 0.32 <= prot_area / max(1e-6, fg_area) < 0.55:
                 best_p, _ = pick_crisp_cell_color(np.array(prot_acc_cols, dtype=np.uint8), weights=np.array(prot_acc_wts, dtype=np.float32), allow_minority_rescue=False)
                 med_fg = np.median(patch, axis=0)
                 if float(np.linalg.norm(best_p.astype(np.float32) - med_fg)) >= 52.0:
@@ -322,8 +369,8 @@ def _resample_purified_sprite_to_target(
             best_col, is_feat = pick_crisp_cell_color(
                 patch,
                 weights=wts,
-                min_outlier_frac=0.16,
-                allow_minority_rescue=(down_scale <= 1.55),
+                min_outlier_frac=0.28,
+                allow_minority_rescue=(down_scale <= 1.35),
                 nbr_patch_rgb=nbr_patch if len(nbr_patch) else None,
             )
             out_rgb[tr, tc] = best_col
@@ -376,7 +423,18 @@ def align_pixel_art_to_grid(
         ph_x = float(det.get("phase_x", 0.0))
         ph_y = float(det.get("phase_y", 0.0))
         nat_rgb, nat_mask, nat_prot = _sample_aligned_cells(
-            rgb, alpha, nat_gw, nat_gh, phase_x=ph_x, phase_y=ph_y, keep_glints=True, use_auto=True, grad_dx=grad_dx, grad_dy=grad_dy
+            rgb,
+            alpha,
+            nat_gw,
+            nat_gh,
+            phase_x=ph_x,
+            phase_y=ph_y,
+            keep_glints=True,
+            use_auto=True,
+            grad_dx=grad_dx,
+            grad_dy=grad_dy,
+            x_cuts_override=det.get("x_cuts"),
+            y_cuts_override=det.get("y_cuts"),
         )
         if remove_bg and nat_mask.any():
             nat_mask = strip_ai_backdrop_and_halo(nat_rgb, nat_mask)
