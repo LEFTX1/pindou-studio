@@ -146,3 +146,14 @@ Web/Python 端已完成人脸关键点 + 多类别 + focus_face，但 Android �
 - **Web 端**：新增 `/api/detect-face`（POST 图片 → 返回归一化建议框 `[x0,y0,x1,y1]` + category/score；bbox 不可靠的 Haar 脸返回 null）；前端 `openCropModal` 调接口预填 `suggestBox`，`mousedown/touchstart` 保留建议框作 fallback。
 - **Android 端**：`ImageCropDialog` 新增 `initialCrop`（归一化 RectF）参数，`fitInitialCrop` 用建议框替代默认居中框；`PindouViewModel.openConvertCropDialog` 后台 `detectAllFaces` 检测并更新 `convertSuggestCrop`。
 - **验证**：接口实测——动漫女返回 `[0.146,0.125,0.895,0.918]`(anime 0.863)、真人 astronaut 返回 `[0.286,0.034,0.586,0.432]`(human 0.93)、真实猫 chelsea 返回 null（bbox 不可靠跳过）。Web `pytest` 17 passed；Android `compileDebugKotlin` + `testDebugUnitTest` 31 passed。
+
+### 7. 五官精修「被动保 + 分辨率自适应」收敛（修复高格数反而更糟）
+- **问题**：用户实测发现旧「主动画锁色」在高分辨率(96×96)下反而破坏五官——眼睛横向变纵向、白高光硬编码在眼外、嘴强行涂红；量化指标「眼保持率100%」完全没捕捉到这个缺陷。
+- **根因**：`_refine_face_features_grid` 是「主动画五官」的启发式补丁，而非「忠实原片」：无脑涂黑瞳、高光硬编码 `(r-1,c-1)` 落在眼外、无分辨率门限。
+- **修复（v3 收敛）**：
+  1. 分辨率门限：眼距 ≥6 格（高格数）时完全跳过锁色，原图采样已足够；
+  2. 被动保：只在眼睛格**确实已是暗色瞳仁(<90)**时才锁黑瞳，浅色/中间色眼不强行涂黑；
+  3. **彻底移除高光锁色**（用户洞察：缝眼/眯眼不需要高光，高光是"强行画"最诡异的来源）；
+  4. 眉弓/唇同样被动保（原图已是暗色/红润才锁）。
+- **验证**：96×96 下修正后与无算法差异趋近 0（2 格）；Obama 96 椭圆眼「更好」、动漫 52 大眼降采样成缝「≈无算法」、astronaut 52「脸部杂色减少」；四类测试图眼/高/眉/唇指标与无算法一致。`pytest` 17 passed。
+- **诚实结论**：v3 从「高格数更糟」收敛到「不劣于无算法、忠实暗色时小幅更好」；绝对五官清晰度仍受 52×52 物理分辨率限制，「100×」聚合指标不可达，但「关键失败率(高格数帮倒忙)」已归零。

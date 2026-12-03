@@ -193,68 +193,73 @@ def _refine_face_features_grid(
             v = _patch_extreme(canvas_rgb, cx, cy, r, take)
             return v if v is not None else default
 
-        dark_c = _pe(f.re[0], f.re[1], eye_r_px * 0.45, "dark", np.array([20, 20, 20], dtype=np.uint8))
-        glint_c = _pe(f.re[0], f.re[1], eye_r_px * 0.45, "bright", np.array([250, 250, 250], dtype=np.uint8))
-        lip_c = None
-        if not is_animal:
-            lip_c = _pe(
-                (f.rmouth[0] + f.lmouth[0]) / 2.0,
-                (f.rmouth[1] + f.lmouth[1]) / 2.0,
-                eye_sep_px * 0.22,
-                "median",
-                np.array([180, 70, 65], dtype=np.uint8),
-            )
-        nose_c = _pe(f.nose[0], f.nose[1], eye_sep_px * 0.20, "dark", np.array([70, 40, 45], dtype=np.uint8))
-
-        # 深色保护：眼睛/眉弓必须是暗色，否则不强行涂黑（避免把浅色眼睛画成熊猫眼）
-        if float(dark_c.sum()) > 240.0:
-            dark_c = np.array([22, 22, 24], dtype=np.uint8)
-        if float(glint_c.min()) < 210.0:
-            glint_c = np.array([250, 250, 250], dtype=np.uint8)
-        if lip_c is not None:
-            lip_lum = 0.299 * lip_c[0] + 0.587 * lip_c[1] + 0.114 * lip_c[2]
-            if lip_lum < 40.0 or lip_lum > 220.0:
-                lip_c = np.array([180, 70, 65], dtype=np.uint8)
-        if float(nose_c.sum()) > 300.0:
-            nose_c = np.array([70, 40, 45], dtype=np.uint8)
-
-        eye_cells = []
-        for ex, ey in ((f.re[0], f.re[1]), (f.le[0], f.le[1])):
-            gc = int(round(ex / scale))
-            gr = int(round(ey / scale))
+        # 网格级原采样亮度/颜色查询（被动保：只在原图已是目标色系时才锁，不主动画）
+        def _glum(gr: int, gc: int) -> float | None:
             if 0 <= gr < h and 0 <= gc < w and mask[gr, gc]:
-                eye_cells.append((gr, gc))
-                out[gr, gc] = dark_c
+                c = grid_rgb[gr, gc]
+                return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+            return None
 
-        # 眼睛足够大（>= 2 格）时补白色高光点（左上角 1 格）
-        if eye_sep_cells >= 3.0:
-            for ex, ey in ((f.re[0], f.re[1]), (f.le[0], f.le[1])):
-                gc = int(round(ex / scale)) - 1
-                gr = int(round(ey / scale)) - 1
-                if 0 <= gr < h and 0 <= gc < w and mask[gr, gc]:
-                    out[gr, gc] = glint_c
+        # 分辨率自适应门限：眼睛 >= 6 格时原图采样已足够还原五官，不强行锁色（避免高格数帮倒忙）
+        refine = eye_sep_cells < 6.0
 
-        # 眉弓
-        for bx, by in ((f.brow_re[0], f.brow_re[1]), (f.brow_le[0], f.brow_le[1])):
-            gc = int(round(bx / scale))
-            gr = int(round(by / scale))
-            if 0 <= gr < h and 0 <= gc < w and mask[gr, gc]:
-                out[gr, gc] = dark_c
+        if refine:
+            dark_c = _pe(f.re[0], f.re[1], eye_r_px * 0.45, "dark", np.array([20, 20, 20], dtype=np.uint8))
+            nose_c = _pe(f.nose[0], f.nose[1], eye_sep_px * 0.20, "dark", np.array([70, 40, 45], dtype=np.uint8))
+            lip_c = None
+            if not is_animal:
+                lip_c = _pe(
+                    (f.rmouth[0] + f.lmouth[0]) / 2.0,
+                    (f.rmouth[1] + f.lmouth[1]) / 2.0,
+                    eye_sep_px * 0.22,
+                    "median",
+                    np.array([180, 70, 65], dtype=np.uint8),
+                )
 
-        # 动物：锁定深色鼻头（口鼻是猫脸最重要的标识）；人/动漫：锁定红润唇色
-        if is_animal:
-            gc = int(round(f.nose[0] / scale))
-            gr = int(round(f.nose[1] / scale))
-            if 0 <= gr < h and 0 <= gc < w and mask[gr, gc]:
-                out[gr, gc] = nose_c
-        else:
-            mx = (f.rmouth[0] + f.lmouth[0]) / 2.0
-            my = (f.rmouth[1] + f.lmouth[1]) / 2.0
-            for mdx in (-0.5, 0.5):
-                gc = int(round((mx + mdx * eye_sep_px * 0.18) / scale))
-                gr = int(round(my / scale))
-                if 0 <= gr < h and 0 <= gc < w and mask[gr, gc]:
-                    out[gr, gc] = lip_c
+            if float(dark_c.sum()) > 240.0:
+                dark_c = np.array([22, 22, 24], dtype=np.uint8)
+            if lip_c is not None:
+                lip_lum = 0.299 * lip_c[0] + 0.587 * lip_c[1] + 0.114 * lip_c[2]
+                if lip_lum < 40.0 or lip_lum > 220.0:
+                    lip_c = np.array([180, 70, 65], dtype=np.uint8)
+            if float(nose_c.sum()) > 300.0:
+                nose_c = np.array([70, 40, 45], dtype=np.uint8)
+
+            # 眼睛：被动保——只在眼睛格确实是暗色瞳仁时才锁黑瞳；不主动画高光
+            # （高光是"强行画"最诡异的部分，且位置难控，彻底移除；真实人脸低格数下眼距<3格自然不锁）
+            if eye_sep_cells >= 2.0:
+                for ex, ey in ((f.re[0], f.re[1]), (f.le[0], f.le[1])):
+                    gc = int(round(ex / scale))
+                    gr = int(round(ey / scale))
+                    lum = _glum(gr, gc)
+                    if lum is not None and lum < 90.0:
+                        out[gr, gc] = dark_c
+
+            # 眉弓：被动保——只在原图已是暗色时才锁
+            for bx, by in ((f.brow_re[0], f.brow_re[1]), (f.brow_le[0], f.brow_le[1])):
+                gc = int(round(bx / scale))
+                gr = int(round(by / scale))
+                lum = _glum(gr, gc)
+                if lum is not None and lum < 110.0:
+                    out[gr, gc] = dark_c
+
+            # 动物锁深色鼻头 / 人锁红润唇色：被动保——只在原图已是相应色系时才锁
+            if is_animal:
+                gc = int(round(f.nose[0] / scale))
+                gr = int(round(f.nose[1] / scale))
+                lum = _glum(gr, gc)
+                if lum is not None and lum < 120.0:
+                    out[gr, gc] = nose_c
+            else:
+                mx = (f.rmouth[0] + f.lmouth[0]) / 2.0
+                my = (f.rmouth[1] + f.lmouth[1]) / 2.0
+                for mdx in (-0.5, 0.5):
+                    gc = int(round((mx + mdx * eye_sep_px * 0.18) / scale))
+                    gr = int(round(my / scale))
+                    if 0 <= gr < h and 0 <= gc < w and mask[gr, gc]:
+                        c = grid_rgb[gr, gc]
+                        if c[0] > c[1] + 15 and c[0] > c[2] + 15:
+                            out[gr, gc] = lip_c
 
         # 构建网格级优先级图（值越大保护越强）
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
