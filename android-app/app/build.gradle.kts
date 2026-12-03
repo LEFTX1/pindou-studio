@@ -109,4 +109,7 @@ dependencies {
 
   // Face landmark detection (bundled/offline, no Play Services required)
   implementation(libs.mlkit.face.detection)
+
+  // ONNX Runtime for anime-face / anime-animal YOLO detectors
+  implementation(libs.onnxruntime.android)
 }

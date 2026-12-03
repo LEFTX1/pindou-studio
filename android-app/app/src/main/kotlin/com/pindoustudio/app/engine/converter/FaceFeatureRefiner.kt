@@ -19,6 +19,7 @@ internal object FaceFeatureRefiner {
 
     private const val DEFAULT_BROW = 0xFF161618.toInt()   // 眉弓深色
     private const val DEFAULT_LIP = 0xFFB44641.toInt()    // 红润唇色
+    private const val DEFAULT_NOSE = 0xFF46342E.toInt()   // 深色鼻头（动物）
 
     /** 一个待锁定的网格 cell。 */
     internal data class FeatureLock(val gr: Int, val gc: Int, val color: Int)
@@ -39,7 +40,7 @@ internal object FaceFeatureRefiner {
         tw: Int,
         th: Int
     ) {
-        val faces = FaceLandmarkDetector.detect(bitmap, maxFaces = 2)
+        val faces = FaceLandmarkDetector.detectAllFaces(bitmap, maxFaces = 2)
         if (faces.isEmpty()) return
 
         val bw = bitmap.width.toFloat()
@@ -53,20 +54,50 @@ internal object FaceFeatureRefiner {
                 ?.let { if (luminance(it) < 150f) it else DEFAULT_BROW }
                 ?: DEFAULT_BROW
 
-            // 唇色：从嘴中点 patch 取中位数，太暗/太亮则用默认红润色
-            val mouthMidX = (face.leftMouth.x + face.rightMouth.x) / 2f
-            val mouthMidY = (face.leftMouth.y + face.rightMouth.y) / 2f
-            val lipColor = samplePatch(bitmap, mouthMidX, mouthMidY, eyeSep * 0.22f, "median")
-                ?.let { if (luminance(it) in 40f..220f) it else DEFAULT_LIP }
-                ?: DEFAULT_LIP
+            val locks: List<FeatureLock>
+            if (face.isAnimal) {
+                // 动物：眉弓 + 深色鼻头（口鼻是猫脸/动物脸最重要的标识，跳过红唇）
+                val noseColor = samplePatch(bitmap, face.nose.x, face.nose.y, eyeSep * 0.20f, "dark")
+                    ?.let { if (luminance(it) < 120f) it else DEFAULT_NOSE }
+                    ?: DEFAULT_NOSE
+                locks = computeAnimalLocks(face, browColor, noseColor, bw, bh, tw, th)
+            } else {
+                // 人/动漫：眉弓 + 红润唇
+                val mouthMidX = (face.leftMouth.x + face.rightMouth.x) / 2f
+                val mouthMidY = (face.leftMouth.y + face.rightMouth.y) / 2f
+                val lipColor = samplePatch(bitmap, mouthMidX, mouthMidY, eyeSep * 0.22f, "median")
+                    ?.let { if (luminance(it) in 40f..220f) it else DEFAULT_LIP }
+                    ?: DEFAULT_LIP
+                locks = computeLockCells(face, browColor, lipColor, bw, bh, tw, th)
+            }
 
-            for (lock in computeLockCells(face, browColor, lipColor, bw, bh, tw, th)) {
+            for (lock in locks) {
                 val idx = lock.gr * tw + lock.gc
                 if (idx !in sampledRgb.indices || !mask[idx]) continue
                 sampledRgb[idx] = lock.color
                 eyeBoost[idx] = true
             }
         }
+    }
+
+    /** 纯函数：动物脸锁定眉弓（2 格深色）+ 深色鼻头（1 格）。 */
+    internal fun computeAnimalLocks(
+        face: FaceLandmarkDetector.DetectedFace,
+        browColor: Int,
+        noseColor: Int,
+        bw: Float,
+        bh: Float,
+        tw: Int,
+        th: Int
+    ): List<FeatureLock> {
+        val locks = ArrayList<FeatureLock>(3)
+        for (bx in doubleArrayOf(face.browLeft.x.toDouble(), face.browRight.x.toDouble())) {
+            val (gr, gc) = toGrid(bx, face.browLeft.y.toDouble(), bw, bh, tw, th)
+            locks.add(FeatureLock(gr, gc, browColor))
+        }
+        val (gr, gc) = toGrid(face.nose.x.toDouble(), face.nose.y.toDouble(), bw, bh, tw, th)
+        locks.add(FeatureLock(gr, gc, noseColor))
+        return locks
     }
 
     /** 纯函数：计算眉弓（2 格深色）+ 唇（2 格红润色）的锁定 cell。 */

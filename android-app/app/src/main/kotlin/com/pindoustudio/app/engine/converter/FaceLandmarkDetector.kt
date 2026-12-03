@@ -29,6 +29,9 @@ internal object FaceLandmarkDetector {
     /** 纯 Kotlin 坐标点（不依赖 android.graphics，保证核心逻辑可 JVM 单测）。 */
     internal data class FacePt(val x: Float, val y: Float)
 
+    /** 脸的类别（与 Web 端 Face.category 对齐）。 */
+    internal enum class FaceCategory { HUMAN, ANIME, ANIMAL }
+
     /** 一张人脸的关键点（图像像素坐标），语义对齐 Web 端 Face 类。 */
     internal data class DetectedFace(
         val bbox: FaceBox,
@@ -41,10 +44,12 @@ internal object FaceLandmarkDetector {
         val browRight: FacePt,
         val chin: FacePt,
         val headEulerY: Float,
-        val headEulerZ: Float
+        val headEulerZ: Float,
+        val category: FaceCategory = FaceCategory.HUMAN
     ) {
         val eyeSeparationPx: Float get() = kotlin.math.abs(rightEye.x - leftEye.x)
         val isFrontal: Boolean get() = kotlin.math.abs(headEulerY) <= 32f
+        val isAnimal: Boolean get() = category == FaceCategory.ANIMAL
     }
 
     private var detector: FaceDetector? = null
@@ -84,11 +89,44 @@ internal object FaceLandmarkDetector {
     }
 
     /**
+     * 多类别脸检测：ML Kit 真人 + YOLO 二次元人物 + YOLO 二次元动物，按类别优先级去重
+     * （human > anime > animal，重叠时保留更具体的类别，与 Web 端 detect_all_faces 一致）。
+     */
+    fun detectAllFaces(bitmap: Bitmap, maxFaces: Int = 6): List<DetectedFace> {
+        val results = ArrayList<DetectedFace>()
+        results.addAll(detect(bitmap, maxFaces))
+        results.addAll(AnimeFaceDetector.detectAnimeFace(bitmap, maxFaces))
+        results.addAll(AnimeFaceDetector.detectAnimeAnimal(bitmap, maxFaces))
+
+        results.sortBy { when (it.category) {
+            FaceCategory.HUMAN -> 0
+            FaceCategory.ANIME -> 1
+            FaceCategory.ANIMAL -> 2
+        } }
+        val deduped = ArrayList<DetectedFace>(maxFaces)
+        for (f in results) {
+            if (deduped.any { iou(f.bbox, it.bbox) > 0.55f }) continue
+            deduped.add(f)
+            if (deduped.size >= maxFaces) break
+        }
+        return deduped
+    }
+
+    private fun iou(a: FaceBox, b: FaceBox): Float {
+        val ix = max(0f, min(a.x + a.w, b.x + b.w) - max(a.x, b.x))
+        val iy = max(0f, min(a.y + a.h, b.y + b.h) - max(a.y, b.y))
+        val inter = ix * iy
+        val areaA = a.w * a.h
+        val areaB = b.w * b.h
+        return inter / (areaA + areaB - inter + 1e-6f)
+    }
+
+    /**
      * 聚焦脸部：检测人脸框并按边距裁切放大（对应 Web 端 focus_face）。
      * 未检出人脸或裁切区过小返回 null，调用方回退原图。
      */
     fun cropToFace(bitmap: Bitmap, marginXRatio: Float = 0.35f, marginYRatio: Float = 0.40f): Bitmap? {
-        val faces = detect(bitmap, maxFaces = 1)
+        val faces = detectAllFaces(bitmap, maxFaces = 1)
         if (faces.isEmpty()) return null
         val f = faces[0]
         val bw = bitmap.width

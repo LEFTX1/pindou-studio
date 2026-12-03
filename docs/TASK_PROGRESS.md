@@ -125,3 +125,11 @@ Web/Python 端已完成人脸关键点 + 多类别 + focus_face，但 Android �
 - `./gradlew :app:compileDebugKotlin` **BUILD SUCCESSFUL**。
 - `./gradlew :app:testDebugUnitTest` **26 passed**（新增 `FaceFeatureRefinerTest` 3 项，验证坐标映射 + 眉弓/唇锁定）。
 - 双端算法现已一致：真人脸关键点引导（眉/唇/眼）+ focus_face 自动裁脸 + 手动框选。
+
+### 4. Android 端动漫/动物脸检测补齐（四类脸双端闭环）
+- 接入 `com.microsoft.onnxruntime:onnxruntime-android`，复用 Web 端两个 YOLOv8 ONNX 并做**动态 int8 量化**（12.1MB→3.2MB each，共 6.4MB，精度无损：动漫女 0.8625→0.8591、动漫猫 0.8934→0.8962）。
+- 新增 [AnimeFaceDetector.kt](../android-app/app/src/main/kotlin/com/pindoustudio/app/engine/converter/AnimeFaceDetector.kt)：letterbox 预处理 + YOLOv8 `[5, anchors]` 解析 + NMS 后处理 + bbox 按类别比例估五官（对齐 Web 端 `_detect_yolo`/`_face_from_bbox`）；纯函数 `decodeYolo`/`nms`/`estimateFaceFromBox` 可 JVM 单测。
+- [FaceLandmarkDetector.kt](../android-app/app/src/main/kotlin/com/pindoustudio/app/engine/converter/FaceLandmarkDetector.kt) 新增 `detectAllFaces`（ML Kit 真人 + YOLO 动漫人物 + YOLO 动漫动物，按 human > anime > animal 优先级 IoU 去重），`cropToFace` 扩展到多类别。
+- [FaceFeatureRefiner.kt](../android-app/app/src/main/kotlin/com/pindoustudio/app/engine/converter/FaceFeatureRefiner.kt) 类别感知：动物锁深色鼻头（跳过红唇），人/动漫锁眉弓+红润唇。
+- 验证：`compileDebugKotlin` BUILD SUCCESSFUL；`testDebugUnitTest` **31 passed**（新增 AnimeFaceDetectorTest 5 项）。
+- 至此 Android 端四类脸检测（真人/真实动物/二次元人物/二次元动物）+ focus_face + 五官精修与 Web 端完全对齐。

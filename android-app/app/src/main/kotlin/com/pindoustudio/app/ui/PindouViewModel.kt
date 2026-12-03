@@ -22,6 +22,7 @@ import com.pindoustudio.app.engine.RecognitionResult
 import com.pindoustudio.app.engine.ai.AiPromptBuilder
 import com.pindoustudio.app.engine.ai.AiStudioState
 import com.pindoustudio.app.engine.ai.ConvertPipelineRoute
+import com.pindoustudio.app.engine.converter.AnimeFaceDetector
 import com.pindoustudio.app.model.AppLanguage
 import com.pindoustudio.app.model.BeadBrand
 import com.pindoustudio.app.model.BeadDiameter
@@ -552,6 +553,8 @@ class PindouViewModel(application: Application) : AndroidViewModel(application) 
             try {
                 if (debounceMs > 0L) delay(debounceMs)
                 val converted = withContext(Dispatchers.Default) {
+                    // 预加载动漫/动物 YOLO 模型（懒加载，session 缓存，失败优雅降级）
+                    AnimeFaceDetector.ensureLoaded(getApplication())
                     NativeBeadConverter.convert(
                         bitmap = src,
                         paletteRepo = paletteRepo,
