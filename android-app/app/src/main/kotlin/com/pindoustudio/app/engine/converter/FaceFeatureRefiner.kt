@@ -48,6 +48,9 @@ internal object FaceFeatureRefiner {
 
         for (face in faces) {
             val eyeSep = max(1f, face.eyeSeparationPx)
+            val eyeSepCells = eyeSep / (bw / tw)
+            // 分辨率门限：眼睛 >= 6 格时原图采样已足够还原，不强行锁色（避免高格数帮倒忙）
+            if (eyeSepCells >= 6f) continue
 
             // 眉弓深色：从眉弓位置 patch 取最暗，太亮则用默认深色
             val browColor = samplePatch(bitmap, face.browRight.x, face.browRight.y, eyeSep * 0.20f, "dark")
@@ -74,10 +77,21 @@ internal object FaceFeatureRefiner {
             for (lock in locks) {
                 val idx = lock.gr * tw + lock.gc
                 if (idx !in sampledRgb.indices || !mask[idx]) continue
-                sampledRgb[idx] = lock.color
-                eyeBoost[idx] = true
+                // 被动保：只在原图该格已接近目标色系时才锁（不强行涂，避免浅色眼/嘴被画成诡异色块）
+                if (isSourceMatch(sampledRgb[idx], lock.color)) {
+                    sampledRgb[idx] = lock.color
+                    eyeBoost[idx] = true
+                }
             }
         }
+    }
+
+    /** 被动保判断：原采样色与目标色在 RGB 空间足够接近（避免把无关色块涂成目标色）。 */
+    private fun isSourceMatch(src: Int, target: Int, maxDist: Int = 90): Boolean {
+        val dr = argbRed(src) - argbRed(target)
+        val dg = argbGreen(src) - argbGreen(target)
+        val db = argbBlue(src) - argbBlue(target)
+        return dr * dr + dg * dg + db * db <= maxDist * maxDist
     }
 
     /** 纯函数：动物脸锁定眉弓（2 格深色）+ 深色鼻头（1 格）。 */
