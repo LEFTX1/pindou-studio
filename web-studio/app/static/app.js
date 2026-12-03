@@ -6,6 +6,7 @@
   const saved = Core.loadSavedPrefs();
   const state = Core.createInitialState(saved);
   const $ = (id) => document.getElementById(id);
+  let triggerActiveConversion = null;
 
   const els = {
     projectNameDisplay: $("projectNameDisplay"),
@@ -667,6 +668,7 @@
         }
       }
     }
+    triggerActiveConversion = runActiveConversion;
 
     function canAutoReroll() {
       if (!els.chkAutoRerollOnResize?.checked) return false;
@@ -909,15 +911,26 @@
   function setupFocusFace() {
     if (!els.btnFocusFace || !els.cropModal) return;
 
-    let dragState = null;
+    let activeBox = null;
+    let dragStart = null;
     let suggestBox = null;
 
-    function renderCropBox(b) {
-      els.cropBox.style.left = b.left + "px";
-      els.cropBox.style.top = b.top + "px";
+    function showCropBox(b) {
+      const wrapR = els.cropCanvasWrap.getBoundingClientRect();
+      const imgR = els.cropCanvasImg.getBoundingClientRect();
+      const offX = imgR.left - wrapR.left;
+      const offY = imgR.top - wrapR.top;
+      els.cropBox.style.left = (offX + b.left) + "px";
+      els.cropBox.style.top = (offY + b.top) + "px";
       els.cropBox.style.width = (b.right - b.left) + "px";
       els.cropBox.style.height = (b.bottom - b.top) + "px";
+      els.cropBox.classList.remove("hidden");
       els.cropBox.classList.add("visible");
+    }
+
+    function hideCropBox() {
+      els.cropBox.classList.remove("visible");
+      els.cropBox.classList.add("hidden");
     }
 
     function openCropModal() {
@@ -927,9 +940,10 @@
       }
       const url = URL.createObjectURL(state.selectedFile);
       els.cropCanvasImg.onload = async () => {
-        els.cropBox.classList.remove("visible");
+        hideCropBox();
         els.cropBox.style.cssText = "";
-        dragState = null;
+        activeBox = null;
+        dragStart = null;
         suggestBox = null;
         // 模型预填建议框：检测脸框 → 高亮给用户，用户可微调或直接确认
         try {
@@ -942,37 +956,43 @@
             const r = els.cropCanvasImg.getBoundingClientRect();
             if (r.width && r.height) {
               const [nx0, ny0, nx1, ny1] = data.face_box;
-              const left = nx0 * r.width;
-              const top = ny0 * r.height;
-              const right = nx1 * r.width;
-              const bottom = ny1 * r.height;
-              suggestBox = { left, top, right, bottom };
-              dragState = { startX: 0, startY: 0, box: suggestBox };
-              renderCropBox(suggestBox);
+              suggestBox = {
+                left: nx0 * r.width,
+                top: ny0 * r.height,
+                right: nx1 * r.width,
+                bottom: ny1 * r.height,
+              };
+              activeBox = suggestBox;
+              showCropBox(activeBox);
             }
           }
         } catch (e) {
           // 检测失败回退「从零画框」
         }
       };
-      els.cropCanvasImg.src = url;
       els.cropModal.classList.remove("hidden");
+      els.cropCanvasImg.src = url;
     }
 
     function closeCropModal() {
       els.cropModal.classList.add("hidden");
-      if (dragState) { dragState = null; }
+      dragStart = null;
     }
 
     function toImageLocal(clientX, clientY) {
       const r = els.cropCanvasImg.getBoundingClientRect();
-      return { x: clientX - r.left, y: clientY - r.top, w: r.width, h: r.height };
+      return {
+        x: Math.max(0, Math.min(r.width, clientX - r.left)),
+        y: Math.max(0, Math.min(r.height, clientY - r.top)),
+        w: r.width,
+        h: r.height,
+      };
     }
 
     function applyCrop() {
       const r = els.cropCanvasImg.getBoundingClientRect();
-      if (!r.width || !r.height || !dragState || !dragState.box) return;
-      const b = dragState.box;
+      if (!r.width || !r.height || !activeBox) return;
+      const b = activeBox;
       const x0 = Math.max(0, Math.min(1, b.left / r.width));
       const y0 = Math.max(0, Math.min(1, b.top / r.height));
       const x1 = Math.max(0, Math.min(1, b.right / r.width));
@@ -985,7 +1005,9 @@
       state.focusFace = true;
       state.userAdjustedGrid = false;
       closeCropModal();
-      if (state.selectedFile) runActiveConversion({ isSweetSpot: false, force: true });
+      if (state.selectedFile && triggerActiveConversion) {
+        triggerActiveConversion({ isSweetSpot: false, force: true });
+      }
     }
 
     const wrap = els.cropCanvasWrap;
@@ -993,53 +1015,60 @@
       if (e.target !== els.cropCanvasImg && e.target !== wrap) return;
       e.preventDefault();
       const p = toImageLocal(e.clientX, e.clientY);
-      dragState = { startX: p.x, startY: p.y, box: suggestBox };
-      els.cropBox.classList.remove("visible");
+      dragStart = { x: p.x, y: p.y };
+      activeBox = null;
+      hideCropBox();
     });
     window.addEventListener("mousemove", (e) => {
-      if (!dragState) return;
+      if (!dragStart) return;
       const p = toImageLocal(e.clientX, e.clientY);
-      const left = Math.max(0, Math.min(dragState.startX, p.x));
-      const top = Math.max(0, Math.min(dragState.startY, p.y));
-      const right = Math.min(p.w, Math.max(dragState.startX, p.x));
-      const bottom = Math.min(p.h, Math.max(dragState.startY, p.y));
+      const left = Math.max(0, Math.min(dragStart.x, p.x));
+      const top = Math.max(0, Math.min(dragStart.y, p.y));
+      const right = Math.min(p.w, Math.max(dragStart.x, p.x));
+      const bottom = Math.min(p.h, Math.max(dragStart.y, p.y));
       if (right - left < 3 || bottom - top < 3) return;
-      dragState.box = { left, top, right, bottom };
-      els.cropBox.style.left = left + "px";
-      els.cropBox.style.top = top + "px";
-      els.cropBox.style.width = (right - left) + "px";
-      els.cropBox.style.height = (bottom - top) + "px";
-      els.cropBox.classList.add("visible");
+      activeBox = { left, top, right, bottom };
+      showCropBox(activeBox);
     });
     window.addEventListener("mouseup", () => {
-      if (dragState && !dragState.box) dragState = null;
+      if (!dragStart) return;
+      if (!activeBox && suggestBox) {
+        activeBox = suggestBox;
+        showCropBox(activeBox);
+      }
+      dragStart = null;
     });
     // 触屏
     wrap.addEventListener("touchstart", (e) => {
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
       const p = toImageLocal(t.clientX, t.clientY);
-      dragState = { startX: p.x, startY: p.y, box: suggestBox };
-      els.cropBox.classList.remove("visible");
+      dragStart = { x: p.x, y: p.y };
+      activeBox = null;
+      hideCropBox();
       e.preventDefault();
     }, { passive: false });
     wrap.addEventListener("touchmove", (e) => {
-      if (!dragState || e.touches.length !== 1) return;
+      if (!dragStart || e.touches.length !== 1) return;
       const t = e.touches[0];
       const p = toImageLocal(t.clientX, t.clientY);
-      const left = Math.max(0, Math.min(dragState.startX, p.x));
-      const top = Math.max(0, Math.min(dragState.startY, p.y));
-      const right = Math.min(p.w, Math.max(dragState.startX, p.x));
-      const bottom = Math.min(p.h, Math.max(dragState.startY, p.y));
+      const left = Math.max(0, Math.min(dragStart.x, p.x));
+      const top = Math.max(0, Math.min(dragStart.y, p.y));
+      const right = Math.min(p.w, Math.max(dragStart.x, p.x));
+      const bottom = Math.min(p.h, Math.max(dragStart.y, p.y));
       if (right - left < 3 || bottom - top < 3) return;
-      dragState.box = { left, top, right, bottom };
-      els.cropBox.style.left = left + "px";
-      els.cropBox.style.top = top + "px";
-      els.cropBox.style.width = (right - left) + "px";
-      els.cropBox.style.height = (bottom - top) + "px";
-      els.cropBox.classList.add("visible");
+      activeBox = { left, top, right, bottom };
+      showCropBox(activeBox);
       e.preventDefault();
     }, { passive: false });
+    window.addEventListener("touchend", () => {
+      if (!dragStart) return;
+      if (!activeBox && suggestBox) {
+        activeBox = suggestBox;
+        showCropBox(activeBox);
+      }
+      dragStart = null;
+    });
 
     els.btnFocusFace.addEventListener("click", openCropModal);
     els.btnCropApply.addEventListener("click", applyCrop);

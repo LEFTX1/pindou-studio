@@ -512,9 +512,18 @@ def convert_pixel_art_cel(
     suppress_green_cast: bool = True,
     remove_bg: bool = False,
     add_outline: bool = False,
+    use_face_landmarks: bool = True,
+    in_place_face_box: tuple[float, float, float, float] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Run pure-offline Pixel-Art Cel Engine v2 on an input PIL image."""
-    from .pipeline import _auto_remove_backdrop_rgba, _cleanup_isolated_fg, _crop_to_foreground, _fit_rgba_to_canvas
+    from .face_landmarks import build_face_priority_map, detect_all_faces
+    from .pipeline import (
+        _auto_remove_backdrop_rgba,
+        _cleanup_isolated_fg,
+        _crop_to_foreground,
+        _fit_rgba_to_canvas,
+        _refine_face_features_grid,
+    )
     from .quantize_helpers import keep_exact_color_count_reduce
 
     rgba_arr = np.array(img.convert("RGBA"))
@@ -557,6 +566,16 @@ def convert_pixel_art_cel(
     )
     pink_hi = ((ok_a >= 0.046) & (ok_l >= 0.30)) | ((np.hypot(ok_a, ok_b) >= 0.085) & (local_contrast >= 0.060))
     protect_merge = protect_hi | pink_hi
+
+    cel_faces: list[Any] = []
+    if use_face_landmarks and not remove_bg:
+        try:
+            cel_faces = detect_all_faces(rgba_work[:, :, :3])
+            if cel_faces:
+                face_hi_prio = build_face_priority_map(enh_rgb.shape[0], enh_rgb.shape[1], cel_faces)
+                protect_merge = protect_merge | (face_hi_prio >= 0.45)
+        except Exception:
+            cel_faces = []
     sm_l, sm_a, sm_b = _oklab_bilateral_passes(
         ok_l, ok_a, ok_b, valid_hi, passes=2, radius=2, sigma_r=0.040, protect_mask=protect_merge
     )
@@ -642,6 +661,23 @@ def convert_pixel_art_cel(
                     grid_rgb[r, c] = dom_med
 
     # Protect cell-grid boundaries with strong OKLab step contrast so lines/eyes/text survive post-cleanup
+    face_priority: np.ndarray | None = None
+    if (cel_faces or in_place_face_box is not None) and not remove_bg:
+        try:
+            grid_rgb, face_priority = _refine_face_features_grid(
+                rgba_work[:, :, :3],
+                grid_rgb,
+                mask,
+                cel_faces,
+                scale_x=ww / float(target_w),
+                scale_y=wh / float(target_h),
+                roi_box=in_place_face_box,
+            )
+            if face_priority is not None and face_priority.any():
+                cell_protect |= mask & (face_priority >= 0.45)
+        except Exception:
+            face_priority = None
+
     if mask.any():
         g_l, g_a, g_b = rgb_to_oklab_planes(grid_rgb)
         c_contrast = compute_local_oklab_contrast(g_l, g_a, g_b, win_size=3)
@@ -664,6 +700,15 @@ def convert_pixel_art_cel(
     idx_grid[mask] = np.argmin(de_mat + pen, axis=1).astype(np.int32)
 
     protected: set[str] = {"H1", "H7"}
+    if face_priority is not None and face_priority.any():
+        hi_fg = mask & (face_priority >= 0.85)
+        if hi_fg.any():
+            f_scores: dict[int, float] = {}
+            for p_idx, pv in zip(idx_grid[hi_fg].tolist(), face_priority[hi_fg].tolist()):
+                f_scores[p_idx] = f_scores.get(p_idx, 0.0) + float(pv)
+            f_cap = min(2, max(1, max_colors // 12))
+            for p_idx, _ in sorted(f_scores.items(), key=lambda kv: -kv[1])[:f_cap]:
+                protected.add(sub_pal[p_idx]["code"])
     counts = Counter(int(x) for x in idx_grid[mask])
     chrom_scored = [
         (p_idx, float(pal_ok_c[p_idx] * np.log2(cnt + 2.0)))
@@ -681,7 +726,14 @@ def convert_pixel_art_cel(
             protected.add(sub_pal[p_idx]["code"])
 
     idx_grid = keep_exact_color_count_reduce(
-        idx_grid, mask, sub_pal, sub_pal_lab, target_colors=max_colors, protected_codes=protected, pal_de_mat=sub_de_mat
+        idx_grid,
+        mask,
+        sub_pal,
+        sub_pal_lab,
+        target_colors=max_colors,
+        protected_codes=protected,
+        pal_de_mat=sub_de_mat,
+        priority_map=face_priority,
     )
     idx_grid = _post_quantize_cleanup(idx_grid, mask, cell_protect, protected, sub_pal, sub_de_mat)
     return idx_grid, mask

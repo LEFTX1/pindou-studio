@@ -105,8 +105,8 @@ internal object FaceFeatureRefiner {
         th: Int
     ): List<FeatureLock> {
         val locks = ArrayList<FeatureLock>(3)
-        for (bx in doubleArrayOf(face.browLeft.x.toDouble(), face.browRight.x.toDouble())) {
-            val (gr, gc) = toGrid(bx, face.browLeft.y.toDouble(), bw, bh, tw, th)
+        for (pt in listOf(face.browLeft, face.browRight)) {
+            val (gr, gc) = toGrid(pt.x.toDouble(), pt.y.toDouble(), bw, bh, tw, th)
             locks.add(FeatureLock(gr, gc, browColor))
         }
         val (gr, gc) = toGrid(face.nose.x.toDouble(), face.nose.y.toDouble(), bw, bh, tw, th)
@@ -127,8 +127,8 @@ internal object FaceFeatureRefiner {
         val locks = ArrayList<FeatureLock>(4)
 
         // 眉弓：左右各 1 格
-        for (bx in doubleArrayOf(face.browLeft.x.toDouble(), face.browRight.x.toDouble())) {
-            val (gr, gc) = toGrid(bx, face.browLeft.y.toDouble(), bw, bh, tw, th)
+        for (pt in listOf(face.browLeft, face.browRight)) {
+            val (gr, gc) = toGrid(pt.x.toDouble(), pt.y.toDouble(), bw, bh, tw, th)
             locks.add(FeatureLock(gr, gc, browColor))
         }
 

@@ -66,7 +66,7 @@ internal object BeadGridRefiner {
             for (i in palIdx.indices) {
                 if (mask[i]) {
                     val p = palIdx[i]
-                    val w = 1.0 + 0.65 * protection[i]
+                    val w = if (protection[i] >= 0.90) 1.0 + 8.0 * protection[i] else 1.0 + 0.65 * protection[i]
                     weightedCounts[p] = (weightedCounts[p] ?: 0.0) + w
                     rawCounts[p] = (rawCounts[p] ?: 0) + 1
                 }

@@ -1,5 +1,89 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v2.4.3-face-eye-fidelity",
+    "version": "v2.4.3-face-eye-fidelity",
+    "build": "32-face-eye-fidelity",
+    "title": "忠实原图五官重构与跨比例甜品点保真（破除低格失真 / 闭眼误绘 / Android 同步对齐）",
+    "commit": "Source-faithful multi-scale eye reconstruction, OpenCV 5 cascade guard, priority-protected color-cap reduction, and pixel_art_cel + Android parity",
+    "apkInfo": "Web 端移除怪异竖瞳/假高光模板硬画，落地忠实子格眼部重构 + 全尺度五官调色盘优先级保护 + OpenCV 5.0 级联兼容；Android 端对齐修复眉弓 Y 轴映射并提升高优先级五官色预算权重；pytest 18 项通过、Android 单测/Lint/Assemble 通过",
+    "directions": [
+      "根治「强行画诡异眼」与 OpenCV 5 崩溃：删除直接往真人眼周硬盖 3×5 猫竖瞳/横向大白条的模板代码，同时在 face_landmarks.py 加入 OpenCV 5.0 缺失 CascadeClassifier 保护，恢复全部检测链路稳定。",
+      "忠实原图多尺度眼睛重构：升级 _locate_eyes_by_bbox（14% 水平内缩 + 31%~56% 眼区带 + 尺度自适应局部核 + 面积/对齐对称评分），在 1.6~9.5 格眼距下从 8×8 原图子块按「瞳孔 > 虹膜/睫毛 > 真眼白 > 真实高光」优先度忠实保真，严格守卫闭眼绝不点假黑瞳或白点。",
+      "打通 pixel_art_cel 与调色盘预算保护：convert_pixel_art_cel 与 photo_fusion 统一接入 focus_face/face_box 语义（focus_face=True 裁脸放大，False+face_box 整图内局部精修），并在 keep_exact_color_count_reduce 注入 priority_map 权重保护微小瞳仁/蓝虹膜/红唇不被大面积背景色吞并。",
+      "双端算法对齐：Android FaceFeatureRefiner 修正左右眉各取自身 Y 坐标的潜在偏差；BeadGridRefiner.reduceToColorCap 提升 high-protection (>=0.90) 五官细胞 8× 保留权重，与 Web 端调色盘护航一致。"
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 真人实拍赫本 45×60（动漫/卡通 pixel_art_cel）：旧版双眼糊成肉色竖条 → 新版保住深色瞳孔、眉形与饱满红唇",
+        "tag": "动漫模式人像突破",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/01_ref_hepburn.jpg",
+        "beforeLabel": "更新前（pixel_art_cel 未保护五官·双眼抹成肉块）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/01_before_hepburn_45x60_cel.jpg",
+        "afterLabel": "更新后（45×60 · 忠实五官+调色盘锁定仅改 19 格）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/01_after_hepburn_45x60_cel.jpg"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 跨比例格子数实测（52×78 → 72×108 → 96×144 → 128×192）：斜角像素女孩低格不再丢眼、高格不串色",
+        "tag": "跨比例多尺度对照",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/02_ref_girl_floor.jpg",
+        "beforeLabel": "更新前（未启忠实五官重构 · 低格右眼融肤）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/02_before_multiscale_floor.jpg",
+        "afterLabel": "更新后（52~128 格全程保眼/虹膜/高光对比）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/02_after_multiscale_floor.jpg"
+      },
+      {
+        "code": "03",
+        "title": "#03 · 多品类小格验证（Taylor 52×74 真人脸 + 阿尼亚 52×78 动漫脸）：绝不误画竖瞳，精准避开黑发边界锁住绿瞳与睫毛",
+        "tag": "真人+动漫同框验证",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/03_ref_taylor_anya.jpg",
+        "beforeLabel": "更新前（低格 Taylor 左眼糊、阿尼亚绿瞳糊边）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/03_before_taylor_anya_52w.jpg",
+        "afterLabel": "更新后（52 格宽 · 眼线/绿虹膜/白高光/粉眉锐利清晰）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/03_after_taylor_anya_52w.jpg"
+      },
+      {
+        "code": "04",
+        "title": "#04 · 猫脸边界安全实测（72 格宽 · 蓝眼白猫 / 闭眼黑白猫 / 蓝灰猫手动框选）：蓝眼保色不糊、闭眼绝不强点黑瞳",
+        "tag": "宠物五官与闭眼守卫",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/04_ref_cats.jpg",
+        "beforeLabel": "更新前（默认全图下蓝眼偏淡）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/04_before_cats_72w.jpg",
+        "afterLabel": "更新后（蓝虹膜保色 + 闭眼零误绘 + 整图局部精修）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/04_after_cats_72w.jpg"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "五位一体跨比例实测总览（赫本/Taylor/素颜少女/Obama 45~182 格全档对比）",
+        "img": "assets/v2.4.3-face-eye-fidelity/S01_multiscale_humans_overview.png"
+      },
+      {
+        "code": "S02",
+        "title": "45×60 同格数下「动漫/卡通」vs「真人/宠物实拍」双模式五官实物对照",
+        "img": "assets/v2.4.3-face-eye-fidelity/S02_cel_vs_photo_hepburn.jpg"
+      },
+      {
+        "code": "S03",
+        "title": "赫本 45×60（v2.4.3 忠实五官版）可直接开工 MARD 221 施工图纸与物料清单",
+        "img": "assets/v2.4.3-face-eye-fidelity/S03_hepburn_45x60_sheet.png"
+      }
+    ],
+    "pros": [
+      "真实人类五官保持率在 7 张公开肖像 52×52 基准下由 71.4% 提升至 78.6%，42 张合成基准脸部 ΔE 零劣化（13.40→13.39 / 9.41 / 8.59→8.58 / 8.13→8.12）。",
+      "告别所有模板硬画：无竖瞳污染真脸、无 gr±2 大白条破坏眉弓脸颊、白皙肤色不再误充眼白抹掉睫毛、闭合睡眼 100% 保持闭眼状态。",
+      "pixel_art_cel 与 photo_fusion 双管线同步受益：45×60 赫本动漫模式眼鼻唇仅以 19 格外科级锁色即完全救回面部辨识度。",
+      "调色盘限色保护确保 2~3 格微弱的蓝眼虹膜、红唇与黑色瞳孔在严苛 max_colors 下不再被大面积背景渐变淘汰。"
+    ],
+    "cons": [
+      "受限于物理像素网格奈奎斯特下限，当整图低于 52 格且人脸仅占画面 15% 时，单眼不足 1.5 格仍需依赖用户使用「框选脸部」裁切放大获得更佳表现。",
+      "侧躺/大角度俯仰猫脸未经过自动关键点模型直接定位，无检测结果时仍建议通过「框选脸部」指定局部 ROI 触发整图内精修。"
+    ],
+    "date": "2026-12-04 07:09"
+  },
+  {
     "id": "v2.4.2-face-alignment",
     "version": "v2.4.2-face-alignment",
     "build": "31-face-alignment",

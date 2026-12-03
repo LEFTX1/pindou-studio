@@ -25,7 +25,7 @@ from .palette import (
 )
 from .pixel_align import align_pixel_art_to_grid
 from .pixel_cel import convert_pixel_art_cel
-from .face_landmarks import Face, detect_all_faces
+from .face_landmarks import Face, _face_from_bbox, _iou, detect_all_faces
 from .quantize_helpers import (
     keep_exact_color_count_reduce,
     pindou_studio_photo_quantize,
@@ -162,133 +162,432 @@ def _patch_extreme(
     return np.median(patch, axis=0).astype(np.uint8)
 
 
+def _locate_eyes_by_bbox(
+    canvas_rgb: np.ndarray,
+    bbox: tuple[float, float, float, float],
+) -> tuple[tuple[float, float], tuple[float, float]] | None:
+    """在脸框上半部内区对称搜索深色瞳孔/虹膜团，自主定位左/右眼中心（画布像素坐标）。"""
+    from scipy import ndimage
+
+    h_img, w_img = canvas_rgb.shape[:2]
+    x, y, bw, bh = bbox
+    x0 = max(0, int(round(x)))
+    y0 = max(0, int(round(y)))
+    x1 = min(w_img, int(round(x + bw)))
+    y1 = min(h_img, int(round(y + bh)))
+    rw, rh = x1 - x0, y1 - y0
+    if rw < 10 or rh < 10:
+        return None
+
+    # 内缩 14% 水平边距与 31%~56% 高度带，避开刘海/帽檐与外缘黑发、嘴部阴影
+    x0_in = x0 + int(rw * 0.14)
+    x1_in = x0 + int(rw * 0.86)
+    y0_in = y0 + int(rh * 0.31)
+    y1_in = y0 + int(rh * 0.56)
+    inner_w = x1_in - x0_in
+    inner_h = y1_in - y0_in
+    if inner_w < 6 or inner_h < 3:
+        return None
+
+    sub = canvas_rgb[y0_in:y1_in, x0_in:x1_in].astype(np.float32)
+    zone = 0.299 * sub[..., 0] + 0.587 * sub[..., 1] + 0.114 * sub[..., 2]
+
+    # 尺度自适应局部均值核：避免大脸上小核完全落进深色虹膜内部而漏检
+    k = max(5, int(round(bw * 0.16)) | 1)
+    k = min(k, max(3, min(inner_h, inner_w) | 1))
+    local = ndimage.uniform_filter(zone, size=k)
+
+    min_area = max(2.0, bw * bh * 0.00025)
+    max_area = max(96.0, bw * bh * 0.035)
+
+    def _collect_cands(diff_th: float, abs_th: float) -> list[tuple[float, float, float, float]]:
+        dark = (zone < (local - diff_th)) & (zone < abs_th)
+        lbl, n = ndimage.label(dark)
+        out_cands: list[tuple[float, float, float, float]] = []
+        for idx in range(1, n + 1):
+            ys, xs = np.where(lbl == idx)
+            area = float(len(xs))
+            if area < min_area or area > max_area:
+                continue
+            out_cands.append((area, float(xs.mean()), float(ys.mean()), float(zone[ys, xs].min())))
+        return out_cands
+
+    cands = _collect_cands(14.0, 118.0)
+    if len(cands) < 2:
+        cands = _collect_cands(10.0, 135.0)
+    if len(cands) < 2:
+        return None
+
+    left_cands = [c for c in cands if c[1] < inner_w * 0.52]
+    right_cands = [c for c in cands if c[1] > inner_w * 0.48]
+    if not left_cands or not right_cands:
+        return None
+
+    min_dx = bw * 0.22
+    max_dx = bw * 0.72
+    best: tuple[float, tuple[float, float, float, float], tuple[float, float, float, float]] | None = None
+    for a in left_cands:
+        for b in right_cands:
+            if a[1] >= b[1]:
+                continue
+            dx = b[1] - a[1]
+            dy = abs(b[2] - a[2])
+            if dx < min_dx or dx > max_dx or dy > dx * 0.60:
+                continue
+            area_term = min(a[0], b[0]) * 1.5 + 0.5 * (a[0] + b[0])
+            align_term = max(0.25, 1.0 - 0.5 * dy / max(1.0, dx))
+            dark_term = 1.0 + 0.015 * max(0.0, 120.0 - 0.5 * (a[3] + b[3]))
+            center_err = abs(0.5 * (a[1] + b[1]) - 0.5 * inner_w) / max(1.0, inner_w)
+            center_term = max(0.3, 1.0 - 0.5 * center_err)
+            score = area_term * align_term * dark_term * center_term
+            if best is None or score > best[0]:
+                best = (score, a, b)
+
+    if best is None:
+        return None
+    _, l_c, r_c = best
+    return (
+        (x0_in + l_c[1], y0_in + l_c[2]),
+        (x0_in + r_c[1], y0_in + r_c[2]),
+    )
+
+
+def _resolve_face_eyes(
+    canvas_rgb: np.ndarray,
+    face: Face,
+) -> tuple[tuple[float, float], tuple[float, float]]:
+    """结合 YuNet 关键点与 bbox 暗斑定位，返回左右眼画布坐标 (le, re)。"""
+    le, re = (face.le, face.re) if face.le[0] <= face.re[0] else (face.re, face.le)
+    bw = max(1.0, float(face.bbox[2]))
+    eye_sep = float(np.hypot(re[0] - le[0], re[1] - le[1]))
+
+    # 非人类或侧头/动漫大眼导致 YuNet 眼距严重塌缩（< 0.28*bw）时，改用 bbox 自主搜眼
+    if getattr(face, "category", "human") != "human" or eye_sep < bw * 0.28:
+        located = _locate_eyes_by_bbox(canvas_rgb, face.bbox)
+        if located is not None:
+            return located
+        return le, re
+
+    # YuNet 眼距正常：在每只眼 ±0.12*eye_sep 小邻域内微调到最暗瞳孔质心（仅当确有暗核时）
+    h_img, w_img = canvas_rgb.shape[:2]
+    r_win = max(2, int(round(eye_sep * 0.12)))
+    refined: list[tuple[float, float]] = []
+    for ex, ey in (le, re):
+        x0 = max(0, int(round(ex)) - r_win)
+        x1 = min(w_img, int(round(ex)) + r_win + 1)
+        y0 = max(0, int(round(ey)) - r_win)
+        y1 = min(h_img, int(round(ey)) + r_win + 1)
+        if x1 - x0 < 2 or y1 - y0 < 2:
+            refined.append((ex, ey))
+            continue
+        sub = canvas_rgb[y0:y1, x0:x1].astype(np.float32)
+        lum = 0.299 * sub[..., 0] + 0.587 * sub[..., 1] + 0.114 * sub[..., 2]
+        p15 = float(np.percentile(lum, 15))
+        dark = (lum <= min(95.0, p15 + 15.0)) & (lum < 95.0)
+        if int(dark.sum()) >= 2:
+            ys, xs = np.where(dark)
+            refined.append((float(x0 + xs.mean()), float(y0 + ys.mean())))
+        else:
+            refined.append((ex, ey))
+    return refined[0], refined[1]
+
+
+def _cell_src_bounds(
+    r: int, c: int, scale_x: float, scale_y: float, h_img: int, w_img: int
+) -> tuple[int, int, int, int]:
+    y0 = max(0, int(np.floor(r * scale_y)))
+    y1 = min(h_img, max(y0 + 1, int(np.ceil((r + 1) * scale_y))))
+    x0 = max(0, int(np.floor(c * scale_x)))
+    x1 = min(w_img, max(x0 + 1, int(np.ceil((c + 1) * scale_x))))
+    return y0, y1, x0, x1
+
+
 def _refine_face_features_grid(
     canvas_rgb: np.ndarray,
     grid_rgb: np.ndarray,
     mask: np.ndarray,
     faces: list[Face],
-    scale: int = 8,
+    scale: float = 8.0,
+    scale_x: float | None = None,
+    scale_y: float | None = None,
+    roi_box: tuple[float, float, float, float] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """
-    依据人脸关键点（画布坐标）对采样后的网格做五官精修：
-    1) 眼睛格锁定深色瞳孔 + 白高光；2) 眉弓格锁定深色；3) 唇格锁定红润唇色；
-    并输出一张网格级「五官优先级图」交给量化阶段做保护，防止被 ICM 平滑 / 孤点清理抹掉。
-    人脸缺失时返回 (原图, 零优先级)。
+    依据人脸关键点与原图高分辨子格采样做「忠实于原片」的多尺度五官保真：
+    1) 全尺度注入五官/面部优先级图，保护微格眼睛/眉/唇不被平滑与限色裁切吞掉；
+    2) 低中格数下逐格比对高分辨原图子块，按真实比例重现瞳仁/虹膜/眼白/高光、眉弓与红唇；
+    3) 严格闭眼守卫：闭眼/低对比睡眼绝不强行涂黑瞳或点假高光，也绝不把竖瞳或白条画到真脸上。
     """
+    sx = float(scale_x if scale_x is not None else scale)
+    sy = float(scale_y if scale_y is not None else scale)
     h, w = grid_rgb.shape[:2]
+    h_img, w_img = canvas_rgb.shape[:2]
     priority = np.zeros((h, w), dtype=np.float32)
-    if not faces:
+
+    work_faces: list[Face] = list(faces) if faces else []
+    if roi_box is not None and len(roi_box) == 4:
+        rx0 = max(0.0, min(1.0, float(roi_box[0]))) * w_img
+        ry0 = max(0.0, min(1.0, float(roi_box[1]))) * h_img
+        rx1 = max(0.0, min(1.0, float(roi_box[2]))) * w_img
+        ry1 = max(0.0, min(1.0, float(roi_box[3]))) * h_img
+        rb = (rx0, ry0, rx1 - rx0, ry1 - ry0)
+        if rb[2] >= 8.0 and rb[3] >= 8.0:
+            if not any(_iou(f.bbox, rb) > 0.25 for f in work_faces):
+                work_faces.append(_face_from_bbox("roi", rb, 0.90, bbox_reliable=True))
+
+    if not work_faces:
         return grid_rgb, priority
 
     out = grid_rgb.copy()
+    yy_g, xx_g = np.mgrid[0:h, 0:w].astype(np.float32)
 
-    for f in faces:
-        eye_sep_px = abs(f.re[0] - f.le[0])
-        eye_r_px = max(1.0, eye_sep_px * 0.30)
-        eye_sep_cells = eye_sep_px / float(scale)
-        is_animal = getattr(f, "category", "human") == "animal"
+    for f in work_faces:
+        cat = getattr(f, "category", "human")
+        is_animal = cat == "animal"
+        is_roi = cat == "roi"
 
-        # 采样各特征颜色（取自画布原图，忠实于原片）
-        def _pe(cx: float, cy: float, r: float, take: str, default: np.ndarray) -> np.ndarray:
-            v = _patch_extreme(canvas_rgb, cx, cy, r, take)
-            return v if v is not None else default
+        le_px, re_px = _resolve_face_eyes(canvas_rgb, f)
+        eye_sep_px = max(2.0, abs(re_px[0] - le_px[0]))
+        eye_sep_cells = eye_sep_px / max(1e-3, sx)
 
-        # 网格级原采样亮度/颜色查询（被动保：只在原图已是目标色系时才锁，不主动画）
-        def _glum(gr: int, gc: int) -> float | None:
-            if 0 <= gr < h and 0 <= gc < w and mask[gr, gc]:
-                c = grid_rgb[gr, gc]
-                return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
-            return None
+        # 估计脸颊/非眼局部参考肤色（毛色），用于从肤色中精准识别有色虹膜
+        fx, fy, fw, fh = f.bbox
+        sx0 = max(0, int(fx + fw * 0.22))
+        sx1 = min(w_img, int(fx + fw * 0.78))
+        sy0 = max(0, int(fy + fh * 0.48))
+        sy1 = min(h_img, int(fy + fh * 0.78))
+        if sx1 > sx0 and sy1 > sy0:
+            cheek_pts = canvas_rgb[sy0:sy1, sx0:sx1].reshape(-1, 3).astype(np.float32)
+            c_lum = 0.299 * cheek_pts[:, 0] + 0.587 * cheek_pts[:, 1] + 0.114 * cheek_pts[:, 2]
+            mid_pts = cheek_pts[(c_lum >= 45.0) & (c_lum <= 235.0)]
+            skin_med = np.median(mid_pts if len(mid_pts) >= 8 else cheek_pts, axis=0)
+        else:
+            skin_med = np.array([180.0, 150.0, 130.0], dtype=np.float32)
 
-        # 分辨率自适应门限：眼睛 >= 6 格时原图采样已足够还原五官，不强行锁色（避免高格数帮倒忙）
-        refine = eye_sep_cells < 6.0
+        # 1) 全尺度构建面部优先级图（高格数下不涂改格色，但同样保护五官预算）
+        for ex, ey in (re_px, le_px):
+            gc_e, gr_e = ex / sx, ey / sy
+            rr_e = max(0.55, eye_sep_cells * 0.30)
+            g_eye = np.exp(-(((xx_g - gc_e) / rr_e) ** 2 + ((yy_g - gr_e) / (rr_e * 0.85)) ** 2))
+            priority = np.maximum(priority, g_eye * 0.96)
 
-        if refine:
-            dark_c = _pe(f.re[0], f.re[1], eye_r_px * 0.45, "dark", np.array([20, 20, 20], dtype=np.uint8))
-            nose_c = _pe(f.nose[0], f.nose[1], eye_sep_px * 0.20, "dark", np.array([70, 40, 45], dtype=np.uint8))
-            lip_c = None
-            if not is_animal:
-                lip_c = _pe(
-                    (f.rmouth[0] + f.lmouth[0]) / 2.0,
-                    (f.rmouth[1] + f.lmouth[1]) / 2.0,
-                    eye_sep_px * 0.22,
-                    "median",
-                    np.array([180, 70, 65], dtype=np.uint8),
-                )
+        for bx, by in (f.brow_re, f.brow_le):
+            gc_b, gr_b = bx / sx, by / sy
+            rr_b = max(0.5, eye_sep_cells * 0.30)
+            g_brow = np.exp(-(((xx_g - gc_b) / rr_b) ** 2 + ((yy_g - gr_b) / (rr_b * 0.75)) ** 2))
+            priority = np.maximum(priority, g_brow * 0.82)
 
-            if float(dark_c.sum()) > 240.0:
-                dark_c = np.array([22, 22, 24], dtype=np.uint8)
-            if lip_c is not None:
-                lip_lum = 0.299 * lip_c[0] + 0.587 * lip_c[1] + 0.114 * lip_c[2]
-                if lip_lum < 40.0 or lip_lum > 220.0:
-                    lip_c = np.array([180, 70, 65], dtype=np.uint8)
-            if float(nose_c.sum()) > 300.0:
-                nose_c = np.array([70, 40, 45], dtype=np.uint8)
-
-            # 眼睛：被动保——只在眼睛格确实是暗色瞳仁时才锁黑瞳；不主动画高光
-            # （高光是"强行画"最诡异的部分，且位置难控，彻底移除；真实人脸低格数下眼距<3格自然不锁）
-            if eye_sep_cells >= 2.0:
-                for ex, ey in ((f.re[0], f.re[1]), (f.le[0], f.le[1])):
-                    gc = int(round(ex / scale))
-                    gr = int(round(ey / scale))
-                    lum = _glum(gr, gc)
-                    if lum is not None and lum < 90.0:
-                        out[gr, gc] = dark_c
-
-            # 眉弓：被动保——只在原图已是暗色时才锁
-            for bx, by in ((f.brow_re[0], f.brow_re[1]), (f.brow_le[0], f.brow_le[1])):
-                gc = int(round(bx / scale))
-                gr = int(round(by / scale))
-                lum = _glum(gr, gc)
-                if lum is not None and lum < 110.0:
-                    out[gr, gc] = dark_c
-
-            # 动物锁深色鼻头 / 人锁红润唇色：被动保——只在原图已是相应色系时才锁
-            if is_animal:
-                gc = int(round(f.nose[0] / scale))
-                gr = int(round(f.nose[1] / scale))
-                lum = _glum(gr, gc)
-                if lum is not None and lum < 120.0:
-                    out[gr, gc] = nose_c
-            else:
-                mx = (f.rmouth[0] + f.lmouth[0]) / 2.0
-                my = (f.rmouth[1] + f.lmouth[1]) / 2.0
-                for mdx in (-0.5, 0.5):
-                    gc = int(round((mx + mdx * eye_sep_px * 0.18) / scale))
-                    gr = int(round(my / scale))
-                    if 0 <= gr < h and 0 <= gc < w and mask[gr, gc]:
-                        c = grid_rgb[gr, gc]
-                        if c[0] > c[1] + 15 and c[0] > c[2] + 15:
-                            out[gr, gc] = lip_c
-
-        # 构建网格级优先级图（值越大保护越强）
-        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-        for key, peak in (("re", 0.95), ("le", 0.95), ("brow_re", 0.82), ("brow_le", 0.82)):
-            fx = f.re[0] if key == "re" else f.le[0] if key == "le" else f.brow_re[0] if key == "brow_re" else f.brow_le[0]
-            fy = f.re[1] if key == "re" else f.le[1] if key == "le" else f.brow_re[1] if key == "brow_re" else f.brow_le[1]
-            gc, gr = fx / scale, fy / scale
-            rr = max(0.5, eye_sep_cells * (0.32 if "brow" in key else 0.30))
-            g = np.exp(-(((xx - gc) / rr) ** 2 + ((yy - gr) / (rr * 0.85)) ** 2))
-            priority = np.maximum(priority, g * peak)
-        # 鼻头/唇的优先级
-        if is_animal:
-            n_gx, n_gy = f.nose[0] / scale, f.nose[1] / scale
+        if is_animal or is_roi:
+            n_gx, n_gy = f.nose[0] / sx, f.nose[1] / sy
             n_r = max(0.5, eye_sep_cells * 0.26)
-            g_nose = np.exp(-(((xx - n_gx) / n_r) ** 2 + ((yy - n_gy) / (n_r * 0.8)) ** 2))
+            g_nose = np.exp(-(((xx_g - n_gx) / n_r) ** 2 + ((yy_g - n_gy) / (n_r * 0.8)) ** 2))
             priority = np.maximum(priority, g_nose * 0.78)
         else:
             mx = (f.rmouth[0] + f.lmouth[0]) / 2.0
             my = (f.rmouth[1] + f.lmouth[1]) / 2.0
-            mx_g = mx / scale
-            my_g = my / scale
-            mw_g = max(0.5, abs(f.rmouth[0] - f.lmouth[0]) / scale * 0.6)
-            g_lip = np.exp(-(((xx - mx_g) / mw_g) ** 2 + ((yy - my_g) / (mw_g * 0.6)) ** 2))
-            priority = np.maximum(priority, g_lip * 0.80)
-        # 面部内区低优先级
-        face_cx = (f.bbox[0] + f.bbox[2] / 2.0) / scale
-        face_cy = (f.bbox[1] + f.bbox[3] / 2.0) / scale
-        g_face = np.exp(-(((xx - face_cx) / (f.bbox[2] / scale * 0.5)) ** 2 + ((yy - face_cy) / (f.bbox[3] / scale * 0.5)) ** 2))
+            mw_g = max(0.55, abs(f.rmouth[0] - f.lmouth[0]) / sx * 0.58)
+            g_lip = np.exp(-(((xx_g - mx / sx) / mw_g) ** 2 + ((yy_g - my / sy) / max(0.45, mw_g * 0.55)) ** 2))
+            priority = np.maximum(priority, g_lip * 0.84)
+
+        face_cx = (fx + fw / 2.0) / sx
+        face_cy = (fy + fh / 2.0) / sy
+        g_face = np.exp(-(((xx_g - face_cx) / max(1.0, fw / sx * 0.5)) ** 2 + ((yy_g - face_cy) / max(1.0, fh / sy * 0.5)) ** 2))
         priority = np.maximum(priority, g_face * 0.22)
+
+        # 2) 低中分辨率下，逐眼忠实子格重构
+        if 1.6 <= eye_sep_cells < 9.5:
+            # 严格互不碰撞的眼睛半径，绝不会左右眼合并或画到眉弓/脸颊上
+            rx = min(2, max(0, int(eye_sep_cells * 0.20)))
+            ry = min(2, max(0, int(round(rx * 0.85))))
+            r_patch = max(2.0, eye_sep_px * 0.24)
+
+            for ex, ey in (re_px, le_px):
+                px0 = max(0, int(ex - r_patch))
+                px1 = min(w_img, int(ex + r_patch) + 1)
+                py0 = max(0, int(ey - r_patch))
+                py1 = min(h_img, int(ey + r_patch) + 1)
+                eye_patch = canvas_rgb[py0:py1, px0:px1].reshape(-1, 3).astype(np.float32)
+                if len(eye_patch) < 4:
+                    continue
+
+                ep_lum = 0.299 * eye_patch[:, 0] + 0.587 * eye_patch[:, 1] + 0.114 * eye_patch[:, 2]
+                p08 = float(np.percentile(ep_lum, 8))
+                p92 = float(np.percentile(ep_lum, 92))
+                # 闭眼 / 低对比守卫：闭合睡眼/糊成一片绝不硬画瞳孔或假高光
+                if (p92 - p08) < 42.0 or p08 > 92.0:
+                    continue
+
+                dark_thresh = min(72.0, p08 + 38.0)
+                ep_ch = eye_patch.max(axis=1) - eye_patch.min(axis=1)
+                ep_glint_n = int(((eye_patch.min(axis=1) >= 210.0) & (ep_ch <= 26.0)).sum())
+                has_src_glint = ep_glint_n >= max(2, int(0.015 * len(eye_patch)))
+
+                dark_cands = eye_patch[ep_lum <= dark_thresh]
+                fallback_dark = (
+                    np.median(dark_cands, axis=0).round().clip(0, 255).astype(np.uint8)
+                    if len(dark_cands) > 0
+                    else np.array([18, 18, 20], dtype=np.uint8)
+                )
+
+                gc = max(0, min(w - 1, int(round((ex + 0.0) / sx - 0.5)))) if eye_sep_cells >= 2.2 else max(0, min(w - 1, int(ex / sx)))
+                gr = max(0, min(h - 1, int(round(ey / sy - 0.5)))) if eye_sep_cells >= 2.2 else max(0, min(h - 1, int(ey / sy)))
+                # 用中心浮点索引对齐格子中心
+                gc = max(0, min(w - 1, int(np.floor(ex / sx))))
+                gr = max(0, min(h - 1, int(np.floor(ey / sy))))
+                if not mask[gr, gc]:
+                    continue
+
+                skin_lum = float(0.299 * skin_med[0] + 0.587 * skin_med[1] + 0.114 * skin_med[2])
+
+                # 统计眼框内每个网格子块的真实像素组成
+                pupil_best = (0.0, gr, gc, fallback_dark)
+                glint_best: tuple[float, int, int] | None = None
+                cell_stats: dict[tuple[int, int], tuple[float, np.ndarray | None, float, np.ndarray | None, float, np.ndarray | None]] = {}
+
+                for rr in range(max(0, gr - ry), min(h, gr + ry + 1)):
+                    for cc in range(max(0, gc - rx), min(w, gc + rx + 1)):
+                        if not mask[rr, cc]:
+                            continue
+                        cy0, cy1, cx0, cx1 = _cell_src_bounds(rr, cc, sx, sy, h_img, w_img)
+                        tile = canvas_rgb[cy0:cy1, cx0:cx1].reshape(-1, 3).astype(np.float32)
+                        if len(tile) == 0:
+                            continue
+                        t_lum = 0.299 * tile[:, 0] + 0.587 * tile[:, 1] + 0.114 * tile[:, 2]
+                        t_ch = tile.max(axis=1) - tile.min(axis=1)
+                        t_min = tile.min(axis=1)
+
+                        m_dark = t_lum <= dark_thresh
+                        m_glint = (t_min >= 210.0) & (t_ch <= 26.0)
+                        m_sclera = (t_lum >= 175.0) & (t_ch <= 32.0)
+                        d_skin = np.linalg.norm(tile - skin_med[None, :], axis=1)
+                        m_iris = (t_ch >= 26.0) & (t_lum >= 50.0) & (t_lum <= 220.0) & (d_skin >= 28.0)
+
+                        n_tot = float(len(tile))
+                        f_dark = float(m_dark.sum()) / n_tot
+                        f_glint = float(m_glint.sum()) / n_tot
+                        f_sclera = float(m_sclera.sum()) / n_tot
+                        f_iris = float(m_iris.sum()) / n_tot
+
+                        c_dark = np.median(tile[m_dark], axis=0).round().clip(0, 255).astype(np.uint8) if m_dark.any() else None
+                        c_sclera = np.median(tile[m_sclera], axis=0).round().clip(0, 255).astype(np.uint8) if m_sclera.any() else None
+                        c_iris = np.median(tile[m_iris], axis=0).round().clip(0, 255).astype(np.uint8) if m_iris.any() else None
+
+                        cell_stats[(rr, cc)] = (f_dark, c_dark, f_sclera, c_sclera, f_iris, c_iris)
+
+                        if max(abs(rr - gr), abs(cc - gc)) <= 1:
+                            # 加权中心距离避免瞳孔中心飘到眼框边缘
+                            score_p = f_dark - 0.08 * (abs(rr - gr) + abs(cc - gc))
+                            if score_p > pupil_best[0]:
+                                pupil_best = (score_p, rr, cc, c_dark if c_dark is not None else fallback_dark)
+
+                        if has_src_glint and f_glint >= 0.08:
+                            if glint_best is None or f_glint > glint_best[0]:
+                                glint_best = (f_glint, rr, cc)
+
+                pr, pc, p_col = pupil_best[1], pupil_best[2], pupil_best[3]
+                if pupil_best[0] >= 0.18:
+                    out[pr, pc] = p_col
+                    priority[pr, pc] = 1.0
+
+                for (rr, cc), (f_dark, c_dark, f_sclera, c_sclera, f_iris, c_iris) in cell_stats.items():
+                    if (rr, cc) == (pr, pc):
+                        continue
+                    # 优先保深色眼线/睫毛与有色虹膜，再检真眼白（防止白皙肤色误充当眼白抹掉睫毛）
+                    if f_iris >= 0.28 and c_iris is not None:
+                        out[rr, cc] = c_iris
+                        priority[rr, cc] = max(priority[rr, cc], 0.92)
+                    elif f_dark >= 0.30 and c_dark is not None:
+                        out[rr, cc] = c_dark
+                        priority[rr, cc] = max(priority[rr, cc], 0.90)
+                    elif abs(rr - gr) <= 1 and f_sclera >= 0.30 and c_sclera is not None:
+                        s_lum = 0.299 * float(c_sclera[0]) + 0.587 * float(c_sclera[1]) + 0.114 * float(c_sclera[2])
+                        if s_lum >= max(195.0, skin_lum + 18.0):
+                            out[rr, cc] = c_sclera
+                            priority[rr, cc] = max(priority[rr, cc], 0.90)
+
+                if has_src_glint and eye_sep_cells >= 3.2 and glint_best is not None:
+                    _, hr, hc = glint_best
+                    if (hr, hc) != (pr, pc):
+                        out[hr, hc] = np.array([255, 255, 255], dtype=np.uint8)
+                        priority[hr, hc] = 1.0
+
+        # 3) 眉弓、嘴唇、动物鼻头的原图子块忠实锁定
+        if eye_sep_cells < 7.5:
+            # 眉弓：比对下方肤色格，仅当原图子块确有足够深色眉像素时才锁
+            for bx, by in (f.brow_re, f.brow_le):
+                gc_b = max(0, min(w - 1, int(np.floor(bx / sx))))
+                gr_b = max(0, min(h - 1, int(np.floor(by / sy))))
+                if not mask[gr_b, gc_b]:
+                    continue
+                cy0, cy1, cx0, cx1 = _cell_src_bounds(gr_b, gc_b, sx, sy, h_img, w_img)
+                tile = canvas_rgb[cy0:cy1, cx0:cx1].reshape(-1, 3).astype(np.float32)
+                if len(tile) == 0:
+                    continue
+                t_lum = 0.299 * tile[:, 0] + 0.587 * tile[:, 1] + 0.114 * tile[:, 2]
+                m_b = t_lum < 98.0
+                if float(m_b.mean()) < 0.22:
+                    continue
+                brow_col = np.median(tile[m_b], axis=0)
+                brow_lum = float(0.299 * brow_col[0] + 0.587 * brow_col[1] + 0.114 * brow_col[2])
+                if gr_b + 1 < h and mask[gr_b + 1, gc_b]:
+                    by0, by1, bx0, bx1 = _cell_src_bounds(gr_b + 1, gc_b, sx, sy, h_img, w_img)
+                    below = canvas_rgb[by0:by1, bx0:bx1].reshape(-1, 3).astype(np.float32)
+                    if len(below) > 0:
+                        below_lum = float(np.median(0.299 * below[:, 0] + 0.587 * below[:, 1] + 0.114 * below[:, 2]))
+                        if below_lum - brow_lum < 26.0:
+                            continue
+                out[gr_b, gc_b] = np.clip(np.round(brow_col), 0, 255).astype(np.uint8)
+                priority[gr_b, gc_b] = max(priority[gr_b, gc_b], 0.85)
+
+            if is_animal or is_roi:
+                gc_n = max(0, min(w - 1, int(np.floor(f.nose[0] / sx))))
+                gr_n = max(0, min(h - 1, int(np.floor(f.nose[1] / sy))))
+                if mask[gr_n, gc_n]:
+                    cy0, cy1, cx0, cx1 = _cell_src_bounds(gr_n, gc_n, sx, sy, h_img, w_img)
+                    tile = canvas_rgb[cy0:cy1, cx0:cx1].reshape(-1, 3).astype(np.float32)
+                    if len(tile) > 0:
+                        t_lum = 0.299 * tile[:, 0] + 0.587 * tile[:, 1] + 0.114 * tile[:, 2]
+                        m_dark_n = t_lum < 105.0
+                        m_pink_n = ((tile[:, 0] - tile[:, 1]) >= 26.0) & (tile[:, 0] >= 145.0)
+                        if float(m_dark_n.mean()) >= 0.22:
+                            out[gr_n, gc_n] = np.median(tile[m_dark_n], axis=0).round().clip(0, 255).astype(np.uint8)
+                            priority[gr_n, gc_n] = max(priority[gr_n, gc_n], 0.86)
+                        elif float(m_pink_n.mean()) >= 0.25:
+                            out[gr_n, gc_n] = np.median(tile[m_pink_n], axis=0).round().clip(0, 255).astype(np.uint8)
+                            priority[gr_n, gc_n] = max(priority[gr_n, gc_n], 0.86)
+            else:
+                # 唇：按真实嘴角跨度在源子块中寻找红润唇像素（显著红于上下肤色才锁）
+                lx_m, rx_m = min(f.lmouth[0], f.rmouth[0]), max(f.lmouth[0], f.rmouth[0])
+                mx = 0.5 * (lx_m + rx_m)
+                my = 0.5 * (f.lmouth[1] + f.rmouth[1])
+                half_span = max(0.0, 0.25 * (rx_m - lx_m))
+                seen_lip_cells: set[tuple[int, int]] = set()
+                for mpx in (mx - half_span, mx, mx + half_span):
+                    gc_m = max(0, min(w - 1, int(np.floor(mpx / sx))))
+                    gr_m = max(0, min(h - 1, int(np.floor(my / sy))))
+                    if (gr_m, gc_m) in seen_lip_cells or not mask[gr_m, gc_m]:
+                        continue
+                    seen_lip_cells.add((gr_m, gc_m))
+                    cy0, cy1, cx0, cx1 = _cell_src_bounds(gr_m, gc_m, sx, sy, h_img, w_img)
+                    tile = canvas_rgb[cy0:cy1, cx0:cx1].reshape(-1, 3).astype(np.float32)
+                    if len(tile) == 0:
+                        continue
+                    m_lip = ((tile[:, 0] - tile[:, 1]) >= 20.0) & ((tile[:, 0] - tile[:, 2]) >= 16.0)
+                    if float(m_lip.mean()) < 0.25:
+                        continue
+                    lip_col = np.median(tile[m_lip], axis=0)
+                    lip_rg = float(lip_col[0] - lip_col[1])
+                    ref_rg: list[float] = []
+                    for nr in (gr_m - 1, gr_m + 1):
+                        if 0 <= nr < h and mask[nr, gc_m]:
+                            ny0, ny1, nx0, nx1 = _cell_src_bounds(nr, gc_m, sx, sy, h_img, w_img)
+                            nt = canvas_rgb[ny0:ny1, nx0:nx1].reshape(-1, 3).astype(np.float32)
+                            if len(nt) > 0:
+                                ref_rg.append(float(np.median(nt[:, 0] - nt[:, 1])))
+                    if ref_rg and (lip_rg - min(ref_rg)) < 10.0:
+                        continue
+                    out[gr_m, gc_m] = np.clip(np.round(lip_col), 0, 255).astype(np.uint8)
+                    priority[gr_m, gc_m] = max(priority[gr_m, gc_m], 0.88)
 
     return out, np.clip(priority, 0.0, 1.0)
 
@@ -740,8 +1039,17 @@ def convert_image(
     统一图像转拼豆网格入口：返回标准化的 MARD 221 网格 (`grid[r][c]`) 及统计信息。
     """
     if mode == "pixel_art_align":
+        align_img = img
+        if focus_face and face_box is not None and len(face_box) == 4:
+            aw, ah = img.size
+            ax0 = max(0, int(face_box[0] * aw))
+            ay0 = max(0, int(face_box[1] * ah))
+            ax1 = min(aw, int(face_box[2] * aw))
+            ay1 = min(ah, int(face_box[3] * ah))
+            if ax1 - ax0 >= 12 and ay1 - ay0 >= 12:
+                align_img = img.crop((ax0, ay0, ax1, ay1))
         return align_pixel_art_to_grid(
-            img,
+            align_img,
             target_w=None if auto_detect_grid else target_w,
             target_h=None if auto_detect_grid else target_h,
             max_colors=max_colors,
@@ -752,8 +1060,8 @@ def convert_image(
             brand=brand,
         )
 
-    tw = max(12, min(128, int(target_w)))
-    th = max(12, min(128, int(target_h)))
+    tw = max(12, min(256, int(target_w)))
+    th = max(12, min(256, int(target_h)))
     cap = max(4, min(64, int(max_colors)))
     valid_modes = ("photo_fusion", "cutout_outline", "grid_extract", "pixel_art_cel")
     clean_mode = mode if mode in valid_modes else "photo_fusion"
@@ -770,8 +1078,38 @@ def convert_image(
 
     # 是否已通过真实人脸关键点做过五官精修（若为 True 则不再走暗斑猜眼启发式）
     face_detected = False
+    is_pixel_cel = clean_mode == "pixel_art_cel" or (
+        style == "pixel_art_cel" and clean_mode in ("photo_fusion", "cutout_outline")
+    )
+    in_place_face_box: tuple[float, float, float, float] | None = None
+    if clean_mode in ("photo_fusion", "pixel_art_cel") and not remove_bg:
+        if focus_face and face_box is not None and len(face_box) == 4:
+            sh, sw = rgba_arr.shape[:2]
+            x0 = max(0, int(face_box[0] * sw))
+            y0 = max(0, int(face_box[1] * sh))
+            x1 = min(sw, int(face_box[2] * sw))
+            y1 = min(sh, int(face_box[3] * sh))
+            if x1 - x0 >= 12 and y1 - y0 >= 12:
+                rgba_arr = rgba_arr[y0:y1, x0:x1]
+        elif focus_face and use_face_landmarks:
+            try:
+                sh, sw = rgba_arr.shape[:2]
+                faces = detect_all_faces(rgba_arr[:, :, :3])
+                if faces and getattr(faces[0], "bbox_reliable", True):
+                    fx, fy, fw, fh = faces[0].bbox
+                    mx, my = fw * 0.35, fh * 0.40
+                    x0 = max(0, int(fx - mx))
+                    y0 = max(0, int(fy - my))
+                    x1 = min(sw, int(fx + fw + mx))
+                    y1 = min(sh, int(fy + fh + my))
+                    if x1 - x0 >= 12 and y1 - y0 >= 12:
+                        rgba_arr = rgba_arr[y0:y1, x0:x1]
+            except Exception:
+                pass
+        elif not focus_face and face_box is not None and len(face_box) == 4:
+            in_place_face_box = face_box
 
-    if clean_mode == "pixel_art_cel" or (style == "pixel_art_cel" and clean_mode in ("photo_fusion", "cutout_outline")):
+    if is_pixel_cel and clean_mode != "grid_extract":
         idx_sub, mask = convert_pixel_art_cel(
             img=Image.fromarray(rgba_arr, "RGBA"),
             target_w=tw,
@@ -783,6 +1121,8 @@ def convert_image(
             suppress_green_cast=suppress_green_cast,
             remove_bg=remove_bg or (clean_mode == "cutout_outline"),
             add_outline=add_outline,
+            use_face_landmarks=use_face_landmarks,
+            in_place_face_box=in_place_face_box,
         )
     elif clean_mode == "grid_extract":
         grid_rgb, mask = _extract_grid_reference_cells(rgba_arr, tw, th)
@@ -853,36 +1193,6 @@ def convert_image(
         )
     else:
         # photo_fusion
-        # 「聚焦脸部」：优先使用用户主动框选的人脸框(face_box, 归一化 [x0,y0,x1,y1])，
-        # 否则 focus_face 时自动检测人脸并按人脸框+边距裁切——让脸部在网格里物理占更大比例（最直接的脸部细节提升杠杆）。
-        if (face_box is not None or focus_face) and use_face_landmarks:
-            try:
-                sh, sw = rgba_arr.shape[:2]
-                if face_box is not None and len(face_box) == 4:
-                    bx0, by0, bx1, by1 = face_box
-                    x0 = max(0, int(bx0 * sw))
-                    y0 = max(0, int(by0 * sh))
-                    x1 = min(sw, max(1, int(bx1 * sw)))
-                    y1 = min(sh, max(1, int(by1 * sh)))
-                else:
-                    faces = detect_all_faces(rgba_arr[:, :, :3])
-                    if not faces:
-                        raise RuntimeError("no face")
-                    f = faces[0]
-                    # Haar/LBP 级联（真实动物/动漫粗检）bbox 可能偏位，裁切反而失真 → 跳过 focus_face 回退整张图；
-                    # YuNet/YOLO 的 bbox 较准确，才做裁切放大。
-                    if not getattr(f, "bbox_reliable", True):
-                        raise RuntimeError("bbox unreliable")
-                    fx, fy, fw, fh = f.bbox
-                    mx, my = fw * 0.35, fh * 0.40
-                    x0 = max(0, int(fx - mx))
-                    y0 = max(0, int(fy - my))
-                    x1 = min(sw, int(fx + fw + mx))
-                    y1 = min(sh, int(fy + fh + my))
-                if x1 - x0 >= 12 and y1 - y0 >= 12:
-                    rgba_arr = rgba_arr[y0:y1, x0:x1]
-            except Exception:
-                pass
         if remove_bg:
             rgba_cut = _auto_remove_backdrop_rgba(rgba_arr)
             rgba_crop = _crop_to_foreground(rgba_cut, pad_ratio=0.02)
@@ -900,24 +1210,34 @@ def convert_image(
             rgba_canvas = np.array(fit_pil)
             has_alpha = False
         grid_rgb, mask = _sample_tiles_exact(rgba_canvas, tw, th)
-        # 人脸关键点引导的五官精修（有真实人脸时，比暗斑猜眼更稳，且优先级图保护五官不被平滑抹掉）
+        # 人脸关键点 / ROI 引导的忠实五官精修 + 优先级保护（含低格数瞳仁/虹膜/眼白/高光/眉/唇与闭眼守卫）
         face_priority = None
-        if use_face_landmarks and not remove_bg:
+        if (use_face_landmarks or in_place_face_box is not None) and not remove_bg:
             try:
                 canvas_rgb = rgba_canvas[:, :, :3]
-                faces = detect_all_faces(canvas_rgb)
-                if faces:
-                    grid_rgb, face_priority = _refine_face_features_grid(canvas_rgb, grid_rgb, mask, faces)
-                    face_detected = True
+                faces = detect_all_faces(canvas_rgb) if use_face_landmarks else []
+                if faces or in_place_face_box is not None:
+                    grid_rgb, face_priority = _refine_face_features_grid(
+                        canvas_rgb,
+                        grid_rgb,
+                        mask,
+                        faces,
+                        scale_x=8.0,
+                        scale_y=8.0,
+                        roi_box=in_place_face_box,
+                    )
+                    if faces or face_priority.any():
+                        face_detected = True
             except Exception:
                 face_priority = None
-        # Gentle photo grain smoothing while leaving sharp edges intact (zero cel blotching)
+        # Gentle photo grain smoothing while leaving sharp edges & facial features intact
         if mask.any():
             from .pixel_cel import _oklab_bilateral_passes, compute_local_oklab_contrast, oklab_planes_to_rgb, rgb_to_oklab_planes
 
             pl, pa, pb = rgb_to_oklab_planes(grid_rgb)
             lc = compute_local_oklab_contrast(pl, pa, pb, win_size=3)
-            sm_l, sm_a, sm_b = _oklab_bilateral_passes(pl, pa, pb, mask, passes=1, radius=1, sigma_r=0.025, protect_mask=(lc >= 0.10))
+            prot_bilat = (lc >= 0.10) | ((face_priority >= 0.45) if face_priority is not None else False)
+            sm_l, sm_a, sm_b = _oklab_bilateral_passes(pl, pa, pb, mask, passes=1, radius=1, sigma_r=0.025, protect_mask=prot_bilat)
             grid_rgb = oklab_planes_to_rgb(sm_l, sm_a, sm_b)
         if not mask.any():
             mask[:, :] = True
@@ -940,6 +1260,7 @@ def convert_image(
             target_colors=cap,
             protected_codes=protected | {"H1"},
             pal_de_mat=sub_de_mat,
+            priority_map=face_priority,
         )
 
     # 将 sub_pal 索引映射回全量 221 基准索引，方便统一描边与导出

@@ -771,6 +771,120 @@ class TestPindouCoreAndApp(unittest.TestCase):
         self.assertTrue(any(f.category == "human" for f in astronaut_faces), "真人脸应被检出为 human")
         self.assertFalse(any(f.category == "animal" for f in astronaut_faces), "真人脸不应误报为 animal")
 
+    def test_v243_eye_reconstruction_guards_and_priority_budget(self) -> None:
+        """v2.4.3 五官保真与回归护栏：OpenCV 5 降级 / 大脸去发边搜眼 / 闭眼守卫 / face_box 语义 / 调色盘优先级预算 / pixel_art_cel 人脸保真。"""
+        from unittest.mock import patch
+
+        import numpy as np
+
+        from pindou_core import convert_image, get_palette_maps
+        from pindou_core.face_landmarks import Face, _detect_cascade
+        from pindou_core.pipeline import _locate_eyes_by_bbox, _refine_face_features_grid
+        from pindou_core.quantize_helpers import keep_exact_color_count_reduce
+
+        # 1. OpenCV 5.0 缺失 CascadeClassifier 时安全降级返回 []
+        dummy_rgb = np.full((64, 64, 3), 200, dtype=np.uint8)
+        with patch("pindou_core.face_landmarks.cv2", object()):
+            self.assertEqual(_detect_cascade(dummy_rgb, "cat", 3, 0.1), [])
+            self.assertEqual(_detect_cascade(dummy_rgb, "anime", 5, 0.08), [])
+
+        # 2. _locate_eyes_by_bbox：大脸(bw=260)带浓黑外发边，必须定位到内区对称双眼而非外缘黑发
+        big_face = np.full((360, 360, 3), (225, 185, 155), dtype=np.uint8)
+        big_face[40:300, 50:72] = (18, 16, 18)     # 左侧外发边（应在 14% 内缩外被剔除）
+        big_face[40:300, 288:310] = (18, 16, 18)   # 右侧外发边
+        big_face[146:172, 118:146] = (24, 20, 22)  # 左眼真瞳孔
+        big_face[146:172, 214:242] = (24, 20, 22)  # 右眼真瞳孔
+        eyes = _locate_eyes_by_bbox(big_face, (50.0, 40.0, 260.0, 260.0))
+        self.assertIsNotNone(eyes)
+        (lx, ly), (rx, ry) = eyes
+        self.assertTrue(115 <= lx <= 150 and 210 <= rx <= 245, f"不应误锁外缘黑发: {(lx, ly)}, {(rx, ry)}")
+        self.assertTrue(142 <= ly <= 176 and 142 <= ry <= 176)
+
+        # 3. 闭眼守卫：低对比睡眠睡眼绝不强行点黑瞳或纯白高光
+        sleeping = np.full((256, 256, 3), (218, 178, 148), dtype=np.uint8)
+        sleeping[116:120, 88:112] = (176, 142, 118)  # 浅棕微闭合眼缝，无深黑瞳与高光
+        sleeping[116:120, 144:168] = (176, 142, 118)
+        sleep_grid = np.full((32, 32, 3), (218, 178, 148), dtype=np.uint8)
+        sleep_mask = np.ones((32, 32), dtype=bool)
+        sleep_face = Face(
+            bbox=(48.0, 40.0, 160.0, 176.0),
+            score=0.9,
+            le=(100.0, 118.0),
+            re=(156.0, 118.0),
+            nose=(128.0, 152.0),
+            lmouth=(108.0, 178.0),
+            rmouth=(148.0, 178.0),
+            brow_le=(100.0, 96.0),
+            brow_re=(156.0, 96.0),
+        )
+        refined_sleep, _ = _refine_face_features_grid(sleeping, sleep_grid, sleep_mask, [sleep_face], scale_x=8.0, scale_y=8.0)
+        self.assertGreater(int(refined_sleep.min()), 140, "闭眼不应注入纯黑瞳孔")
+        self.assertLess(int(refined_sleep.max()), 230, "闭眼不应注入纯白假高光")
+
+        # 4. face_box + focus_face 语义：focus_face=True 裁切放大人脸；focus_face=False 保留全图并整图内精修眼部
+        full_scene = np.full((320, 320, 3), (62, 140, 210), dtype=np.uint8)  # 鲜明蓝背景占主图
+        full_scene[175:285, 175:285] = (232, 188, 158)                      # 右下角脸框
+        full_scene[214:224, 200:210] = (16, 16, 20)                         # 左眼
+        full_scene[214:224, 248:258] = (16, 16, 20)                         # 右眼
+        res_crop = convert_image(
+            Image.fromarray(full_scene, "RGB"),
+            mode="photo_fusion",
+            target_w=40,
+            target_h=40,
+            max_colors=16,
+            focus_face=True,
+            face_box=(0.50, 0.50, 0.94, 0.94),
+        )
+        res_inplace = convert_image(
+            Image.fromarray(full_scene, "RGB"),
+            mode="photo_fusion",
+            target_w=40,
+            target_h=40,
+            max_colors=16,
+            focus_face=False,
+            face_box=(0.50, 0.50, 0.94, 0.94),
+        )
+        # 裁切版中心左上(8,8)已是肤色且几乎无大面积蓝底；整图内精修版左上角(2,2)保留蓝底
+        self.assertEqual(res_inplace["grid"][2][2], res_inplace["grid"][8][8])
+        self.assertNotEqual(res_crop["grid"][8][8], res_inplace["grid"][2][2])
+
+        # 5. keep_exact_color_count_reduce 优先级保护：tiny 3-bead 蓝虹膜色在限色时优先于大面积次背景保留
+        full_pal, code_to_entry, full_code_to_idx, full_pal_lab, full_de = get_palette_maps()
+        c_bg = full_code_to_idx["H1"]
+        c_sub1 = full_code_to_idx["A1"]
+        c_sub2 = full_code_to_idx["A2"]  # 与 A1 接近但有 10 格
+        c_iris = full_code_to_idx.get("D10", full_code_to_idx["D7"])  # 仅 3 格的高优先级虹膜色
+        idx_t = np.full((12, 12), c_bg, dtype=np.int32)
+        idx_t[0:2, 0:6] = c_sub1
+        idx_t[2:4, 0:5] = c_sub2
+        idx_t[8, 5:8] = c_iris
+        mask_t = np.ones((12, 12), dtype=bool)
+        prio_t = np.zeros((12, 12), dtype=np.float32)
+        prio_t[8, 5:8] = 0.96
+        reduced = keep_exact_color_count_reduce(
+            idx_t, mask_t, full_pal, full_pal_lab, target_colors=3, protected_codes={"H1"}, pal_de_mat=full_de, priority_map=prio_t
+        )
+        self.assertIn(int(c_iris), set(reduced.flatten().tolist()), "高优先级五官虹膜色不应在限色时被普通近似色吞掉")
+
+        # 6. pixel_art_cel 45x60 人像保留深色眼与红唇
+        portrait = np.full((480, 360, 3), (60, 82, 64), dtype=np.uint8)
+        portrait[65:315, 76:284] = (232, 186, 154)
+        portrait[144:162, 124:148] = (20, 18, 18)
+        portrait[144:162, 212:236] = (20, 18, 18)
+        portrait[226:240, 154:206] = (192, 34, 42)
+        res_cel = convert_image(
+            Image.fromarray(portrait, "RGB"),
+            mode="pixel_art_cel",
+            target_w=45,
+            target_h=60,
+            max_colors=20,
+            use_face_landmarks=True,
+        )
+        eye_e = code_to_entry[res_cel["grid"][19][16]]
+        lip_e = code_to_entry[res_cel["grid"][29][22]]
+        self.assertLess(max(eye_e["r"], eye_e["g"], eye_e["b"]), 95)
+        self.assertGreater(lip_e["r"] - lip_e["g"], 50)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

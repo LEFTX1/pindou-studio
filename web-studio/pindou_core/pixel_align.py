@@ -201,38 +201,18 @@ def _resample_purified_sprite_to_target(
     scale_y = sh / float(th)
     down_scale = max(scale_x, scale_y)
 
-    # Upscaling or ~1:1: dominant overlap mapping preserves crisp sprite lines/eyebrows/lips with zero zigzag
+    # Upscaling or ~1:1: nearest-center mapping keeps aligned五官/eyebrows/lips crisp without
+    # 重叠错位。放大场景（AI 原生格子数少于目标）下，主导重叠映射在非整数倍放大时会
+    # 把格子边界错位、相邻颜色混染；改成最近邻中心映射，目标格取中心映射到的源格，五官不偏移。
     if scale_x <= 1.05 and scale_y <= 1.05:
         for tr in range(th):
-            fy0, fy1 = tr * scale_y, (tr + 1) * scale_y
-            sr0, sr1 = max(0, int(np.floor(fy0))), min(sh, int(np.ceil(fy1)))
+            sr = min(sh - 1, int((tr + 0.5) * scale_y))
             for tc in range(tw):
-                fx0, fx1 = tc * scale_x, (tc + 1) * scale_x
-                sc0, sc1 = max(0, int(np.floor(fx0))), min(sw, int(np.ceil(fx1)))
-                best_w = -1.0
-                fg_w = 0.0
-                tot_w = 0.0
-                best_src = None
-                for sr in range(sr0, sr1):
-                    oy = min(fy1, sr + 1.0) - max(fy0, float(sr))
-                    if oy <= 1e-6:
-                        continue
-                    for sc in range(sc0, sc1):
-                        ox = min(fx1, sc + 1.0) - max(fx0, float(sc))
-                        if ox <= 1e-6:
-                            continue
-                        w_ov = oy * ox
-                        tot_w += w_ov
-                        if not src_mask[sr, sc]:
-                            continue
-                        fg_w += w_ov
-                        if w_ov > best_w:
-                            best_w = w_ov
-                            best_src = (sr, sc)
-                if best_src is not None and tot_w > 0.0 and fg_w / tot_w >= 0.45:
-                    out_rgb[tr, tc] = src_rgb[best_src]
+                sc = min(sw - 1, int((tc + 0.5) * scale_x))
+                if src_mask[sr, sc]:
+                    out_rgb[tr, tc] = src_rgb[sr, sc]
                     out_mask[tr, tc] = True
-                    out_prot[tr, tc] = bool(src_prot[best_src])
+                    out_prot[tr, tc] = bool(src_prot[sr, sc])
         return out_rgb, out_mask, out_prot
 
     src_f = src_rgb.astype(np.float32)

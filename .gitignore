@@ -47,3 +47,5 @@ benchmarks/face_benchmark/dataset_anime_animal_ft/
 benchmarks/face_benchmark/runs/
 *.pt
 sample_anime_cat.png
+benchmarks/face_benchmark/samples/
+

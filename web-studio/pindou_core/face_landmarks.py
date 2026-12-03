@@ -176,13 +176,19 @@ def _to_gray(rgb: np.ndarray) -> np.ndarray:
 def _detect_cascade(rgb: np.ndarray, kind: str, min_neighbors: int, min_size_ratio: float) -> list[Face]:
     """用 Haar/LBP 级联检测脸，返回 Face 列表（bbox + 估计五官）。"""
     global _anime_cascade, _cat_cascade
-    if not _HAS_CV2:
+    if not _HAS_CV2 or not hasattr(cv2, "CascadeClassifier"):
         return []
     h, w = rgb.shape[:2]
     gray = _to_gray(rgb)
     if kind == "cat":
         if _cat_cascade is None:
-            _cat_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalcatface.xml")
+            casc_dir = getattr(getattr(cv2, "data", None), "haarcascades", None)
+            if not casc_dir:
+                return []
+            xml_path = os.path.join(casc_dir, "haarcascade_frontalcatface.xml")
+            if not os.path.exists(xml_path):
+                return []
+            _cat_cascade = cv2.CascadeClassifier(xml_path)
         cascade = _cat_cascade
         category = "animal"
         ms = max(24, int(round(min_size_ratio * min(w, h))))
@@ -223,7 +229,12 @@ def _iou(a: tuple[float, float, float, float], b: tuple[float, float, float, flo
 
 def detect_animal_faces(rgb: np.ndarray) -> list[Face]:
     """检测真实/二次元动物脸：优先自训动漫动物 YOLO（输入 320），失败回退猫脸级联。"""
+    h, w = rgb.shape[:2]
+    img_area = float(h * w)
     faces = _detect_yolo(rgb, _ANIME_ANIMAL_YOLO_PATH, "animal", min_score=0.45, inp_size=320)
+    # 过滤 bbox 过大的误检：真实动物脸面积不应超过整图 55%，否则多半是整张图被误判为单张脸
+    # （例：拼豆/马赛克风格的人物全身图会被动漫动物 YOLO 误判为 animal，bbox 覆盖全图）。
+    faces = [f for f in faces if f.bbox[2] * f.bbox[3] <= 0.55 * img_area]
     if faces:
         return faces
     return _detect_cascade(rgb, "cat", min_neighbors=3, min_size_ratio=0.10)

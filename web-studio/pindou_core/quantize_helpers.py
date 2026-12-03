@@ -351,17 +351,35 @@ def pindou_studio_photo_quantize(
     saliency = raw_sal / max(1e-6, float(raw_sal.max()))
     protection = np.clip(0.5 * edge_strength + 0.5 * saliency, 0.0, 1.0)
 
-    # 人脸五官优先级注入：眼睛/眉/唇所在格获得额外保护，避免被 ICM 平滑或孤点清理抹掉
+    # 人脸五官优先级注入：仅在眼睛/眉/唇核心格适度提权并保留最多 2 个核心五官色，避免高格数偏移整图肤色/背景
+    pm_clipped = None
     if priority_map is not None and priority_map.shape == (h, w):
-        protection = np.maximum(protection, np.clip(priority_map.astype(np.float64), 0.0, 1.0))
+        pm_clipped = np.clip(priority_map.astype(np.float64), 0.0, 1.0)
+        protection = np.maximum(protection, pm_clipped)
 
     lum_fg = grid_rgb[:, :, 0] * 0.299 + grid_rgb[:, :, 1] * 0.587 + grid_rgb[:, :, 2] * 0.114
     extreme_face = mask & ((lum_fg <= 48.0) | (lum_fg >= 242.0))
     protection[extreme_face] = np.maximum(protection[extreme_face], 0.72)
 
     weights = 1.0 + 1.8 * edge_strength[mask] + 0.9 * saliency[mask]
+    if pm_clipped is not None:
+        pm_fg_vals = pm_clipped[mask]
+        weights = weights + np.where(pm_fg_vals >= 0.80, 2.0 * pm_fg_vals, 0.0)
+
     pal_euc = np.linalg.norm(fg_labs[:, None, :] - pal_lab[None, :, :], axis=2)
-    pal_counts = np.bincount(np.argmin(pal_euc, axis=1), minlength=len(pal))
+    nearest_pal_fg = np.argmin(pal_euc, axis=1)
+    pal_counts = np.bincount(nearest_pal_fg, minlength=len(pal))
+    if pm_clipped is not None:
+        pm_fg_vals = pm_clipped[mask]
+        hi_face_fg = np.where(pm_fg_vals >= 0.85)[0]
+        if len(hi_face_fg) > 0:
+            face_scores: dict[int, float] = {}
+            for fi in hi_face_fg:
+                p_idx = int(nearest_pal_fg[fi])
+                face_scores[p_idx] = face_scores.get(p_idx, 0.0) + float(pm_fg_vals[fi])
+            face_cap = min(2, max(1, max_colors // 12))
+            for p_idx, _ in sorted(face_scores.items(), key=lambda kv: -kv[1])[:face_cap]:
+                protected_codes.add(pal[p_idx]["code"])
 
     lock_cands = []
     for p_idx, entry in enumerate(pal):
@@ -540,22 +558,31 @@ def keep_exact_color_count_reduce(
     target_colors: int,
     protected_codes: set[str],
     pal_de_mat: np.ndarray | None = None,
+    priority_map: np.ndarray | None = None,
 ) -> np.ndarray:
-    """轻微孤点清洗（不抹掉独色亮点）后按感知代价精确归并到 target_colors 种。"""
+    """轻微孤点清洗（不抹掉独色亮点与高优先级五官）后按感知代价精确归并到 target_colors 种。"""
     if pal_de_mat is None:
         pal_de_mat = delta_e2000_matrix(pal_lab, pal_lab)
     h, w = idx_grid.shape
     out = idx_grid.copy()
+    has_prio = priority_map is not None and priority_map.shape == (h, w)
+    pm_mask = (
+        np.where(priority_map[mask] >= 0.80, np.clip(priority_map[mask].astype(np.float64), 0.0, 1.0), 0.0)
+        if has_prio
+        else None
+    )
 
     counts = Counter(int(x) for x in out[mask])
     for r in range(h):
         for c in range(w):
             if not mask[r, c]:
                 continue
+            if has_prio and float(priority_map[r, c]) >= 0.50:
+                continue
             col = int(out[r, c])
             if counts[col] <= 2 or pal[col]["code"] in protected_codes:
                 continue
-            c_rgb = pal[col]["rgb"].astype(int)
+            c_rgb = np.asarray(pal[col]["rgb"], dtype=int)
             if int(c_rgb.max() - c_rgb.min()) > 65:
                 continue
             nbrs = []
@@ -574,27 +601,34 @@ def keep_exact_color_count_reduce(
         counts = Counter(int(x) for x in out[mask])
         if len(counts) <= target_colors:
             break
+        p_sum = (
+            np.bincount(out[mask], weights=pm_mask, minlength=len(pal))
+            if pm_mask is not None
+            else None
+        )
         present = list(counts.keys())
         best_pair = None
         best_cost = 1e18
         for src in present:
             if pal[src]["code"] in protected_codes:
                 continue
+            eff_w = counts[src] + (6.0 * float(p_sum[src]) if p_sum is not None else 0.0)
             for dst in present:
                 if dst == src:
                     continue
                 de = float(pal_de_mat[src, dst])
-                cost = counts[src] * (de ** 1.4)
+                cost = eff_w * (de ** 1.4)
                 if cost < best_cost:
                     best_cost = cost
                     best_pair = (src, dst)
         if best_pair is None:
             for src in present:
+                eff_w = counts[src] + (6.0 * float(p_sum[src]) if p_sum is not None else 0.0)
                 for dst in present:
                     if dst == src:
                         continue
                     de = float(pal_de_mat[src, dst])
-                    cost = counts[src] * (de ** 1.4)
+                    cost = eff_w * (de ** 1.4)
                     if cost < best_cost:
                         best_cost = cost
                         best_pair = (src, dst)
