@@ -28,6 +28,7 @@ from pindou_core.palette import delta_e2000_matrix, get_palette_maps, normalize_
 from pindou_core.pipeline import convert_image
 
 from .inspector import (
+    compute_source_mard_grid,
     load_lossless_png,
     render_inspection_sheet,
     render_lossless_png,
@@ -442,6 +443,10 @@ class SessionManager:
         }
         if include_grid_rows:
             out["grid_rows"] = [{"r": r, "codes": grid[r][cc0:cc1]} for r in range(cr0, cr1)]
+            if src is not None:
+                src_info = compute_source_mard_grid(src, gw, gh, cr0, cc0, cr1, cc1)
+                out["source_mard_rows"] = src_info["source_mard_rows"]
+                out["cell_luminance"] = src_info["cell_luminance"]
         return out
 
     def search_palette(

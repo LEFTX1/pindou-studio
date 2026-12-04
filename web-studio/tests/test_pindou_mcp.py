@@ -91,8 +91,10 @@ class TestPindouMcp(unittest.TestCase):
             insp_img_p = Path(insp["image_path"])
             self.assertTrue(insp_img_p.is_file())
             with Image.open(insp_img_p) as im_insp:
-                self.assertGreater(im_insp.size[0], 300)
+                self.assertGreater(im_insp.size[0], 600)
                 self.assertGreater(im_insp.size[1], 150)
+            self.assertEqual(len(insp["source_mard_rows"]), roi[2] - roi[0])
+            self.assertEqual(len(insp["cell_luminance"]), roi[2] - roi[0])
             self.assertGreater(len(insp["used_in_roi"]), 1)
             self.assertGreater(len(insp["source_nearest_mard"]), 1)
 
