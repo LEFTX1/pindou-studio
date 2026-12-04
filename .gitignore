@@ -49,3 +49,6 @@ benchmarks/face_benchmark/runs/
 sample_anime_cat.png
 benchmarks/face_benchmark/samples/
 
+# Local interactive user review notes (not committed)
+deliveries/data/user_reviews.json
+

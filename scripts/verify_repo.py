@@ -77,7 +77,7 @@ def _check_deliveries_sync(errors: list[str]) -> None:
     js_path = deliv_dir / "data" / "deliveries.js"
     index_path = deliv_dir / "index.html"
 
-    for p in (json_path, js_path, index_path, deliv_dir / "styles.css", deliv_dir / "app.js"):
+    for p in (json_path, js_path, index_path, deliv_dir / "styles.css", deliv_dir / "reviews.js", deliv_dir / "app.js"):
         if not p.is_file():
             errors.append(f"[deliveries] Missing required delivery hub file: {p.relative_to(ROOT)}")
             return

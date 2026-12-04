@@ -24,7 +24,7 @@
 
       <div class="sidebar-footer">
         档案目录：<code style="font-family:var(--mono)">deliveries/data/deliveries.json</code><br />
-        点击任意图片可放大原图细看细节，手机 screenshot 对比支持「滑杆叠放对比」。
+        支持直接点击「前更好 / 后更好」打分并写理由，自动同步本地档案，可一键复制反馈给 AI。
       </div>
     </aside>
 
@@ -40,9 +40,11 @@
     <img id="lbImg" src="" alt="" />
     <div id="lbCap" class="lightbox-cap"></div>
   </div>
+  <div id="reviewDock" class="review-dock"></div>
   <div id="copyToast" class="copy-toast"></div>
 
   <script src="data/deliveries.js"></script>
+  <script src="reviews.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

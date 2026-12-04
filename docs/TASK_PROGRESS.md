@@ -185,3 +185,4 @@ Web/Python 端已完成人脸关键点 + 多类别 + focus_face，但 Android �
 - **真实人脸 52×52 基准（7 张）**：眼保持 **71.4% → 78.6%**，不凭空伪造闭眼/小眼高光（0%）。
 - **合成人脸基准（42 张 × 4 档）**：人脸 ΔE `13.39 / 9.41 / 8.58 / 8.12`（全部不劣于无算法），高格数零劣化。
 - **已归档对比卡片**：[deliveries/index.html](../deliveries/index.html) `v2.4.3-face-eye-fidelity`（共 27 个交付版本）：已升级为**全独立单图多尺度阵列对照图表**（`#M01` 人像/动漫 5 样本 × 4 比例、`#M02` 猫脸 3 样本 × 4 比例，支持「整图视角 / 脸部特写」与「前后双行 / 仅看更新后 / 仅看更新前」交互切换），并附 `#01`~`#09` 独立前后单图卡与 `S01` 45×60 赫本 MARD 221 施工图纸（彻底摒弃多图拼接缩略图）。
+- **交付档案馆互动评审升级**：[deliveries/reviews.js](../deliveries/reviews.js) + [scripts/serve_deliveries.py](../scripts/serve_deliveries.py)（`/api/reviews`）：所有矩阵单元与对照卡均支持直接点选「更新前更好 / 更新后更好 / 差不多 / 都不理想」、勾选快捷标签或填写自定义理由，实时同步至本地 `deliveries/data/user_reviews.json`（已 gitignore）与底部悬浮总结栏，支持一键复制 Markdown 反馈给 AI 或定位回跳。

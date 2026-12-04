@@ -3,13 +3,18 @@
 
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import Path
 import tempfile
+import threading
 import unittest
+import urllib.error
+import urllib.request
 
 import archive_delivery
 import publish_update_manifest
+import serve_deliveries
 import verify_repo
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -87,6 +92,65 @@ class TestRepoScriptsAndInvariants(unittest.TestCase):
         for bk in ("PERLER", "HAMA", "ARTKAL_C", "ARTKAL_S"):
             self.assertIn(bk, data)
             self.assertGreater(len(data[bk]["colors"]), 85)
+
+    def test_serve_deliveries_reviews_api_roundtrip(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            reviews_file = tmp_dir / "user_reviews.json"
+
+            class TestHandler(serve_deliveries.QuietHandler):
+                reviews_path = reviews_file
+
+            handler = functools.partial(TestHandler, directory=str(tmp_dir))
+            server = serve_deliveries.ReusableTCPServer(("127.0.0.1", 0), handler)
+            port = server.server_address[1]
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                base = f"http://127.0.0.1:{port}/api/reviews"
+                with urllib.request.urlopen(base) as resp:
+                    self.assertEqual(resp.status, 200)
+                    self.assertEqual(json.loads(resp.read().decode("utf-8")), {})
+
+                payload = {
+                    "v2.4.3::comp::01": {
+                        "versionId": "v2.4.3",
+                        "kind": "comparison",
+                        "code": "#01",
+                        "label": "赫本 45×60",
+                        "verdict": "after",
+                        "tags": ["五官更清晰"],
+                        "reason": "双眼清晰",
+                    }
+                }
+                req = urllib.request.Request(
+                    base,
+                    data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req) as resp:
+                    self.assertEqual(resp.status, 200)
+                    res_data = json.loads(resp.read().decode("utf-8"))
+                    self.assertTrue(res_data["ok"])
+                    self.assertEqual(res_data["count"], 1)
+
+                with urllib.request.urlopen(base) as resp:
+                    self.assertEqual(json.loads(resp.read().decode("utf-8")), payload)
+
+                bad_req = urllib.request.Request(
+                    base,
+                    data=b"{not-valid-json",
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(bad_req)
+                self.assertEqual(ctx.exception.code, 400)
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2.0)
 
 
 if __name__ == "__main__":

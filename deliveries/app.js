@@ -5,15 +5,17 @@ let lbIndex = 0;
 let toastTimer = null;
 let matrixState = {};
 
+function showToast(text) {
+  const el = document.getElementById("copyToast");
+  if (!el) return;
+  el.textContent = String(text || "");
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
 function copyCaseCode(text) {
-  const done = () => {
-    const el = document.getElementById("copyToast");
-    if (!el) return;
-    el.textContent = `已复制编号：${text}`;
-    el.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
-  };
+  const done = () => showToast(`已复制编号：${text}`);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
   } else {
@@ -117,17 +119,27 @@ function updateSplit(idx, val) {
   if (handle) handle.style.left = `${pct}%`;
 }
 
-function imgSlotHtml(kind, badge, src, emptyHint) {
+function imgSlotHtml(kind, badge, src, emptyHint, reviewSlotKey) {
+  const slotAttr = reviewSlotKey ? ` data-review-slot="${esc(reviewSlotKey)}"` : "";
+  let pickCls = "";
+  if (reviewSlotKey && window.PindouReviews) {
+    const [rKey, sKind] = reviewSlotKey.split("::slot::");
+    const rv = PindouReviews.get(rKey);
+    if (rv && rv.verdict === sKind) {
+      pickCls = ` picked-${sKind}`;
+    }
+  }
+  const normalizedAttr = reviewSlotKey ? ` data-review-slot="${esc(reviewSlotKey.replace("::slot::", "::"))}"` : slotAttr;
   if (!src) {
     return `
-      <div class="img-slot ${kind}">
+      <div class="img-slot ${kind}${pickCls}"${normalizedAttr}>
         <div class="slot-badge ${kind}"><span>${esc(badge)}</span></div>
         <div class="empty-slot">${esc(emptyHint || "无对照图")}</div>
       </div>`;
   }
   galleryImages.push({ src, cap: badge });
   return `
-    <div class="img-slot ${kind}">
+    <div class="img-slot ${kind}${pickCls}"${normalizedAttr}>
       <div class="slot-badge ${kind}"><span>${esc(badge)}</span><span>🔍</span></div>
       <div class="thumb-wrap" onclick="openLightbox('${esc(src)}', '${esc(badge)}')">
         <img src="${esc(src)}" alt="${esc(badge)}" />
@@ -193,7 +205,7 @@ function renderMatricesHtml(item) {
     const phases = st.mode === "after" ? ["after"] : (st.mode === "before" ? ["before"] : ["before", "after"]);
 
     const headColsHtml = cols.map(c => `<th>${esc(c)}</th>`).join("");
-    const bodyHtml = rows.map(row => {
+    const bodyHtml = rows.map((row, rIdx) => {
       const refCap = `[#${mCode}] ${row.label || ""} · 参考原图`;
       if (row.refImg) {
         galleryImages.push({ src: row.refImg, cap: refCap });
@@ -224,19 +236,46 @@ function renderMatricesHtml(item) {
           const sizeText = cell.size || colTitle || "";
           const viewText = activeView === "crop" ? "脸部特写" : "整图视角";
           const cap = `[#${mCode}] ${row.label || ""} · ${sizeText} · ${phaseLabel}（${viewText}）`;
+          const rKey = `${item.id}::mat::${mCode}::r${rIdx}::c${cIdx}`;
+          if (isFirst && window.PindouReviews) {
+            PindouReviews.registerMeta(rKey, {
+              versionId: item.id,
+              kind: "matrix",
+              code: `#${mCode}`,
+              domId,
+              label: `${row.label || ""} · ${sizeText}`
+            });
+          }
+          const rv = window.PindouReviews ? PindouReviews.get(rKey) : null;
+          const v = rv ? (rv.verdict || "") : "";
+          const cellPickCls = (v === phase) ? ` picked-${phase}` : ((v === "tie" || v === "both_bad") ? ` picked-${v}` : "");
+          const miniText = phase === "before" ? "前更好" : "后更好";
+          const miniBtn = `
+            <button
+              class="mini-pick ${phase} ${v === phase ? "active" : ""}"
+              data-mini-pick="${phase}"
+              title="标记为${miniText}"
+              onclick="event.stopPropagation(); PindouReviews.setVerdict('${esc(rKey)}', '${phase}')"
+            >${miniText}</button>`;
+          const stripHtml = (isLast && window.PindouReviews) ? PindouReviews.renderMatrixCellControlsHtml(rKey) : "";
+
           if (!src) {
-            return `<td class="matrix-cell ${phase}"><div class="empty-slot">无图</div></td>`;
+            return `<td class="matrix-cell ${phase}${cellPickCls}" data-review-cell="${esc(rKey)}" data-cell-phase="${phase}"><div class="empty-slot">无图</div>${stripHtml}</td>`;
           }
           galleryImages.push({ src, cap });
           return `
-            <td class="matrix-cell ${phase}">
+            <td class="matrix-cell ${phase}${cellPickCls}" data-review-cell="${esc(rKey)}" data-cell-phase="${phase}">
               <div class="matrix-cell-top">
                 <span class="matrix-size-badge ${phase}">${esc(sizeText)}</span>
-                <span>🔍</span>
+                <div class="matrix-top-actions">
+                  ${miniBtn}
+                  <span class="zoom-icon" title="点击下方图片放大" onclick="openLightbox('${esc(src)}', '${esc(cap)}')">🔍</span>
+                </div>
               </div>
               <div class="matrix-thumb" onclick="openLightbox('${esc(src)}', '${esc(cap)}')">
                 <img src="${esc(src)}" alt="${esc(cap)}" />
               </div>
+              ${stripHtml}
             </td>
           `;
         }).join("");
@@ -324,9 +363,20 @@ function renderMain() {
     const caseCode = c.code || String(idx + 1).padStart(2, "0");
     const fullCode = `${item.id}-#${caseCode}`;
     const domId = `case-${item.id}-${caseCode}`;
+    const rKey = `${item.id}::comp::${caseCode}`;
+    if (window.PindouReviews) {
+      PindouReviews.registerMeta(rKey, {
+        versionId: item.id,
+        kind: "comparison",
+        code: `#${caseCode}`,
+        domId,
+        label: String(c.title || "").replace(/^#\d+\s*[·:]\s*/, "").slice(0, 36)
+      });
+    }
     const canSlide = Boolean(c.beforeImg && c.afterImg);
     const colCount = (c.refImg ? 1 : 0) + 1 + 1 + (c.altAfterImg ? 1 : 0);
     const gridClass = colCount >= 4 ? "cols-4" : (colCount === 2 ? "cols-2" : "cols-3");
+    const reviewHtml = window.PindouReviews ? PindouReviews.renderCardReviewHtml(rKey) : "";
     return `
       <article id="${esc(domId)}" class="compare-card" data-case-id="${esc(fullCode)}">
         <div class="compare-hdr">
@@ -346,8 +396,8 @@ function renderMain() {
 
         <div id="grid-${idx}" class="compare-grid ${gridClass}">
           ${c.refImg ? imgSlotHtml("ref", `[#${caseCode}] 参考图片`, c.refImg) : ""}
-          ${imgSlotHtml("before", `[#${caseCode}] ${c.beforeLabel || "更新前"}`, c.beforeImg, c.beforeLabel)}
-          ${imgSlotHtml("after", `[#${caseCode}] ${c.afterLabel || "更新后"}`, c.afterImg)}
+          ${imgSlotHtml("before", `[#${caseCode}] ${c.beforeLabel || "更新前"}`, c.beforeImg, c.beforeLabel, `${rKey}::slot::before`)}
+          ${imgSlotHtml("after", `[#${caseCode}] ${c.afterLabel || "更新后"}`, c.afterImg, "", `${rKey}::slot::after`)}
           ${c.altAfterImg ? imgSlotHtml("after", `[#${caseCode}] ${c.altAfterLabel || "更新后 · 备选模式"}`, c.altAfterImg) : ""}
         </div>
 
@@ -373,6 +423,7 @@ function renderMain() {
         ` : ""}
 
         ${c.note ? `<div class="compare-note">${esc(c.note)}</div>` : ""}
+        ${reviewHtml}
       </article>
     `;
   }).join("");
@@ -452,9 +503,15 @@ function renderMain() {
       </div>
     </section>
   `;
+  if (window.PindouReviews) {
+    PindouReviews.renderDock(item.id);
+  }
 }
 
 async function boot() {
+  if (window.PindouReviews) {
+    await PindouReviews.init();
+  }
   try {
     const res = await fetch("data/deliveries.json", { cache: "no-store" });
     if (res.ok) {
