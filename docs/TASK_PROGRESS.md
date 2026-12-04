@@ -22,6 +22,7 @@
 | **v2.4.1-face-landmarks** | 2026-12-03 23:10 | 1. 新增 `face_landmarks.py`（OpenCV YuNet 5点 + 人体测量学估计眉弓/下颌）<br>2. 新增 `pipeline.py::_refine_face_features_grid` 关键点引导五官精修 + 量化优先级保护<br>3. 建立可复现量化基准 `benchmarks/face_benchmark/`（42 张受控合成人脸 + 7 张真实公开领域肖像，四档格数新旧对照）<br>4. 诚实评估「100×」不可达，量化真实脸眼保持率 71.4%→85.7%、高光 0%→40% | 已归档并实测通过 |
 | **v2.4.2-face-alignment** | 2026-12-04 01:53 | 1. Android 对齐 ML Kit 人脸关键点 + 动漫/动物 INT8 YOLOv8 + `focusFace` 裁脸<br>2. Web 新增 `/api/detect-face` 建议框预填弹窗<br>3. `FaceFeatureRefiner` 被动保与分辨率门限收敛（`bbox_reliable` 护栏） | 已归档并实测通过 |
 | **v2.4.3-face-eye-fidelity** | 2026-12-04 07:10 | 1. 修复 OpenCV 5.0 缺失 `CascadeClassifier` 导致的动物/动漫级联崩溃<br>2. 删除怪异竖瞳/白条硬画模板，改为「瞳孔 > 虹膜/睫毛 > 真眼白 > 真实高光」忠实原图多尺度重构 + 闭眼零误绘守卫<br>3. 升级 `_locate_eyes_by_bbox`（14% 水平内缩避发边 + 尺度自适应核 + 对称对齐评分）<br>4. 打通 `pixel_art_cel` 人脸保护与 `keep_exact_color_count_reduce` 调色盘优先级预算 + Android 眉弓 Y 坐标/色卡保色对齐<br>5. 45×60 赫本动漫模式五官救回；7 张真实人类 52×52 眼保持 71.4%→78.6% 且高格零劣化 | 已归档并实测通过 |
+| **v2.4.4-pindou-mcp** | 2026-12-05 03:00 | 1. 新增无损拼豆图纸 MCP Server（`web-studio/pindou_mcp/`，15 个 FastMCP 工具）与 Antigravity 原生插件（`pindou-studio_pattern` + `pindou-mcp` Skill）<br>2. 实现 `.pindou.json` + 内嵌元数据 1:1 无损 PNG 零色差往返，与「原图网格 + MARD 色号 + 融珠特写」AI 三联视觉巡检<br>3. AI 亲自下场经 MCP 精修 45×60 赫本（21 格）、52×78 斜角女孩（11 格）、52×74 Taylor（20 格），显著超越纯算法直出 | 已归档并实测通过 |
 
 ---
 
@@ -186,3 +187,16 @@ Web/Python 端已完成人脸关键点 + 多类别 + focus_face，但 Android �
 - **合成人脸基准（42 张 × 4 档）**：人脸 ΔE `13.39 / 9.41 / 8.58 / 8.12`（全部不劣于无算法），高格数零劣化。
 - **已归档对比卡片**：[deliveries/index.html](../deliveries/index.html) `v2.4.3-face-eye-fidelity`（共 27 个交付版本）：已升级为**全独立单图多尺度阵列对照图表**（`#M01` 人像/动漫 5 样本 × 4 比例、`#M02` 猫脸 3 样本 × 4 比例，支持「整图视角 / 脸部特写」与「前后双行 / 仅看更新后 / 仅看更新前」交互切换），并附 `#01`~`#09` 独立前后单图卡与 `S01` 45×60 赫本 MARD 221 施工图纸（彻底摒弃多图拼接缩略图）。
 - **交付档案馆互动评审升级**：[deliveries/reviews.js](../deliveries/reviews.js) + [scripts/serve_deliveries.py](../scripts/serve_deliveries.py)（`/api/reviews`）：所有矩阵单元与对照卡均支持直接点选「更新前更好 / 更新后更好 / 差不多 / 都不理想」、勾选快捷标签或填写自定义理由，实时同步至本地 `deliveries/data/user_reviews.json`（已 gitignore）与底部悬浮总结栏，支持一键复制 Markdown 反馈给 AI 或定位回跳。
+
+---
+
+## 八、v2.4.4-pindou-mcp：AI 无损拼豆图纸 MCP + 算法直出 AI 接管精修
+
+- **核心工程模块**：
+  - [web-studio/pindou_mcp/inspector.py](../web-studio/pindou_mcp/inspector.py)：1 像素 = 1 颗豆的无损 RGBA PNG（`PngInfo` 内嵌 `pindou_grid_json`，缺失元数据亦支持 CIEDE2000 解码）与三联 AI 视觉巡检图渲染。
+  - [web-studio/pindou_mcp/session.py](../web-studio/pindou_mcp/session.py)：会话级无损网格状态管理、多步 Undo/Redo 历史栈、多类别脸定位与网格坐标系映射、MARD 221 语义/变体寻色、像素批改/图形填充/镜像复制与 6 格式导出。
+  - [web-studio/pindou_mcp/server.py](../web-studio/pindou_mcp/server.py)：stdio FastMCP 服务端，暴露 15 个标准化 MCP 工具并完成 Antigravity 插件注册与热重载（`pindou-studio_pattern`）。
+- **AI 接管精修实战对照**（[deliveries/index.html](../deliveries/index.html) `v2.4.4-pindou-mcp`）：
+  - **赫本 `45×60`**：算法直出右眼缺失且黑点偏边 → AI 改 **21 格**恢复对称眉弓、侧视眼神 `G1/H16` 与均衡红唇。
+  - **斜角女孩 `52×78`**：刘海吞没右眼且嘴唇发灰 → AI 改 **11 格**解救右眼框（`A23/H19/H7`）与 `F23` 珊瑚唇。
+  - **Taylor `52×74`**：右眼闭合成肉色 → AI 改 **20 格**补齐猫眼眼线、`H11` 银灰蓝虹膜、`G1` 眼白与立体鼻梁。

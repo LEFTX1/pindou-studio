@@ -1,5 +1,141 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v2.4.4-pindou-mcp",
+    "version": "v2.4.4-pindou-mcp",
+    "build": "33-pindou-mcp",
+    "title": "AI 无损拼豆图纸 MCP（算法直出 → 视觉三联巡检 → AI 像素级精修五官 → 无损导出）",
+    "commit": "Add pindou_mcp lossless pattern MCP server (15 tools), install pindou-studio Antigravity plugin, and execute AI-MCP surgical facial refinement",
+    "apkInfo": "新增 web-studio/pindou_mcp/（15 个 FastMCP 工具：算法直出/打开 1:1 PNG & .pindou.json/人脸 ROI/三联视觉巡检/MARD 221 语义寻色/逐格绘豆/图形填充/镜像复制/Undo-Redo/多格式导出）并安装热重载 Antigravity 插件；AI 亲自接管精修赫本 45×60、斜角少女 52×78、Taylor 52×74 低格难例五官",
+    "directions": [
+      "构建全功能无损拼豆图纸 MCP（web-studio/pindou_mcp/）：支持由算法直出无损图纸或导入 `.pindou.json` / 1:1 无损 PNG（PNG 元数据内嵌 `pindou_grid_json` 确保零色差往返），提供 15 个标准化 MCP 工具供 AI 全权操控图纸。",
+      "打造「三联 AI 视觉巡检工作台」（inspect_region）：同屏并排渲染「左：带精确 (r, c) 网格线的原图局部 | 中：格内 MARD 色号矩阵 | 右：热熨融珠特写」，配合 `search_palette`（按暗亮冷暖/CIEDE2000 搜真实 MARD 色号），彻底解决 AI 看图摸黑改豆的盲区。",
+      "打包为 Antigravity 原生插件（~/.gemini/config/plugins/pindou-studio/）：内含 `plugin.json`、`mcp_config.json`、`skills/pindou-mcp/SKILL.md` 及图标并完成热重载验证（`pindou-studio_pattern`）。",
+      "AI 亲自下场完成「先算法直出 → AI MCP 接管精修」端到端闭环实测：在 45×60 赫本（+20 格）、52×78 斜角女孩（+11 格）、52×74 Taylor（+17 格）三张极限低格难例上，用最少格数外科级救回双眼眼神、眉弓与红唇轮廓。"
+    ],
+    "matrices": [
+      {
+        "code": "M01",
+        "title": "「先算法直出 → AI MCP 接管精修」独立阵列对照表（整图 / 脸部逐颗拼豆特写可切换）",
+        "tag": "AI MCP 外科精修对比",
+        "columns": [
+          "目标测试样本（低格难例）"
+        ],
+        "rows": [
+          {
+            "label": "奥黛丽·赫本 45×60",
+            "sublabel": "photo_fusion 32色 · AI 精修 21 格（右眼+双眉+唇形）",
+            "refImg": "assets/v2.4.4-pindou-mcp/ref_hepburn.jpg",
+            "cells": [
+              {
+                "size": "45×60（AI 改 21 格）",
+                "beforeImg": "assets/v2.4.4-pindou-mcp/hepburn_before.jpg",
+                "afterImg": "assets/v2.4.4-pindou-mcp/hepburn_after.jpg",
+                "beforeCropImg": "assets/v2.4.4-pindou-mcp/hepburn_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.4-pindou-mcp/hepburn_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "label": "斜角像素女孩 52×78",
+            "sublabel": "photo_fusion 32色 · AI 精修 11 格（解救黑发吞右眼+淡粉唇）",
+            "refImg": "assets/v2.4.4-pindou-mcp/ref_girl_floor.jpg",
+            "cells": [
+              {
+                "size": "52×78（AI 改 11 格）",
+                "beforeImg": "assets/v2.4.4-pindou-mcp/girl_floor_before.jpg",
+                "afterImg": "assets/v2.4.4-pindou-mcp/girl_floor_after.jpg",
+                "beforeCropImg": "assets/v2.4.4-pindou-mcp/girl_floor_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.4-pindou-mcp/girl_floor_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "label": "Taylor Swift 52×74",
+            "sublabel": "photo_fusion 32色 · AI 精修 20 格（睁开右眼+银灰蓝虹膜+鼻梁）",
+            "refImg": "assets/v2.4.4-pindou-mcp/ref_taylor.jpg",
+            "cells": [
+              {
+                "size": "52×74（AI 改 20 格）",
+                "beforeImg": "assets/v2.4.4-pindou-mcp/taylor_before.jpg",
+                "afterImg": "assets/v2.4.4-pindou-mcp/taylor_after.jpg",
+                "beforeCropImg": "assets/v2.4.4-pindou-mcp/taylor_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.4-pindou-mcp/taylor_after_crop.jpg"
+              }
+            ]
+          }
+        ],
+        "note": "提示：右上角点击「脸部特写」可整表切换成对应头部逐颗拼豆对比，也可直接点击每格下方「前 / 后 / 平 / 差 + 理由」反馈给 AI。"
+      }
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 赫本 45×60：算法直出右眼消失 → AI 经 MCP 巡检后精修 21 格，双眼眉弓红唇宛如真人",
+        "tag": "AI MCP 首战突破",
+        "refImg": "assets/v2.4.4-pindou-mcp/ref_hepburn.jpg",
+        "beforeLabel": "更新前 · 算法直出（右眼丢失、眉弓断裂、嘴角发暗）",
+        "beforeImg": "assets/v2.4.4-pindou-mcp/hepburn_before.jpg",
+        "afterLabel": "更新后 · AI MCP 接管精修（仅改 21 格，双眼侧视眼神传神）",
+        "afterImg": "assets/v2.4.4-pindou-mcp/hepburn_after.jpg",
+        "note": "AI 通过 inspect_region 发现算法直出把右眼 (14,28) 漏成了浅棕 F17 并将黑点打到外侧 (13,29)；AI 用两轮 paint_cells 对照原图坐标补齐双眉 G8 弧度、校准两侧 G1 眼白朝向与 H16 瞳仁，并均衡 F8/F15 唇色。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · 斜角女孩 52×78：整脸不足 12 格宽被黑发吞右眼 → AI 精修 11 格救回灵动双眼与珊瑚粉唇",
+        "tag": "极限小脸解救",
+        "refImg": "assets/v2.4.4-pindou-mcp/ref_girl_floor.jpg",
+        "beforeLabel": "更新前 · 算法直出（右眼被纯黑刘海彻底吞没，嘴唇发灰）",
+        "beforeImg": "assets/v2.4.4-pindou-mcp/girl_floor_before.jpg",
+        "afterLabel": "更新后 · AI MCP 接管精修（仅改 11 格，双眼清晰直视+珊瑚粉唇）",
+        "afterImg": "assets/v2.4.4-pindou-mcp/girl_floor_after.jpg",
+        "note": "该图 52×78 下头部仅占画面 15%，任何通用算法在刘海阴影里都极易吞没右眼；AI 对照三联图发现 r=18, c=31..33 即是右眼框位置，分离出 A23/H19 眼白、H7 瞳孔与左眼 (15,28) H19 微光，并把发灰唇色恢复为 F23 珊瑚红。"
+      },
+      {
+        "code": "03",
+        "title": "#03 · Taylor Swift 52×74：直出右眼闭合成肉色 → AI 精修 20 格点亮眼线、H11 银灰蓝虹膜与立体鼻梁",
+        "tag": "肖像眼神重构",
+        "refImg": "assets/v2.4.4-pindou-mcp/ref_taylor.jpg",
+        "beforeLabel": "更新前 · 算法直出（右眼闭合、左眼偏糊、鼻梁断层）",
+        "beforeImg": "assets/v2.4.4-pindou-mcp/taylor_before.jpg",
+        "afterLabel": "更新后 · AI MCP 接管精修（眼线+H11虹膜+G1眼白+立体鼻唇）",
+        "afterImg": "assets/v2.4.4-pindou-mcp/taylor_after.jpg",
+        "note": "AI 通过 search_palette 检索暖米眼白 G1 与冷灰蓝虹膜 H11，在第 1 轮睁开右眼并通顺鼻梁后，第 2 轮根据视觉复检微调将外眼角强白收敛为 H11 虹膜过渡色，消除僵硬感。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "AI MCP 三联巡检实况 · 赫本 45×60（原图网格坐标 | 格内 MARD 色号 | 融豆特写）",
+        "img": "assets/v2.4.4-pindou-mcp/S_hepburn_mcp_inspect.png"
+      },
+      {
+        "code": "S02",
+        "title": "AI MCP 三联巡检实况 · 斜角像素女孩 52×78（精准分离刘海与右眼眶）",
+        "img": "assets/v2.4.4-pindou-mcp/S_girl_floor_mcp_inspect.png"
+      },
+      {
+        "code": "S03",
+        "title": "AI MCP 三联巡检实况 · Taylor Swift 52×74（银灰蓝虹膜与猫眼眼线校色）",
+        "img": "assets/v2.4.4-pindou-mcp/S_taylor_mcp_inspect.png"
+      },
+      {
+        "code": "S04",
+        "title": "赫本 45×60（AI MCP 无损精修终稿）可直接开工 MARD 221 施工图纸",
+        "img": "assets/v2.4.4-pindou-mcp/S_hepburn_45x60_ai_sheet.png"
+      }
+    ],
+    "pros": [
+      "彻底打通「算法极速直出底稿 + AI 经 MCP 视觉巡检接管精修 + 100% 无损落盘」的闭环架构：无需任何内置 AI 密钥 UI，Antigravity Agent 即可通过 `pindou-studio_pattern` 15 个工具完成像素级雕琢。",
+      "1:1 无损 PNG 与 schemaVersion 4 `.pindou.json` 实现 100% 零色差往返（内嵌精确 MARD 网格 JSON 元数据，即使外部 PNG 剥离元数据也能经 CIEDE2000 精确解码回 MARD 色卡）。",
+      "AI 视觉三联巡检图让模型「看得见坐标系与融珠效果」，本次实战在 45×60、52×78、52×74 三个经典低格难点上平均仅修改 11~21 颗豆即显著超越任何纯算法上限。"
+    ],
+    "cons": [
+      "刚热重载的插件 MCP 工具会在下一轮对话上下文中注入；后续新开会话或下一条指令中 Agent 可直接通过 `call_mcp_tool` 调用 `pindou-studio_pattern` 全部 15 个工具。",
+      "AI 逐格精修每次巡检与调优需耗费多轮图像读取，建议仅对人像五官、文字 Logo 或极限低格核心细节启用，常规背景与色块仍交由算法直出秒级完成。"
+    ],
+    "date": "2026-12-05 02:57"
+  },
+  {
     "id": "v2.4.3-face-eye-fidelity",
     "version": "v2.4.3-face-eye-fidelity",
     "build": "32-face-eye-fidelity",
