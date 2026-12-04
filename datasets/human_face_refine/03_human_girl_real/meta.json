@@ -1,0 +1,79 @@
+{
+  "sample_id": "03_human_girl_real",
+  "person_id": "p03",
+  "label": "女孩特写仰视 52×70",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "real_photo",
+  "width": 52,
+  "height": 70,
+  "scale_bucket": "S",
+  "d_eye_cells": 3.0,
+  "det_source": "yunet(0.87)",
+  "edit_roi": [
+    1,
+    23,
+    19,
+    37
+  ],
+  "edit_norm_box": [
+    0.4423,
+    0.0143,
+    0.7115,
+    0.2714
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "large_round",
+    "gaze": "center_up",
+    "color": "dark_brown",
+    "state": "open_wide"
+  },
+  "eye_tags": [
+    "桶S/M",
+    "圆大眼",
+    "歪头直视",
+    "黑棕瞳",
+    "睁大眼"
+  ],
+  "inside_diff": 6,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 6,
+      "c": 28,
+      "code": "G21"
+    },
+    {
+      "r": 7,
+      "c": 28,
+      "code": "G21"
+    },
+    {
+      "r": 8,
+      "c": 28,
+      "code": "F20"
+    },
+    {
+      "r": 8,
+      "c": 29,
+      "code": "H6"
+    },
+    {
+      "r": 10,
+      "c": 32,
+      "code": "H6"
+    },
+    {
+      "r": 11,
+      "c": 32,
+      "code": "F20"
+    },
+    {
+      "r": 11,
+      "c": 33,
+      "code": "G21"
+    }
+  ]
+}

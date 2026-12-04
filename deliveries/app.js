@@ -243,7 +243,8 @@ function renderMatricesHtml(item) {
               kind: "matrix",
               code: `#${mCode}`,
               domId,
-              label: `${row.label || ""} · ${sizeText}`
+              label: `${row.label || ""} · ${sizeText}`,
+              sampleId: row.sampleId || cell.sampleId || ""
             });
           }
           const rv = window.PindouReviews ? PindouReviews.get(rKey) : null;
@@ -280,11 +281,18 @@ function renderMatricesHtml(item) {
           `;
         }).join("");
 
+        const eyeTagsHtml = (isFirst && ((Array.isArray(row.eyeTags) && row.eyeTags.length) || row.sourceBadge)) ? `
+          <div class="eye-tag-strip">
+            ${row.sourceBadge ? `<span class="source-badge ${row.sourceBadge === "real_photo" ? "real" : "synth"}">${row.sourceBadge === "real_photo" ? "📷 真人实拍" : "🤖 拟真生成"}</span>` : ""}
+            ${(row.eyeTags || []).map(t => `<span class="eye-tag-pill">${esc(t)}</span>`).join("")}
+          </div>
+        ` : "";
         return `
           <tr class="${phase}${isLast ? " subject-end" : ""}">
             <th scope="row" class="matrix-row-hdr">
               <div class="matrix-subject-name">${esc(row.label || "")}</div>
               ${isFirst && row.sublabel ? `<div class="matrix-subject-sub">${esc(row.sublabel)}</div>` : ""}
+              ${eyeTagsHtml}
               <span class="phase-pill ${phase}">${phaseLabel}</span>
             </th>
             ${refTd}
@@ -370,9 +378,16 @@ function renderMain() {
         kind: "comparison",
         code: `#${caseCode}`,
         domId,
-        label: String(c.title || "").replace(/^#\d+\s*[·:]\s*/, "").slice(0, 36)
+        label: String(c.title || "").replace(/^#\d+\s*[·:]\s*/, "").slice(0, 36),
+        sampleId: c.sampleId || ""
       });
     }
+    const cardEyeHtml = ((Array.isArray(c.eyeTags) && c.eyeTags.length) || c.sourceBadge) ? `
+      <div class="eye-tag-strip card-level">
+        ${c.sourceBadge ? `<span class="source-badge ${c.sourceBadge === "real_photo" ? "real" : "synth"}">${c.sourceBadge === "real_photo" ? "📷 真人实拍" : "🤖 拟真生成"}</span>` : ""}
+        ${(c.eyeTags || []).map(t => `<span class="eye-tag-pill">${esc(t)}</span>`).join("")}
+      </div>
+    ` : "";
     const canSlide = Boolean(c.beforeImg && c.afterImg);
     const colCount = (c.refImg ? 1 : 0) + 1 + 1 + (c.altAfterImg ? 1 : 0);
     const gridClass = colCount >= 4 ? "cols-4" : (colCount === 2 ? "cols-2" : "cols-3");
@@ -393,6 +408,7 @@ function renderMain() {
             ` : ""}
           </div>
         </div>
+        ${cardEyeHtml}
 
         <div id="grid-${idx}" class="compare-grid ${gridClass}">
           ${c.refImg ? imgSlotHtml("ref", `[#${caseCode}] 参考图片`, c.refImg) : ""}

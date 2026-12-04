@@ -1,0 +1,114 @@
+{
+  "sample_id": "01_hepburn_real",
+  "person_id": "p01",
+  "label": "赫本 45×60",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "real_photo",
+  "width": 45,
+  "height": 62,
+  "scale_bucket": "S",
+  "d_eye_cells": 5.04,
+  "det_source": "yunet(0.94)",
+  "edit_roi": [
+    5,
+    14,
+    28,
+    33
+  ],
+  "edit_norm_box": [
+    0.3111,
+    0.0806,
+    0.7333,
+    0.4516
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "large_almond",
+    "gaze": "right_forward",
+    "color": "dark_brown",
+    "state": "open"
+  },
+  "eye_tags": [
+    "桶S",
+    "大杏眼",
+    "右侧前看",
+    "深棕瞳",
+    "睁眼"
+  ],
+  "inside_diff": 13,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 12,
+      "c": 22,
+      "code": "G7"
+    },
+    {
+      "r": 12,
+      "c": 23,
+      "code": "G7"
+    },
+    {
+      "r": 14,
+      "c": 23,
+      "code": "G21"
+    },
+    {
+      "r": 14,
+      "c": 27,
+      "code": "F17"
+    },
+    {
+      "r": 14,
+      "c": 28,
+      "code": "H16"
+    },
+    {
+      "r": 14,
+      "c": 29,
+      "code": "G8"
+    },
+    {
+      "r": 14,
+      "c": 30,
+      "code": "H6"
+    },
+    {
+      "r": 20,
+      "c": 25,
+      "code": "F8"
+    },
+    {
+      "r": 20,
+      "c": 26,
+      "code": "F8"
+    },
+    {
+      "r": 20,
+      "c": 27,
+      "code": "G20"
+    },
+    {
+      "r": 21,
+      "c": 24,
+      "code": "M14"
+    },
+    {
+      "r": 21,
+      "c": 25,
+      "code": "F8"
+    },
+    {
+      "r": 21,
+      "c": 26,
+      "code": "F8"
+    },
+    {
+      "r": 21,
+      "c": 27,
+      "code": "M14"
+    }
+  ]
+}

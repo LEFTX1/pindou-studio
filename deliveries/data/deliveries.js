@@ -1,5 +1,599 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v2.4.6-human-eye-dataset-b1",
+    "version": "v2.4.6-human-eye-dataset-b1",
+    "build": "35-human-eye-dataset-b1",
+    "title": "真人眼部多维度首期数据集 + 18320 逐样本「入库 Gold / 退回重修 / 剔除」终审台",
+    "commit": "Add Batch-1 12-sample real-human eye refinement dataset (size/gaze/color/state) and per-sample Gold review gate",
+    "apkInfo": "首期构建 12 例独立真人样本（5 张仓库真人实拍 + 7 张覆盖闭眼/单眼眨眼/单眼皮小眼/黑框眼镜/绿眸左看/蓝眸垂眸/深肤色3/4侧脸的拟真特写，均明晰标注来源）× 锁定 ROI 逐格精修（框外严格 0 格改动）；升级 deliveries/ 评审面板支持逐个点选「🏆 入训练集 (Gold) / 🔧 退回重修 / 🗑️ 剔除样本」，并新增 scripts/sync_dataset_reviews.py 自动回流至 datasets/human_face_refine/manifest.json",
+    "directions": [
+      "【数据集四轴覆盖】围绕你指定的「眼睛大小 · 视线朝向 · 虹膜颜色 · 眼睛状态」构建 Batch-1 12 位独立人物：大杏眼/细长猫眼/圆大眼(d_eye=3.0)/单眼皮窄小眼/透视不对称 3/4 侧脸；左看/右看/直视/垂眸下看；深棕/冷灰蓝/天蓝/橄榄绿/黑白灰；正常睁眼/大笑眯眼/闭眼负样本/单眼 Wink/黑框眼镜。",
+      "【尺度条件设计就绪】严格按「脸框内双眼间距 d_eye 格数」划分尺度桶（本次含桶 S 4 例 d_eye=3.00~6.12、桶 M 8 例 d_eye=6.98~9.92），落地于 `datasets/human_face_refine/<sample_id>/`（含 `source.jpg` / `before.pindou.json` / `after.pindou.json` / `meta.json`）及总清单 `manifest.json`。",
+      "【18320 逐样终审把关】在矩阵每格与每张独立对比卡均增加「🏆 入训练集 (Gold)」「🔧 退回重修」「🗑️ 剔除样本」按钮及眼部专项打标（如`眼睛大小不准`、`视线方向偏了`、`虹膜颜色不对`、`闭眼/眨眼误画`）；来源标记「📷 真人实拍 / 🤖 拟真生成」完全透明。",
+      "【视觉复检零遗漏】全部 12 例均先看 4 联工作台定坐标、再看独立 `before_crop` vs `after_crop` 特写复核（期间二次修正爱因斯坦鼻尖彩点与蓝眸垂眸两行过高问题），100% 验证通过 `outside_diff=0`。"
+    ],
+    "matrices": [
+      {
+        "code": "M01",
+        "title": "Batch-1 全 12 例真人眼部精修数据集独立矩阵（整图 / 脸部框内特写可切换 · 支持逐例 Gold 终审）",
+        "tag": "Batch-1 眼部精修数据集",
+        "columns": [
+          "锁定脸部 ROI 前后对照（右格点 🏆 Gold / 🔧 重修 / 🗑️ 剔除）"
+        ],
+        "rows": [
+          {
+            "sampleId": "01_hepburn_real",
+            "sourceBadge": "real_photo",
+            "eyeTags": [
+              "桶S",
+              "大杏眼",
+              "右侧前看",
+              "深棕瞳",
+              "睁眼"
+            ],
+            "label": "01. 赫本 45×60",
+            "sublabel": "大杏眼 · 侧前右看 · 深棕瞳 · 自然睁眼 · d_eye=5.04 · ROI=[5, 14, 28, 33] · 改 13 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_01_hepburn_real.jpg",
+            "cells": [
+              {
+                "size": "45×62 · 桶S (+13/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/01_hepburn_real_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/01_hepburn_real_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/01_hepburn_real_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/01_hepburn_real_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "02_taylor_real",
+            "sourceBadge": "real_photo",
+            "eyeTags": [
+              "桶M",
+              "细长猫眼",
+              "右上方看",
+              "冷灰蓝",
+              "微眯眼"
+            ],
+            "label": "02. Taylor Swift 52×74",
+            "sublabel": "细长猫眼 · 右上方看 · 冷灰蓝虹膜 · 微眯眼 · d_eye=7.26 · ROI=[9, 17, 41, 44] · 改 9 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_02_taylor_real.jpg",
+            "cells": [
+              {
+                "size": "52×74 · 桶M (+9/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/02_taylor_real_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/02_taylor_real_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/02_taylor_real_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/02_taylor_real_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "03_human_girl_real",
+            "sourceBadge": "real_photo",
+            "eyeTags": [
+              "桶S/M",
+              "圆大眼",
+              "歪头直视",
+              "黑棕瞳",
+              "睁大眼"
+            ],
+            "label": "03. 女孩特写仰视 52×70",
+            "sublabel": "圆大眼 · 歪头直视 · 深黑棕瞳 · 刘海低格极难例 · d_eye=3.0 · ROI=[1, 23, 19, 37] · 改 6 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_03_human_girl_real.jpg",
+            "cells": [
+              {
+                "size": "52×70 · 桶S (+6/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/03_human_girl_real_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/03_human_girl_real_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/03_human_girl_real_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/03_human_girl_real_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "04_obama_real",
+            "sourceBadge": "real_photo",
+            "eyeTags": [
+              "桶M",
+              "中偏小眼",
+              "正视镜头",
+              "深棕瞳",
+              "大笑眯眼"
+            ],
+            "label": "04. 奥巴马 52×65",
+            "sublabel": "中偏小眼 · 正视 · 深棕瞳 · 大笑眯眼 · d_eye=6.12 · ROI=[0, 16, 26, 34] · 改 5 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_04_obama_real.jpg",
+            "cells": [
+              {
+                "size": "52×65 · 桶S (+5/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/04_obama_real_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/04_obama_real_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/04_obama_real_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/04_obama_real_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "05_einstein_real",
+            "sourceBadge": "real_photo",
+            "eyeTags": [
+              "桶M",
+              "深眼窝",
+              "正视微左",
+              "黑白深瞳",
+              "温和睁眼"
+            ],
+            "label": "05. 爱因斯坦 56×68",
+            "sublabel": "深眼窝 · 正视微左 · 黑白灰阶人像 · d_eye=7.81 · ROI=[7, 16, 46, 43] · 改 19 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_05_einstein_real.jpg",
+            "cells": [
+              {
+                "size": "56×69 · 桶M (+19/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/05_einstein_real_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/05_einstein_real_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/05_einstein_real_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/05_einstein_real_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "06_closed_eyes",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "双目紧闭",
+              "负样本",
+              "禁画瞳孔"
+            ],
+            "label": "06. 闭眼女生 42×56",
+            "sublabel": "双目紧闭（关键负样本）· 禁画假瞳孔与眼白 · d_eye=8.22 · ROI=[7, 8, 44, 36] · 改 11 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_06_closed_eyes.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M (+11/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/06_closed_eyes_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/06_closed_eyes_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/06_closed_eyes_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/06_closed_eyes_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "07_wink_asym",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "不对称",
+              "左闭右睁",
+              "Wink 眨眼"
+            ],
+            "label": "07. 单眼眨眼女生 48×64",
+            "sublabel": "左闭右睁不对称 Wink 眨眼 · d_eye=8.58 · ROI=[12, 12, 47, 38] · 改 7 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_07_wink_asym.jpg",
+            "cells": [
+              {
+                "size": "48×64 · 桶M (+7/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/07_wink_asym_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/07_wink_asym_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/07_wink_asym_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/07_wink_asym_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "08_small_monolid",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶S",
+              "单眼皮小眼",
+              "正视镜头",
+              "防撑大圆眼"
+            ],
+            "label": "08. 单眼皮男生 36×48",
+            "sublabel": "单眼皮窄小眼 · 正视 · 严防撑大变圆眼 · d_eye=7.38 · ROI=[5, 6, 38, 30] · 改 6 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_08_small_monolid.jpg",
+            "cells": [
+              {
+                "size": "36×48 · 桶M (+6/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/08_small_monolid_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/08_small_monolid_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/08_small_monolid_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/08_small_monolid_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "09_glasses_frame",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "黑框眼镜",
+              "正视镜头",
+              "镜框防粘连"
+            ],
+            "label": "09. 黑框眼镜女性 48×64",
+            "sublabel": "黑框矩形眼镜 + 镜后清晰双眼 · d_eye=8.36 · ROI=[10, 11, 46, 38] · 改 16 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_09_glasses_frame.jpg",
+            "cells": [
+              {
+                "size": "48×64 · 桶M (+16/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/09_glasses_frame_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/09_glasses_frame_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/09_glasses_frame_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/09_glasses_frame_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "10_green_look_left",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "明显左看",
+              "绿/琥珀虹膜",
+              "右露眼白"
+            ],
+            "label": "10. 绿眸左看女生 48×64",
+            "sublabel": "清晰绿/琥珀虹膜 · 明确向左侧注视 · d_eye=9.92 · ROI=[6, 9, 50, 39] · 改 10 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_10_green_look_left.jpg",
+            "cells": [
+              {
+                "size": "48×64 · 桶M (+10/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/10_green_look_left_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/10_green_look_left_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/10_green_look_left_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/10_green_look_left_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "11_blue_look_down",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "垂眸下看",
+              "天蓝虹膜",
+              "半垂上睑"
+            ],
+            "label": "11. 蓝眸垂眸女生 48×64",
+            "sublabel": "天蓝虹膜 · 垂眸向下看（半垂上眼睑） · d_eye=5.87 · ROI=[9, 12, 41, 36] · 改 7 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_11_blue_look_down.jpg",
+            "cells": [
+              {
+                "size": "48×64 · 桶S (+7/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/11_blue_look_down_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/11_blue_look_down_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/11_blue_look_down_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/11_blue_look_down_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "12_side3q_dark_skin",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "3/4侧脸右看",
+              "透视近大远小",
+              "深肤色高光"
+            ],
+            "label": "12. 深肤色3/4侧脸 45×60",
+            "sublabel": "深肤色 3/4 侧脸右看 · 近大远小透视不对称 · d_eye=6.98 · ROI=[4, 12, 42, 40] · 改 14 格 / 框外 0",
+            "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_12_side3q_dark_skin.jpg",
+            "cells": [
+              {
+                "size": "45×60 · 桶M (+14/外0)",
+                "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/12_side3q_dark_skin_before.jpg",
+                "afterImg": "assets/v2.4.6-human-eye-dataset-b1/12_side3q_dark_skin_after.jpg",
+                "beforeCropImg": "assets/v2.4.6-human-eye-dataset-b1/12_side3q_dark_skin_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.6-human-eye-dataset-b1/12_side3q_dark_skin_after_crop.jpg"
+              }
+            ]
+          }
+        ],
+        "note": "请在矩阵右上角切换「脸部特写」后逐行过目这 12 个样本。你点完后，`python scripts/sync_dataset_reviews.py` 会一键把每条 Gold / 待重修 / 剔除结论同步到 `datasets/human_face_refine/`。"
+      }
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "sampleId": "01_hepburn_real",
+        "sourceBadge": "real_photo",
+        "eyeTags": [
+          "桶S",
+          "大杏眼",
+          "右侧前看",
+          "深棕瞳",
+          "睁眼"
+        ],
+        "title": "#01 · 赫本 45×60 [01_hepburn_real] · 大杏眼 · 侧前右看 · 深棕瞳 · 自然睁眼",
+        "tag": "桶S · d_eye=5.04",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_01_hepburn_real.jpg",
+        "beforeLabel": "更新前 · 算法直出（算法直出右眼混入 B23 绿斑、右瞳偏位且红唇边带 F11 暗斑）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/01_hepburn_real_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（右瞳(14,28)归位并清零 B23 绿斑，补全左/右眼暖色眼白层次，收敛红唇（框内 13 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/01_hepburn_real_after.jpg",
+        "note": "锁定 edit_roi=[5, 14, 28, 33]，实测框外越界改动=0格（硬拦截测试通过）。Bucket S (d_eye=5.04)：对照 Panel 2 与 P15 谷底恢复右瞳在 row 14 与左瞳水平对齐，同时用 F17/G21 温和表现眼白而不是死白方块。"
+      },
+      {
+        "code": "02",
+        "sampleId": "02_taylor_real",
+        "sourceBadge": "real_photo",
+        "eyeTags": [
+          "桶M",
+          "细长猫眼",
+          "右上方看",
+          "冷灰蓝",
+          "微眯眼"
+        ],
+        "title": "#02 · Taylor Swift 52×74 [02_taylor_real] · 细长猫眼 · 右上方看 · 冷灰蓝虹膜 · 微眯眼",
+        "tag": "桶M · d_eye=7.26",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_02_taylor_real.jpg",
+        "beforeLabel": "更新前 · 算法直出（左/右眼虹膜退化为棕色皮肤 G17/M14，下眼睑混亮斑，唇峰略平）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/02_taylor_real_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（重塑左右眼 F20 冷灰白+H4 灰蓝虹膜顺应右上视线，点亮 F9 唇高光（框内 9 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/02_taylor_real_after.jpg",
+        "note": "锁定 edit_roi=[9, 17, 41, 44]，实测框外越界改动=0格（硬拦截测试通过）。Bucket M (d_eye=7.26)：P15 谷底证明视线向右上方，左/右眼分别在左/内侧保留冷浅灰眼白 F20，右侧贴 H4 灰蓝虹膜。"
+      },
+      {
+        "code": "03",
+        "sampleId": "03_human_girl_real",
+        "sourceBadge": "real_photo",
+        "eyeTags": [
+          "桶S/M",
+          "圆大眼",
+          "歪头直视",
+          "黑棕瞳",
+          "睁大眼"
+        ],
+        "title": "#03 · 女孩特写仰视 52×70 [03_human_girl_real] · 圆大眼 · 歪头直视 · 深黑棕瞳 · 刘海低格极难例",
+        "tag": "桶S · d_eye=3.0",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_03_human_girl_real.jpg",
+        "beforeLabel": "更新前 · 算法直出（仅 d_eye=3.0 格极端分辨率，左眼 M8 紫棕糊块、眉角带 E21 粉斑）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/03_human_girl_real_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（去除 E21 粉斑并用 F20+H6 分离 3 格斜角圆眼瞳仁与下缘（框内 6 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/03_human_girl_real_after.jpg",
+        "note": "锁定 edit_roi=[1, 23, 19, 37]，实测框外越界改动=0格（硬拦截测试通过）。Bucket S 极端下限 (d_eye=3.00)：在 19×14 脸框内仅微调 6 格消除紫粉杂色，保住歪头仰视清亮大眼感。"
+      },
+      {
+        "code": "04",
+        "sampleId": "04_obama_real",
+        "sourceBadge": "real_photo",
+        "eyeTags": [
+          "桶M",
+          "中偏小眼",
+          "正视镜头",
+          "深棕瞳",
+          "大笑眯眼"
+        ],
+        "title": "#04 · 奥巴马 52×65 [04_obama_real] · 中偏小眼 · 正视 · 深棕瞳 · 大笑眯眼",
+        "tag": "桶S · d_eye=6.12",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_04_obama_real.jpg",
+        "beforeLabel": "更新前 · 算法直出（左眉/下睑混 M8 紫红斑，右眼 H6 浅灰导致左右眼神深浅不一）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/04_obama_real_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（清理 M8 紫斑并统一右眼 H16 深瞳深度，保留大笑露齿神采（框内 5 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/04_obama_real_after.jpg",
+        "note": "锁定 edit_roi=[0, 16, 26, 34]，实测框外越界改动=0格（硬拦截测试通过）。Bucket S (d_eye=6.12)：不夸张放大眯笑眼，只收敛紫斑并对等加深右眼瞳孔亮度谷底。"
+      },
+      {
+        "code": "05",
+        "sampleId": "05_einstein_real",
+        "sourceBadge": "real_photo",
+        "eyeTags": [
+          "桶M",
+          "深眼窝",
+          "正视微左",
+          "黑白深瞳",
+          "温和睁眼"
+        ],
+        "title": "#05 · 爱因斯坦 56×68 [05_einstein_real] · 深眼窝 · 正视微左 · 黑白灰阶人像",
+        "tag": "桶M · d_eye=7.81",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_05_einstein_real.jpg",
+        "beforeLabel": "更新前 · 算法直出（黑白原图被量化算法混入 C19/C20 亮青蓝、B11/B15/B21/B25 绿点及 M11/E23/M8 粉紫杂色！）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/05_einstein_real_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（清除全部 11 处彩色杂点回纯灰阶 H4/H5，并锐化深眼窝瞳仁与微左看灰阶眼白（框内 19 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/05_einstein_real_after.jpg",
+        "note": "锁定 edit_roi=[7, 16, 46, 43]，实测框外越界改动=0格（硬拦截测试通过）。Bucket M (d_eye=7.81)：典型量化色彩污染反例；严格回归 H 系中性灰并对照 P15 谷底稳住深邃眼神。"
+      },
+      {
+        "code": "06",
+        "sampleId": "06_closed_eyes",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "双目紧闭",
+          "负样本",
+          "禁画瞳孔"
+        ],
+        "title": "#06 · 闭眼女生 42×56 [06_closed_eyes] · 双目紧闭（关键负样本）· 禁画假瞳孔与眼白",
+        "tag": "桶M · d_eye=8.22",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_06_closed_eyes.jpg",
+        "beforeLabel": "更新前 · 算法直出（右闭眼弧线几乎被肤色 A23/G3 吞没且左发际混入 F6/F7/C12/C18 红蓝杂色）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/06_closed_eyes_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（坚决不点任何假黑瞳与白块，仅用 G8/G17/G14/F11 连贯温暖闭眼睫线并清除彩斑（框内 11 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/06_closed_eyes_after.jpg",
+        "note": "锁定 edit_roi=[7, 8, 44, 36]，实测框外越界改动=0格（硬拦截测试通过）。Bucket M (d_eye=8.22)：闭眼负样本直接决定未来模型会不会「幻觉画眼」——两侧只保留闭合上睑温和弧线。"
+      },
+      {
+        "code": "07",
+        "sampleId": "07_wink_asym",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "不对称",
+          "左闭右睁",
+          "Wink 眨眼"
+        ],
+        "title": "#07 · 单眼眨眼女生 48×64 [07_wink_asym] · 左闭右睁不对称 Wink 眨眼",
+        "tag": "桶M · d_eye=8.58",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_07_wink_asym.jpg",
+        "beforeLabel": "更新前 · 算法直出（右睁眼几乎糊成淡橙棕肤色丢失瞳孔，左闭眼折线偏弱）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/07_wink_asym_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（左眼保持 G17/F11/G8 俏皮紧闭微笑线；右睁眼于 row 26 精准还原 H16 瞳仁与两侧眼白（框内 7 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/07_wink_asym_after.jpg",
+        "note": "锁定 edit_roi=[12, 12, 47, 38]，实测框外越界改动=0格（硬拦截测试通过）。Bucket M (d_eye=8.58)：严格区分单侧闭眼弧线与另一侧睁开明眸，避免深度学习模型误学成两侧对称涂黑。"
+      },
+      {
+        "code": "08",
+        "sampleId": "08_small_monolid",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶S",
+          "单眼皮小眼",
+          "正视镜头",
+          "防撑大圆眼"
+        ],
+        "title": "#08 · 单眼皮男生 36×48 [08_small_monolid] · 单眼皮窄小眼 · 正视 · 严防撑大变圆眼",
+        "tag": "桶M · d_eye=7.38",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_08_small_monolid.jpg",
+        "beforeLabel": "更新前 · 算法直出（左瞳被劈成两颗黑点中间发浅，右瞳偏位且耳/颊混入粉紫点）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/08_small_monolid_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（保持严格 1 格垂直窄单眼皮高度，将左右瞳孔校准对称于 c=13 与 c=21（框内 6 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/08_small_monolid_after.jpg",
+        "note": "锁定 edit_roi=[5, 6, 38, 30]，实测框外越界改动=0格（硬拦截测试通过）。Bucket M (d_eye=7.38)：36×48 小规格单眼皮样本，重点检验不改变眼缝纵向窄度的前提下对齐瞳位。"
+      },
+      {
+        "code": "09",
+        "sampleId": "09_glasses_frame",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "黑框眼镜",
+          "正视镜头",
+          "镜框防粘连"
+        ],
+        "title": "#09 · 黑框眼镜女性 48×64 [09_glasses_frame] · 黑框矩形眼镜 + 镜后清晰双眼",
+        "tag": "桶M · d_eye=8.36",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_09_glasses_frame.jpg",
+        "beforeLabel": "更新前 · 算法直出（镜框上沿与鼻梁中桥被肤色断开，镜片后瞳孔被反光/肤色冲淡，右颊有 H16 杂点）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/09_glasses_frame_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（补齐 H5/H6 连续眼镜上框与鼻梁桥，并在镜后点亮 H19 眼白 + H16 双瞳（框内 16 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/09_glasses_frame_after.jpg",
+        "note": "锁定 edit_roi=[10, 11, 46, 38]，实测框外越界改动=0格（硬拦截测试通过）。Bucket M (d_eye=8.36)：重点避免「镜框与瞳孔粘成一整团黑」或镜框断裂丢失眼镜语义。"
+      },
+      {
+        "code": "10",
+        "sampleId": "10_green_look_left",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "明显左看",
+          "绿/琥珀虹膜",
+          "右露眼白"
+        ],
+        "title": "#10 · 绿眸左看女生 48×64 [10_green_look_left] · 清晰绿/琥珀虹膜 · 明确向左侧注视",
+        "tag": "桶M · d_eye=9.92",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_10_green_look_left.jpg",
+        "beforeLabel": "更新前 · 算法直出（双眼虹膜褪成浅褐 G8/G21，且右眼外角错点 H16 黑点破坏明显左看视线）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/10_green_look_left_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（严格左移 H16 瞳仁，引入橄榄绿 B11 虹膜并在右侧干净留出 H19/H10 眼白（框内 10 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/10_green_look_left_after.jpg",
+        "note": "锁定 edit_roi=[6, 9, 50, 39]，实测框外越界改动=0格（硬拦截测试通过）。Bucket M (d_eye=9.92)：极左视线标杆样张——瞳孔+绿虹膜左偏 + 右侧Crisp眼白，视线方向一眼可辨。"
+      },
+      {
+        "code": "11",
+        "sampleId": "11_blue_look_down",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "垂眸下看",
+          "天蓝虹膜",
+          "半垂上睑"
+        ],
+        "title": "#11 · 蓝眸垂眸女生 48×64 [11_blue_look_down] · 天蓝虹膜 · 垂眸向下看（半垂上眼睑）",
+        "tag": "桶S · d_eye=5.87",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_11_blue_look_down.jpg",
+        "beforeLabel": "更新前 · 算法直出（32 色限色把天蓝虹膜全部吃成红褐/灰红，丢失蓝眸与垂眸垂感）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/11_blue_look_down_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（第 23 行以 H6/H16/G14 表现半垂上睑睫毛，第 24 行低位嵌入 C20/C22/M3 蓝眸虹膜（框内 7 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/11_blue_look_down_after.jpg",
+        "note": "锁定 edit_roi=[9, 12, 41, 36]，实测框外越界改动=0格（硬拦截测试通过）。Bucket S (d_eye=5.87)：首次调整两行全蓝显得像睁大直视，复检后压低至单行低位虹膜以忠实「垂眸看书」。"
+      },
+      {
+        "code": "12",
+        "sampleId": "12_side3q_dark_skin",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "3/4侧脸右看",
+          "透视近大远小",
+          "深肤色高光"
+        ],
+        "title": "#12 · 深肤色3/4侧脸 45×60 [12_side3q_dark_skin] · 深肤色 3/4 侧脸右看 · 近大远小透视不对称",
+        "tag": "桶M · d_eye=6.98",
+        "refImg": "assets/v2.4.6-human-eye-dataset-b1/ref_12_side3q_dark_skin.jpg",
+        "beforeLabel": "更新前 · 算法直出（深棕脸颊/眼窝/耳边散落 D10 紫、B23/B9/B15 绿、F6/F7 红杂色点，远侧瞳孔偏淡）",
+        "beforeImg": "assets/v2.4.6-human-eye-dataset-b1/12_side3q_dark_skin_before.jpg",
+        "afterLabel": "更新后 · MCP 锁框精修（清零全部 8 处异常彩点回暖深棕；近眼(左侧)保留 2 格宽深瞳、远眼(右侧)保留 1 格小瞳右看（框内 14 格 · 框外 0 格））",
+        "afterImg": "assets/v2.4.6-human-eye-dataset-b1/12_side3q_dark_skin_after.jpg",
+        "note": "锁定 edit_roi=[4, 12, 42, 40]，实测框外越界改动=0格（硬拦截测试通过）。Bucket M (d_eye=6.98)：覆盖深肤色低亮度信噪比痛点与 3/4 透视双眼大小不对称。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "赫本 45×60（d_eye=5.04）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_01_hepburn_real_inspect.png"
+      },
+      {
+        "code": "S02",
+        "title": "Taylor Swift 52×74（d_eye=7.26）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_02_taylor_real_inspect.png"
+      },
+      {
+        "code": "S03",
+        "title": "女孩特写仰视 52×70（d_eye=3.0）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_03_human_girl_real_inspect.png"
+      },
+      {
+        "code": "S04",
+        "title": "奥巴马 52×65（d_eye=6.12）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_04_obama_real_inspect.png"
+      },
+      {
+        "code": "S05",
+        "title": "爱因斯坦 56×68（d_eye=7.81）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_05_einstein_real_inspect.png"
+      },
+      {
+        "code": "S06",
+        "title": "闭眼女生 42×56（d_eye=8.22）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_06_closed_eyes_inspect.png"
+      },
+      {
+        "code": "S07",
+        "title": "单眼眨眼女生 48×64（d_eye=8.58）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_07_wink_asym_inspect.png"
+      },
+      {
+        "code": "S08",
+        "title": "单眼皮男生 36×48（d_eye=7.38）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_08_small_monolid_inspect.png"
+      },
+      {
+        "code": "S09",
+        "title": "黑框眼镜女性 48×64（d_eye=8.36）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_09_glasses_frame_inspect.png"
+      },
+      {
+        "code": "S10",
+        "title": "绿眸左看女生 48×64（d_eye=9.92）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_10_green_look_left_inspect.png"
+      },
+      {
+        "code": "S11",
+        "title": "蓝眸垂眸女生 48×64（d_eye=5.87）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_11_blue_look_down_inspect.png"
+      },
+      {
+        "code": "S12",
+        "title": "深肤色3/4侧脸 45×60（d_eye=6.98）4 联原图基准工作台",
+        "img": "assets/v2.4.6-human-eye-dataset-b1/S_12_side3q_dark_skin_inspect.png"
+      }
+    ],
+    "date": "2026-12-05 04:34"
+  },
+  {
     "id": "v2.4.5-roi-locked-mcp",
     "version": "v2.4.5-roi-locked-mcp",
     "build": "34-roi-locked-mcp",

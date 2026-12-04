@@ -1,12 +1,14 @@
 (function () {
   const STORAGE_KEY = "pindou_delivery_reviews_v1";
   const QUICK_TAGS = [
+    "眼睛大小不准",
+    "视线方向偏了",
+    "虹膜颜色不对",
+    "闭眼/眨眼误画",
+    "眉毛过重/假白块",
     "五官更清晰",
     "眼睛更自然",
     "色彩更准",
-    "眼睛糊/消失",
-    "五官变形",
-    "假高光/怪异",
     "肤色偏色",
     "边缘杂色"
   ];
@@ -15,6 +17,11 @@
     before: { label: "更新前更好", short: "前更好" },
     tie: { label: "差不多", short: "差不多" },
     both_bad: { label: "都不理想", short: "都不好" }
+  };
+  const DATASET_STATUS_META = {
+    gold: { label: "采纳入训练集", short: "🏆 Gold" },
+    rework: { label: "保留原图·退回重修", short: "🔧 待重修" },
+    drop_source: { label: "剔除该样本", short: "🗑️ 剔除" }
   };
 
   let reviews = {};
@@ -125,11 +132,15 @@
         code: meta.code || "",
         domId: meta.domId || "",
         label: meta.label || key,
+        sampleId: meta.sampleId || "",
         verdict: "",
+        datasetStatus: "",
         tags: [],
         reason: "",
         updatedAt: nowStamp()
       };
+    } else if (metaMap[key]?.sampleId && !reviews[key].sampleId) {
+      reviews[key].sampleId = metaMap[key].sampleId;
     }
     return reviews[key];
   }
@@ -139,7 +150,7 @@
     if (!e) return false;
     const hasReason = Boolean(String(e.reason || "").trim());
     const hasTags = Array.isArray(e.tags) && e.tags.length > 0;
-    if (!e.verdict && !hasTags && !hasReason) {
+    if (!e.verdict && !e.datasetStatus && !hasTags && !hasReason) {
       delete reviews[key];
       return true;
     }
@@ -150,12 +161,16 @@
   function syncItemDom(key) {
     const entry = reviews[key] || {};
     const verdict = entry.verdict || "";
+    const dsStatus = entry.datasetStatus || "";
     const tags = Array.isArray(entry.tags) ? entry.tags : [];
 
     document.querySelectorAll("[data-review-key]").forEach(container => {
       if (container.dataset.reviewKey !== key) return;
       container.querySelectorAll("[data-verdict]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.verdict === verdict);
+      });
+      container.querySelectorAll("[data-ds-status]").forEach(btn => {
+        btn.classList.toggle("active", Boolean(dsStatus) && btn.dataset.dsStatus === dsStatus);
       });
       container.querySelectorAll("[data-tag]").forEach(btn => {
         btn.classList.toggle("active", tags.includes(btn.dataset.tag));
@@ -178,6 +193,9 @@
       });
       td.querySelectorAll("[data-verdict]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.verdict === verdict);
+      });
+      td.querySelectorAll("[data-ds-status]").forEach(btn => {
+        btn.classList.toggle("active", Boolean(dsStatus) && btn.dataset.dsStatus === dsStatus);
       });
       td.querySelectorAll("[data-tag]").forEach(btn => {
         btn.classList.toggle("active", tags.includes(btn.dataset.tag));
@@ -204,6 +222,26 @@
     cleanupIfEmpty(key);
     syncItemDom(key);
     if (isNowActive) {
+      document.querySelectorAll("[data-reason-box]").forEach(box => {
+        if (box.dataset.reasonBox === key) {
+          box.classList.add("open");
+        }
+      });
+    }
+    scheduleSync(false);
+    renderDock(activeVersionId);
+  }
+
+  function setDatasetStatus(key, status) {
+    const entry = ensureEntry(key);
+    entry.datasetStatus = entry.datasetStatus === status ? "" : status;
+    if (entry.datasetStatus === "gold" && !entry.verdict) {
+      entry.verdict = "after";
+    }
+    const needReason = entry.datasetStatus === "rework" || entry.datasetStatus === "drop_source";
+    cleanupIfEmpty(key);
+    syncItemDom(key);
+    if (needReason) {
       document.querySelectorAll("[data-reason-box]").forEach(box => {
         if (box.dataset.reasonBox === key) {
           box.classList.add("open");
@@ -319,6 +357,22 @@
     const others = entries.filter(e => e.verdict !== "before" && e.verdict !== "both_bad" && e.verdict !== "after");
 
     const parts = [`## 豆绘工坊交付效果人工评审反馈（${versionId} · 共 ${entries.length} 项）`];
+    const dsEntries = entries.filter(e => e.sampleId || e.datasetStatus);
+    if (dsEntries.length) {
+      const dsOrder = { gold: 0, rework: 1, drop_source: 2 };
+      const sortedDs = dsEntries.slice().sort((a, b) => (dsOrder[a.datasetStatus] ?? 9) - (dsOrder[b.datasetStatus] ?? 9));
+      parts.push(
+        "",
+        "### 🧪 数据集逐项终审清单（Gold / 待重修 / 剔除）",
+        ...sortedDs.map(e => {
+          const dsLabel = (DATASET_STATUS_META[e.datasetStatus] || {}).short || "⏳ 待审";
+          const sid = e.sampleId || e.code || e.label;
+          const tagStr = (e.tags && e.tags.length) ? ` · 标签: ${e.tags.join(" / ")}` : "";
+          const reasonStr = String(e.reason || "").trim() ? ` · 理由: ${String(e.reason).trim()}` : "";
+          return `- \`${sid}\` (${e.label})：**${dsLabel}**${tagStr}${reasonStr}`;
+        })
+      );
+    }
     if (issues.length) {
       parts.push("", "### ❌ 需要重点优化（更新前更好 / 都不理想）", ...issues.map(fmtLine));
     }
@@ -367,9 +421,12 @@
     if (!dock) return;
     const entries = getVersionEntries(activeVersionId);
     const counts = { after: 0, before: 0, tie: 0, both_bad: 0 };
+    const dsCounts = { gold: 0, rework: 0, drop_source: 0 };
     entries.forEach(e => {
       if (counts[e.verdict] !== undefined) counts[e.verdict] += 1;
+      if (dsCounts[e.datasetStatus] !== undefined) dsCounts[e.datasetStatus] += 1;
     });
+    const hasDsPills = (dsCounts.gold + dsCounts.rework + dsCounts.drop_source) > 0;
 
     const syncText = syncMode === "server"
       ? "已同步本地文件"
@@ -421,6 +478,11 @@
               <span class="sum-pill before">前更好 ${counts.before}</span>
               ${counts.tie ? `<span class="sum-pill tie">差不多 ${counts.tie}</span>` : ""}
               ${counts.both_bad ? `<span class="sum-pill both_bad">都不好 ${counts.both_bad}</span>` : ""}
+              ${hasDsPills ? `
+                ${dsCounts.gold ? `<span class="sum-pill gold">🏆 Gold ${dsCounts.gold}</span>` : ""}
+                ${dsCounts.rework ? `<span class="sum-pill rework">🔧 重修 ${dsCounts.rework}</span>` : ""}
+                ${dsCounts.drop_source ? `<span class="sum-pill drop_source">🗑️ 剔除 ${dsCounts.drop_source}</span>` : ""}
+              ` : ""}
             </span>
           ` : `
             <span class="review-empty-hint">📝 点击任意对比图「更新前更好 / 更新后更好」即可打分并填写理由，自动落盘给 AI</span>
@@ -441,6 +503,8 @@
   function renderCardReviewHtml(key) {
     const e = reviews[key] || {};
     const v = e.verdict || "";
+    const dsStatus = e.datasetStatus || "";
+    const hasSampleId = Boolean((metaMap[key] && metaMap[key].sampleId) || e.sampleId);
     const tags = Array.isArray(e.tags) ? e.tags : [];
     const buttons = [
       ["before", "⬅️ 更新前更好"],
@@ -448,8 +512,24 @@
       ["tie", "⚖️ 差不多"],
       ["both_bad", "❌ 都不理想"]
     ];
+    const dsButtons = [
+      ["gold", "🏆 入训练集 (Gold)"],
+      ["rework", "🔧 退回重修"],
+      ["drop_source", "🗑️ 剔除样本"]
+    ];
+    const dsHtml = hasSampleId ? `
+      <div class="dataset-gate-row">
+        <span class="review-row-label">数据集终审：</span>
+        <div class="ds-btn-group">
+          ${dsButtons.map(([sk, slbl]) => `
+            <button class="ds-btn ${sk} ${dsStatus === sk ? "active" : ""}" data-ds-status="${sk}" onclick="PindouReviews.setDatasetStatus('${esc(key)}', '${sk}')">${slbl}</button>
+          `).join("")}
+        </div>
+      </div>
+    ` : "";
     return `
       <div class="card-review-box" data-review-key="${esc(key)}">
+        ${dsHtml}
         <div class="review-row">
           <span class="review-row-label">你的判断：</span>
           <div class="verdict-btn-group">
@@ -478,14 +558,28 @@
   function renderMatrixCellControlsHtml(key) {
     const e = reviews[key] || {};
     const v = e.verdict || "";
+    const dsStatus = e.datasetStatus || "";
+    const hasSampleId = Boolean((metaMap[key] && metaMap[key].sampleId) || e.sampleId);
     const tags = Array.isArray(e.tags) ? e.tags : [];
-    const isOpen = Boolean(v || tags.length || String(e.reason || "").trim());
+    const isOpen = Boolean(v || dsStatus || tags.length || String(e.reason || "").trim());
     const buttons = [
       ["before", "前"],
       ["after", "后"],
       ["tie", "平"],
       ["both_bad", "差"]
     ];
+    const dsButtons = [
+      ["gold", "🏆 Gold"],
+      ["rework", "🔧 重修"],
+      ["drop_source", "🗑️ 剔除"]
+    ];
+    const dsStrip = hasSampleId ? `
+      <div class="dataset-gate-row mini">
+        ${dsButtons.map(([sk, slbl]) => `
+          <button class="ds-btn mini ${sk} ${dsStatus === sk ? "active" : ""}" data-ds-status="${sk}" title="${esc(DATASET_STATUS_META[sk].label)}" onclick="event.stopPropagation(); PindouReviews.setDatasetStatus('${esc(key)}', '${sk}')">${slbl}</button>
+        `).join("")}
+      </div>
+    ` : "";
     return `
       <div class="matrix-review-strip" data-review-key="${esc(key)}">
         <div class="matrix-verdict-group">
@@ -495,6 +589,7 @@
         </div>
         <button class="matrix-reason-toggle ${isOpen ? "has-note" : ""}" title="填写/展开评审理由" onclick="event.stopPropagation(); PindouReviews.toggleMatrixReason('${esc(key)}')">💬 理由</button>
       </div>
+      ${dsStrip ? `<div class="matrix-ds-wrap" data-review-key="${esc(key)}">${dsStrip}</div>` : ""}
       <div class="matrix-reason-box ${isOpen ? "open" : ""}" data-reason-box="${esc(key)}" data-review-key="${esc(key)}">
         <div class="matrix-quick-tags">
           ${QUICK_TAGS.slice(0, 6).map(t => `
@@ -518,6 +613,7 @@
     registerMeta,
     get,
     setVerdict,
+    setDatasetStatus,
     toggleTag,
     setReason,
     toggleMatrixReason,

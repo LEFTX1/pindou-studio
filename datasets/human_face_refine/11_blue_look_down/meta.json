@@ -1,0 +1,88 @@
+{
+  "sample_id": "11_blue_look_down",
+  "person_id": "p11",
+  "label": "蓝眸垂眸女生 48×64",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "width": 48,
+  "height": 64,
+  "scale_bucket": "S",
+  "d_eye_cells": 5.87,
+  "det_source": "yunet(0.93)",
+  "edit_roi": [
+    9,
+    12,
+    41,
+    36
+  ],
+  "edit_norm_box": [
+    0.25,
+    0.1406,
+    0.75,
+    0.6406
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "medium",
+    "gaze": "downward",
+    "color": "sky_blue",
+    "state": "half_lidded"
+  },
+  "eye_tags": [
+    "桶M",
+    "垂眸下看",
+    "天蓝虹膜",
+    "半垂上睑"
+  ],
+  "inside_diff": 7,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 23,
+      "c": 17,
+      "code": "H6"
+    },
+    {
+      "r": 24,
+      "c": 16,
+      "code": "G21"
+    },
+    {
+      "r": 24,
+      "c": 17,
+      "code": "C20"
+    },
+    {
+      "r": 24,
+      "c": 18,
+      "code": "M3"
+    },
+    {
+      "r": 23,
+      "c": 22,
+      "code": "H16"
+    },
+    {
+      "r": 23,
+      "c": 23,
+      "code": "G14"
+    },
+    {
+      "r": 24,
+      "c": 22,
+      "code": "C22"
+    },
+    {
+      "r": 24,
+      "c": 23,
+      "code": "C20"
+    },
+    {
+      "r": 24,
+      "c": 24,
+      "code": "M3"
+    }
+  ]
+}

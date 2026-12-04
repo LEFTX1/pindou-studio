@@ -1044,6 +1044,87 @@ tr.subject-end th {
 .sum-pill.before { background: var(--ochre-soft); color: var(--ochre); }
 .sum-pill.tie { background: #E2E8F0; color: #334155; }
 .sum-pill.both_bad { background: var(--accent-soft); color: var(--accent); }
+.sum-pill.gold { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+.sum-pill.rework { background: #FFEDD5; color: #9A3412; border: 1px solid #FB923C; }
+.sum-pill.drop_source { background: #FEE2E2; color: #991B1B; border: 1px solid #F87171; }
+
+.eye-tag-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.eye-tag-strip.card-level {
+  margin: -4px 0 10px;
+}
+.eye-tag-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.source-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.source-badge.real {
+  background: #DCFCE7;
+  color: #166534;
+  border: 1px solid #86EFAC;
+}
+.source-badge.synth {
+  background: #DBEAFE;
+  color: #1E40AF;
+  border: 1px solid #93C5FD;
+}
+
+.dataset-gate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border);
+}
+.dataset-gate-row.mini {
+  margin-top: 6px;
+  padding-bottom: 0;
+  border-bottom: none;
+  gap: 4px;
+}
+.ds-btn-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ds-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.12s ease;
+}
+.ds-btn.mini {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+}
+.ds-btn.gold:hover { border-color: #D97706; color: #92400E; background: #FFFBEB; }
+.ds-btn.rework:hover { border-color: #EA580C; color: #9A3412; background: #FFF7ED; }
+.ds-btn.drop_source:hover { border-color: #DC2626; color: #991B1B; background: #FEF2F2; }
+.ds-btn.gold.active { background: #D97706; border-color: #B45309; color: #fff; }
+.ds-btn.rework.active { background: #EA580C; border-color: #C2410C; color: #fff; }
+.ds-btn.drop_source.active { background: #DC2626; border-color: #B91C1C; color: #fff; }
 
 .review-dock-actions {
   display: flex;

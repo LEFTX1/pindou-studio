@@ -1,0 +1,78 @@
+{
+  "sample_id": "08_small_monolid",
+  "person_id": "p08",
+  "label": "单眼皮男生 36×48",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "width": 36,
+  "height": 48,
+  "scale_bucket": "M",
+  "d_eye_cells": 7.38,
+  "det_source": "yunet(0.93)",
+  "edit_roi": [
+    5,
+    6,
+    38,
+    30
+  ],
+  "edit_norm_box": [
+    0.1667,
+    0.1042,
+    0.8333,
+    0.7917
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "small_monolid",
+    "gaze": "center",
+    "color": "dark_brown",
+    "state": "open_narrow"
+  },
+  "eye_tags": [
+    "桶S",
+    "单眼皮小眼",
+    "正视镜头",
+    "防撑大圆眼"
+  ],
+  "inside_diff": 6,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 17,
+      "c": 12,
+      "code": "G17"
+    },
+    {
+      "r": 17,
+      "c": 13,
+      "code": "H16"
+    },
+    {
+      "r": 17,
+      "c": 14,
+      "code": "H6"
+    },
+    {
+      "r": 17,
+      "c": 21,
+      "code": "H16"
+    },
+    {
+      "r": 17,
+      "c": 22,
+      "code": "G21"
+    },
+    {
+      "r": 18,
+      "c": 27,
+      "code": "F17"
+    },
+    {
+      "r": 22,
+      "c": 10,
+      "code": "H4"
+    }
+  ]
+}

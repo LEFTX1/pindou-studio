@@ -1,0 +1,83 @@
+{
+  "sample_id": "07_wink_asym",
+  "person_id": "p07",
+  "label": "单眼眨眼女生 48×64",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "width": 48,
+  "height": 64,
+  "scale_bucket": "M",
+  "d_eye_cells": 8.58,
+  "det_source": "yunet(0.95)",
+  "edit_roi": [
+    12,
+    12,
+    47,
+    38
+  ],
+  "edit_norm_box": [
+    0.25,
+    0.1875,
+    0.7917,
+    0.7344
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "asymmetric",
+    "gaze": "center",
+    "color": "dark_brown",
+    "state": "wink_left_closed"
+  },
+  "eye_tags": [
+    "桶M",
+    "不对称",
+    "左闭右睁",
+    "Wink 眨眼"
+  ],
+  "inside_diff": 7,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 25,
+      "c": 19,
+      "code": "G17"
+    },
+    {
+      "r": 25,
+      "c": 20,
+      "code": "F11"
+    },
+    {
+      "r": 25,
+      "c": 21,
+      "code": "G8"
+    },
+    {
+      "r": 26,
+      "c": 28,
+      "code": "F17"
+    },
+    {
+      "r": 26,
+      "c": 29,
+      "code": "H16"
+    },
+    {
+      "r": 26,
+      "c": 30,
+      "code": "H6"
+    },
+    {
+      "r": 26,
+      "c": 31,
+      "code": "F16"
+    },
+    {
+      "r": 27,
+      "c": 29,
+      "code": "G17"
+    }
+  ]
+}

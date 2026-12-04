@@ -1,0 +1,108 @@
+{
+  "sample_id": "10_green_look_left",
+  "person_id": "p10",
+  "label": "绿眸左看女生 48×64",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "width": 48,
+  "height": 64,
+  "scale_bucket": "M",
+  "d_eye_cells": 9.92,
+  "det_source": "yunet(0.93)",
+  "edit_roi": [
+    6,
+    9,
+    50,
+    39
+  ],
+  "edit_norm_box": [
+    0.1875,
+    0.0938,
+    0.8125,
+    0.7812
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "large_round",
+    "gaze": "far_left",
+    "color": "green_hazel",
+    "state": "open"
+  },
+  "eye_tags": [
+    "桶M",
+    "明显左看",
+    "绿/琥珀虹膜",
+    "右露眼白"
+  ],
+  "inside_diff": 10,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 24,
+      "c": 17,
+      "code": "H16"
+    },
+    {
+      "r": 24,
+      "c": 18,
+      "code": "B11"
+    },
+    {
+      "r": 24,
+      "c": 19,
+      "code": "H19"
+    },
+    {
+      "r": 25,
+      "c": 17,
+      "code": "G8"
+    },
+    {
+      "r": 25,
+      "c": 18,
+      "code": "B11"
+    },
+    {
+      "r": 25,
+      "c": 19,
+      "code": "H10"
+    },
+    {
+      "r": 24,
+      "c": 27,
+      "code": "H16"
+    },
+    {
+      "r": 24,
+      "c": 28,
+      "code": "B11"
+    },
+    {
+      "r": 24,
+      "c": 29,
+      "code": "H19"
+    },
+    {
+      "r": 24,
+      "c": 30,
+      "code": "G14"
+    },
+    {
+      "r": 25,
+      "c": 27,
+      "code": "G8"
+    },
+    {
+      "r": 25,
+      "c": 28,
+      "code": "B11"
+    },
+    {
+      "r": 25,
+      "c": 29,
+      "code": "H19"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "sample_id": "05_einstein_real",
+  "person_id": "p05",
+  "label": "爱因斯坦 56×68",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "real_photo",
+  "width": 56,
+  "height": 69,
+  "scale_bucket": "M",
+  "d_eye_cells": 7.81,
+  "det_source": "yunet(0.92)",
+  "edit_roi": [
+    7,
+    16,
+    46,
+    43
+  ],
+  "edit_norm_box": [
+    0.2857,
+    0.1014,
+    0.7679,
+    0.6667
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "deep_set",
+    "gaze": "center_left",
+    "color": "grayscale_dark",
+    "state": "open_soft"
+  },
+  "eye_tags": [
+    "桶M",
+    "深眼窝",
+    "正视微左",
+    "黑白深瞳",
+    "温和睁眼"
+  ],
+  "inside_diff": 19,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 17,
+      "c": 42,
+      "code": "H5"
+    },
+    {
+      "r": 22,
+      "c": 21,
+      "code": "H5"
+    },
+    {
+      "r": 22,
+      "c": 26,
+      "code": "H5"
+    },
+    {
+      "r": 23,
+      "c": 21,
+      "code": "H5"
+    },
+    {
+      "r": 23,
+      "c": 25,
+      "code": "H6"
+    },
+    {
+      "r": 23,
+      "c": 26,
+      "code": "H16"
+    },
+    {
+      "r": 23,
+      "c": 27,
+      "code": "H4"
+    },
+    {
+      "r": 22,
+      "c": 35,
+      "code": "H5"
+    },
+    {
+      "r": 23,
+      "c": 33,
+      "code": "H5"
+    },
+    {
+      "r": 23,
+      "c": 34,
+      "code": "H16"
+    },
+    {
+      "r": 23,
+      "c": 35,
+      "code": "H5"
+    },
+    {
+      "r": 28,
+      "c": 31,
+      "code": "H5"
+    },
+    {
+      "r": 29,
+      "c": 32,
+      "code": "H5"
+    },
+    {
+      "r": 31,
+      "c": 30,
+      "code": "H5"
+    },
+    {
+      "r": 40,
+      "c": 31,
+      "code": "H5"
+    },
+    {
+      "r": 41,
+      "c": 30,
+      "code": "H5"
+    },
+    {
+      "r": 41,
+      "c": 35,
+      "code": "H5"
+    },
+    {
+      "r": 42,
+      "c": 30,
+      "code": "H5"
+    },
+    {
+      "r": 44,
+      "c": 34,
+      "code": "H5"
+    },
+    {
+      "r": 45,
+      "c": 19,
+      "code": "H5"
+    }
+  ]
+}

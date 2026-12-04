@@ -15,6 +15,7 @@ import urllib.request
 import archive_delivery
 import publish_update_manifest
 import serve_deliveries
+import sync_dataset_reviews
 import verify_repo
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -151,6 +152,96 @@ class TestRepoScriptsAndInvariants(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
                 thread.join(timeout=2.0)
+
+    def test_sync_dataset_reviews_updates_meta_and_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            ds_dir = tmp_dir / "human_face_refine"
+            s1 = ds_dir / "01_test_gold"
+            s2 = ds_dir / "02_test_rework"
+            s1.mkdir(parents=True)
+            s2.mkdir(parents=True)
+            (s1 / "meta.json").write_text(
+                json.dumps(
+                    {
+                        "sample_id": "01_test_gold",
+                        "person_id": "p01",
+                        "dataset_status": "pending_review",
+                        "source_type": "real_photo",
+                        "scale_bucket": "S",
+                        "d_eye_cells": 5.8,
+                        "width": 45,
+                        "height": 60,
+                        "edit_roi": [8, 14, 29, 32],
+                        "inside_diff": 12,
+                        "outside_diff": 0,
+                        "eye_axes": {"size": "large", "gaze": "right", "color": "dark_brown", "state": "open"},
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            (s2 / "meta.json").write_text(
+                json.dumps(
+                    {
+                        "sample_id": "02_test_rework",
+                        "person_id": "p02",
+                        "dataset_status": "pending_review",
+                        "source_type": "photoreal_synth",
+                        "scale_bucket": "M",
+                        "d_eye_cells": 8.4,
+                        "width": 52,
+                        "height": 70,
+                        "edit_roi": [10, 12, 38, 38],
+                        "inside_diff": 8,
+                        "outside_diff": 0,
+                        "eye_axes": {"size": "narrow", "gaze": "center", "color": "brown", "state": "closed"},
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            reviews_path = tmp_dir / "user_reviews.json"
+            reviews_path.write_text(
+                json.dumps(
+                    {
+                        "v2.4.6::mat::M01::r0::c0": {
+                            "versionId": "v2.4.6",
+                            "sampleId": "01_test_gold",
+                            "verdict": "after",
+                            "datasetStatus": "gold",
+                            "tags": ["眼睛更自然"],
+                            "reason": "瞳孔对齐精准",
+                            "updatedAt": "2026-12-05 04:30",
+                        },
+                        "v2.4.6::comp::02": {
+                            "versionId": "v2.4.6",
+                            "sampleId": "02_test_rework",
+                            "verdict": "before",
+                            "datasetStatus": "rework",
+                            "tags": ["闭眼/眨眼误画"],
+                            "reason": "闭眼不能有黑瞳点",
+                            "updatedAt": "2026-12-05 04:31",
+                        },
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            manifest = sync_dataset_reviews.sync_dataset_reviews(ds_dir, reviews_path)
+            self.assertEqual(manifest["total_samples"], 2)
+            self.assertEqual(manifest["counts_by_status"], {"gold": 1, "rework": 1})
+            self.assertEqual(manifest["counts_by_scale_bucket"], {"M": 1, "S": 1})
+            self.assertEqual(manifest["counts_by_source_type"], {"photoreal_synth": 1, "real_photo": 1})
+
+            m1 = json.loads((s1 / "meta.json").read_text(encoding="utf-8"))
+            self.assertEqual(m1["dataset_status"], "gold")
+            self.assertEqual(m1["review_reason"], "瞳孔对齐精准")
+            m2 = json.loads((s2 / "meta.json").read_text(encoding="utf-8"))
+            self.assertEqual(m2["dataset_status"], "rework")
+            self.assertEqual(m2["review_tags"], ["闭眼/眨眼误画"])
+            self.assertTrue((ds_dir / "manifest.json").is_file())
 
 
 if __name__ == "__main__":

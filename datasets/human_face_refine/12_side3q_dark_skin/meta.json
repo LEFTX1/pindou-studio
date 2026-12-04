@@ -1,0 +1,118 @@
+{
+  "sample_id": "12_side3q_dark_skin",
+  "person_id": "p12",
+  "label": "深肤色3/4侧脸 45×60",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "width": 45,
+  "height": 60,
+  "scale_bucket": "M",
+  "d_eye_cells": 6.98,
+  "det_source": "yunet(0.93)",
+  "edit_roi": [
+    4,
+    12,
+    42,
+    40
+  ],
+  "edit_norm_box": [
+    0.2667,
+    0.0667,
+    0.8889,
+    0.7
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "perspective_asym",
+    "gaze": "right_3q",
+    "color": "dark_brown",
+    "state": "open"
+  },
+  "eye_tags": [
+    "桶M",
+    "3/4侧脸右看",
+    "透视近大远小",
+    "深肤色高光"
+  ],
+  "inside_diff": 14,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 16,
+      "c": 22,
+      "code": "F11"
+    },
+    {
+      "r": 16,
+      "c": 26,
+      "code": "G8"
+    },
+    {
+      "r": 19,
+      "c": 21,
+      "code": "F11"
+    },
+    {
+      "r": 19,
+      "c": 26,
+      "code": "H16"
+    },
+    {
+      "r": 19,
+      "c": 27,
+      "code": "H16"
+    },
+    {
+      "r": 19,
+      "c": 28,
+      "code": "G21"
+    },
+    {
+      "r": 19,
+      "c": 29,
+      "code": "G8"
+    },
+    {
+      "r": 19,
+      "c": 33,
+      "code": "M13"
+    },
+    {
+      "r": 19,
+      "c": 34,
+      "code": "H16"
+    },
+    {
+      "r": 20,
+      "c": 26,
+      "code": "G14"
+    },
+    {
+      "r": 20,
+      "c": 27,
+      "code": "G21"
+    },
+    {
+      "r": 25,
+      "c": 22,
+      "code": "F11"
+    },
+    {
+      "r": 27,
+      "c": 15,
+      "code": "H16"
+    },
+    {
+      "r": 28,
+      "c": 15,
+      "code": "H16"
+    },
+    {
+      "r": 40,
+      "c": 26,
+      "code": "H16"
+    }
+  ]
+}

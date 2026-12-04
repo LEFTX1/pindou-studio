@@ -1,0 +1,94 @@
+{
+  "sample_id": "02_taylor_real",
+  "person_id": "p02",
+  "label": "Taylor Swift 52×74",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "real_photo",
+  "width": 52,
+  "height": 74,
+  "scale_bucket": "M",
+  "d_eye_cells": 7.26,
+  "det_source": "yunet(0.93)",
+  "edit_roi": [
+    9,
+    17,
+    41,
+    44
+  ],
+  "edit_norm_box": [
+    0.3269,
+    0.1216,
+    0.8462,
+    0.5541
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "narrow_cat",
+    "gaze": "right_up",
+    "color": "cool_gray_blue",
+    "state": "squint"
+  },
+  "eye_tags": [
+    "桶M",
+    "细长猫眼",
+    "右上方看",
+    "冷灰蓝",
+    "微眯眼"
+  ],
+  "inside_diff": 9,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 23,
+      "c": 26,
+      "code": "M12"
+    },
+    {
+      "r": 23,
+      "c": 27,
+      "code": "F20"
+    },
+    {
+      "r": 23,
+      "c": 28,
+      "code": "H4"
+    },
+    {
+      "r": 24,
+      "c": 28,
+      "code": "G21"
+    },
+    {
+      "r": 24,
+      "c": 29,
+      "code": "F17"
+    },
+    {
+      "r": 21,
+      "c": 35,
+      "code": "M12"
+    },
+    {
+      "r": 21,
+      "c": 37,
+      "code": "H6"
+    },
+    {
+      "r": 22,
+      "c": 35,
+      "code": "F20"
+    },
+    {
+      "r": 22,
+      "c": 36,
+      "code": "H4"
+    },
+    {
+      "r": 31,
+      "c": 33,
+      "code": "F9"
+    }
+  ]
+}

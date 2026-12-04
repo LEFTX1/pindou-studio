@@ -1,0 +1,74 @@
+{
+  "sample_id": "04_obama_real",
+  "person_id": "p04",
+  "label": "奥巴马 52×65",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "real_photo",
+  "width": 52,
+  "height": 65,
+  "scale_bucket": "S",
+  "d_eye_cells": 6.12,
+  "det_source": "yunet(0.95)",
+  "edit_roi": [
+    0,
+    16,
+    26,
+    34
+  ],
+  "edit_norm_box": [
+    0.3077,
+    0.0,
+    0.6538,
+    0.4
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "medium_small",
+    "gaze": "center",
+    "color": "dark_brown",
+    "state": "smile_squint"
+  },
+  "eye_tags": [
+    "桶M",
+    "中偏小眼",
+    "正视镜头",
+    "深棕瞳",
+    "大笑眯眼"
+  ],
+  "inside_diff": 5,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 9,
+      "c": 22,
+      "code": "G14"
+    },
+    {
+      "r": 11,
+      "c": 22,
+      "code": "G14"
+    },
+    {
+      "r": 9,
+      "c": 28,
+      "code": "G14"
+    },
+    {
+      "r": 10,
+      "c": 27,
+      "code": "G8"
+    },
+    {
+      "r": 10,
+      "c": 28,
+      "code": "H16"
+    },
+    {
+      "r": 10,
+      "c": 29,
+      "code": "G14"
+    }
+  ]
+}

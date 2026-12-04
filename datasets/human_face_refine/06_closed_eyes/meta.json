@@ -1,0 +1,98 @@
+{
+  "sample_id": "06_closed_eyes",
+  "person_id": "p06",
+  "label": "闭眼女生 42×56",
+  "batch": "b1",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "width": 42,
+  "height": 56,
+  "scale_bucket": "M",
+  "d_eye_cells": 8.22,
+  "det_source": "yunet(0.92)",
+  "edit_roi": [
+    7,
+    8,
+    44,
+    36
+  ],
+  "edit_norm_box": [
+    0.1905,
+    0.125,
+    0.8571,
+    0.7857
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "medium",
+    "gaze": "closed",
+    "color": "none_closed",
+    "state": "closed"
+  },
+  "eye_tags": [
+    "桶M",
+    "双目紧闭",
+    "负样本",
+    "禁画瞳孔"
+  ],
+  "inside_diff": 11,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 22,
+      "c": 18,
+      "code": "F11"
+    },
+    {
+      "r": 22,
+      "c": 19,
+      "code": "F11"
+    },
+    {
+      "r": 22,
+      "c": 20,
+      "code": "G8"
+    },
+    {
+      "r": 22,
+      "c": 28,
+      "code": "G8"
+    },
+    {
+      "r": 22,
+      "c": 29,
+      "code": "G17"
+    },
+    {
+      "r": 22,
+      "c": 30,
+      "code": "G14"
+    },
+    {
+      "r": 27,
+      "c": 14,
+      "code": "H16"
+    },
+    {
+      "r": 28,
+      "c": 14,
+      "code": "H16"
+    },
+    {
+      "r": 29,
+      "c": 14,
+      "code": "H16"
+    },
+    {
+      "r": 37,
+      "c": 15,
+      "code": "H6"
+    },
+    {
+      "r": 39,
+      "c": 15,
+      "code": "H6"
+    }
+  ]
+}
