@@ -63,6 +63,57 @@ class ExportGridPayload(BaseModel):
     board_size: int | None = Field(default=None)
     lang: str = "zh"
     paper_format: str = "A4"
+    edit_roi: list[int] | None = None
+    edit_norm_box: list[float] | None = None
+
+
+class McpHandoffPayload(BaseModel):
+    grid: list[list[str | None]]
+    name: str = "豆绘工坊拼豆图纸"
+    edit_roi: list[int] | None = None
+    edit_norm_box: list[float] | None = None
+    source_image_data_url: str | None = None
+    lock_edits: bool = True
+    mode: str = "studio_handoff"
+
+
+@router.post("/api/mcp/handoff")
+async def api_mcp_handoff(payload: McpHandoffPayload, request: Request) -> JSONResponse:
+    """将当前 Web Studio 无损网格与用户框选区直接交接为本地 MCP 可精修会话。"""
+    _require_loopback(request)
+    import base64
+    import io
+    import os
+    from pathlib import Path
+    from PIL import Image
+    from pindou_mcp.session import SessionManager
+
+    if not payload.grid or not payload.grid[0]:
+        raise HTTPException(status_code=400, detail="Empty bead grid")
+
+    src_img: Image.Image | None = None
+    if payload.source_image_data_url and "," in payload.source_image_data_url:
+        try:
+            _, b64 = payload.source_image_data_url.split(",", 1)
+            src_img = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid source_image_data_url: {exc}") from exc
+
+    data_dir = os.environ.get("PINDOU_MCP_DATA_DIR") or str(
+        Path.home() / ".gemini" / "antigravity" / "plugin_data" / "pindou-studio"
+    )
+    mgr = SessionManager(data_dir)
+    info = mgr.create_from_existing_grid(
+        grid=payload.grid,
+        name=(payload.name or "豆绘工坊拼豆图纸").strip() or "豆绘工坊拼豆图纸",
+        source_img=src_img,
+        edit_roi=payload.edit_roi,
+        edit_norm_box=payload.edit_norm_box,
+        lock_edits=bool(payload.lock_edits),
+        mode=payload.mode,
+    )
+    info["data_dir"] = str(data_dir)
+    return JSONResponse(info)
 
 
 def _attachment_header(filename: str, fallback: str) -> dict[str, str]:
@@ -282,16 +333,19 @@ async def api_import_pindou(file: UploadFile = File(...)) -> JSONResponse:
     if doc["width"] < 1 or doc["height"] < 1:
         raise HTTPException(status_code=400, detail="工程文件网格为空")
     bom = compute_bom(doc["grid"], brand=DEFAULT_BRAND, bead_mm=DEFAULT_BEAD_MM)
-    return JSONResponse(
-        {
-            "name": doc["name"],
-            "width": doc["width"],
-            "height": doc["height"],
-            "grid": doc["grid"],
-            "bom": bom,
-            "physical": bom["physical"],
-        }
-    )
+    out: dict[str, Any] = {
+        "name": doc["name"],
+        "width": doc["width"],
+        "height": doc["height"],
+        "grid": doc["grid"],
+        "bom": bom,
+        "physical": bom["physical"],
+    }
+    if "edit_roi" in doc:
+        out["edit_roi"] = doc["edit_roi"]
+    if "edit_norm_box" in doc:
+        out["edit_norm_box"] = doc["edit_norm_box"]
+    return JSONResponse(out)
 
 
 @router.post("/api/export/sheet")
@@ -336,7 +390,12 @@ def api_export_csv(payload: ExportGridPayload) -> Response:
 def api_export_pindou(payload: ExportGridPayload) -> Response:
     grid = _validate_grid(payload.grid)
     name = payload.name or payload.title or "豆绘工坊作品"
-    json_bytes = save_pindou_json(grid, name=name)
+    json_bytes = save_pindou_json(
+        grid,
+        name=name,
+        edit_roi=payload.edit_roi,
+        edit_norm_box=payload.edit_norm_box,
+    )
     fname = f"{name}.pindou.json"
     return Response(
         content=json_bytes,

@@ -92,6 +92,9 @@
             </div>
             <div class="focus-face-row hidden" id="focusFaceRow">
               <button type="button" class="btn btn-xs btn-outline" id="btnFocusFace" data-i18n="btnFocusFace">框选脸部</button>
+              <span class="roi-lock-badge hidden" id="roiLockBadge"></span>
+              <button type="button" class="btn btn-xs btn-ghost hidden" id="btnClearFaceBox" data-i18n="btnClearFaceBox">清除框选</button>
+              <button type="button" class="btn btn-xs btn-accent hidden" id="btnHandoffMcp" data-i18n="btnHandoffMcp">🤖 交由 AI 仅修框选区</button>
               <span class="focus-face-hint" id="focusFaceHint" data-i18n="focusFaceHint">拖动框出人脸（占画面 30%~80%、整头+下巴都框进去效果最好）</span>
             </div>
           </section>
@@ -551,14 +554,15 @@
         <span class="modal-title" id="cropModalTitle" data-i18n="btnFocusFace">框选脸部</span>
         <button type="button" class="icon-btn" id="btnCropClose" aria-label="close">&times;</button>
       </div>
-      <div class="crop-guide" id="cropGuide" data-i18n="cropGuide">框选建议：让脸占画面约 1/2~3/4，竖版，含完整头部与下巴</div>
+      <div class="crop-guide" id="cropGuide" data-i18n="cropGuide">框选要精修的脸部：默认保留整张拼豆图，交由 AI 时仅严格修改你框选的局部区域</div>
       <div class="crop-canvas-wrap" id="cropCanvasWrap">
         <img id="cropCanvasImg" alt="框选预览" draggable="false" />
         <div class="crop-box hidden" id="cropBox"></div>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn" id="btnCropCancel" data-i18n="cropCancel">取消</button>
-        <button type="button" class="btn btn-primary" id="btnCropApply" data-i18n="cropApply">使用此框</button>
+        <button type="button" class="btn" id="btnCropCancel" data-i18n="cropCancel">暂不框选</button>
+        <button type="button" class="btn btn-secondary" id="btnCropFocus" data-i18n="cropFocus">裁切放大脸部</button>
+        <button type="button" class="btn btn-primary" id="btnCropApply" data-i18n="cropApply">确认框选（保留整图·AI只修框内）</button>
       </div>
     </div>
   </div>

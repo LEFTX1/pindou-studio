@@ -7,7 +7,7 @@ from collections import deque
 from datetime import datetime
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 import uuid
 
 import numpy as np
@@ -33,6 +33,13 @@ from .inspector import (
     render_inspection_sheet,
     render_lossless_png,
     summarize_roi_palette,
+)
+from .roi_guard import (
+    check_edit_roi_guard,
+    clamp_grid_roi,
+    grid_roi_to_norm_box,
+    intersect_rois,
+    norm_box_to_grid_roi,
 )
 
 
@@ -107,8 +114,17 @@ class SessionManager:
         return payload["grid"]
 
     def _write_lossless_artifacts(self, sdir: Path, meta: dict[str, Any], grid: list[list[str | None]]) -> None:
-        save_pindou_json(grid, name=meta["name"], out_path=sdir / "pattern.pindou.json")
+        save_pindou_json(
+            grid,
+            name=meta["name"],
+            out_path=sdir / "pattern.pindou.json",
+            edit_roi=meta.get("edit_roi"),
+            edit_norm_box=meta.get("edit_norm_box"),
+        )
         render_lossless_png(grid, out_path=sdir / "pattern_1to1.png")
+
+    def _guard_coords(self, meta: dict[str, Any], coords: Iterable[tuple[int, int]]) -> None:
+        check_edit_roi_guard(meta, coords)
 
     def _commit_grid_step(
         self,
@@ -213,6 +229,7 @@ class SessionManager:
         remove_bg: bool = False,
         focus_face: bool = False,
         face_box: tuple[float, float, float, float] | list[float] | None = None,
+        edit_box: tuple[float, float, float, float] | list[float] | None = None,
         name: str | None = None,
     ) -> dict[str, Any]:
         """从本地照片/像素图算法直出并创建 100% 无损拼豆会话，同时定位人脸五官 ROI。"""
@@ -240,6 +257,14 @@ class SessionManager:
             face_box=box_tuple,
         )
         grid = res["grid"]
+        gw_cur = len(grid[0]) if grid else 0
+        gh_cur = len(grid)
+        resolved_edit_roi: list[int] | None = None
+        resolved_edit_box: list[float] | None = None
+        if edit_box is not None and gw_cur > 0 and gh_cur > 0:
+            resolved_edit_roi = norm_box_to_grid_roi(edit_box, gw_cur, gh_cur)
+            resolved_edit_box = grid_roi_to_norm_box(resolved_edit_roi, gw_cur, gh_cur)
+
         crop_src = im
         if focus_face:
             faces_check = detect_all_faces(np.array(im))
@@ -259,7 +284,14 @@ class SessionManager:
             grid=grid,
             source_img=crop_src,
             note=f"algo:{mode} {len(grid[0])}x{len(grid)} c={max_colors}",
-            extra_meta={"mode": mode, "max_colors": int(max_colors), "original_image_path": str(p.resolve())},
+            extra_meta={
+                "mode": mode,
+                "max_colors": int(max_colors),
+                "original_image_path": str(p.resolve()),
+                "edit_roi": resolved_edit_roi,
+                "edit_norm_box": resolved_edit_box,
+                "edit_roi_locked": bool(resolved_edit_roi is not None),
+            },
         )
         sdir = self._sdir(info["session_id"])
         cell_px = max(8, min(18, 640 // max(1, info["width"], info["height"])))
@@ -271,9 +303,12 @@ class SessionManager:
         self,
         file_path: str | Path,
         source_image_path: str | Path | None = None,
+        edit_roi: list[int] | None = None,
+        edit_norm_box: list[float] | None = None,
+        lock_edits: bool = True,
         name: str | None = None,
     ) -> dict[str, Any]:
-        """导入已有 `.pindou.json` 或 1:1 `.png` 图纸进入无损会话。"""
+        """导入已有 `.pindou.json` 或 1:1 `.png` 图纸进入无损会话（继承或锁定用户局部精修区）。"""
         p = Path(file_path)
         if not p.is_file():
             raise FileNotFoundError(f"Pattern file not found: {file_path}")
@@ -287,13 +322,123 @@ class SessionManager:
         else:
             loaded = load_pindou_json(p)
 
+        grid = loaded["grid"]
+        gh_cur = len(grid)
+        gw_cur = len(grid[0]) if gh_cur > 0 else 0
+        raw_roi = edit_roi if edit_roi is not None else loaded.get("edit_roi")
+        raw_box = edit_norm_box if edit_norm_box is not None else loaded.get("edit_norm_box")
+        resolved_roi: list[int] | None = None
+        resolved_box: list[float] | None = None
+        if raw_roi is not None and gw_cur > 0 and gh_cur > 0:
+            resolved_roi = clamp_grid_roi(raw_roi, gw_cur, gh_cur)
+            resolved_box = grid_roi_to_norm_box(resolved_roi, gw_cur, gh_cur)
+        elif raw_box is not None and gw_cur > 0 and gh_cur > 0:
+            resolved_roi = norm_box_to_grid_roi(raw_box, gw_cur, gh_cur)
+            resolved_box = grid_roi_to_norm_box(resolved_roi, gw_cur, gh_cur)
+
         return self._init_session(
             name=name or loaded.get("name") or p.stem,
-            grid=loaded["grid"],
+            grid=grid,
             source_img=src_img,
             note=f"opened:{p.name}",
-            extra_meta={"opened_from": str(p.resolve())},
+            extra_meta={
+                "opened_from": str(p.resolve()),
+                "edit_roi": resolved_roi,
+                "edit_norm_box": resolved_box,
+                "edit_roi_locked": bool(lock_edits and resolved_roi is not None),
+            },
         )
+
+    def create_from_existing_grid(
+        self,
+        grid: list[list[str | None]],
+        name: str = "Studio Handoff Pattern",
+        source_img: Image.Image | None = None,
+        edit_roi: list[int] | None = None,
+        edit_norm_box: list[float] | None = None,
+        lock_edits: bool = True,
+        mode: str = "studio_handoff",
+    ) -> dict[str, Any]:
+        """直接将 Web Studio 转换好的网格与用户框选 ROI 创建为可局部锁定精修的 MCP 会话。"""
+        gh_cur = len(grid)
+        gw_cur = len(grid[0]) if gh_cur > 0 else 0
+        resolved_roi: list[int] | None = None
+        resolved_box: list[float] | None = None
+        if edit_roi is not None and gw_cur > 0 and gh_cur > 0:
+            resolved_roi = clamp_grid_roi(edit_roi, gw_cur, gh_cur)
+            resolved_box = grid_roi_to_norm_box(resolved_roi, gw_cur, gh_cur)
+        elif edit_norm_box is not None and gw_cur > 0 and gh_cur > 0:
+            resolved_roi = norm_box_to_grid_roi(edit_norm_box, gw_cur, gh_cur)
+            resolved_box = grid_roi_to_norm_box(resolved_roi, gw_cur, gh_cur)
+
+        info = self._init_session(
+            name=name,
+            grid=grid,
+            source_img=source_img,
+            note=f"handoff:{mode} {gw_cur}x{gh_cur}",
+            extra_meta={
+                "mode": mode,
+                "edit_roi": resolved_roi,
+                "edit_norm_box": resolved_box,
+                "edit_roi_locked": bool(lock_edits and resolved_roi is not None),
+            },
+        )
+        sdir = self._sdir(info["session_id"])
+        cell_px = max(8, min(18, 640 // max(1, info["width"], info["height"])))
+        render_baked_preview_jpg(grid, cell_px=cell_px, seed=42, out_path=sdir / "renders" / "preview_full.jpg")
+        info["preview_jpg_path"] = str(sdir / "renders" / "preview_full.jpg")
+        return info
+
+    def set_edit_roi(
+        self,
+        session_id: str,
+        roi: list[int] | None = None,
+        norm_box: list[float] | None = None,
+        use_detected_face_index: int | None = None,
+        lock_edits: bool = True,
+    ) -> dict[str, Any]:
+        """设置并锁定/解锁 AI 允许精修的局部框选区域。"""
+        sdir = self._sdir(session_id)
+        meta = self._load_meta(sdir)
+        grid = self._load_current_grid(sdir, meta)
+        gh = len(grid)
+        gw = len(grid[0]) if gh > 0 else 0
+
+        resolved_roi: list[int] | None = None
+        if roi is not None:
+            resolved_roi = clamp_grid_roi(roi, gw, gh)
+        elif norm_box is not None:
+            resolved_roi = norm_box_to_grid_roi(norm_box, gw, gh)
+        elif use_detected_face_index is not None:
+            faces = self.detect_face_regions(session_id)["faces"]
+            idx = int(use_detected_face_index)
+            if not (0 <= idx < len(faces)):
+                raise ValueError(f"Detected face index {idx} out of range (found {len(faces)} faces)")
+            resolved_roi = clamp_grid_roi(faces[idx]["roi"], gw, gh)
+        elif meta.get("edit_roi") is not None:
+            resolved_roi = clamp_grid_roi(meta["edit_roi"], gw, gh)
+
+        if resolved_roi is not None:
+            meta["edit_roi"] = resolved_roi
+            meta["edit_norm_box"] = grid_roi_to_norm_box(resolved_roi, gw, gh)
+            meta["edit_roi_locked"] = bool(lock_edits)
+        else:
+            if lock_edits:
+                raise ValueError("Cannot lock edit_roi without roi, norm_box, or use_detected_face_index")
+            meta["edit_roi"] = None
+            meta["edit_norm_box"] = None
+            meta["edit_roi_locked"] = False
+
+        meta["updated_at"] = _now_str()
+        self._save_meta(sdir, meta)
+        self._write_lossless_artifacts(sdir, meta, grid)
+        return {
+            "session_id": session_id,
+            "edit_roi": meta["edit_roi"],
+            "edit_norm_box": meta["edit_norm_box"],
+            "edit_roi_locked": bool(meta["edit_roi_locked"]),
+            "needs_user_edit_roi": not bool(meta["edit_roi_locked"] and meta["edit_roi"]),
+        }
 
     def create_blank_canvas(
         self,
@@ -326,6 +471,8 @@ class SessionManager:
                         "height": m["height"],
                         "history_cursor": m["history_cursor"],
                         "updated_at": m["updated_at"],
+                        "edit_roi": m.get("edit_roi"),
+                        "edit_roi_locked": bool(m.get("edit_roi_locked", False)),
                     }
                 )
             except Exception:
@@ -346,6 +493,10 @@ class SessionManager:
             "history_cursor": meta["history_cursor"],
             "history": meta["history"],
             "has_source_image": bool(meta.get("source_image_path")),
+            "edit_roi": meta.get("edit_roi"),
+            "edit_norm_box": meta.get("edit_norm_box"),
+            "edit_roi_locked": bool(meta.get("edit_roi_locked", False)),
+            "needs_user_edit_roi": not bool(meta.get("edit_roi_locked") and meta.get("edit_roi")),
             "pindou_json_path": str(sdir / "pattern.pindou.json"),
             "lossless_png_path": str(sdir / "pattern_1to1.png"),
             "bom_summary": self._bom_summary(grid),
@@ -408,22 +559,23 @@ class SessionManager:
     def inspect_region(
         self,
         session_id: str,
-        r0: int,
-        c0: int,
-        r1: int,
-        c1: int,
+        r0: int | None = None,
+        c0: int | None = None,
+        r1: int | None = None,
+        c1: int | None = None,
         include_grid_rows: bool = True,
     ) -> dict[str, Any]:
-        """渲染指定 ROI 区域的三联视觉巡检 PNG，并返回精确逐格 MARD 色号与推荐调色板。"""
+        """渲染指定 ROI 区域的三联视觉巡检 PNG（缺省时默认聚焦用户锁定的 edit_roi），并返回精确逐格 MARD 色号。"""
         sdir = self._sdir(session_id)
         meta = self._load_meta(sdir)
         grid = self._load_current_grid(sdir, meta)
         gh = len(grid)
         gw = len(grid[0]) if gh > 0 else 0
-        cr0 = max(0, min(gh - 1, int(r0)))
-        cc0 = max(0, min(gw - 1, int(c0)))
-        cr1 = max(cr0 + 1, min(gh, int(r1)))
-        cc1 = max(cc0 + 1, min(gw, int(c1)))
+        default_roi = meta.get("edit_roi") or [0, 0, gh, gw]
+        cr0 = max(0, min(gh - 1, int(default_roi[0] if r0 is None else r0)))
+        cc0 = max(0, min(gw - 1, int(default_roi[1] if c0 is None else c0)))
+        cr1 = max(cr0 + 1, min(gh, int(default_roi[2] if r1 is None else r1)))
+        cc1 = max(cc0 + 1, min(gw, int(default_roi[3] if c1 is None else c1)))
 
         src = self._load_source_image(meta)
         cursor = int(meta["history_cursor"])
@@ -559,6 +711,8 @@ class SessionManager:
             code = _validate_code(item.get("code"))
             validated.append((r, c, code))
 
+        self._guard_coords(meta, ((r, c) for r, c, _ in validated))
+
         changes: list[dict[str, Any]] = []
         for r, c, code in validated:
             old = grid[r][c]
@@ -610,6 +764,9 @@ class SessionManager:
 
         targets: set[tuple[int, int]] = set()
         if kind == "flood_fill":
+            self._guard_coords(meta, [(sr0, sc0)])
+            locked_roi = meta.get("edit_roi") if meta.get("edit_roi_locked") else None
+            lr0, lc0, lr1, lc1 = (int(locked_roi[0]), int(locked_roi[1]), int(locked_roi[2]), int(locked_roi[3])) if locked_roi else (0, 0, gh, gw)
             target_val = grid[sr0][sc0]
             q = deque([(sr0, sc0)])
             seen = {(sr0, sc0)}
@@ -617,7 +774,7 @@ class SessionManager:
                 cr, cc = q.popleft()
                 targets.add((cr, cc))
                 for nr, nc in ((cr - 1, cc), (cr + 1, cc), (cr, cc - 1), (cr, cc + 1)):
-                    if 0 <= nr < gh and 0 <= nc < gw and (nr, nc) not in seen and grid[nr][nc] == target_val:
+                    if lr0 <= nr < lr1 and lc0 <= nc < lc1 and 0 <= nr < gh and 0 <= nc < gw and (nr, nc) not in seen and grid[nr][nc] == target_val:
                         seen.add((nr, nc))
                         q.append((nr, nc))
         else:
@@ -651,6 +808,8 @@ class SessionManager:
                             targets.add((rr, cc))
             else:
                 raise ValueError(f"Unsupported shape: {shape!r}")
+
+        self._guard_coords(meta, targets)
 
         changed = 0
         for rr, cc in targets:
@@ -687,7 +846,16 @@ class SessionManager:
         new_norm = _validate_code(new_code)
 
         if roi is not None:
-            r0, c0, r1, c1 = max(0, int(roi[0])), max(0, int(roi[1])), min(gh, int(roi[2])), min(gw, int(roi[3]))
+            req_roi = clamp_grid_roi(roi, gw, gh)
+            if meta.get("edit_roi_locked") and meta.get("edit_roi"):
+                eroi = [int(v) for v in meta["edit_roi"]]
+                if intersect_rois(req_roi, eroi) != req_roi:
+                    raise ValueError(
+                        f"Edit blocked: replace_color roi {req_roi} extends outside locked user edit_roi {eroi}."
+                    )
+            r0, c0, r1, c1 = req_roi
+        elif meta.get("edit_roi_locked") and meta.get("edit_roi"):
+            r0, c0, r1, c1 = [int(v) for v in meta["edit_roi"]]
         else:
             r0, c0, r1, c1 = 0, 0, gh, gw
 
@@ -732,7 +900,7 @@ class SessionManager:
         if flip_x:
             sub = [list(reversed(row)) for row in sub]
 
-        changed = 0
+        pending: list[tuple[int, int, str | None]] = []
         for lr, row in enumerate(sub):
             tr = int(dst_r) + lr
             if not (0 <= tr < gh):
@@ -743,9 +911,15 @@ class SessionManager:
                     continue
                 if skip_empty and val is None:
                     continue
-                if grid[tr][tc] != val:
-                    grid[tr][tc] = val
-                    changed += 1
+                pending.append((tr, tc, val))
+
+        self._guard_coords(meta, ((tr, tc) for tr, tc, _ in pending))
+
+        changed = 0
+        for tr, tc, val in pending:
+            if grid[tr][tc] != val:
+                grid[tr][tc] = val
+                changed += 1
 
         cursor = meta["history_cursor"]
         if changed > 0:
@@ -806,7 +980,13 @@ class SessionManager:
             k = str(fmt).strip().lower()
             if k == "pindou_json":
                 p = dest_dir / f"{stem}.pindou.json"
-                save_pindou_json(grid, name=meta["name"], out_path=p)
+                save_pindou_json(
+                    grid,
+                    name=meta["name"],
+                    out_path=p,
+                    edit_roi=meta.get("edit_roi"),
+                    edit_norm_box=meta.get("edit_norm_box"),
+                )
                 exported["pindou_json"] = str(p)
             elif k == "lossless_png":
                 p = dest_dir / f"{stem}_1to1.png"

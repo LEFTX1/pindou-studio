@@ -125,13 +125,21 @@ def load_pindou_json(source: str | Path | bytes | dict[str, Any]) -> dict[str, A
         grid.append(row)
 
     name = str(pattern.get("name") or proj.get("name") or "未命名拼豆图纸")
-    return {"name": name, "width": w, "height": h, "grid": grid}
+    settings = proj.get("settings") or {}
+    out: dict[str, Any] = {"name": name, "width": w, "height": h, "grid": grid}
+    if isinstance(settings.get("editRoi"), list) and len(settings["editRoi"]) == 4:
+        out["edit_roi"] = [int(v) for v in settings["editRoi"]]
+    if isinstance(settings.get("editNormBox"), list) and len(settings["editNormBox"]) == 4:
+        out["edit_norm_box"] = [float(v) for v in settings["editNormBox"]]
+    return out
 
 
 def save_pindou_json(
     grid: list[list[str | None]],
     name: str = "豆绘工坊作品",
     out_path: str | Path | None = None,
+    edit_roi: list[int] | None = None,
+    edit_norm_box: list[float] | None = None,
 ) -> bytes:
     """将二维 MARD 网格序列化为兼容 Pin Dou / image-to-pindou 的 schemaVersion 4 JSON。"""
     idx_grid, mask, pal = grid_to_idx_mask(grid)
@@ -189,6 +197,8 @@ def save_pindou_json(
                     "background": "plain",
                     "mirror": False,
                     "mode": "local",
+                    **({"editRoi": [int(v) for v in edit_roi]} if edit_roi and len(edit_roi) == 4 else {}),
+                    **({"editNormBox": [round(float(v), 4) for v in edit_norm_box]} if edit_norm_box and len(edit_norm_box) == 4 else {}),
                 },
                 "pattern": {
                     "id": str(uuid.uuid4()),

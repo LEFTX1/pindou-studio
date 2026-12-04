@@ -7,6 +7,7 @@
   const state = Core.createInitialState(saved);
   const $ = (id) => document.getElementById(id);
   let triggerActiveConversion = null;
+  let openCropModalRef = null;
 
   const els = {
     projectNameDisplay: $("projectNameDisplay"),
@@ -32,6 +33,9 @@
     btnApplyPixelDetect: $("btnApplyPixelDetect"),
     focusFaceRow: $("focusFaceRow"),
     btnFocusFace: $("btnFocusFace"),
+    roiLockBadge: $("roiLockBadge"),
+    btnClearFaceBox: $("btnClearFaceBox"),
+    btnHandoffMcp: $("btnHandoffMcp"),
     focusFaceHint: $("focusFaceHint"),
     cropModal: $("cropModal"),
     cropCanvasWrap: $("cropCanvasWrap"),
@@ -39,6 +43,7 @@
     cropBox: $("cropBox"),
     cropGuide: $("cropGuide"),
     btnCropApply: $("btnCropApply"),
+    btnCropFocus: $("btnCropFocus"),
     btnCropCancel: $("btnCropCancel"),
     btnCropClose: $("btnCropClose"),
 
@@ -335,10 +340,104 @@
     }
   }
 
+  function normBoxToGridRoi(box, gw, gh) {
+    if (!Array.isArray(box) || box.length !== 4 || gw <= 0 || gh <= 0) return null;
+    const c0 = Math.max(0, Math.min(gw - 1, Math.round(Number(box[0]) * gw)));
+    const r0 = Math.max(0, Math.min(gh - 1, Math.round(Number(box[1]) * gh)));
+    const c1 = Math.max(c0 + 1, Math.min(gw, Math.round(Number(box[2]) * gw)));
+    const r1 = Math.max(r0 + 1, Math.min(gh, Math.round(Number(box[3]) * gh)));
+    return [r0, c0, r1, c1];
+  }
+
+  function updateEditRoiUI() {
+    const isEn = state.lang === "en";
+    const box = state.editBox;
+    const hasGrid = Array.isArray(state.grid) && state.grid.length > 0 && state.width > 0 && state.height > 0;
+    const roi = box && hasGrid ? normBoxToGridRoi(box, state.width, state.height) : null;
+    if (els.roiLockBadge) {
+      if (box) {
+        const label = roi
+          ? (isEn ? `🔒 Locked ROI R${roi[0]}..${roi[2]} C${roi[1]}..${roi[3]}` : `🔒 AI 锁定修区 R${roi[0]}~${roi[2]} C${roi[1]}~${roi[3]}`)
+          : (isEn
+            ? `🔒 Locked Box ${Math.round((box[2] - box[0]) * 100)}%×${Math.round((box[3] - box[1]) * 100)}%`
+            : `🔒 已锁定框选区 ${Math.round((box[2] - box[0]) * 100)}%×${Math.round((box[3] - box[1]) * 100)}%`);
+        els.roiLockBadge.textContent = label;
+        els.roiLockBadge.classList.remove("hidden");
+      } else {
+        els.roiLockBadge.classList.add("hidden");
+      }
+    }
+    if (els.btnClearFaceBox) {
+      els.btnClearFaceBox.classList.toggle("hidden", !(state.editBox || state.faceBox));
+    }
+    if (els.btnHandoffMcp) {
+      els.btnHandoffMcp.classList.toggle("hidden", !(hasGrid && state.editBox));
+    }
+  }
+
+  function fileToDataUrl(file) {
+    return new Promise((resolve) => {
+      if (!file) { resolve(null); return; }
+      const r = new FileReader();
+      r.onload = () => resolve(typeof r.result === "string" ? r.result : null);
+      r.onerror = () => resolve(null);
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function handoffToMcp() {
+    const isEn = state.lang === "en";
+    if (!state.grid.length) {
+      showToast(isEn ? "Generate a bead pattern first" : "请先生成拼豆图纸");
+      return;
+    }
+    if (!state.editBox) {
+      showToast(isEn ? "Please box the face region first" : "请先框选需要 AI 精修的区域");
+      if (openCropModalRef) openCropModalRef();
+      return;
+    }
+    const roi = normBoxToGridRoi(state.editBox, state.width, state.height);
+    if (els.btnHandoffMcp) els.btnHandoffMcp.disabled = true;
+    try {
+      const srcDataUrl = await fileToDataUrl(state.selectedFile);
+      const resp = await fetchRetry("/api/mcp/handoff", () => ({
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          grid: state.grid,
+          name: state.projectName || "豆绘工坊作品",
+          edit_roi: roi,
+          edit_norm_box: state.editBox,
+          source_image_data_url: srcDataUrl,
+          lock_edits: true,
+          mode: state.convertMode || "photo_fusion",
+        }),
+      }));
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || (isEn ? "Handoff failed" : "交接失败"));
+      }
+      const data = await resp.json();
+      if (els.statusCoords) {
+        els.statusCoords.textContent = isEn
+          ? `MCP Session ${data.session_id} · Locked ROI [${(data.edit_roi || roi).join(", ")}]`
+          : `已交接 MCP 会话 ${data.session_id} · AI 仅可修改 [${(data.edit_roi || roi).join(", ")}]`;
+      }
+      showToast(isEn
+        ? `Handed off ${data.session_id} (AI locked to [${(data.edit_roi || roi).join(", ")}])`
+        : `已交接 MCP 会话 ${data.session_id}（AI 仅修框内 [${(data.edit_roi || roi).join(", ")}]）`);
+    } catch (err) {
+      showToast(err.message || (isEn ? "Handoff failed" : "交接失败"));
+    } finally {
+      if (els.btnHandoffMcp) els.btnHandoffMcp.disabled = false;
+    }
+  }
+
   async function triggerExport(endpoint, filename) {
     if (!state.grid.length) return;
     if (els.exportDropdown) els.exportDropdown.classList.add("hidden");
     try {
+      const editRoi = state.editBox ? normBoxToGridRoi(state.editBox, state.width, state.height) : null;
       const bodyJson = JSON.stringify({
         grid: state.grid,
         title: state.projectName,
@@ -348,6 +447,8 @@
         board_size: state.beadMm > 4.0 ? 29 : 52,
         lang: state.lang,
         paper_format: state.paperFormat,
+        edit_roi: editRoi,
+        edit_norm_box: state.editBox,
       });
       const resp = await fetchRetry(endpoint, () => ({
         method: "POST",
@@ -414,7 +515,15 @@
             state.sourceImageSize = { w: nw, h: nh };
             syncSizeUIForSource(true);
           }
+          state.faceBox = null;
+          state.editBox = null;
+          state.focusFace = false;
+          updateEditRoiUI();
           await inspectSelectedPixelGrid(safeFile);
+          const skipFaceBox = new URLSearchParams(window.location.search).get("skip_face_box") === "1";
+          if (!skipFaceBox && openCropModalRef) {
+            openCropModalRef();
+          }
           resolve({ width: nw, height: nh, detectedPixelGrid: state.detectedPixelGrid });
         };
         els.uploadPreviewImg.onerror = () => resolve(null);
@@ -657,6 +766,7 @@
           updateStepperDisplay();
         }
         applyLoadedPattern(data);
+        updateEditRoiUI();
         showToast(isEn ? `Ready: ${data.width}×${data.height} (${data.bom.color_count} colors)` : `已生成 ${data.width}×${data.height} · ${data.bom.color_count} 色`);
       } catch (err) {
         if (err && err.name === "AbortError") return;
@@ -907,13 +1017,13 @@
     window.addEventListener("keyup", (e) => { if (e.code === "Space") { state.spaceHeld = false; els.canvasTray.style.cursor = "crosshair"; } });
   }
 
-  // ---- 框选脸部（手动裁切） ----
+  // ---- 框选脸部（手动裁切 / 锁定 AI 修图框） ----
   function setupFocusFace() {
     if (!els.btnFocusFace || !els.cropModal) return;
 
-    let activeBox = null;
+    let activeNormBox = null;
+    let suggestNormBox = null;
     let dragStart = null;
-    let suggestBox = null;
 
     function showCropBox(b) {
       const wrapR = els.cropCanvasWrap.getBoundingClientRect();
@@ -933,6 +1043,25 @@
       els.cropBox.classList.add("hidden");
     }
 
+    function renderNormBox(normBox) {
+      const r = els.cropCanvasImg.getBoundingClientRect();
+      if (!r.width || !r.height || !Array.isArray(normBox) || normBox.length !== 4) return;
+      const [nx0, ny0, nx1, ny1] = normBox;
+      showCropBox({
+        left: nx0 * r.width,
+        top: ny0 * r.height,
+        right: nx1 * r.width,
+        bottom: ny1 * r.height,
+      });
+    }
+
+    function fillNormalizedBox(normBox) {
+      if (!Array.isArray(normBox) || normBox.length !== 4) return;
+      suggestNormBox = normBox.slice();
+      activeNormBox = normBox.slice();
+      renderNormBox(activeNormBox);
+    }
+
     function openCropModal() {
       if (!state.selectedFile) {
         showToast(state.lang === "en" ? "Pick an image first" : "请先选一张图");
@@ -942,9 +1071,15 @@
       els.cropCanvasImg.onload = async () => {
         hideCropBox();
         els.cropBox.style.cssText = "";
-        activeBox = null;
+        activeNormBox = null;
+        suggestNormBox = null;
         dragStart = null;
-        suggestBox = null;
+        const existingBox = state.editBox || state.faceBox;
+        if (existingBox && Array.isArray(existingBox) && existingBox.length === 4) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          fillNormalizedBox(existingBox);
+          return;
+        }
         // 模型预填建议框：检测脸框 → 高亮给用户，用户可微调或直接确认
         try {
           const fd = new FormData();
@@ -953,18 +1088,7 @@
           const data = await resp.json();
           if (data && data.face_box && Array.isArray(data.face_box) && data.face_box.length === 4) {
             await new Promise((resolve) => requestAnimationFrame(resolve));
-            const r = els.cropCanvasImg.getBoundingClientRect();
-            if (r.width && r.height) {
-              const [nx0, ny0, nx1, ny1] = data.face_box;
-              suggestBox = {
-                left: nx0 * r.width,
-                top: ny0 * r.height,
-                right: nx1 * r.width,
-                bottom: ny1 * r.height,
-              };
-              activeBox = suggestBox;
-              showCropBox(activeBox);
-            }
+            fillNormalizedBox(data.face_box);
           }
         } catch (e) {
           // 检测失败回退「从零画框」
@@ -973,6 +1097,7 @@
       els.cropModal.classList.remove("hidden");
       els.cropCanvasImg.src = url;
     }
+    openCropModalRef = openCropModal;
 
     function closeCropModal() {
       els.cropModal.classList.add("hidden");
@@ -989,21 +1114,41 @@
       };
     }
 
-    function applyCrop() {
-      const r = els.cropCanvasImg.getBoundingClientRect();
-      if (!r.width || !r.height || !activeBox) return;
-      const b = activeBox;
-      const x0 = Math.max(0, Math.min(1, b.left / r.width));
-      const y0 = Math.max(0, Math.min(1, b.top / r.height));
-      const x1 = Math.max(0, Math.min(1, b.right / r.width));
-      const y1 = Math.max(0, Math.min(1, b.bottom / r.height));
+    function readNormalizedBox() {
+      if (!Array.isArray(activeNormBox) || activeNormBox.length !== 4) return null;
+      const x0 = Math.max(0, Math.min(1, Number(activeNormBox[0])));
+      const y0 = Math.max(0, Math.min(1, Number(activeNormBox[1])));
+      const x1 = Math.max(0, Math.min(1, Number(activeNormBox[2])));
+      const y1 = Math.max(0, Math.min(1, Number(activeNormBox[3])));
       if (x1 - x0 < 0.05 || y1 - y0 < 0.05) {
         showToast(state.lang === "en" ? "Box too small" : "框太小，请重新框选");
-        return;
+        return null;
       }
-      state.faceBox = [x0, y0, x1, y1];
+      return [x0, y0, x1, y1];
+    }
+
+    function applyEditBoxOnly() {
+      const box = readNormalizedBox();
+      if (!box) return;
+      state.editBox = box;
+      state.faceBox = null;
+      state.focusFace = false;
+      state.userAdjustedGrid = false;
+      updateEditRoiUI();
+      closeCropModal();
+      if (state.selectedFile && triggerActiveConversion) {
+        triggerActiveConversion({ isSweetSpot: false, force: true });
+      }
+    }
+
+    function applyCrop() {
+      const box = readNormalizedBox();
+      if (!box) return;
+      state.faceBox = box;
+      state.editBox = null;
       state.focusFace = true;
       state.userAdjustedGrid = false;
+      updateEditRoiUI();
       closeCropModal();
       if (state.selectedFile && triggerActiveConversion) {
         triggerActiveConversion({ isSweetSpot: false, force: true });
@@ -1016,7 +1161,7 @@
       e.preventDefault();
       const p = toImageLocal(e.clientX, e.clientY);
       dragStart = { x: p.x, y: p.y };
-      activeBox = null;
+      activeNormBox = null;
       hideCropBox();
     });
     window.addEventListener("mousemove", (e) => {
@@ -1026,15 +1171,20 @@
       const top = Math.max(0, Math.min(dragStart.y, p.y));
       const right = Math.min(p.w, Math.max(dragStart.x, p.x));
       const bottom = Math.min(p.h, Math.max(dragStart.y, p.y));
-      if (right - left < 3 || bottom - top < 3) return;
-      activeBox = { left, top, right, bottom };
-      showCropBox(activeBox);
+      if (right - left < 3 || bottom - top < 3 || !p.w || !p.h) return;
+      activeNormBox = [
+        Math.max(0, Math.min(1, left / p.w)),
+        Math.max(0, Math.min(1, top / p.h)),
+        Math.max(0, Math.min(1, right / p.w)),
+        Math.max(0, Math.min(1, bottom / p.h)),
+      ];
+      showCropBox({ left, top, right, bottom });
     });
     window.addEventListener("mouseup", () => {
       if (!dragStart) return;
-      if (!activeBox && suggestBox) {
-        activeBox = suggestBox;
-        showCropBox(activeBox);
+      if (!activeNormBox && suggestNormBox) {
+        activeNormBox = suggestNormBox.slice();
+        renderNormBox(activeNormBox);
       }
       dragStart = null;
     });
@@ -1044,7 +1194,7 @@
       const t = e.touches[0];
       const p = toImageLocal(t.clientX, t.clientY);
       dragStart = { x: p.x, y: p.y };
-      activeBox = null;
+      activeNormBox = null;
       hideCropBox();
       e.preventDefault();
     }, { passive: false });
@@ -1056,22 +1206,46 @@
       const top = Math.max(0, Math.min(dragStart.y, p.y));
       const right = Math.min(p.w, Math.max(dragStart.x, p.x));
       const bottom = Math.min(p.h, Math.max(dragStart.y, p.y));
-      if (right - left < 3 || bottom - top < 3) return;
-      activeBox = { left, top, right, bottom };
-      showCropBox(activeBox);
+      if (right - left < 3 || bottom - top < 3 || !p.w || !p.h) return;
+      activeNormBox = [
+        Math.max(0, Math.min(1, left / p.w)),
+        Math.max(0, Math.min(1, top / p.h)),
+        Math.max(0, Math.min(1, right / p.w)),
+        Math.max(0, Math.min(1, bottom / p.h)),
+      ];
+      showCropBox({ left, top, right, bottom });
       e.preventDefault();
     }, { passive: false });
     window.addEventListener("touchend", () => {
       if (!dragStart) return;
-      if (!activeBox && suggestBox) {
-        activeBox = suggestBox;
-        showCropBox(activeBox);
+      if (!activeNormBox && suggestNormBox) {
+        activeNormBox = suggestNormBox.slice();
+        renderNormBox(activeNormBox);
       }
       dragStart = null;
     });
+    window.addEventListener("resize", () => {
+      if (!els.cropModal.classList.contains("hidden") && activeNormBox) {
+        renderNormBox(activeNormBox);
+      }
+    });
 
     els.btnFocusFace.addEventListener("click", openCropModal);
-    els.btnCropApply.addEventListener("click", applyCrop);
+    els.btnCropApply.addEventListener("click", applyEditBoxOnly);
+    if (els.btnCropFocus) els.btnCropFocus.addEventListener("click", applyCrop);
+    if (els.btnClearFaceBox) {
+      els.btnClearFaceBox.addEventListener("click", () => {
+        const wasCropped = state.focusFace;
+        state.editBox = null;
+        state.faceBox = null;
+        state.focusFace = false;
+        updateEditRoiUI();
+        if (wasCropped && state.selectedFile && triggerActiveConversion) {
+          triggerActiveConversion({ isSweetSpot: false, force: true });
+        }
+      });
+    }
+    if (els.btnHandoffMcp) els.btnHandoffMcp.addEventListener("click", handoffToMcp);
     els.btnCropCancel.addEventListener("click", closeCropModal);
     els.btnCropClose.addEventListener("click", closeCropModal);
     els.cropModal.addEventListener("click", (e) => { if (e.target === els.cropModal) closeCropModal(); });

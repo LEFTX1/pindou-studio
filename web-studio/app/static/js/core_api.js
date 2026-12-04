@@ -39,6 +39,7 @@
       workflow: saved.workflow === "ai" ? "ai" : "offline",
       showAllBrandsTooltip: Boolean(saved.showAllBrandsTooltip),
       faceBox: null,    // [x0,y0,x1,y1] 归一化人脸框，null=未框选
+      editBox: null,    // [x0,y0,x1,y1] 保留整图时的局部 AI 锁定框
       focusFace: false, // 是否启用聚焦脸部裁切
 
       palette: [],

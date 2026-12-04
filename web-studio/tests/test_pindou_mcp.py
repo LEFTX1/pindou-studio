@@ -118,6 +118,7 @@ class TestPindouMcp(unittest.TestCase):
             expected = {
                 "create_pattern_from_image",
                 "open_pattern_file",
+                "set_edit_roi",
                 "create_blank_canvas",
                 "list_sessions",
                 "get_session_info",
@@ -164,6 +165,73 @@ class TestPindouMcp(unittest.TestCase):
             self.assertIsNotNone(tools_resp, msg=f"stdout: {proc.stdout} stderr: {proc.stderr}")
             listed_names = {t["name"] for t in tools_resp["result"]["tools"]}
             self.assertEqual(listed_names, expected)
+
+    def test_edit_roi_hard_lock_and_handoff(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            mgr = SessionManager(tmp)
+            canvas = mgr.create_blank_canvas(12, 10, bg_code="H1", name="roi_lock_canvas")
+            sid = canvas["session_id"]
+            self.assertTrue(canvas["needs_user_edit_roi"])
+            self.assertFalse(canvas["edit_roi_locked"])
+
+            locked = mgr.set_edit_roi(sid, roi=[2, 2, 6, 8], lock_edits=True)
+            self.assertTrue(locked["edit_roi_locked"])
+            self.assertFalse(locked["needs_user_edit_roi"])
+            self.assertEqual(locked["edit_roi"], [2, 2, 6, 8])
+
+            # Default inspect_region uses locked edit_roi
+            insp_def = mgr.inspect_region(sid)
+            self.assertEqual(insp_def["roi"], [2, 2, 6, 8])
+
+            # Inside ROI succeeds; outside ROI is rejected atomically
+            ok = mgr.paint_cells(sid, [{"r": 3, "c": 4, "code": "F15"}])
+            self.assertEqual(ok["changed_count"], 1)
+            with self.assertRaisesRegex(ValueError, "Edit blocked"):
+                mgr.paint_cells(sid, [{"r": 3, "c": 5, "code": "F15"}, {"r": 0, "c": 0, "code": "H7"}])
+            # Verify neither cell changed on atomic rejection
+            full_grid = mgr.inspect_region(sid, 0, 0, 10, 12)["grid_rows"]
+            self.assertEqual(full_grid[3]["codes"][5], "H1")
+            self.assertEqual(full_grid[0]["codes"][0], "H1")
+
+            # flood_fill inside ROI stays strictly contained inside [2, 2, 6, 8]
+            fill_res = mgr.draw_shape(sid, "flood_fill", "B5", 2, 2)
+            self.assertGreater(fill_res["changed_count"], 0)
+            after_fill = mgr.inspect_region(sid, 0, 0, 10, 12)["grid_rows"]
+            self.assertEqual(after_fill[1]["codes"][2], "H1")
+            self.assertEqual(after_fill[6]["codes"][2], "H1")
+
+            # Out-of-bounds rect & replace_color & copy_region are blocked
+            with self.assertRaisesRegex(ValueError, "Edit blocked"):
+                mgr.draw_shape(sid, "rect", "H7", 1, 2, 4, 5)
+            with self.assertRaisesRegex(ValueError, "Edit blocked"):
+                mgr.replace_color(sid, "H1", "H7", roi=[0, 0, 10, 12])
+            with self.assertRaisesRegex(ValueError, "Edit blocked"):
+                mgr.copy_region(sid, [2, 2, 4, 4], dst_r=8, dst_c=8)
+
+            # Global replace_color(roi=None) restricts itself safely inside edit_roi
+            mgr.replace_color(sid, "B5", "E11", roi=None)
+            after_rep = mgr.inspect_region(sid, 0, 0, 10, 12)["grid_rows"]
+            self.assertEqual(after_rep[2]["codes"][2], "E11")
+            self.assertEqual(after_rep[0]["codes"][0], "H1")
+
+            # Reopen exported .pindou.json preserves edit_roi & auto-locks edits
+            exp = mgr.export_pattern(sid, formats=["pindou_json"])
+            reopened = mgr.open_pattern_file(exp["exported"]["pindou_json"], name="reopened_roi")
+            self.assertEqual(reopened["edit_roi"], [2, 2, 6, 8])
+            self.assertTrue(reopened["edit_roi_locked"])
+            with self.assertRaisesRegex(ValueError, "Edit blocked"):
+                mgr.paint_cells(reopened["session_id"], [{"r": 9, "c": 9, "code": "H7"}])
+
+            # Handoff via create_from_existing_grid locks box cleanly
+            grid_raw = [row["codes"] for row in after_rep]
+            handoff = mgr.create_from_existing_grid(
+                grid=grid_raw,
+                name="handoff_test",
+                edit_norm_box=[0.25, 0.2, 0.75, 0.7],
+                lock_edits=True,
+            )
+            self.assertTrue(handoff["edit_roi_locked"])
+            self.assertIsNotNone(handoff["edit_roi"])
 
 
 if __name__ == "__main__":

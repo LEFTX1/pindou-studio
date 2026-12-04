@@ -27,13 +27,12 @@ def build_server(data_dir: str | Path) -> FastMCP:
     mcp = FastMCP(
         "pindou-studio",
         instructions=(
-            "Pindou Studio lossless bead pattern MCP server. Workflow: "
-            "1) create_pattern_from_image or open_pattern_file; "
-            "2) detect_face_regions + inspect_region (then read_file on image_path to visually audit vs source); "
-            "3) search_palette to pick authentic MARD codes; "
-            "4) paint_cells / draw_shape / replace_color / copy_region for surgical refinement; "
-            "5) inspect_region again to verify visually (undo_pattern if needed); "
-            "6) export_pattern for lossless .pindou.json, 1:1 lossless PNG, baked JPG, sheet PNG, PDF & CSV."
+            "Pindou Studio lossless bead pattern MCP server. CRITICAL USER-BOX RULE: "
+            "AI must ONLY edit inside the user-selected `edit_roi` (`edit_roi_locked=True`) — never touch outside background/clothes/body. "
+            "If `needs_user_edit_roi` is true on a new session, ask the user to box the face (or confirm the suggested `faces[0].roi`) and lock it via `set_edit_roi` BEFORE editing. "
+            "Workflow: 1) create_pattern_from_image / open_pattern_file; 2) confirm/lock `set_edit_roi` -> `inspect_region` + `read_file`; "
+            "3) `search_palette` -> `paint_cells` / `draw_shape` / `replace_color` / `copy_region` inside locked ROI; "
+            "4) `inspect_region` verify (`undo_pattern` if needed); 5) `export_pattern`."
         ),
     )
 
@@ -47,9 +46,10 @@ def build_server(data_dir: str | Path) -> FastMCP:
         remove_bg: bool = False,
         focus_face: bool = False,
         face_box: list[float] | None = None,
+        edit_box: list[float] | None = None,
         name: str | None = None,
     ) -> dict[str, Any]:
-        """Generate a lossless bead pattern session from a photo or pixel-art image (returns session_id, BOM & detected faces)."""
+        """Generate a lossless bead pattern session from a photo or pixel-art image. Pass `edit_box` [x0,y0,x1,y1] to lock AI edits strictly inside the user-boxed region while keeping the full portrait."""
         return mgr.create_pattern_from_image(
             image_path=image_path,
             target_w=target_w,
@@ -59,6 +59,7 @@ def build_server(data_dir: str | Path) -> FastMCP:
             remove_bg=remove_bg,
             focus_face=focus_face,
             face_box=face_box,
+            edit_box=edit_box,
             name=name,
         )
 
@@ -66,10 +67,37 @@ def build_server(data_dir: str | Path) -> FastMCP:
     def open_pattern_file(
         file_path: str,
         source_image_path: str | None = None,
+        edit_roi: list[int] | None = None,
+        edit_norm_box: list[float] | None = None,
+        lock_edits: bool = True,
         name: str | None = None,
     ) -> dict[str, Any]:
-        """Open an existing lossless `.pindou.json` or 1:1 `.png` bead pattern into an editable session."""
-        return mgr.open_pattern_file(file_path=file_path, source_image_path=source_image_path, name=name)
+        """Open an existing lossless `.pindou.json` or 1:1 `.png` bead pattern into an editable session (inherits embedded user edit_roi lock)."""
+        return mgr.open_pattern_file(
+            file_path=file_path,
+            source_image_path=source_image_path,
+            edit_roi=edit_roi,
+            edit_norm_box=edit_norm_box,
+            lock_edits=lock_edits,
+            name=name,
+        )
+
+    @mcp.tool()
+    def set_edit_roi(
+        session_id: str,
+        roi: list[int] | None = None,
+        norm_box: list[float] | None = None,
+        use_detected_face_index: int | None = None,
+        lock_edits: bool = True,
+    ) -> dict[str, Any]:
+        """Set and lock/unlock the permitted AI edit region (`edit_roi` = `[r0, c0, r1, c1]` or normalized `[x0, y0, x1, y1]`). When locked, edits outside this box are rejected."""
+        return mgr.set_edit_roi(
+            session_id=session_id,
+            roi=roi,
+            norm_box=norm_box,
+            use_detected_face_index=use_detected_face_index,
+            lock_edits=lock_edits,
+        )
 
     @mcp.tool()
     def create_blank_canvas(
@@ -99,13 +127,13 @@ def build_server(data_dir: str | Path) -> FastMCP:
     @mcp.tool()
     def inspect_region(
         session_id: str,
-        r0: int,
-        c0: int,
-        r1: int,
-        c1: int,
+        r0: int | None = None,
+        c0: int | None = None,
+        r1: int | None = None,
+        c1: int | None = None,
         include_grid_rows: bool = True,
     ) -> dict[str, Any]:
-        """Render a 3-panel AI visual inspection PNG ([Source+Grid | Exact MARD Grid | Baked Preview]) and return row codes & nearest MARD palette."""
+        """Render the 4-panel AI visual inspection PNG (Source+Grid | Uncapped MARD 221 Ref | Current MARD Grid | Baked Preview). Defaults to the user's locked `edit_roi` if coordinates are omitted."""
         return mgr.inspect_region(
             session_id=session_id,
             r0=r0,

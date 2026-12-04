@@ -1,5 +1,102 @@
 [
   {
+    "id": "v2.4.5-roi-locked-mcp",
+    "version": "v2.4.5-roi-locked-mcp",
+    "build": "34-roi-locked-mcp",
+    "title": "默认脸部框选 + 硬核 ROI 局部锁定（AI 仅许修改框内像素 · 框外 0 改动）",
+    "commit": "Enforce locked user edit_roi across Web Studio default face-box flow and pindou_mcp surgical tools",
+    "apkInfo": "Web Studio 上传图像默认弹出「框选脸部」窗体（预填 /api/detect-face 建议框，支持「确认框选（保留整图·AI只修框内）」直接锁定整图内的 edit_roi，并一键本地交接 POST /api/mcp/handoff）；pindou_mcp 新增第 16 个工具 set_edit_roi 及 roi_guard 硬门禁，paint_cells / draw_shape(含 flood_fill) / replace_color / copy_region 任何越界写入直接报错拒绝",
+    "directions": [
+      "Web 端默认框选脸部流重构（app.js / index.html / i18n.js）：除 `?skip_face_box=1` 外上传照片后自动弹出 `#cropModal` 并以归一化坐标存储选框（抗窗口缩放漂移）；新增「确认框选（保留整图·AI只修框内）」保留完整画面并显示 `#roiLockBadge`（如 `🔒 AI 锁定修区 R2~26 C11~31`）与「🤖 交由 AI 仅修框选区」本地交接按钮。",
+      "无损数据流与交接 API（exporter.py / studio_router.py）：`.pindou.json`（schemaVersion 4 `projects[0].settings`）持久化 `editRoi` 与 `editNormBox`；新增回环限定的 `POST /api/mcp/handoff`，直接把无损网格 + 原图 + `edit_roi_locked: true` 写入本地 MCP 会话目录。",
+      "MCP 服务硬核 ROI 护栏（pindou_mcp/roi_guard.py / session.py / server.py / SKILL.md）：新增 `set_edit_roi`（共 16 个 FastMCP 工具），`inspect_region` 缺省默认聚焦 `edit_roi`；`paint_cells`、`draw_shape`（含 `flood_fill` BFS 截断）、`replace_color` 与 `copy_region` 在 `edit_roi_locked=True` 时对任何框外坐标抛出 `Edit blocked` 拒绝写入。",
+      "独立样本量化实证（45×60 赫本与 52×74 Taylor）：运行时实测框外 `paint_cells` / `replace_color` 均被硬拦截；框内分别精修 17 格与 11 格五官，全图框外越界改动严格为 0 格。"
+    ],
+    "matrices": [
+      {
+        "code": "M01",
+        "title": "「默认框选脸部 · 硬锁 ROI 局部精修」独立对照阵列（整图 / 框内拼豆特写切换 · 框外 0 格改动）",
+        "tag": "ROI 硬锁精修",
+        "columns": [
+          "锁定脸部 ROI 实测样本（框外像素比特级不变）"
+        ],
+        "rows": [
+          {
+            "label": "奥黛丽·赫本 45×60",
+            "sublabel": "锁定 edit_roi [8, 14, 29, 32] · 框内精修 17 格 · 框外 0 格改动",
+            "refImg": "assets/v2.4.5-roi-locked-mcp/ref_hepburn.jpg",
+            "cells": [
+              {
+                "size": "45×60（框内 +17 / 框外 0）",
+                "beforeImg": "assets/v2.4.5-roi-locked-mcp/hepburn_before.jpg",
+                "afterImg": "assets/v2.4.5-roi-locked-mcp/hepburn_after.jpg",
+                "beforeCropImg": "assets/v2.4.5-roi-locked-mcp/hepburn_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.5-roi-locked-mcp/hepburn_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "label": "Taylor Swift 52×74",
+            "sublabel": "锁定 edit_roi [10, 12, 41, 40] · 框内精修 11 格 · 框外 0 格改动",
+            "refImg": "assets/v2.4.5-roi-locked-mcp/ref_taylor.jpg",
+            "cells": [
+              {
+                "size": "52×74（框内 +11 / 框外 0）",
+                "beforeImg": "assets/v2.4.5-roi-locked-mcp/taylor_before.jpg",
+                "afterImg": "assets/v2.4.5-roi-locked-mcp/taylor_after.jpg",
+                "beforeCropImg": "assets/v2.4.5-roi-locked-mcp/taylor_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.5-roi-locked-mcp/taylor_after_crop.jpg"
+              }
+            ]
+          }
+        ],
+        "note": "整图与框内特写均单独保存并支持交互对比投票；AI 操作会话开启 `edit_roi_locked=true`，任何越过 `edit_roi` 边界的画笔、形状、填充或整色替换均在内核层硬拦截。"
+      }
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "title": "#01 · 赫本 45×60 [edit_roi 8..29, 14..32]：右瞳归位与唇部收敛（框内精修 17 格 · 框外 0 格改动）",
+        "tag": "框内五官精修",
+        "refImg": "assets/v2.4.5-roi-locked-mcp/ref_hepburn.jpg",
+        "beforeLabel": "更新前 · 算法直出（右眼瞳位失踪且右上角飘黑点，左眉中段断开，上唇过方）",
+        "beforeImg": "assets/v2.4.5-roi-locked-mcp/hepburn_before.jpg",
+        "afterLabel": "更新后 · ROI 锁定 MCP 精修（17 格，右瞳(14,28)归位，发际杂点与颊绿点清除，框外 0 改动）",
+        "afterImg": "assets/v2.4.5-roi-locked-mcp/hepburn_after.jpg",
+        "note": "仅在锁定框 [8, 14, 29, 32] 内修改 17 格：消除 (10,29) 额前亮桃杂点与 (22,28) B32 绿斑，收敛右眉与 (13,29) 悬空黑点，将左/右眼分别稳定在 (14,22) 与 (14,28) 同一水平线，并精简唇峰为三颗 F8 正红+自然唇影 M14。礼服、珍珠、背景与框外全部格点严格 0 改动（硬拦截验证通过）。"
+      },
+      {
+        "code": "02",
+        "title": "#02 · Taylor Swift 52×74 [edit_roi 10..41, 12..40]：冷灰蓝虹膜重塑与唇高光去灰（框内精修 11 格 · 框外 0 格改动）",
+        "tag": "框内眼神重塑",
+        "refImg": "assets/v2.4.5-roi-locked-mcp/ref_taylor.jpg",
+        "beforeLabel": "更新前 · 算法直出（左眼成棕色块+眼底双白袋 F20，右眼横条压死无虹膜，唇中混灰点 F20）",
+        "beforeImg": "assets/v2.4.5-roi-locked-mcp/taylor_before.jpg",
+        "afterLabel": "更新后 · ROI 锁定 MCP 精修（11 格，双眼统一 H4/H5/F20 冷灰蓝微眯猫眼，唇高光改 F9，框外 0 改动）",
+        "afterImg": "assets/v2.4.5-roi-locked-mcp/taylor_after.jpg",
+        "note": "仅在锁定框 [10, 12, 41, 40] 内修改 11 格：左眼重塑 M12/H4/H5 瞳仁虹膜并把 (24,28..29) 的 F20 眼袋还原为柔和肤影 G21/F17；右眼收敛 r=21 过重黑条并于 r=22 加入 F20/H4 倾角视线；将 (31,33) 唇面灰斑 F20 替换为浅红高光 F9。礼服、项链、散景背景与框外全部格点严格 0 改动（硬拦截验证通过）。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "Web Studio 默认弹窗框选 →「🔒 AI 锁定修区 R2~26 C11~31」→ 一键交接 MCP 实景截图",
+        "img": "assets/v2.4.5-roi-locked-mcp/studio_roi_lock_ui.png"
+      },
+      {
+        "code": "S02",
+        "title": "4 联校对工作台（inspect_region 缺省自动聚焦锁定 edit_roi [8..28, 14..31]）· 赫本 45×60",
+        "img": "assets/v2.4.5-roi-locked-mcp/S_hepburn_roi_locked_inspect.png"
+      },
+      {
+        "code": "S03",
+        "title": "4 联校对工作台（inspect_region 缺省自动聚焦锁定 edit_roi [10..40, 12..39]）· Taylor 52×74",
+        "img": "assets/v2.4.5-roi-locked-mcp/S_taylor_roi_locked_inspect.png"
+      }
+    ],
+    "date": "2026-12-05 04:10"
+  },
+  {
     "id": "v2.4.4-pindou-mcp",
     "version": "v2.4.4-pindou-mcp",
     "build": "33-pindou-mcp",

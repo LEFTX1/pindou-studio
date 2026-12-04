@@ -23,6 +23,7 @@
 | **v2.4.2-face-alignment** | 2026-12-04 01:53 | 1. Android 对齐 ML Kit 人脸关键点 + 动漫/动物 INT8 YOLOv8 + `focusFace` 裁脸<br>2. Web 新增 `/api/detect-face` 建议框预填弹窗<br>3. `FaceFeatureRefiner` 被动保与分辨率门限收敛（`bbox_reliable` 护栏） | 已归档并实测通过 |
 | **v2.4.3-face-eye-fidelity** | 2026-12-04 07:10 | 1. 修复 OpenCV 5.0 缺失 `CascadeClassifier` 导致的动物/动漫级联崩溃<br>2. 删除怪异竖瞳/白条硬画模板，改为「瞳孔 > 虹膜/睫毛 > 真眼白 > 真实高光」忠实原图多尺度重构 + 闭眼零误绘守卫<br>3. 升级 `_locate_eyes_by_bbox`（14% 水平内缩避发边 + 尺度自适应核 + 对称对齐评分）<br>4. 打通 `pixel_art_cel` 人脸保护与 `keep_exact_color_count_reduce` 调色盘优先级预算 + Android 眉弓 Y 坐标/色卡保色对齐<br>5. 45×60 赫本动漫模式五官救回；7 张真实人类 52×52 眼保持 71.4%→78.6% 且高格零劣化 | 已归档并实测通过 |
 | **v2.4.4-pindou-mcp** | 2026-12-05 03:08 | 1. 新增无损拼豆图纸 MCP Server（`web-studio/pindou_mcp/`，15 个 FastMCP 工具）与 Antigravity 原生插件（`pindou-studio_pattern` + `pindou-mcp` Skill）<br>2. 实现 `.pindou.json` + 内嵌元数据 1:1 无损 PNG 零色差往返，并升级为 **4 联 AI 视觉校对工作台**（原图网格 \| 未限色 221 色原图基准 \| 当前网格 \| 融豆预览 + `cell_luminance`）<br>3. AI 严格按原图眼神朝向与五官构造重修赫本 45×60（19 格）、斜角女孩 52×78（11 格）、Taylor 52×74（11 格），消除白眼白方块与压眉失真 | 已归档并实测通过 |
+| **v2.4.5-roi-locked-mcp** | 2026-12-05 04:10 | 1. Web Studio 默认上传即弹窗框选脸部（`/api/detect-face` 预填），支持「确认框选（保留整图·AI只修框内）」生成 `#roiLockBadge` 与一键回环交接 `POST /api/mcp/handoff`<br>2. `pindou_mcp` 新增 `roi_guard.py` 硬门禁与第 16 工具 `set_edit_roi`，在 `edit_roi_locked=True` 时对 `paint_cells` / `draw_shape`（含 `flood_fill`） / `replace_color` / `copy_region` 越界坐标直接报错拦截<br>3. `.pindou.json`（`projects[0].settings`）持久化 `editRoi` / `editNormBox`；45×60 赫本（+17 格）与 52×74 Taylor（+11 格）框外严格 0 格改动 | 已归档并实测通过 |
 
 ---
 
@@ -200,3 +201,16 @@ Web/Python 端已完成人脸关键点 + 多类别 + focus_face，但 Android �
   - **赫本 `45×60`**：保留 `r=11` 额头与 `r=12` 单排弯眉，将 `14,22` 恢复为原图真实左瞳并清除偏边黑点（改 **19 格**，无假白块）。
   - **斜角女孩 `52×78`**：保留斜角垂眼柔焦质感，以 `M13`/`H5` 温和分离刘海右眼与 `M14`/`F17` 哑光唇（改 **11 格**）。
   - **Taylor `52×74`**：保持双眼一致直视微眯猫眼与 `F20`/`H4`/`H6` 冷灰蓝虹膜（改 **11 格**）。
+
+---
+
+## 九、v2.4.5-roi-locked-mcp：默认框选脸部 + AI 仅修框选区硬锁护栏
+
+- **Web 端默认框选与无损交接**（[app.js](../web-studio/app/static/app.js)、[index.html](../web-studio/app/static/index.html)、[studio_router.py](../web-studio/app/routers/studio_router.py)）：
+  - 上传图像后默认弹出 `#cropModal`（除 `?skip_face_box=1`），使用归一化坐标存储框选区（消除窗口缩放造成的选区坐标漂移）；
+  - 新增「确认框选（保留整图·AI只修框内）」保留完整网格并锁定 `edit_roi`（显示 `#roiLockBadge`），支持点击「交由 AI 仅修框选区」通过回环限定端点 `POST /api/mcp/handoff` 直接写入本地无损 MCP 会话；
+  - `.pindou.json`（schemaVersion 4 `projects[0].settings`）持久化 `editRoi` 与 `editNormBox`。
+- **MCP 内核级 ROI 硬拦截**（[roi_guard.py](../web-studio/pindou_mcp/roi_guard.py)、[session.py](../web-studio/pindou_mcp/session.py)、[server.py](../web-studio/pindou_mcp/server.py)）：
+  - 注册第 16 个 FastMCP 工具 `set_edit_roi`，`inspect_region` 缺省自动聚焦用户锁定的 `edit_roi`；
+  - 开启 `edit_roi_locked=True` 后，`paint_cells`、`draw_shape`（含 `flood_fill` BFS 范围校验）、`replace_color` 与 `copy_region` 任何越界坐标均抛出 `ValueError("Edit blocked...")` 拒绝写入；
+  - 45×60 赫本（框内 +17 格）与 52×74 Taylor（框内 +11 格）经实测全图框外 0 格越界改动并归档至 [deliveries/index.html](../deliveries/index.html)。

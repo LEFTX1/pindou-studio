@@ -175,10 +175,51 @@ class TestPindouCoreAndApp(unittest.TestCase):
         self.assertEqual(r_csv.status_code, 200)
         self.assertIn("当前品牌(咪小窝)色号", r_csv.content.decode("utf-8-sig"))
 
-        r_pindou = self.client.post("/api/export/pindou", json={"grid": small_grid, "name": "测试导出"})
+        r_pindou = self.client.post(
+            "/api/export/pindou",
+            json={
+                "grid": small_grid,
+                "name": "测试导出",
+                "edit_roi": [2, 2, 10, 10],
+                "edit_norm_box": [0.125, 0.125, 0.625, 0.625],
+            },
+        )
         self.assertEqual(r_pindou.status_code, 200)
         p_json = json.loads(r_pindou.content.decode("utf-8"))
         self.assertEqual(p_json["schemaVersion"], 4)
+        self.assertEqual(p_json["projects"][0]["settings"]["editRoi"], [2, 2, 10, 10])
+        self.assertEqual(p_json["projects"][0]["settings"]["editNormBox"], [0.125, 0.125, 0.625, 0.625])
+
+        import os
+        import tempfile
+        from pindou_mcp import SessionManager
+
+        with tempfile.TemporaryDirectory() as tmp_mcp:
+            prev_dir = os.environ.get("PINDOU_MCP_DATA_DIR")
+            os.environ["PINDOU_MCP_DATA_DIR"] = tmp_mcp
+            try:
+                r_handoff = self.client.post(
+                    "/api/mcp/handoff",
+                    json={
+                        "grid": small_grid,
+                        "name": "局部精修交接测试",
+                        "edit_roi": [2, 2, 10, 10],
+                        "edit_norm_box": [0.125, 0.125, 0.625, 0.625],
+                        "lock_edits": True,
+                    },
+                )
+            finally:
+                if prev_dir is None:
+                    os.environ.pop("PINDOU_MCP_DATA_DIR", None)
+                else:
+                    os.environ["PINDOU_MCP_DATA_DIR"] = prev_dir
+            self.assertEqual(r_handoff.status_code, 200)
+            ho = r_handoff.json()
+            self.assertTrue(ho["edit_roi_locked"])
+            self.assertEqual(ho["edit_roi"], [2, 2, 10, 10])
+            mgr = SessionManager(tmp_mcp)
+            with self.assertRaisesRegex(ValueError, "Edit blocked"):
+                mgr.paint_cells(ho["session_id"], [{"r": 0, "c": 0, "code": "H7"}])
 
     def test_pixel_cel_mode_and_pixel_align_workflow(self) -> None:
         img = Image.open(self.sample_image)
