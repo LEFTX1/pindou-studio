@@ -24,11 +24,13 @@ class TestRepoScriptsAndInvariants(unittest.TestCase):
         records = [
             {
                 "id": "v9.9.9",
+                "matrices": [{"title": "Matrix A"}],
                 "comparisons": [{"title": "Case A"}, {"code": "02", "title": "Case B"}],
                 "showcase": [{"title": "Shot A"}],
             }
         ]
         normalized = archive_delivery.normalize_case_codes(records)
+        self.assertEqual([m["code"] for m in normalized[0]["matrices"]], ["M01"])
         self.assertEqual([c["code"] for c in normalized[0]["comparisons"]], ["01", "02"])
         self.assertEqual([s["code"] for s in normalized[0]["showcase"]], ["S01"])
 

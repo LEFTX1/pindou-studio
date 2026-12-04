@@ -108,6 +108,25 @@ def _check_deliveries_sync(errors: list[str]) -> None:
         if len(comp_codes) != len(set(comp_codes)):
             errors.append(f"[deliveries] Duplicate comparison codes in {ver}: {comp_codes}")
 
+        mat_codes: list[str] = []
+        for m in rec.get("matrices") or []:
+            code = m.get("code")
+            if not code:
+                errors.append(f"[deliveries] Missing matrix code in {ver}: {m.get('title')}")
+            else:
+                mat_codes.append(code)
+            for row in m.get("rows") or []:
+                ref_rel = row.get("refImg")
+                if ref_rel and not (deliv_dir / ref_rel).is_file():
+                    errors.append(f"[deliveries] Missing matrix refImg {ref_rel} referenced by {ver}-#{code}")
+                for cell in row.get("cells") or []:
+                    for key in ("img", "beforeImg", "afterImg", "beforeCropImg", "afterCropImg"):
+                        rel = cell.get(key)
+                        if rel and not (deliv_dir / rel).is_file():
+                            errors.append(f"[deliveries] Missing matrix image {rel} referenced by {ver}-#{code}")
+        if len(mat_codes) != len(set(mat_codes)):
+            errors.append(f"[deliveries] Duplicate matrix codes in {ver}: {mat_codes}")
+
         sh_codes: list[str] = []
         for s in rec.get("showcase") or []:
             code = s.get("code")

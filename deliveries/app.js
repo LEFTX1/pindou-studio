@@ -3,6 +3,7 @@ let currentId = allDeliveries[0]?.id || "";
 let galleryImages = [];
 let lbIndex = 0;
 let toastTimer = null;
+let matrixState = {};
 
 function copyCaseCode(text) {
   const done = () => {
@@ -154,23 +155,170 @@ function selectVersion(id) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function getMatrixState(stateKey) {
+  if (!matrixState[stateKey]) {
+    matrixState[stateKey] = { view: "full", mode: "both" };
+  }
+  return matrixState[stateKey];
+}
+
+function setMatrixView(stateKey, view) {
+  const st = getMatrixState(stateKey);
+  st.view = view === "crop" ? "crop" : "full";
+  const y = window.scrollY;
+  renderMain();
+  window.scrollTo(0, y);
+}
+
+function setMatrixMode(stateKey, mode) {
+  const st = getMatrixState(stateKey);
+  st.mode = (mode === "after" || mode === "before") ? mode : "both";
+  const y = window.scrollY;
+  renderMain();
+  window.scrollTo(0, y);
+}
+
+function renderMatricesHtml(item) {
+  const matrices = item.matrices || [];
+  if (!matrices.length) return "";
+  return matrices.map((m, mIdx) => {
+    const mCode = m.code || `M${String(mIdx + 1).padStart(2, "0")}`;
+    const fullCode = `${item.id}-#${mCode}`;
+    const domId = `case-${item.id}-${mCode}`;
+    const st = getMatrixState(fullCode);
+    const cols = m.columns || [];
+    const rows = m.rows || [];
+    const hasCrop = rows.some(r => (r.cells || []).some(c => Boolean(c.afterCropImg || c.beforeCropImg)));
+    const activeView = hasCrop ? st.view : "full";
+    const phases = st.mode === "after" ? ["after"] : (st.mode === "before" ? ["before"] : ["before", "after"]);
+
+    const headColsHtml = cols.map(c => `<th>${esc(c)}</th>`).join("");
+    const bodyHtml = rows.map(row => {
+      const refCap = `[#${mCode}] ${row.label || ""} · 参考原图`;
+      if (row.refImg) {
+        galleryImages.push({ src: row.refImg, cap: refCap });
+      }
+      return phases.map((phase, pIdx) => {
+        const isFirst = pIdx === 0;
+        const isLast = pIdx === phases.length - 1;
+        const phaseLabel = phase === "before" ? "更新前" : "更新后";
+        const refTd = isFirst ? `
+          <td class="matrix-ref-td" rowspan="${phases.length}">
+            ${row.refImg ? `
+              <div class="matrix-cell-top">
+                <span class="matrix-size-badge ref">参考原图</span>
+                <span>🔍</span>
+              </div>
+              <div class="matrix-thumb" onclick="openLightbox('${esc(row.refImg)}', '${esc(refCap)}')">
+                <img src="${esc(row.refImg)}" alt="${esc(refCap)}" />
+              </div>
+            ` : `<div class="empty-slot">无参考图</div>`}
+          </td>
+        ` : "";
+
+        const cellsHtml = cols.map((colTitle, cIdx) => {
+          const cell = (row.cells || [])[cIdx] || {};
+          const src = activeView === "crop"
+            ? (cell[`${phase}CropImg`] || cell[`${phase}Img`] || cell.img || "")
+            : (cell[`${phase}Img`] || cell.img || cell[`${phase}CropImg`] || "");
+          const sizeText = cell.size || colTitle || "";
+          const viewText = activeView === "crop" ? "脸部特写" : "整图视角";
+          const cap = `[#${mCode}] ${row.label || ""} · ${sizeText} · ${phaseLabel}（${viewText}）`;
+          if (!src) {
+            return `<td class="matrix-cell ${phase}"><div class="empty-slot">无图</div></td>`;
+          }
+          galleryImages.push({ src, cap });
+          return `
+            <td class="matrix-cell ${phase}">
+              <div class="matrix-cell-top">
+                <span class="matrix-size-badge ${phase}">${esc(sizeText)}</span>
+                <span>🔍</span>
+              </div>
+              <div class="matrix-thumb" onclick="openLightbox('${esc(src)}', '${esc(cap)}')">
+                <img src="${esc(src)}" alt="${esc(cap)}" />
+              </div>
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr class="${phase}${isLast ? " subject-end" : ""}">
+            <th scope="row" class="matrix-row-hdr">
+              <div class="matrix-subject-name">${esc(row.label || "")}</div>
+              ${isFirst && row.sublabel ? `<div class="matrix-subject-sub">${esc(row.sublabel)}</div>` : ""}
+              <span class="phase-pill ${phase}">${phaseLabel}</span>
+            </th>
+            ${refTd}
+            ${cellsHtml}
+          </tr>
+        `;
+      }).join("");
+    }).join("");
+
+    return `
+      <article id="${esc(domId)}" class="compare-card matrix-card" data-case-id="${esc(fullCode)}">
+        <div class="compare-hdr">
+          <div class="compare-title-row">
+            <button class="case-num-pill" title="点击复制短编号 #${esc(mCode)}" onclick="copyCaseCode('#${esc(mCode)}')">#${esc(mCode)}</button>
+            <button class="case-full-code" title="点击复制跨版本编号 ${esc(fullCode)}" onclick="copyCaseCode('${esc(fullCode)}')">${esc(fullCode)}</button>
+            <div class="compare-title">${esc(m.title)}</div>
+          </div>
+          <div class="compare-controls">
+            ${m.tag ? `<span class="tag-chip">${esc(m.tag)}</span>` : ""}
+            ${hasCrop ? `
+              <button class="mode-toggle ${activeView === "full" ? "active" : ""}" onclick="setMatrixView('${esc(fullCode)}', 'full')">整图视角</button>
+              <button class="mode-toggle ${activeView === "crop" ? "active" : ""}" onclick="setMatrixView('${esc(fullCode)}', 'crop')">脸部特写</button>
+            ` : ""}
+            <button class="mode-toggle ${st.mode === "both" ? "active" : ""}" onclick="setMatrixMode('${esc(fullCode)}', 'both')">前后双行</button>
+            <button class="mode-toggle ${st.mode === "after" ? "active" : ""}" onclick="setMatrixMode('${esc(fullCode)}', 'after')">仅看更新后</button>
+            <button class="mode-toggle ${st.mode === "before" ? "active" : ""}" onclick="setMatrixMode('${esc(fullCode)}', 'before')">仅看更新前</button>
+          </div>
+        </div>
+        <div class="matrix-scroll">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>样本 / 阶段</th>
+                <th>参考原图</th>
+                ${headColsHtml}
+              </tr>
+            </thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        </div>
+        ${m.note ? `<div class="compare-note">${esc(m.note)}</div>` : ""}
+      </article>
+    `;
+  }).join("");
+}
+
 function renderMain() {
   const item = allDeliveries.find(d => d.id === currentId) || allDeliveries[0];
   if (!item) return;
   galleryImages = [];
 
+  const matrices = item.matrices || [];
   const comps = item.comparisons || [];
-  const jumpBarHtml = comps.length ? `
+  const matrixJumpPills = matrices.map((m, idx) => {
+    const mCode = m.code || `M${String(idx + 1).padStart(2, "0")}`;
+    const domId = `case-${item.id}-${mCode}`;
+    const shortTitle = String(m.title || "").split(/[·（(]/)[0].trim();
+    return `<button class="case-jump-pill" onclick="scrollToCase('${esc(domId)}')"><span class="jp-code">#${esc(mCode)}</span><span>${esc(shortTitle)}</span></button>`;
+  }).join("");
+  const compJumpPills = comps.map((c, idx) => {
+    const caseCode = c.code || String(idx + 1).padStart(2, "0");
+    const domId = `case-${item.id}-${caseCode}`;
+    const shortTitle = String(c.title || "").split("·")[0].trim();
+    return `<button class="case-jump-pill" onclick="scrollToCase('${esc(domId)}')"><span class="jp-code">#${esc(caseCode)}</span><span>${esc(shortTitle)}</span></button>`;
+  }).join("");
+  const jumpBarHtml = (matrices.length || comps.length) ? `
     <nav class="case-jump-bar" aria-label="案例编号目录">
       <span class="case-jump-label">案例编号直达：</span>
-      ${comps.map((c, idx) => {
-        const caseCode = c.code || String(idx + 1).padStart(2, "0");
-        const domId = `case-${item.id}-${caseCode}`;
-        const shortTitle = String(c.title || "").split("·")[0].trim();
-        return `<button class="case-jump-pill" onclick="scrollToCase('${esc(domId)}')"><span class="jp-code">#${esc(caseCode)}</span><span>${esc(shortTitle)}</span></button>`;
-      }).join("")}
+      ${matrixJumpPills}${compJumpPills}
     </nav>
   ` : "";
+
+  const matricesHtml = renderMatricesHtml(item);
 
   const compHtml = comps.map((c, idx) => {
     const caseCode = c.code || String(idx + 1).padStart(2, "0");
@@ -284,6 +432,7 @@ function renderMain() {
       <span class="section-hint">点击 #01 等编号可一键复制代号，点击任意图片放大细看</span>
     </div>
     ${jumpBarHtml}
+    ${matricesHtml}
     ${compHtml}
 
     ${showcaseHtml}

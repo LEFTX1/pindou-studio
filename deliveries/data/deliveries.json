@@ -3,85 +3,438 @@
     "id": "v2.4.3-face-eye-fidelity",
     "version": "v2.4.3-face-eye-fidelity",
     "build": "32-face-eye-fidelity",
-    "title": "忠实原图五官重构与跨比例甜品点保真（破除低格失真 / 闭眼误绘 / Android 同步对齐）",
-    "commit": "Source-faithful multi-scale eye reconstruction, OpenCV 5 cascade guard, priority-protected color-cap reduction, and pixel_art_cel + Android parity",
-    "apkInfo": "Web 端移除怪异竖瞳/假高光模板硬画，落地忠实子格眼部重构 + 全尺度五官调色盘优先级保护 + OpenCV 5.0 级联兼容；Android 端对齐修复眉弓 Y 轴映射并提升高优先级五官色预算权重；pytest 18 项通过、Android 单测/Lint/Assemble 通过",
+    "title": "忠实原图五官重构与跨比例甜品点保真（破除低格失真 / 闭眼误绘 / 独立阵列对照图表）",
+    "commit": "Source-faithful multi-scale eye reconstruction, OpenCV 5 cascade guard, priority-protected color-cap reduction, pixel_art_cel + Android parity & standalone matrix archive",
+    "apkInfo": "Web 端移除怪异竖瞳/假高光模板硬画，落地忠实子格眼部重构 + 全尺度五官调色盘优先级保护 + OpenCV 5.0 级联兼容；Android 端对齐修复眉弓 Y 轴映射并提升高优先级五官色预算权重；交付页升级独立图片多尺度阵列对照图表（整图/脸部特写切换）",
     "directions": [
       "根治「强行画诡异眼」与 OpenCV 5 崩溃：删除直接往真人眼周硬盖 3×5 猫竖瞳/横向大白条的模板代码，同时在 face_landmarks.py 加入 OpenCV 5.0 缺失 CascadeClassifier 保护，恢复全部检测链路稳定。",
       "忠实原图多尺度眼睛重构：升级 _locate_eyes_by_bbox（14% 水平内缩 + 31%~56% 眼区带 + 尺度自适应局部核 + 面积/对齐对称评分），在 1.6~9.5 格眼距下从 8×8 原图子块按「瞳孔 > 虹膜/睫毛 > 真眼白 > 真实高光」优先度忠实保真，严格守卫闭眼绝不点假黑瞳或白点。",
       "打通 pixel_art_cel 与调色盘预算保护：convert_pixel_art_cel 与 photo_fusion 统一接入 focus_face/face_box 语义（focus_face=True 裁脸放大，False+face_box 整图内局部精修），并在 keep_exact_color_count_reduce 注入 priority_map 权重保护微小瞳仁/蓝虹膜/红唇不被大面积背景色吞并。",
-      "双端算法对齐：Android FaceFeatureRefiner 修正左右眉各取自身 Y 坐标的潜在偏差；BeadGridRefiner.reduceToColorCap 提升 high-protection (>=0.90) 五官细胞 8× 保留权重，与 Web 端调色盘护航一致。"
+      "双端对齐 & 独立图片阵列图表：Android 修正眉弓 Y 映射并提升高保护五官格 8× 预算权重；交付档案馆全面告别拼接大图，所有多比例对比均拆分为单图独立 HTML 阵列表格（支持「整图视角 / 脸部特写」与「前后双行 / 仅看更新后 / 仅看更新前」切换）。"
+    ],
+    "matrices": [
+      {
+        "code": "M01",
+        "title": "人像与动漫跨比例格子数独立阵列对照表（赫本 / 斜角像素女孩 / Taylor / 阿尼亚 / 素颜少女 · 45~192 格全独立单图）",
+        "tag": "多尺度独立阵列",
+        "columns": [
+          "低格（极小眼距）",
+          "中格（日常小板）",
+          "中高格（清晰细节）",
+          "高格（大拼板精修）"
+        ],
+        "rows": [
+          {
+            "label": "奥黛丽·赫本（3:4）",
+            "sublabel": "动漫/卡通 pixel_art_cel · 32色",
+            "refImg": "assets/v2.4.3-face-eye-fidelity/ref_hepburn.jpg",
+            "cells": [
+              {
+                "size": "45×60",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/hepburn_45x60_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/hepburn_45x60_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/hepburn_45x60_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/hepburn_45x60_after_crop.jpg"
+              },
+              {
+                "size": "60×80",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/hepburn_60x80_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/hepburn_60x80_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/hepburn_60x80_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/hepburn_60x80_after_crop.jpg"
+              },
+              {
+                "size": "90×120",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/hepburn_90x120_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/hepburn_90x120_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/hepburn_90x120_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/hepburn_90x120_after_crop.jpg"
+              },
+              {
+                "size": "120×160",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/hepburn_120x160_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/hepburn_120x160_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/hepburn_120x160_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/hepburn_120x160_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "label": "斜角像素女孩（全身 2:3）",
+            "sublabel": "真人/宠物实拍 photo_fusion · 32色",
+            "refImg": "assets/v2.4.3-face-eye-fidelity/ref_girl_floor.jpg",
+            "cells": [
+              {
+                "size": "52×78",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_52x78_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_52x78_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_52x78_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_52x78_after_crop.jpg"
+              },
+              {
+                "size": "72×108",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_72x108_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_72x108_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_72x108_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_72x108_after_crop.jpg"
+              },
+              {
+                "size": "96×144",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_96x144_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_96x144_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_96x144_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_96x144_after_crop.jpg"
+              },
+              {
+                "size": "128×192",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_128x192_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_128x192_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_128x192_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_128x192_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "label": "Taylor Swift（真人肖像）",
+            "sublabel": "真人/宠物实拍 photo_fusion · 32色",
+            "refImg": "assets/v2.4.3-face-eye-fidelity/ref_taylor.jpg",
+            "cells": [
+              {
+                "size": "52×74",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/taylor_52x74_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/taylor_52x74_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/taylor_52x74_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/taylor_52x74_after_crop.jpg"
+              },
+              {
+                "size": "72×102",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/taylor_72x102_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/taylor_72x102_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/taylor_72x102_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/taylor_72x102_after_crop.jpg"
+              },
+              {
+                "size": "96×136",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/taylor_96x136_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/taylor_96x136_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/taylor_96x136_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/taylor_96x136_after_crop.jpg"
+              },
+              {
+                "size": "128×182",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/taylor_128x182_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/taylor_128x182_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/taylor_128x182_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/taylor_128x182_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "label": "阿尼亚（二次元大眼 2:3）",
+            "sublabel": "实拍/全彩插画 photo_fusion · 32色",
+            "refImg": "assets/v2.4.3-face-eye-fidelity/ref_anya.jpg",
+            "cells": [
+              {
+                "size": "52×78",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/anya_52x78_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/anya_52x78_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/anya_52x78_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/anya_52x78_after_crop.jpg"
+              },
+              {
+                "size": "72×108",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/anya_72x108_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/anya_72x108_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/anya_72x108_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/anya_72x108_after_crop.jpg"
+              },
+              {
+                "size": "96×144",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/anya_96x144_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/anya_96x144_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/anya_96x144_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/anya_96x144_after_crop.jpg"
+              },
+              {
+                "size": "128×192",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/anya_128x192_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/anya_128x192_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/anya_128x192_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/anya_128x192_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "label": "素颜少女（全身小脸）",
+            "sublabel": "真人/宠物实拍 photo_fusion · 32色",
+            "refImg": "assets/v2.4.3-face-eye-fidelity/ref_human_girl.jpg",
+            "cells": [
+              {
+                "size": "52×70",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/human_girl_52x70_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/human_girl_52x70_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/human_girl_52x70_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/human_girl_52x70_after_crop.jpg"
+              },
+              {
+                "size": "72×97",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/human_girl_72x97_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/human_girl_72x97_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/human_girl_72x97_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/human_girl_72x97_after_crop.jpg"
+              },
+              {
+                "size": "96×129",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/human_girl_96x129_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/human_girl_96x129_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/human_girl_96x129_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/human_girl_96x129_after_crop.jpg"
+              },
+              {
+                "size": "128×173",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/human_girl_128x173_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/human_girl_128x173_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/human_girl_128x173_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/human_girl_128x173_after_crop.jpg"
+              }
+            ]
+          }
+        ],
+        "note": "提示：点击右上角「脸部特写」可整表切换为头部逐颗拼豆特写放大图，点击任意单格可全屏灯箱对比；可直观验证「格数减少时不丢眼/不涂假竖瞳，格数增加时五官还原不串色」。"
+      },
+      {
+        "code": "M02",
+        "title": "宠物猫跨比例边界安全独立阵列对照表（蓝眼白猫 / 闭眼黑白猫 / 蓝灰猫局部 ROI · 52~128 格全独立单图）",
+        "tag": "宠物五官与闭眼守卫",
+        "columns": [
+          "52 格宽（极限小格）",
+          "72 格宽（日常甜品点）",
+          "96 格宽（细节显现）",
+          "128 格宽（精细保真）"
+        ],
+        "rows": [
+          {
+            "label": "蓝眼白猫",
+            "sublabel": "浅毛蓝虹膜保色 · photo_fusion",
+            "refImg": "assets/v2.4.3-face-eye-fidelity/ref_cat_white_blue.jpg",
+            "cells": [
+              {
+                "size": "52×41",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_52x41_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_52x41_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_52x41_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_52x41_after_crop.jpg"
+              },
+              {
+                "size": "72×57",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_72x57_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_72x57_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_72x57_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_72x57_after_crop.jpg"
+              },
+              {
+                "size": "96×76",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_96x76_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_96x76_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_96x76_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_96x76_after_crop.jpg"
+              },
+              {
+                "size": "128×102",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_128x102_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_128x102_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_128x102_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_128x102_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "label": "闭眼黑白猫（睡姿）",
+            "sublabel": "闭眼零误绘守卫 · photo_fusion",
+            "refImg": "assets/v2.4.3-face-eye-fidelity/ref_cat_tuxedo.jpg",
+            "cells": [
+              {
+                "size": "52×47",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_52x47_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_52x47_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_52x47_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_52x47_after_crop.jpg"
+              },
+              {
+                "size": "72×65",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_72x65_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_72x65_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_72x65_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_72x65_after_crop.jpg"
+              },
+              {
+                "size": "96×87",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_96x87_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_96x87_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_96x87_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_96x87_after_crop.jpg"
+              },
+              {
+                "size": "128×116",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_128x116_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_128x116_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_128x116_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_128x116_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "label": "蓝灰猫（整图局部 ROI）",
+            "sublabel": "focus_face=False + face_box 局部精修",
+            "refImg": "assets/v2.4.3-face-eye-fidelity/ref_cat_blue.jpg",
+            "cells": [
+              {
+                "size": "52×39",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_52x39_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_52x39_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_52x39_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_52x39_after_crop.jpg"
+              },
+              {
+                "size": "72×53",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_72x53_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_72x53_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_72x53_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_72x53_after_crop.jpg"
+              },
+              {
+                "size": "96×71",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_96x71_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_96x71_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_96x71_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_96x71_after_crop.jpg"
+              },
+              {
+                "size": "128×95",
+                "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_128x95_before.jpg",
+                "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_128x95_after.jpg",
+                "beforeCropImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_128x95_before_crop.jpg",
+                "afterCropImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_128x95_after_crop.jpg"
+              }
+            ]
+          }
+        ],
+        "note": "猫脸实测同样全部为单图独立排布（右上角「脸部特写」已精确对准睡姿黑白猫右上角头部、蓝眼白猫左上角头部与蓝灰猫眼区）：蓝眼白猫保住蓝虹膜、闭眼黑白猫 100% 保持闭眼不强点假黑点/白点、蓝灰猫指定 face_box 后在整图内激活黄绿猫眼与粉鼻保护。"
+      }
     ],
     "comparisons": [
       {
         "code": "01",
-        "title": "#01 · 真人实拍赫本 45×60（动漫/卡通 pixel_art_cel）：旧版双眼糊成肉色竖条 → 新版保住深色瞳孔、眉形与饱满红唇",
+        "title": "#01 · 真人实拍赫本 45×60（动漫/卡通 pixel_art_cel vs 真人实拍双模式单图对照）",
         "tag": "动漫模式人像突破",
-        "refImg": "assets/v2.4.3-face-eye-fidelity/01_ref_hepburn.jpg",
-        "beforeLabel": "更新前（pixel_art_cel 未保护五官·双眼抹成肉块）",
-        "beforeImg": "assets/v2.4.3-face-eye-fidelity/01_before_hepburn_45x60_cel.jpg",
-        "afterLabel": "更新后（45×60 · 忠实五官+调色盘锁定仅改 19 格）",
-        "afterImg": "assets/v2.4.3-face-eye-fidelity/01_after_hepburn_45x60_cel.jpg"
+        "refImg": "assets/v2.4.3-face-eye-fidelity/ref_hepburn.jpg",
+        "beforeLabel": "更新前（pixel_art_cel 45×60 · 双眼糊成浅棕肉块）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/hepburn_45x60_before.jpg",
+        "afterLabel": "更新后（pixel_art_cel 45×60 · 瞳孔/眉弓/红唇清晰保真）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/hepburn_45x60_after.jpg",
+        "altAfterLabel": "对照参考：真人/宠物实拍模式 45×60（photo_fusion）",
+        "altAfterImg": "assets/v2.4.3-face-eye-fidelity/hepburn_45x60_photo_after.jpg",
+        "note": "45×60 下动漫/卡通模式此前未接入人脸优先级与调色盘保护，双眼直接被肉色吞平；更新后仅用 19 格高优先级锁色即救回双眼深瞳、眉弓与饱和红唇，并与真人实拍模式各自独立成图展示。"
       },
       {
         "code": "02",
-        "title": "#02 · 跨比例格子数实测（52×78 → 72×108 → 96×144 → 128×192）：斜角像素女孩低格不再丢眼、高格不串色",
-        "tag": "跨比例多尺度对照",
-        "refImg": "assets/v2.4.3-face-eye-fidelity/02_ref_girl_floor.jpg",
-        "beforeLabel": "更新前（未启忠实五官重构 · 低格右眼融肤）",
-        "beforeImg": "assets/v2.4.3-face-eye-fidelity/02_before_multiscale_floor.jpg",
-        "afterLabel": "更新后（52~128 格全程保眼/虹膜/高光对比）",
-        "afterImg": "assets/v2.4.3-face-eye-fidelity/02_after_multiscale_floor.jpg"
+        "title": "#02 · Taylor Swift 52×74（小格真人肖像 · 真眼睫毛/鼻梁/红唇忠实保真）",
+        "tag": "真人小格五官",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/ref_taylor.jpg",
+        "beforeLabel": "更新前（52×74 · 左眼糊边）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/taylor_52x74_before.jpg",
+        "afterLabel": "更新后（52×74 · 双眼深线、鼻子与红唇稳健清晰）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/taylor_52x74_after.jpg"
       },
       {
         "code": "03",
-        "title": "#03 · 多品类小格验证（Taylor 52×74 真人脸 + 阿尼亚 52×78 动漫脸）：绝不误画竖瞳，精准避开黑发边界锁住绿瞳与睫毛",
-        "tag": "真人+动漫同框验证",
-        "refImg": "assets/v2.4.3-face-eye-fidelity/03_ref_taylor_anya.jpg",
-        "beforeLabel": "更新前（低格 Taylor 左眼糊、阿尼亚绿瞳糊边）",
-        "beforeImg": "assets/v2.4.3-face-eye-fidelity/03_before_taylor_anya_52w.jpg",
-        "afterLabel": "更新后（52 格宽 · 眼线/绿虹膜/白高光/粉眉锐利清晰）",
-        "afterImg": "assets/v2.4.3-face-eye-fidelity/03_after_taylor_anya_52w.jpg"
+        "title": "#03 · 阿尼亚 52×78（二次元大眼 · 绝不误画竖瞳并锁住绿虹膜、白高光与粉眉）",
+        "tag": "动漫大眼零变形",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/ref_anya.jpg",
+        "beforeLabel": "更新前（52×78 · 右瞳绿边略糊）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/anya_52x78_before.jpg",
+        "afterLabel": "更新后（52×78 · 绿虹膜分层、黑瞳+白高光+粉眉清晰锐利）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/anya_52x78_after.jpg"
       },
       {
         "code": "04",
-        "title": "#04 · 猫脸边界安全实测（72 格宽 · 蓝眼白猫 / 闭眼黑白猫 / 蓝灰猫手动框选）：蓝眼保色不糊、闭眼绝不强点黑瞳",
-        "tag": "宠物五官与闭眼守卫",
-        "refImg": "assets/v2.4.3-face-eye-fidelity/04_ref_cats.jpg",
-        "beforeLabel": "更新前（默认全图下蓝眼偏淡）",
-        "beforeImg": "assets/v2.4.3-face-eye-fidelity/04_before_cats_72w.jpg",
-        "afterLabel": "更新后（蓝虹膜保色 + 闭眼零误绘 + 整图局部精修）",
-        "afterImg": "assets/v2.4.3-face-eye-fidelity/04_after_cats_72w.jpg"
+        "title": "#04 · 斜角像素女孩全身 52×78（极小脸占画面 <15% · 防白皙肤色误充眼白）",
+        "tag": "极小斜角人脸",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/ref_girl_floor.jpg",
+        "beforeLabel": "更新前（52×78 · 低格眼眶糊成肉色）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_52x78_before.jpg",
+        "afterLabel": "更新后（52×78 · 暗色眼点与面部轮廓清晰保留）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/girl_floor_52x78_after.jpg"
+      },
+      {
+        "code": "05",
+        "title": "#05 · 素颜少女全身 52×70（浅肤防误盖 + 眼鼻唇轻锁）",
+        "tag": "全身小脸边界",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/ref_human_girl.jpg",
+        "beforeLabel": "更新前（52×70 · 裸跑基准）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/human_girl_52x70_before.jpg",
+        "afterLabel": "更新后（52×70 · 睫毛先于眼白不抹脸）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/human_girl_52x70_after.jpg"
+      },
+      {
+        "code": "06",
+        "title": "#06 · Obama 官方肖像 52×65（真实男像 · 肤色平稳无橙斑、双眼与牙齿笑容守恒）",
+        "tag": "调色盘稳定性",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/ref_obama.jpg",
+        "beforeLabel": "更新前（52×65）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/obama_52x65_before.jpg",
+        "afterLabel": "更新后（52×65 · 高优先级限色精准不漂移肤色）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/obama_52x65_after.jpg"
+      },
+      {
+        "code": "07",
+        "title": "#07 · 蓝眼白猫 72×57（OpenCV 5 兼容修复 + 蓝虹膜高优先级保色）",
+        "tag": "蓝眼宠物保色",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/ref_cat_white_blue.jpg",
+        "beforeLabel": "更新前（72×57 · 蓝虹膜略淡）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_72x57_before.jpg",
+        "afterLabel": "更新后（72×57 · 蓝眼/粉鼻/耳廓清晰且无怪异白点）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_white_blue_72x57_after.jpg"
+      },
+      {
+        "code": "08",
+        "title": "#08 · 闭眼黑白猫 72×65（闭合睡眼零误绘守卫实测）",
+        "tag": "闭眼不强点",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/ref_cat_tuxedo.jpg",
+        "beforeLabel": "更新前（72×65 · 无误点）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_72x65_before.jpg",
+        "afterLabel": "更新后（72×65 · 闭眼守卫命中，100% 保持闭眼安睡状态）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_tuxedo_72x65_after.jpg"
+      },
+      {
+        "code": "09",
+        "title": "#09 · 蓝灰猫 72×53（focus_face=False + face_box 整图局部 ROI 五官精修）",
+        "tag": "局部 ROI 精修",
+        "refImg": "assets/v2.4.3-face-eye-fidelity/ref_cat_blue.jpg",
+        "beforeLabel": "更新前（72×53 · 未检出侧脸，整图盲转换）",
+        "beforeImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_72x53_before.jpg",
+        "afterLabel": "更新后（72×53 · 指定 face_box 后在整图内保住黄绿猫眼与粉鼻）",
+        "afterImg": "assets/v2.4.3-face-eye-fidelity/cat_blue_72x53_after.jpg"
       }
     ],
     "showcase": [
       {
         "code": "S01",
-        "title": "五位一体跨比例实测总览（赫本/Taylor/素颜少女/Obama 45~182 格全档对比）",
-        "img": "assets/v2.4.3-face-eye-fidelity/S01_multiscale_humans_overview.png"
-      },
-      {
-        "code": "S02",
-        "title": "45×60 同格数下「动漫/卡通」vs「真人/宠物实拍」双模式五官实物对照",
-        "img": "assets/v2.4.3-face-eye-fidelity/S02_cel_vs_photo_hepburn.jpg"
-      },
-      {
-        "code": "S03",
         "title": "赫本 45×60（v2.4.3 忠实五官版）可直接开工 MARD 221 施工图纸与物料清单",
-        "img": "assets/v2.4.3-face-eye-fidelity/S03_hepburn_45x60_sheet.png"
+        "img": "assets/v2.4.3-face-eye-fidelity/S01_hepburn_45x60_sheet.png"
       }
     ],
     "pros": [
       "真实人类五官保持率在 7 张公开肖像 52×52 基准下由 71.4% 提升至 78.6%，42 张合成基准脸部 ΔE 零劣化（13.40→13.39 / 9.41 / 8.59→8.58 / 8.13→8.12）。",
-      "告别所有模板硬画：无竖瞳污染真脸、无 gr±2 大白条破坏眉弓脸颊、白皙肤色不再误充眼白抹掉睫毛、闭合睡眼 100% 保持闭眼状态。",
-      "pixel_art_cel 与 photo_fusion 双管线同步受益：45×60 赫本动漫模式眼鼻唇仅以 19 格外科级锁色即完全救回面部辨识度。",
-      "调色盘限色保护确保 2~3 格微弱的蓝眼虹膜、红唇与黑色瞳孔在严苛 max_colors 下不再被大面积背景渐变淘汰。"
+      "告别所有模板硬画与拼接模糊：无竖瞳污染真脸、无 gr±2 大白条破坏眉弓脸颊、白皙肤色不再误充眼白抹掉睫毛、闭合睡眼 100% 保持闭眼状态。",
+      "所有多比例与多样本对比彻底拆分为独立单图 HTML 阵列图表（#M01 / #M02），支持一键在「整图视角」与「脸部逐颗拼豆特写」之间切换并灯箱逐格细看，清晰度成倍提升。",
+      "pixel_art_cel 与 photo_fusion 双管线同步受益：45×60 赫本动漫模式眼鼻唇仅以 19 格外科级锁色即完全救回面部辨识度。"
     ],
     "cons": [
       "受限于物理像素网格奈奎斯特下限，当整图低于 52 格且人脸仅占画面 15% 时，单眼不足 1.5 格仍需依赖用户使用「框选脸部」裁切放大获得更佳表现。",
       "侧躺/大角度俯仰猫脸未经过自动关键点模型直接定位，无检测结果时仍建议通过「框选脸部」指定局部 ROI 触发整图内精修。"
     ],
-    "date": "2026-12-04 07:09"
+    "date": "2026-12-05 02:10"
   },
   {
     "id": "v2.4.2-face-alignment",

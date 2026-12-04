@@ -95,4 +95,4 @@ pytest -v
 cd android-app && ./gradlew testDebugUnitTest lintDebug assembleRelease --no-daemon
 ```
 
-- **每次任务交付只要有跑通并产生测试对照，都必须将前后对比写进效果对比 HTML 档案**（即更新 [deliveries/data/deliveries.json](deliveries/data/deliveries.json) 并运行 `python scripts/archive_delivery.py --add-json ...` 同步 `deliveries/data/deliveries.js`，由 [deliveries/index.html](deliveries/index.html) 呈现完整前后图、图纸与优缺点复盘），并同步更新 [docs/TASK_PROGRESS.md](docs/TASK_PROGRESS.md) 任务进度记录（无需写入 `README.md`）——**这是本项目的强制交付 Rule**；涉及界面或出图算法改动时，须跑通端到端实测并目视核查截图，**严禁提交 `.apk`、`.jks`、`.keystore` 或敏感配置**。
+- **每次任务交付只要有跑通并产生测试对照，都必须将前后对比写进效果对比 HTML 档案**（即更新 [deliveries/data/deliveries.json](deliveries/data/deliveries.json) 并运行 `python scripts/archive_delivery.py --add-json ...` 同步 `deliveries/data/deliveries.js`，由 [deliveries/index.html](deliveries/index.html) 呈现完整前后图、图纸与优缺点复盘），并同步更新 [docs/TASK_PROGRESS.md](docs/TASK_PROGRESS.md) 任务进度记录（无需写入 `README.md`）——**这是本项目的强制交付 Rule**；所有多尺度/多样本对照图必须保持**单图独立归档**并通过前端 `matrices` 独立阵列图表组件排布（禁止把多张对照图拼接进同一张大图压缩导致五官模糊）；涉及界面或出图算法改动时，须跑通端到端实测并目视核查截图，**严禁提交 `.apk`、`.jks`、`.keystore` 或敏感配置**。

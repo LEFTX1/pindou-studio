@@ -17,8 +17,10 @@ JS_PATH = ROOT / "deliveries" / "data" / "deliveries.js"
 
 
 def normalize_case_codes(records: list[dict]) -> list[dict]:
-    """Ensure every comparison and showcase item has a persistent short code."""
+    """Ensure every matrix, comparison and showcase item has a persistent short code."""
     for rec in records:
+        for idx, mat in enumerate(rec.get("matrices") or [], start=1):
+            mat.setdefault("code", f"M{idx:02d}")
         for idx, comp in enumerate(rec.get("comparisons") or [], start=1):
             comp.setdefault("code", f"{idx:02d}")
         for idx, item in enumerate(rec.get("showcase") or [], start=1):
