@@ -1,0 +1,98 @@
+{
+  "sample_id": "20_bangs_occlude_M",
+  "person_id": "p20",
+  "label": "偏分碎刘海遮眉角 42×56",
+  "batch": "b2",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "generator": "gemini_pro_web",
+  "width": 42,
+  "height": 56,
+  "scale_bucket": "M",
+  "d_eye_cells": 10.1,
+  "det_source": "yunet(0.92)",
+  "edit_roi": [
+    1,
+    5,
+    44,
+    37
+  ],
+  "edit_norm_box": [
+    0.119,
+    0.0179,
+    0.881,
+    0.7857
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "medium_almond",
+    "gaze": "center",
+    "color": "dark_brown",
+    "state": "hair_occlusion"
+  },
+  "eye_tags": [
+    "桶M",
+    "发丝部分遮挡",
+    "保原生发丝",
+    "正视"
+  ],
+  "inside_diff": 9,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 10,
+      "c": 22,
+      "code": "G8"
+    },
+    {
+      "r": 19,
+      "c": 15,
+      "code": "H16"
+    },
+    {
+      "r": 19,
+      "c": 16,
+      "code": "H7"
+    },
+    {
+      "r": 19,
+      "c": 17,
+      "code": "H11"
+    },
+    {
+      "r": 19,
+      "c": 25,
+      "code": "H11"
+    },
+    {
+      "r": 19,
+      "c": 26,
+      "code": "H7"
+    },
+    {
+      "r": 19,
+      "c": 27,
+      "code": "G17"
+    },
+    {
+      "r": 36,
+      "c": 21,
+      "code": "G17"
+    },
+    {
+      "r": 36,
+      "c": 23,
+      "code": "G8"
+    },
+    {
+      "r": 36,
+      "c": 25,
+      "code": "H6"
+    }
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": ""
+}

@@ -1,0 +1,128 @@
+{
+  "sample_id": "26_phoenix_upturned_S",
+  "person_id": "p26",
+  "label": "上挑丹凤眼女性 24×32",
+  "batch": "b2",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "generator": "gemini_pro_web",
+  "width": 24,
+  "height": 32,
+  "scale_bucket": "S",
+  "d_eye_cells": 5.42,
+  "det_source": "yunet(0.92)",
+  "edit_roi": [
+    3,
+    4,
+    26,
+    21
+  ],
+  "edit_norm_box": [
+    0.1667,
+    0.0938,
+    0.875,
+    0.8125
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "upturned_phoenix",
+    "gaze": "center",
+    "color": "dark_brown",
+    "state": "open_narrow"
+  },
+  "eye_tags": [
+    "桶S",
+    "上挑丹凤眼",
+    "正视镜头",
+    "低格防糊"
+  ],
+  "inside_diff": 16,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 10,
+      "c": 8,
+      "code": "G8"
+    },
+    {
+      "r": 10,
+      "c": 9,
+      "code": "G14"
+    },
+    {
+      "r": 10,
+      "c": 10,
+      "code": "G14"
+    },
+    {
+      "r": 11,
+      "c": 8,
+      "code": "H16"
+    },
+    {
+      "r": 12,
+      "c": 8,
+      "code": "G17"
+    },
+    {
+      "r": 12,
+      "c": 9,
+      "code": "H7"
+    },
+    {
+      "r": 12,
+      "c": 10,
+      "code": "H11"
+    },
+    {
+      "r": 11,
+      "c": 16,
+      "code": "H16"
+    },
+    {
+      "r": 12,
+      "c": 14,
+      "code": "H11"
+    },
+    {
+      "r": 12,
+      "c": 15,
+      "code": "H7"
+    },
+    {
+      "r": 12,
+      "c": 16,
+      "code": "G17"
+    },
+    {
+      "r": 22,
+      "c": 8,
+      "code": "G8"
+    },
+    {
+      "r": 23,
+      "c": 7,
+      "code": "G17"
+    },
+    {
+      "r": 24,
+      "c": 18,
+      "code": "G14"
+    },
+    {
+      "r": 25,
+      "c": 18,
+      "code": "G17"
+    },
+    {
+      "r": 25,
+      "c": 19,
+      "code": "H6"
+    }
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": ""
+}

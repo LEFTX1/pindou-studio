@@ -1,0 +1,208 @@
+{
+  "sample_id": "27_small_round_glasses_S",
+  "person_id": "p27",
+  "label": "玳瑁圆框眼镜女性 23×31",
+  "batch": "b2",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "generator": "gemini_pro_web",
+  "width": 23,
+  "height": 31,
+  "scale_bucket": "S",
+  "d_eye_cells": 5.46,
+  "det_source": "yunet(0.92)",
+  "edit_roi": [
+    3,
+    3,
+    26,
+    20
+  ],
+  "edit_norm_box": [
+    0.1304,
+    0.0968,
+    0.8696,
+    0.8387
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "medium",
+    "gaze": "center",
+    "color": "dark_brown",
+    "state": "glasses"
+  },
+  "eye_tags": [
+    "桶S",
+    "圆框玳瑁眼镜",
+    "低格镜眼分离",
+    "正视"
+  ],
+  "inside_diff": 29,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 9,
+      "c": 7,
+      "code": "G8"
+    },
+    {
+      "r": 14,
+      "c": 6,
+      "code": "F11"
+    },
+    {
+      "r": 22,
+      "c": 8,
+      "code": "H6"
+    },
+    {
+      "r": 22,
+      "c": 10,
+      "code": "G14"
+    },
+    {
+      "r": 10,
+      "c": 8,
+      "code": "G17"
+    },
+    {
+      "r": 10,
+      "c": 9,
+      "code": "G17"
+    },
+    {
+      "r": 11,
+      "c": 7,
+      "code": "G8"
+    },
+    {
+      "r": 11,
+      "c": 8,
+      "code": "F11"
+    },
+    {
+      "r": 11,
+      "c": 9,
+      "code": "F11"
+    },
+    {
+      "r": 11,
+      "c": 10,
+      "code": "G8"
+    },
+    {
+      "r": 12,
+      "c": 7,
+      "code": "G8"
+    },
+    {
+      "r": 12,
+      "c": 8,
+      "code": "H11"
+    },
+    {
+      "r": 12,
+      "c": 9,
+      "code": "H7"
+    },
+    {
+      "r": 12,
+      "c": 10,
+      "code": "G8"
+    },
+    {
+      "r": 13,
+      "c": 8,
+      "code": "G14"
+    },
+    {
+      "r": 13,
+      "c": 9,
+      "code": "G14"
+    },
+    {
+      "r": 13,
+      "c": 10,
+      "code": "G14"
+    },
+    {
+      "r": 11,
+      "c": 11,
+      "code": "G8"
+    },
+    {
+      "r": 11,
+      "c": 12,
+      "code": "G8"
+    },
+    {
+      "r": 12,
+      "c": 11,
+      "code": "F17"
+    },
+    {
+      "r": 12,
+      "c": 12,
+      "code": "F17"
+    },
+    {
+      "r": 13,
+      "c": 11,
+      "code": "E14"
+    },
+    {
+      "r": 11,
+      "c": 13,
+      "code": "G8"
+    },
+    {
+      "r": 11,
+      "c": 14,
+      "code": "F11"
+    },
+    {
+      "r": 11,
+      "c": 15,
+      "code": "F11"
+    },
+    {
+      "r": 11,
+      "c": 16,
+      "code": "G8"
+    },
+    {
+      "r": 12,
+      "c": 13,
+      "code": "G8"
+    },
+    {
+      "r": 12,
+      "c": 14,
+      "code": "H7"
+    },
+    {
+      "r": 12,
+      "c": 15,
+      "code": "H11"
+    },
+    {
+      "r": 12,
+      "c": 16,
+      "code": "G8"
+    },
+    {
+      "r": 13,
+      "c": 14,
+      "code": "G14"
+    },
+    {
+      "r": 13,
+      "c": 15,
+      "code": "G14"
+    }
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": ""
+}

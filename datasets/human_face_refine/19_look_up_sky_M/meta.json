@@ -1,0 +1,158 @@
+{
+  "sample_id": "19_look_up_sky_M",
+  "person_id": "p19",
+  "label": "蓝眸平头仰视上瞥 46×62",
+  "batch": "b2",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "generator": "gemini_pro_web",
+  "width": 46,
+  "height": 62,
+  "scale_bucket": "M",
+  "d_eye_cells": 8.98,
+  "det_source": "yunet(0.94)",
+  "edit_roi": [
+    6,
+    9,
+    46,
+    37
+  ],
+  "edit_norm_box": [
+    0.1957,
+    0.0968,
+    0.8043,
+    0.7419
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "large_round",
+    "gaze": "upward",
+    "color": "sapphire_blue",
+    "state": "open_upward"
+  },
+  "eye_tags": [
+    "桶M",
+    "明显向上看",
+    "蓝宝石瞳",
+    "下露眼白"
+  ],
+  "inside_diff": 17,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 22,
+      "c": 17,
+      "code": "G17"
+    },
+    {
+      "r": 22,
+      "c": 18,
+      "code": "H16"
+    },
+    {
+      "r": 22,
+      "c": 19,
+      "code": "H16"
+    },
+    {
+      "r": 23,
+      "c": 17,
+      "code": "H11"
+    },
+    {
+      "r": 23,
+      "c": 18,
+      "code": "C20"
+    },
+    {
+      "r": 23,
+      "c": 19,
+      "code": "C7"
+    },
+    {
+      "r": 24,
+      "c": 17,
+      "code": "F17"
+    },
+    {
+      "r": 24,
+      "c": 18,
+      "code": "H19"
+    },
+    {
+      "r": 24,
+      "c": 19,
+      "code": "H10"
+    },
+    {
+      "r": 22,
+      "c": 27,
+      "code": "H16"
+    },
+    {
+      "r": 22,
+      "c": 28,
+      "code": "H16"
+    },
+    {
+      "r": 22,
+      "c": 29,
+      "code": "G17"
+    },
+    {
+      "r": 23,
+      "c": 26,
+      "code": "H11"
+    },
+    {
+      "r": 23,
+      "c": 27,
+      "code": "C7"
+    },
+    {
+      "r": 23,
+      "c": 28,
+      "code": "C20"
+    },
+    {
+      "r": 23,
+      "c": 29,
+      "code": "G17"
+    },
+    {
+      "r": 24,
+      "c": 26,
+      "code": "F17"
+    },
+    {
+      "r": 24,
+      "c": 27,
+      "code": "H19"
+    },
+    {
+      "r": 24,
+      "c": 28,
+      "code": "H10"
+    },
+    {
+      "r": 24,
+      "c": 29,
+      "code": "F17"
+    },
+    {
+      "r": 20,
+      "c": 25,
+      "code": "G21"
+    },
+    {
+      "r": 33,
+      "c": 25,
+      "code": "M14"
+    }
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": ""
+}

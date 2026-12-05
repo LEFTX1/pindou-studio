@@ -1,0 +1,153 @@
+{
+  "sample_id": "23_left3q_indian_M",
+  "person_id": "p23",
+  "label": "左转3/4侧脸南亚女性 46×62",
+  "batch": "b2",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "generator": "gemini_pro_web",
+  "width": 46,
+  "height": 62,
+  "scale_bucket": "M",
+  "d_eye_cells": 8.97,
+  "det_source": "yunet(0.92)",
+  "edit_roi": [
+    5,
+    4,
+    50,
+    39
+  ],
+  "edit_norm_box": [
+    0.087,
+    0.0806,
+    0.8478,
+    0.8065
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "perspective_asym",
+    "gaze": "left_3q",
+    "color": "dark_brown",
+    "state": "open"
+  },
+  "eye_tags": [
+    "桶M",
+    "3/4侧脸左看",
+    "透视近大远小",
+    "浓眉深瞳"
+  ],
+  "inside_diff": 16,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 19,
+      "c": 21,
+      "code": "G17"
+    },
+    {
+      "r": 20,
+      "c": 10,
+      "code": "H16"
+    },
+    {
+      "r": 20,
+      "c": 11,
+      "code": "H6"
+    },
+    {
+      "r": 20,
+      "c": 12,
+      "code": "H16"
+    },
+    {
+      "r": 20,
+      "c": 13,
+      "code": "G17"
+    },
+    {
+      "r": 21,
+      "c": 19,
+      "code": "G13"
+    },
+    {
+      "r": 21,
+      "c": 20,
+      "code": "G21"
+    },
+    {
+      "r": 21,
+      "c": 21,
+      "code": "G21"
+    },
+    {
+      "r": 22,
+      "c": 11,
+      "code": "H16"
+    },
+    {
+      "r": 22,
+      "c": 12,
+      "code": "G17"
+    },
+    {
+      "r": 23,
+      "c": 11,
+      "code": "H7"
+    },
+    {
+      "r": 23,
+      "c": 12,
+      "code": "H16"
+    },
+    {
+      "r": 23,
+      "c": 13,
+      "code": "H11"
+    },
+    {
+      "r": 22,
+      "c": 21,
+      "code": "H7"
+    },
+    {
+      "r": 22,
+      "c": 22,
+      "code": "H16"
+    },
+    {
+      "r": 22,
+      "c": 23,
+      "code": "G17"
+    },
+    {
+      "r": 23,
+      "c": 20,
+      "code": "G14"
+    },
+    {
+      "r": 23,
+      "c": 21,
+      "code": "H7"
+    },
+    {
+      "r": 23,
+      "c": 22,
+      "code": "H19"
+    },
+    {
+      "r": 23,
+      "c": 23,
+      "code": "H11"
+    },
+    {
+      "r": 23,
+      "c": 24,
+      "code": "G14"
+    }
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": ""
+}

@@ -1,0 +1,218 @@
+{
+  "sample_id": "16_wink_right_closed_L",
+  "person_id": "p16",
+  "label": "右闭左睁绿眸Wink 58×78",
+  "batch": "b2",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "generator": "gemini_pro_web",
+  "width": 58,
+  "height": 78,
+  "scale_bucket": "L",
+  "d_eye_cells": 14.49,
+  "det_source": "yunet(0.92)",
+  "edit_roi": [
+    7,
+    7,
+    66,
+    51
+  ],
+  "edit_norm_box": [
+    0.1207,
+    0.0897,
+    0.8793,
+    0.8462
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "asymmetric",
+    "gaze": "center",
+    "color": "emerald_green",
+    "state": "wink_right_closed"
+  },
+  "eye_tags": [
+    "桶L",
+    "镜像Wink",
+    "左绿瞳右闭线",
+    "不对称"
+  ],
+  "inside_diff": 30,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 29,
+      "c": 21,
+      "code": "G8"
+    },
+    {
+      "r": 29,
+      "c": 22,
+      "code": "G8"
+    },
+    {
+      "r": 29,
+      "c": 23,
+      "code": "G8"
+    },
+    {
+      "r": 29,
+      "c": 24,
+      "code": "G14"
+    },
+    {
+      "r": 31,
+      "c": 20,
+      "code": "G17"
+    },
+    {
+      "r": 31,
+      "c": 21,
+      "code": "H16"
+    },
+    {
+      "r": 31,
+      "c": 22,
+      "code": "H7"
+    },
+    {
+      "r": 31,
+      "c": 23,
+      "code": "H16"
+    },
+    {
+      "r": 32,
+      "c": 19,
+      "code": "G17"
+    },
+    {
+      "r": 32,
+      "c": 20,
+      "code": "H11"
+    },
+    {
+      "r": 32,
+      "c": 21,
+      "code": "B12"
+    },
+    {
+      "r": 32,
+      "c": 22,
+      "code": "H7"
+    },
+    {
+      "r": 32,
+      "c": 23,
+      "code": "B7"
+    },
+    {
+      "r": 32,
+      "c": 24,
+      "code": "H11"
+    },
+    {
+      "r": 33,
+      "c": 20,
+      "code": "F17"
+    },
+    {
+      "r": 33,
+      "c": 21,
+      "code": "B25"
+    },
+    {
+      "r": 33,
+      "c": 22,
+      "code": "B7"
+    },
+    {
+      "r": 33,
+      "c": 23,
+      "code": "B25"
+    },
+    {
+      "r": 33,
+      "c": 24,
+      "code": "H19"
+    },
+    {
+      "r": 32,
+      "c": 35,
+      "code": "F17"
+    },
+    {
+      "r": 32,
+      "c": 36,
+      "code": "F17"
+    },
+    {
+      "r": 32,
+      "c": 37,
+      "code": "F17"
+    },
+    {
+      "r": 32,
+      "c": 38,
+      "code": "F17"
+    },
+    {
+      "r": 33,
+      "c": 35,
+      "code": "G17"
+    },
+    {
+      "r": 33,
+      "c": 36,
+      "code": "G8"
+    },
+    {
+      "r": 33,
+      "c": 37,
+      "code": "H16"
+    },
+    {
+      "r": 33,
+      "c": 38,
+      "code": "H16"
+    },
+    {
+      "r": 33,
+      "c": 39,
+      "code": "G8"
+    },
+    {
+      "r": 33,
+      "c": 40,
+      "code": "G21"
+    },
+    {
+      "r": 46,
+      "c": 24,
+      "code": "G8"
+    },
+    {
+      "r": 46,
+      "c": 25,
+      "code": "F19"
+    },
+    {
+      "r": 46,
+      "c": 33,
+      "code": "F6"
+    },
+    {
+      "r": 46,
+      "c": 34,
+      "code": "M14"
+    },
+    {
+      "r": 46,
+      "c": 35,
+      "code": "G8"
+    }
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": ""
+}

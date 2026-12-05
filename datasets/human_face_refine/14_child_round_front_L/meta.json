@@ -1,0 +1,158 @@
+{
+  "sample_id": "14_child_round_front_L",
+  "person_id": "p14",
+  "label": "东亚幼童圆大眼 63×84",
+  "batch": "b2",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "generator": "gemini_pro_web",
+  "width": 63,
+  "height": 84,
+  "scale_bucket": "L",
+  "d_eye_cells": 13.14,
+  "det_source": "yunet(0.93)",
+  "edit_roi": [
+    9,
+    11,
+    67,
+    53
+  ],
+  "edit_norm_box": [
+    0.1746,
+    0.1071,
+    0.8413,
+    0.7976
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "child_large_round",
+    "gaze": "center",
+    "color": "dark_brown",
+    "state": "open_wide"
+  },
+  "eye_tags": [
+    "桶L",
+    "幼童圆大眼",
+    "正视镜头",
+    "深棕高光"
+  ],
+  "inside_diff": 14,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 33,
+      "c": 24,
+      "code": "H16"
+    },
+    {
+      "r": 33,
+      "c": 25,
+      "code": "H7"
+    },
+    {
+      "r": 33,
+      "c": 26,
+      "code": "H2"
+    },
+    {
+      "r": 33,
+      "c": 27,
+      "code": "F11"
+    },
+    {
+      "r": 34,
+      "c": 23,
+      "code": "G21"
+    },
+    {
+      "r": 34,
+      "c": 24,
+      "code": "H11"
+    },
+    {
+      "r": 34,
+      "c": 25,
+      "code": "H7"
+    },
+    {
+      "r": 34,
+      "c": 26,
+      "code": "H16"
+    },
+    {
+      "r": 34,
+      "c": 27,
+      "code": "H19"
+    },
+    {
+      "r": 34,
+      "c": 28,
+      "code": "G21"
+    },
+    {
+      "r": 33,
+      "c": 37,
+      "code": "G14"
+    },
+    {
+      "r": 33,
+      "c": 38,
+      "code": "H7"
+    },
+    {
+      "r": 33,
+      "c": 39,
+      "code": "H2"
+    },
+    {
+      "r": 33,
+      "c": 40,
+      "code": "H16"
+    },
+    {
+      "r": 33,
+      "c": 41,
+      "code": "F11"
+    },
+    {
+      "r": 34,
+      "c": 37,
+      "code": "H19"
+    },
+    {
+      "r": 34,
+      "c": 38,
+      "code": "H16"
+    },
+    {
+      "r": 34,
+      "c": 39,
+      "code": "H7"
+    },
+    {
+      "r": 34,
+      "c": 40,
+      "code": "H11"
+    },
+    {
+      "r": 34,
+      "c": 41,
+      "code": "G21"
+    },
+    {
+      "r": 42,
+      "c": 34,
+      "code": "G8"
+    },
+    {
+      "r": 46,
+      "c": 31,
+      "code": "F17"
+    }
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": ""
+}

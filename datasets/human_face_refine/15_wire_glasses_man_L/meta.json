@@ -1,0 +1,263 @@
+{
+  "sample_id": "15_wire_glasses_man_L",
+  "person_id": "p15",
+  "label": "金丝圆框眼镜男性 58×78",
+  "batch": "b2",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "generator": "gemini_pro_web",
+  "width": 58,
+  "height": 78,
+  "scale_bucket": "L",
+  "d_eye_cells": 13.37,
+  "det_source": "yunet(0.93)",
+  "edit_roi": [
+    8,
+    9,
+    64,
+    50
+  ],
+  "edit_norm_box": [
+    0.1552,
+    0.1026,
+    0.8621,
+    0.8205
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "medium_almond",
+    "gaze": "center",
+    "color": "dark_brown",
+    "state": "thin_wire_glasses"
+  },
+  "eye_tags": [
+    "桶L",
+    "细金丝圆框",
+    "正视清晰",
+    "防镜框粘连"
+  ],
+  "inside_diff": 40,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 31,
+      "c": 21,
+      "code": "G14"
+    },
+    {
+      "r": 31,
+      "c": 22,
+      "code": "G8"
+    },
+    {
+      "r": 31,
+      "c": 23,
+      "code": "G14"
+    },
+    {
+      "r": 31,
+      "c": 34,
+      "code": "G14"
+    },
+    {
+      "r": 31,
+      "c": 35,
+      "code": "G8"
+    },
+    {
+      "r": 31,
+      "c": 36,
+      "code": "G14"
+    },
+    {
+      "r": 32,
+      "c": 20,
+      "code": "G14"
+    },
+    {
+      "r": 32,
+      "c": 21,
+      "code": "H11"
+    },
+    {
+      "r": 32,
+      "c": 22,
+      "code": "H7"
+    },
+    {
+      "r": 32,
+      "c": 23,
+      "code": "H16"
+    },
+    {
+      "r": 32,
+      "c": 24,
+      "code": "H19"
+    },
+    {
+      "r": 32,
+      "c": 25,
+      "code": "G21"
+    },
+    {
+      "r": 32,
+      "c": 34,
+      "code": "H11"
+    },
+    {
+      "r": 32,
+      "c": 35,
+      "code": "H7"
+    },
+    {
+      "r": 32,
+      "c": 36,
+      "code": "H16"
+    },
+    {
+      "r": 32,
+      "c": 37,
+      "code": "H19"
+    },
+    {
+      "r": 31,
+      "c": 19,
+      "code": "G21"
+    },
+    {
+      "r": 32,
+      "c": 19,
+      "code": "G14"
+    },
+    {
+      "r": 33,
+      "c": 19,
+      "code": "G13"
+    },
+    {
+      "r": 34,
+      "c": 20,
+      "code": "G21"
+    },
+    {
+      "r": 35,
+      "c": 21,
+      "code": "G21"
+    },
+    {
+      "r": 35,
+      "c": 22,
+      "code": "G4"
+    },
+    {
+      "r": 35,
+      "c": 23,
+      "code": "G4"
+    },
+    {
+      "r": 35,
+      "c": 24,
+      "code": "G21"
+    },
+    {
+      "r": 34,
+      "c": 25,
+      "code": "G21"
+    },
+    {
+      "r": 33,
+      "c": 26,
+      "code": "G21"
+    },
+    {
+      "r": 32,
+      "c": 26,
+      "code": "G14"
+    },
+    {
+      "r": 32,
+      "c": 27,
+      "code": "G21"
+    },
+    {
+      "r": 32,
+      "c": 28,
+      "code": "G21"
+    },
+    {
+      "r": 32,
+      "c": 29,
+      "code": "G21"
+    },
+    {
+      "r": 32,
+      "c": 30,
+      "code": "G21"
+    },
+    {
+      "r": 32,
+      "c": 31,
+      "code": "G21"
+    },
+    {
+      "r": 32,
+      "c": 32,
+      "code": "G14"
+    },
+    {
+      "r": 33,
+      "c": 32,
+      "code": "G21"
+    },
+    {
+      "r": 34,
+      "c": 33,
+      "code": "G21"
+    },
+    {
+      "r": 35,
+      "c": 34,
+      "code": "G21"
+    },
+    {
+      "r": 35,
+      "c": 35,
+      "code": "G4"
+    },
+    {
+      "r": 35,
+      "c": 36,
+      "code": "G4"
+    },
+    {
+      "r": 35,
+      "c": 37,
+      "code": "G21"
+    },
+    {
+      "r": 34,
+      "c": 38,
+      "code": "G21"
+    },
+    {
+      "r": 33,
+      "c": 38,
+      "code": "G13"
+    },
+    {
+      "r": 32,
+      "c": 38,
+      "code": "G14"
+    },
+    {
+      "r": 31,
+      "c": 39,
+      "code": "G21"
+    }
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": ""
+}

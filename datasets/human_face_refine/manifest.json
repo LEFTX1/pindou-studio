@@ -1,61 +1,87 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05 23:28:19",
-  "total_samples": 12,
+  "updated_at": "2026-12-06 00:28:59",
+  "total_samples": 28,
   "counts_by_status": {
     "gold": 4,
-    "pending_review": 8
+    "pending_review": 24
   },
   "counts_by_scale_bucket": {
-    "M": 8,
-    "S": 4
+    "L": 6,
+    "M": 15,
+    "S": 7
   },
   "counts_by_source_type": {
-    "photoreal_synth": 7,
+    "photoreal_synth": 23,
     "real_photo": 5
   },
   "counts_by_eye_axis": {
     "size": {
-      "asymmetric": 1,
-      "deep_set": 1,
-      "large_almond": 1,
-      "large_round": 2,
-      "medium": 3,
+      "asymmetric": 2,
+      "child_large_round": 1,
+      "crescent_squint": 1,
+      "deep_set": 2,
+      "downturned_puppy": 1,
+      "hooded_senior": 1,
+      "large_almond": 3,
+      "large_round": 3,
+      "medium": 5,
+      "medium_almond": 2,
       "medium_small": 1,
       "narrow_cat": 1,
-      "perspective_asym": 1,
-      "small_monolid": 1
+      "perspective_asym": 2,
+      "small_monolid": 1,
+      "upturned_phoenix": 1,
+      "wide_round": 1
     },
     "gaze": {
-      "center": 4,
+      "center": 15,
       "center_left": 1,
+      "center_right": 1,
       "center_up": 1,
-      "closed": 1,
+      "closed": 2,
       "downward": 1,
       "far_left": 1,
+      "far_right": 1,
+      "left_3q": 1,
       "right_3q": 1,
       "right_forward": 1,
-      "right_up": 1
+      "right_up": 1,
+      "upward": 1
     },
     "color": {
+      "amber_hazel": 1,
       "cool_gray_blue": 1,
-      "dark_brown": 7,
+      "dark_brown": 15,
+      "emerald_green": 1,
       "grayscale_dark": 1,
       "green_hazel": 1,
-      "none_closed": 1,
-      "sky_blue": 1
+      "hazel_brown": 1,
+      "ice_gray": 1,
+      "none_closed": 2,
+      "sapphire_blue": 1,
+      "sky_blue": 1,
+      "steel_blue": 1,
+      "warm_brown": 1
     },
     "state": {
-      "closed": 1,
-      "glasses": 1,
+      "closed": 2,
+      "glasses": 2,
+      "hair_occlusion": 1,
       "half_lidded": 1,
-      "open": 3,
-      "open_narrow": 1,
-      "open_soft": 1,
-      "open_wide": 1,
+      "laugh_crescent": 1,
+      "open": 6,
+      "open_narrow": 2,
+      "open_soft": 3,
+      "open_upward": 1,
+      "open_wide": 2,
+      "rembrandt_lighting": 1,
       "smile_squint": 1,
       "squint": 1,
-      "wink_left_closed": 1
+      "surprised_wide": 1,
+      "thin_wire_glasses": 1,
+      "wink_left_closed": 1,
+      "wink_right_closed": 1
     }
   },
   "samples": [
@@ -468,6 +494,551 @@
         "3/4侧脸右看",
         "透视近大远小",
         "深肤色高光"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "13_amber_look_right_L",
+      "person_id": "p13",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "L",
+      "d_eye_cells": 13.28,
+      "grid_size": [
+        61,
+        82
+      ],
+      "edit_roi": [
+        5,
+        10,
+        65,
+        51
+      ],
+      "inside_diff": 34,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "large_almond",
+        "gaze": "far_right",
+        "color": "amber_hazel",
+        "state": "open"
+      },
+      "eye_tags": [
+        "桶L",
+        "大杏眼",
+        "明显右看",
+        "琥珀金棕",
+        "左露眼白"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "14_child_round_front_L",
+      "person_id": "p14",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "L",
+      "d_eye_cells": 13.14,
+      "grid_size": [
+        63,
+        84
+      ],
+      "edit_roi": [
+        9,
+        11,
+        67,
+        53
+      ],
+      "inside_diff": 14,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "child_large_round",
+        "gaze": "center",
+        "color": "dark_brown",
+        "state": "open_wide"
+      },
+      "eye_tags": [
+        "桶L",
+        "幼童圆大眼",
+        "正视镜头",
+        "深棕高光"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "15_wire_glasses_man_L",
+      "person_id": "p15",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "L",
+      "d_eye_cells": 13.37,
+      "grid_size": [
+        58,
+        78
+      ],
+      "edit_roi": [
+        8,
+        9,
+        64,
+        50
+      ],
+      "inside_diff": 40,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "medium_almond",
+        "gaze": "center",
+        "color": "dark_brown",
+        "state": "thin_wire_glasses"
+      },
+      "eye_tags": [
+        "桶L",
+        "细金丝圆框",
+        "正视清晰",
+        "防镜框粘连"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "16_wink_right_closed_L",
+      "person_id": "p16",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "L",
+      "d_eye_cells": 14.49,
+      "grid_size": [
+        58,
+        78
+      ],
+      "edit_roi": [
+        7,
+        7,
+        66,
+        51
+      ],
+      "inside_diff": 30,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "asymmetric",
+        "gaze": "center",
+        "color": "emerald_green",
+        "state": "wink_right_closed"
+      },
+      "eye_tags": [
+        "桶L",
+        "镜像Wink",
+        "左绿瞳右闭线",
+        "不对称"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "17_senior_warm_hooded_L",
+      "person_id": "p17",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "L",
+      "d_eye_cells": 13.54,
+      "grid_size": [
+        58,
+        78
+      ],
+      "edit_roi": [
+        6,
+        8,
+        66,
+        50
+      ],
+      "inside_diff": 35,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "hooded_senior",
+        "gaze": "center",
+        "color": "steel_blue",
+        "state": "open_soft"
+      },
+      "eye_tags": [
+        "桶L",
+        "高龄褶皱眼皮",
+        "钢蓝瞳",
+        "银须皱纹"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "18_dark_skin_woman_L",
+      "person_id": "p18",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "L",
+      "d_eye_cells": 14.51,
+      "grid_size": [
+        58,
+        78
+      ],
+      "edit_roi": [
+        5,
+        6,
+        67,
+        51
+      ],
+      "inside_diff": 20,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "large_almond",
+        "gaze": "center",
+        "color": "dark_brown",
+        "state": "open"
+      },
+      "eye_tags": [
+        "桶L",
+        "深肤色对比",
+        "正视镜头",
+        "高光瞳孔"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "19_look_up_sky_M",
+      "person_id": "p19",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "M",
+      "d_eye_cells": 8.98,
+      "grid_size": [
+        46,
+        62
+      ],
+      "edit_roi": [
+        6,
+        9,
+        46,
+        37
+      ],
+      "inside_diff": 17,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "large_round",
+        "gaze": "upward",
+        "color": "sapphire_blue",
+        "state": "open_upward"
+      },
+      "eye_tags": [
+        "桶M",
+        "明显向上看",
+        "蓝宝石瞳",
+        "下露眼白"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "20_bangs_occlude_M",
+      "person_id": "p20",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "M",
+      "d_eye_cells": 10.1,
+      "grid_size": [
+        42,
+        56
+      ],
+      "edit_roi": [
+        1,
+        5,
+        44,
+        37
+      ],
+      "inside_diff": 9,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "medium_almond",
+        "gaze": "center",
+        "color": "dark_brown",
+        "state": "hair_occlusion"
+      },
+      "eye_tags": [
+        "桶M",
+        "发丝部分遮挡",
+        "保原生发丝",
+        "正视"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "21_laugh_crescent_M",
+      "person_id": "p21",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "M",
+      "d_eye_cells": 9.72,
+      "grid_size": [
+        42,
+        56
+      ],
+      "edit_roi": [
+        5,
+        6,
+        47,
+        36
+      ],
+      "inside_diff": 40,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "crescent_squint",
+        "gaze": "center",
+        "color": "dark_brown",
+        "state": "laugh_crescent"
+      },
+      "eye_tags": [
+        "桶M",
+        "月牙笑眼",
+        "露齿笑",
+        "禁止撑大圆眼"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "22_closed_peaceful_man_M",
+      "person_id": "p22",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "M",
+      "d_eye_cells": 9.49,
+      "grid_size": [
+        42,
+        56
+      ],
+      "edit_roi": [
+        5,
+        6,
+        45,
+        36
+      ],
+      "inside_diff": 34,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "medium",
+        "gaze": "closed",
+        "color": "none_closed",
+        "state": "closed"
+      },
+      "eye_tags": [
+        "桶M",
+        "双目紧闭",
+        "负样本",
+        "禁画瞳孔"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "23_left3q_indian_M",
+      "person_id": "p23",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "M",
+      "d_eye_cells": 8.97,
+      "grid_size": [
+        46,
+        62
+      ],
+      "edit_roi": [
+        5,
+        4,
+        50,
+        39
+      ],
+      "inside_diff": 16,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "perspective_asym",
+        "gaze": "left_3q",
+        "color": "dark_brown",
+        "state": "open"
+      },
+      "eye_tags": [
+        "桶M",
+        "3/4侧脸左看",
+        "透视近大远小",
+        "浓眉深瞳"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "24_side_shadow_M",
+      "person_id": "p24",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "M",
+      "d_eye_cells": 9.02,
+      "grid_size": [
+        42,
+        56
+      ],
+      "edit_roi": [
+        7,
+        7,
+        45,
+        35
+      ],
+      "inside_diff": 12,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "deep_set",
+        "gaze": "center",
+        "color": "ice_gray",
+        "state": "rembrandt_lighting"
+      },
+      "eye_tags": [
+        "桶M",
+        "半脸阴影光照",
+        "冰灰瞳",
+        "不均光防漂白"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "25_wide_surprised_M",
+      "person_id": "p25",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "M",
+      "d_eye_cells": 9.55,
+      "grid_size": [
+        42,
+        56
+      ],
+      "edit_roi": [
+        3,
+        7,
+        47,
+        37
+      ],
+      "inside_diff": 29,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "wide_round",
+        "gaze": "center",
+        "color": "hazel_brown",
+        "state": "surprised_wide"
+      },
+      "eye_tags": [
+        "桶M",
+        "惊愕睁大",
+        "四周露白",
+        "挑眉"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "26_phoenix_upturned_S",
+      "person_id": "p26",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "S",
+      "d_eye_cells": 5.42,
+      "grid_size": [
+        24,
+        32
+      ],
+      "edit_roi": [
+        3,
+        4,
+        26,
+        21
+      ],
+      "inside_diff": 16,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "upturned_phoenix",
+        "gaze": "center",
+        "color": "dark_brown",
+        "state": "open_narrow"
+      },
+      "eye_tags": [
+        "桶S",
+        "上挑丹凤眼",
+        "正视镜头",
+        "低格防糊"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "27_small_round_glasses_S",
+      "person_id": "p27",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "S",
+      "d_eye_cells": 5.46,
+      "grid_size": [
+        23,
+        31
+      ],
+      "edit_roi": [
+        3,
+        3,
+        26,
+        20
+      ],
+      "inside_diff": 29,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "medium",
+        "gaze": "center",
+        "color": "dark_brown",
+        "state": "glasses"
+      },
+      "eye_tags": [
+        "桶S",
+        "圆框玳瑁眼镜",
+        "低格镜眼分离",
+        "正视"
+      ],
+      "review_verdict": "",
+      "review_reason": ""
+    },
+    {
+      "sample_id": "28_downturned_puppy_S",
+      "person_id": "p28",
+      "dataset_status": "pending_review",
+      "source_type": "photoreal_synth",
+      "scale_bucket": "S",
+      "d_eye_cells": 5.29,
+      "grid_size": [
+        23,
+        31
+      ],
+      "edit_roi": [
+        2,
+        4,
+        25,
+        20
+      ],
+      "inside_diff": 16,
+      "outside_diff": 0,
+      "eye_axes": {
+        "size": "downturned_puppy",
+        "gaze": "center_right",
+        "color": "warm_brown",
+        "state": "open_soft"
+      },
+      "eye_tags": [
+        "桶S",
+        "温和下垂眼",
+        "轻向右看",
+        "暖棕瞳"
       ],
       "review_verdict": "",
       "review_reason": ""

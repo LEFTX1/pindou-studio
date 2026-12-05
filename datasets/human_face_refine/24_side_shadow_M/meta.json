@@ -1,0 +1,113 @@
+{
+  "sample_id": "24_side_shadow_M",
+  "person_id": "p24",
+  "label": "伦勃朗侧光冰灰瞳 42×56",
+  "batch": "b2",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "generator": "gemini_pro_web",
+  "width": 42,
+  "height": 56,
+  "scale_bucket": "M",
+  "d_eye_cells": 9.02,
+  "det_source": "yunet(0.93)",
+  "edit_roi": [
+    7,
+    7,
+    45,
+    35
+  ],
+  "edit_norm_box": [
+    0.1667,
+    0.125,
+    0.8333,
+    0.8036
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "deep_set",
+    "gaze": "center",
+    "color": "ice_gray",
+    "state": "rembrandt_lighting"
+  },
+  "eye_tags": [
+    "桶M",
+    "半脸阴影光照",
+    "冰灰瞳",
+    "不均光防漂白"
+  ],
+  "inside_diff": 12,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 22,
+      "c": 15,
+      "code": "G14"
+    },
+    {
+      "r": 22,
+      "c": 16,
+      "code": "H16"
+    },
+    {
+      "r": 22,
+      "c": 17,
+      "code": "H16"
+    },
+    {
+      "r": 23,
+      "c": 15,
+      "code": "H19"
+    },
+    {
+      "r": 23,
+      "c": 16,
+      "code": "H15"
+    },
+    {
+      "r": 23,
+      "c": 17,
+      "code": "H7"
+    },
+    {
+      "r": 23,
+      "c": 18,
+      "code": "G17"
+    },
+    {
+      "r": 24,
+      "c": 16,
+      "code": "G21"
+    },
+    {
+      "r": 23,
+      "c": 24,
+      "code": "M15"
+    },
+    {
+      "r": 23,
+      "c": 25,
+      "code": "H6"
+    },
+    {
+      "r": 23,
+      "c": 26,
+      "code": "M15"
+    },
+    {
+      "r": 33,
+      "c": 20,
+      "code": "M14"
+    },
+    {
+      "r": 33,
+      "c": 21,
+      "code": "F19"
+    }
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": ""
+}

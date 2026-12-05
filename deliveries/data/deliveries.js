@@ -1,5 +1,774 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v2.5.0-human-eye-dataset-b2",
+    "version": "v2.5.0-human-eye-dataset-b2",
+    "build": "40-human-eye-dataset-b2",
+    "title": "Batch-2 人类眼部数据集全覆盖扩充（新增 16 例 13~28 · 含 6 例高格桶 L + 7 例桶 M + 3 例微格桶 S · ROI 硬锁精修）",
+    "commit": "Add Batch-2 human eye dataset (16 photorealistic samples 13-28 across Bucket L/M/S) with ROI-locked surgical refinement",
+    "apkInfo": "Batch-2 共扩展 16 张高清写实人像（全由多账号 Gemini Pro Web 生成 1792×2400 原图，经双轮视觉自检筛选），将总样本库从 12 例扩充至 28 例（桶S=7 / 桶M=15 / 桶L=6），补齐高格桶 L 空白，并全维度覆盖远右看/仰视上瞥/左3/4透视、琥珀/祖母绿/钢蓝/蓝宝石/冰灰/榛褐虹膜、月牙笑眼/惊愕睁大/闭眼/右Wink、极细金丝框/玳瑁圆框、碎刘海遮挡及伦勃朗明暗侧光。4 例 Batch-1 已锁定 🏆 Gold 保持零改动。",
+    "directions": [
+      "【首次覆盖 Bucket L 高格密度（13~18 · d_eye=13.14~14.51）】完整保留 58~63 宽网格中的虹膜环、深瞳(H7)、单格眼神高光(H1/H2)、细金丝眼镜与高龄褶皱上睑细节。",
+      "【严格执行 Batch-1 八条像素铁律 + 零越界】全部 16 例均通过 `paint_cells` 框外越界阻断测试与逐格比对校验（outside_diff = 0），严守发丝零覆盖、负样本不画伪瞳、单行自然露齿及明暗光照保真。",
+      "【逐个过目终审指引】请在 #M01 矩阵点开「脸部特写」逐个审阅 16 例新增样本，一键点 🏆 入训练集 (Gold) 或 🔧 退回重修并附原因。"
+    ],
+    "matrices": [
+      {
+        "code": "M01",
+        "title": "Batch-2 人类眼部精修数据集总览矩阵（13~28 · 共 16 例 · S/M/L 全尺度）",
+        "tag": "Batch-2 终审",
+        "columns": [
+          "算法直出 vs 当前精修（右格点 🏆 入训练集 (Gold) / 🔧 退回重修）"
+        ],
+        "rows": [
+          {
+            "sampleId": "13_amber_look_right_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "大杏眼",
+              "明显右看",
+              "琥珀金棕",
+              "左露眼白"
+            ],
+            "label": "13. 琥珀眸右看女性 61×82",
+            "sublabel": "琥珀金瞳明显右看 · 左露干净眼白 · 精修 34 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_13_amber_look_right_L.jpg",
+            "cells": [
+              {
+                "size": "61×82 · 桶L · (+34/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/13_amber_look_right_L_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/13_amber_look_right_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/13_amber_look_right_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/13_amber_look_right_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "14_child_round_front_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "幼童圆大眼",
+              "正视镜头",
+              "深棕高光"
+            ],
+            "label": "14. 东亚幼童圆大眼 63×84",
+            "sublabel": "幼童对称大圆眼 · 双瞳高光点亮 · 精修 14 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_14_child_round_front_L.jpg",
+            "cells": [
+              {
+                "size": "63×84 · 桶L · (+14/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/14_child_round_front_L_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/14_child_round_front_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/14_child_round_front_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/14_child_round_front_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "15_wire_glasses_man_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "细金丝圆框",
+              "正视清晰",
+              "防镜框粘连"
+            ],
+            "label": "15. 金丝圆框眼镜男性 58×78",
+            "sublabel": "细金丝圆框镜眼分离 · 右眼重睁对称 · 精修 40 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_15_wire_glasses_man_L.jpg",
+            "cells": [
+              {
+                "size": "58×78 · 桶L · (+40/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/15_wire_glasses_man_L_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/15_wire_glasses_man_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/15_wire_glasses_man_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/15_wire_glasses_man_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "16_wink_right_closed_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "镜像Wink",
+              "左绿瞳右闭线",
+              "不对称"
+            ],
+            "label": "16. 右闭左睁绿眸Wink 58×78",
+            "sublabel": "左绿宝石瞳高光 · 右闭眼流畅弯线 · 精修 30 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_16_wink_right_closed_L.jpg",
+            "cells": [
+              {
+                "size": "58×78 · 桶L · (+30/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/16_wink_right_closed_L_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/16_wink_right_closed_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/16_wink_right_closed_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/16_wink_right_closed_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "17_senior_warm_hooded_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "高龄褶皱眼皮",
+              "钢蓝瞳",
+              "银须皱纹"
+            ],
+            "label": "17. 银须老人钢蓝深眼窝 58×78",
+            "sublabel": "银须老人深眼窝钢蓝瞳 · 明暗光影保真 · 精修 35 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_17_senior_warm_hooded_L.jpg",
+            "cells": [
+              {
+                "size": "58×78 · 桶L · (+35/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/17_senior_warm_hooded_L_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/17_senior_warm_hooded_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/17_senior_warm_hooded_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/17_senior_warm_hooded_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "18_dark_skin_woman_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "深肤色对比",
+              "正视镜头",
+              "高光瞳孔"
+            ],
+            "label": "18. 深肤色女性正视 58×78",
+            "sublabel": "深肤色大杏眼 · 适度眼白与对称高光 · 精修 20 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_18_dark_skin_woman_L.jpg",
+            "cells": [
+              {
+                "size": "58×78 · 桶L · (+20/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/18_dark_skin_woman_L_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/18_dark_skin_woman_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/18_dark_skin_woman_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/18_dark_skin_woman_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "19_look_up_sky_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "明显向上看",
+              "蓝宝石瞳",
+              "下露眼白"
+            ],
+            "label": "19. 蓝眸平头仰视上瞥 46×62",
+            "sublabel": "蓝宝石瞳明显上瞥 · 下缘露出干净眼白 · 精修 17 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_19_look_up_sky_M.jpg",
+            "cells": [
+              {
+                "size": "46×62 · 桶M · (+17/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/19_look_up_sky_M_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/19_look_up_sky_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/19_look_up_sky_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/19_look_up_sky_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "20_bangs_occlude_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "发丝部分遮挡",
+              "保原生发丝",
+              "正视"
+            ],
+            "label": "20. 偏分碎刘海遮眉角 42×56",
+            "sublabel": "100% 保原生碎刘海遮眉 · 清除 C18 蓝绿杂色 · 精修 9 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_20_bangs_occlude_M.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M · (+9/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/20_bangs_occlude_M_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/20_bangs_occlude_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/20_bangs_occlude_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/20_bangs_occlude_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "21_laugh_crescent_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "月牙笑眼",
+              "露齿笑",
+              "禁止撑大圆眼"
+            ],
+            "label": "21. 爽朗大笑月牙眯眼 42×56",
+            "sublabel": "爽朗月牙笑眼 · 单行洁白露齿笑 · 精修 40 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_21_laugh_crescent_M.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M · (+40/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/21_laugh_crescent_M_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/21_laugh_crescent_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/21_laugh_crescent_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/21_laugh_crescent_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "22_closed_peaceful_man_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "双目紧闭",
+              "负样本",
+              "禁画瞳孔"
+            ],
+            "label": "22. 闭目男性负样本 42×56",
+            "sublabel": "双目闭眼负样本 · 零瞳孔零发丝蓝噪 · 精修 34 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_22_closed_peaceful_man_M.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M · (+34/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/22_closed_peaceful_man_M_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/22_closed_peaceful_man_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/22_closed_peaceful_man_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/22_closed_peaceful_man_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "23_left3q_indian_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "3/4侧脸左看",
+              "透视近大远小",
+              "浓眉深瞳"
+            ],
+            "label": "23. 左转3/4侧脸南亚女性 46×62",
+            "sublabel": "左转 3/4 侧脸透视 · 近大远小左看 · 精修 16 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_23_left3q_indian_M.jpg",
+            "cells": [
+              {
+                "size": "46×62 · 桶M · (+16/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/23_left3q_indian_M_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/23_left3q_indian_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/23_left3q_indian_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/23_left3q_indian_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "24_side_shadow_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "半脸阴影光照",
+              "冰灰瞳",
+              "不均光防漂白"
+            ],
+            "label": "24. 伦勃朗侧光冰灰瞳 42×56",
+            "sublabel": "伦勃朗侧光 · 受光冰灰瞳与暗影克制可读 · 精修 12 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_24_side_shadow_M.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M · (+12/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/24_side_shadow_M_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/24_side_shadow_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/24_side_shadow_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/24_side_shadow_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "25_wide_surprised_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "惊愕睁大",
+              "四周露白",
+              "挑眉"
+            ],
+            "label": "25. 惊愕睁大眼榛褐瞳 42×56",
+            "sublabel": "惊愕睁大榛褐瞳 · 四周白巩膜与挑眉 · 精修 29 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_25_wide_surprised_M.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M · (+29/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/25_wide_surprised_M_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/25_wide_surprised_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/25_wide_surprised_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/25_wide_surprised_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "26_phoenix_upturned_S",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶S",
+              "上挑丹凤眼",
+              "正视镜头",
+              "低格防糊"
+            ],
+            "label": "26. 上挑丹凤眼女性 24×32",
+            "sublabel": "24×32 极低格上挑丹凤眼 · 清零 C12 蓝噪 · 精修 16 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_26_phoenix_upturned_S.jpg",
+            "cells": [
+              {
+                "size": "24×32 · 桶S · (+16/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/26_phoenix_upturned_S_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/26_phoenix_upturned_S_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/26_phoenix_upturned_S_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/26_phoenix_upturned_S_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "27_small_round_glasses_S",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶S",
+              "圆框玳瑁眼镜",
+              "低格镜眼分离",
+              "正视"
+            ],
+            "label": "27. 玳瑁圆框眼镜女性 23×31",
+            "sublabel": "23×31 极低格玳瑁圆框 · 打散黑条桥显瞳 · 精修 29 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_27_small_round_glasses_S.jpg",
+            "cells": [
+              {
+                "size": "23×31 · 桶S · (+29/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/27_small_round_glasses_S_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/27_small_round_glasses_S_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/27_small_round_glasses_S_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/27_small_round_glasses_S_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "28_downturned_puppy_S",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶S",
+              "温和下垂眼",
+              "轻向右看",
+              "暖棕瞳"
+            ],
+            "label": "28. 微垂狗狗眼轻右瞥 23×31",
+            "sublabel": "23×31 微垂狗狗眼 · 找回消失双瞳并轻右瞥 · 精修 16 格 / 框外 0",
+            "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_28_downturned_puppy_S.jpg",
+            "cells": [
+              {
+                "size": "23×31 · 桶S · (+16/外0)",
+                "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/28_downturned_puppy_S_before.jpg",
+                "afterImg": "assets/v2.5.0-human-eye-dataset-b2/28_downturned_puppy_S_after.jpg",
+                "beforeCropImg": "assets/v2.5.0-human-eye-dataset-b2/28_downturned_puppy_S_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.0-human-eye-dataset-b2/28_downturned_puppy_S_after_crop.jpg"
+              }
+            ]
+          }
+        ],
+        "note": "全部 16 例均保留独立 before/after/before_crop/after_crop 文件，点击「脸部特写」可逐例直比眼部结构、视线方向与色阶还原。"
+      }
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "sampleId": "13_amber_look_right_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "大杏眼",
+          "明显右看",
+          "琥珀金棕",
+          "左露眼白"
+        ],
+        "title": "#13 · 琥珀眸右看女性 61×82 [13_amber_look_right_L] · 琥珀金瞳明显右看 · 左露干净眼白",
+        "tag": "Batch-2 · 桶L · d_eye=13.28",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_13_amber_look_right_L.jpg",
+        "beforeLabel": "算法直出：左眼偏灰糊(H3/H16)，琥珀金色丢失，右眉散乱",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/13_amber_look_right_L_before_crop.jpg",
+        "afterLabel": "精修后：双瞳 r29~30 琥珀金棕(G10/G5)+黑瞳(H7)明显右移，左侧露出干净 H19 眼白，眉拱顺滑+柔化上唇",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/13_amber_look_right_L_after_crop.jpg",
+        "note": "锁定 edit_roi=[5, 10, 65, 51]，实测框外越界改动=0 格（共精修 34 格）。首次覆盖 Bucket L（d_eye=13.28）向右极眺视线样本，双目琥珀色阶与右瞥视线精准对齐。"
+      },
+      {
+        "code": "02",
+        "sampleId": "14_child_round_front_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "幼童圆大眼",
+          "正视镜头",
+          "深棕高光"
+        ],
+        "title": "#14 · 东亚幼童圆大眼 63×84 [14_child_round_front_L] · 幼童对称大圆眼 · 双瞳高光点亮",
+        "tag": "Batch-2 · 桶L · d_eye=13.14",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_14_child_round_front_L.jpg",
+        "beforeLabel": "算法直出：右侧眼偏眯且不对称，眼白有灰红杂斑",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/14_child_round_front_L_before_crop.jpg",
+        "afterLabel": "精修后：左右对称饱满圆瞳(H16/H7)+鼻侧对称高光(H2)+干净眼白，保留幼童稚气鼻唇与蓝衣",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/14_child_round_front_L_after_crop.jpg",
+        "note": "锁定 edit_roi=[9, 11, 67, 53]，实测框外越界改动=0 格（共精修 14 格）。Bucket L 幼童圆眼特写（d_eye=13.14），消除右眼量化窄眯与杂斑，保留高光神采。"
+      },
+      {
+        "code": "03",
+        "sampleId": "15_wire_glasses_man_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "细金丝圆框",
+          "正视清晰",
+          "防镜框粘连"
+        ],
+        "title": "#15 · 金丝圆框眼镜男性 58×78 [15_wire_glasses_man_L] · 细金丝圆框镜眼分离 · 右眼重睁对称",
+        "tag": "Batch-2 · 桶L · d_eye=13.37",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_15_wire_glasses_man_L.jpg",
+        "beforeLabel": "算法直出：右眼量化塌陷成眯缝横线，细金丝圆框几乎消失",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/15_wire_glasses_man_L_before_crop.jpg",
+        "afterLabel": "精修后：双目重塑为对称清晰深棕杏眼；G4/G21 轻薄香槟金单格轮廓勾勒圆框与鼻梁桥，防粗黑框粘连",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/15_wire_glasses_man_L_after_crop.jpg",
+        "note": "锁定 edit_roi=[8, 9, 64, 50]，实测框外越界改动=0 格（共精修 40 格）。验证超细金属线框在高格密度下的镜眼分离与肤色透底自然度。"
+      },
+      {
+        "code": "04",
+        "sampleId": "16_wink_right_closed_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "镜像Wink",
+          "左绿瞳右闭线",
+          "不对称"
+        ],
+        "title": "#16 · 右闭左睁绿眸Wink 58×78 [16_wink_right_closed_L] · 左绿宝石瞳高光 · 右闭眼流畅弯线",
+        "tag": "Batch-2 · 桶L · d_eye=14.49",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_16_wink_right_closed_L.jpg",
+        "beforeLabel": "算法直出：左眼框内含 E21 粉噪与杂斑，右 Wink 呈粗黑方糊块",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/16_wink_right_closed_L_before_crop.jpg",
+        "afterLabel": "精修后：左眼 B12/B7/B25 祖母绿虹膜+黑瞳+干净眼白；右闭眼收细为 r33 流畅弯睫线(0 伪瞳孔)",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/16_wink_right_closed_L_after_crop.jpg",
+        "note": "锁定 edit_roi=[7, 7, 66, 51]，实测框外越界改动=0 格（共精修 30 格）。与 Batch-1 左闭右睁构成对称镜像 Wink，强化单眼不对称眨眼样本覆盖。"
+      },
+      {
+        "code": "05",
+        "sampleId": "17_senior_warm_hooded_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "高龄褶皱眼皮",
+          "钢蓝瞳",
+          "银须皱纹"
+        ],
+        "title": "#17 · 银须老人钢蓝深眼窝 58×78 [17_senior_warm_hooded_L] · 银须老人深眼窝钢蓝瞳 · 明暗光影保真",
+        "tag": "Batch-2 · 桶L · d_eye=13.54",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_17_senior_warm_hooded_L.jpg",
+        "beforeLabel": "算法直出：银白浓眉融入肤色，深眼窝钢蓝瞳沦为黑泥",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/17_senior_warm_hooded_L_before_crop.jpg",
+        "afterLabel": "精修后：左明 H11/H3、右暗 M2/H3 银眉清晰分离上睑；M3/H15 钢蓝瞳藏于深眼窝下，顺滑白须笑纹",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/17_senior_warm_hooded_L_after_crop.jpg",
+        "note": "锁定 edit_roi=[6, 8, 66, 50]，实测框外越界改动=0 格（共精修 35 格）。高龄褶皱眼皮 + 银须 + 左右侧光照反差的高难度样本，严格保留原生受光明暗对比。"
+      },
+      {
+        "code": "06",
+        "sampleId": "18_dark_skin_woman_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "深肤色对比",
+          "正视镜头",
+          "高光瞳孔"
+        ],
+        "title": "#18 · 深肤色女性正视 58×78 [18_dark_skin_woman_L] · 深肤色大杏眼 · 适度眼白与对称高光",
+        "tag": "Batch-2 · 桶L · d_eye=14.51",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_18_dark_skin_woman_L.jpg",
+        "beforeLabel": "算法直出：外角 A23 黄块过亮炸眼且杂有 M8 紫斑",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/18_dark_skin_woman_L_before_crop.jpg",
+        "afterLabel": "精修后：清除 M8/A23 噪点，精准还原深肤色对比下的黑瞳 H7+克制 H19/H11 眼白+H2 高光与饱满双唇",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/18_dark_skin_woman_L_after_crop.jpg",
+        "note": "锁定 edit_roi=[5, 6, 67, 51]，实测框外越界改动=0 格（共精修 20 格）。补齐深肤色（Fitzpatrick VI 型）女性大眼正视高清样本。"
+      },
+      {
+        "code": "07",
+        "sampleId": "19_look_up_sky_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "明显向上看",
+          "蓝宝石瞳",
+          "下露眼白"
+        ],
+        "title": "#19 · 蓝眸平头仰视上瞥 46×62 [19_look_up_sky_M] · 蓝宝石瞳明显上瞥 · 下缘露出干净眼白",
+        "tag": "Batch-2 · 桶M · d_eye=8.98",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_19_look_up_sky_M.jpg",
+        "beforeLabel": "算法直出：左瞳误量化为亮紫 D25，与右眼蓝 C20 严重色差",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/19_look_up_sky_M_before_crop.jpg",
+        "afterLabel": "精修后：统一双瞳为 C20/C7 蓝宝石色并贴紧 r22 上睑高挂，r24 下缘稳定露出 H19/H10 下眼白",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/19_look_up_sky_M_after_crop.jpg",
+        "note": "锁定 edit_roi=[6, 9, 46, 37]，实测框外越界改动=0 格（共精修 17 格）。典型向上仰视（upward gaze）样本，上贴黑瞳+下露眼白信号明确。"
+      },
+      {
+        "code": "08",
+        "sampleId": "20_bangs_occlude_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "发丝部分遮挡",
+          "保原生发丝",
+          "正视"
+        ],
+        "title": "#20 · 偏分碎刘海遮眉角 42×56 [20_bangs_occlude_M] · 100% 保原生碎刘海遮眉 · 清除 C18 蓝绿杂色",
+        "tag": "Batch-2 · 桶M · d_eye=10.1",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_20_bangs_occlude_M.jpg",
+        "beforeLabel": "算法直出：额头/领口残留 C18/B23/F7 彩噪，眼内掺 M9/F20 杂点",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/20_bangs_occlude_M_before_crop.jpg",
+        "afterLabel": "精修后：严格不覆写任何一格刘海发丝；仅清除彩噪并均衡发帘下方深棕双瞳与微露眼角",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/20_bangs_occlude_M_after_crop.jpg",
+        "note": "锁定 edit_roi=[1, 5, 44, 37]，实测框外越界改动=0 格（共精修 9 格）。严格执行第 1 条铁律（Hair/Bangs Zero Clobbering）的部分遮挡样本。"
+      },
+      {
+        "code": "09",
+        "sampleId": "21_laugh_crescent_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "月牙笑眼",
+          "露齿笑",
+          "禁止撑大圆眼"
+        ],
+        "title": "#21 · 爽朗大笑月牙眯眼 42×56 [21_laugh_crescent_M] · 爽朗月牙笑眼 · 单行洁白露齿笑",
+        "tag": "Batch-2 · 桶M · d_eye=9.72",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_21_laugh_crescent_M.jpg",
+        "beforeLabel": "算法直出：笑眼化成错位褐黑斑点，牙齿浑黄伴大块 H7 黑洞",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/21_laugh_crescent_M_before_crop.jpg",
+        "afterLabel": "精修后：双目重塑为 r22 对称上弯月牙笑眼线+微笑高颧骨；r32 收束为单行 H1/H19 洁白齐整笑牙",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/21_laugh_crescent_M_after_crop.jpg",
+        "note": "锁定 edit_roi=[5, 6, 47, 36]，实测框外越界改动=0 格（共精修 40 格）。严格遵循负样本约束：月牙笑眼禁止强行撑大画圆瞳。"
+      },
+      {
+        "code": "10",
+        "sampleId": "22_closed_peaceful_man_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "双目紧闭",
+          "负样本",
+          "禁画瞳孔"
+        ],
+        "title": "#22 · 闭目男性负样本 42×56 [22_closed_peaceful_man_M] · 双目闭眼负样本 · 零瞳孔零发丝蓝噪",
+        "tag": "Batch-2 · 桶M · d_eye=9.49",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_22_closed_peaceful_man_M.jpg",
+        "beforeLabel": "算法直出：闭眼线断裂模糊，黑发内混有大量 C18 深蓝杂格",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/22_closed_peaceful_man_M_before_crop.jpg",
+        "afterLabel": "精修后：双目 r22 勾勒平滑柔顺下弧闭眼睫线（零瞳孔/零眼白），彻底清理发际与衣领 C18 杂格",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/22_closed_peaceful_man_M_after_crop.jpg",
+        "note": "锁定 edit_roi=[5, 6, 45, 36]，实测框外越界改动=0 格（共精修 34 格）。闭眼负样本扩充至 2 例，消除发丝蓝偏噪点。"
+      },
+      {
+        "code": "11",
+        "sampleId": "23_left3q_indian_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "3/4侧脸左看",
+          "透视近大远小",
+          "浓眉深瞳"
+        ],
+        "title": "#23 · 左转3/4侧脸南亚女性 46×62 [23_left3q_indian_M] · 左转 3/4 侧脸透视 · 近大远小左看",
+        "tag": "Batch-2 · 桶M · d_eye=8.97",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_23_left3q_indian_M.jpg",
+        "beforeLabel": "算法直出：远端左眼糊入黑发暗部，近端右眼带 H23 灰绿杂斑",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/23_left3q_indian_M_before_crop.jpg",
+        "afterLabel": "精修后：近端右眼清晰左看(H7 瞳+H19/H11 右露白)，远端左眼紧凑分明并摆脱发丝粘连",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/23_left3q_indian_M_after_crop.jpg",
+        "note": "锁定 edit_roi=[5, 4, 50, 39]，实测框外越界改动=0 格（共精修 16 格）。补齐南亚深眉女左转 3/4 透视视角（与 Batch-1 右转 3/4 对称互补）。"
+      },
+      {
+        "code": "12",
+        "sampleId": "24_side_shadow_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "半脸阴影光照",
+          "冰灰瞳",
+          "不均光防漂白"
+        ],
+        "title": "#24 · 伦勃朗侧光冰灰瞳 42×56 [24_side_shadow_M] · 伦勃朗侧光 · 受光冰灰瞳与暗影克制可读",
+        "tag": "Batch-2 · 桶M · d_eye=9.02",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_24_side_shadow_M.jpg",
+        "beforeLabel": "算法直出：亮侧冰灰瞳偏粉紫(M8/F20)，暗侧右眼糊成一片褐泥",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/24_side_shadow_M_before_crop.jpg",
+        "afterLabel": "精修后：亮侧还原冰灰虹膜(H15/H7)+干净 H19 眼白；暗侧仅用暗阶 M15/H6 微提瞳廓，绝不漂白暗脸",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/24_side_shadow_M_after_crop.jpg",
+        "note": "锁定 edit_roi=[7, 7, 45, 35]，实测框外越界改动=0 格（共精修 12 格）。保留强烈明暗侧光反差，避免暗面强行提亮失真。"
+      },
+      {
+        "code": "13",
+        "sampleId": "25_wide_surprised_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "惊愕睁大",
+          "四周露白",
+          "挑眉"
+        ],
+        "title": "#25 · 惊愕睁大眼榛褐瞳 42×56 [25_wide_surprised_M] · 惊愕睁大榛褐瞳 · 四周白巩膜与挑眉",
+        "tag": "Batch-2 · 桶M · d_eye=9.55",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_25_wide_surprised_M.jpg",
+        "beforeLabel": "算法直出：宽大双眼夹杂 M11/M14/H20 脏粉灰点，轮廓模糊",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/25_wide_surprised_M_before_crop.jpg",
+        "afterLabel": "精修后：高挑对称双眉+上下清晰 H19/H11 白眼眶环绕 G7 榛褐虹膜与 H1 亮点高光",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/25_wide_surprised_M_after_crop.jpg",
+        "note": "锁定 edit_roi=[3, 7, 47, 37]，实测框外越界改动=0 格（共精修 29 格）。补齐睁大惊愕态（surprised_wide）四周露白正样本。"
+      },
+      {
+        "code": "14",
+        "sampleId": "26_phoenix_upturned_S",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶S",
+          "上挑丹凤眼",
+          "正视镜头",
+          "低格防糊"
+        ],
+        "title": "#26 · 上挑丹凤眼女性 24×32 [26_phoenix_upturned_S] · 24×32 极低格上挑丹凤眼 · 清零 C12 蓝噪",
+        "tag": "Batch-2 · 桶S · d_eye=5.42",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_26_phoenix_upturned_S.jpg",
+        "beforeLabel": "算法直出：右眼误量化出深蓝 C12，发缘脸侧带 F7/B23/C18 杂点",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/26_phoenix_upturned_S_before_crop.jpg",
+        "afterLabel": "精修后：清除全部异色噪点，在 24×32 低格中用 H7/H16/H11/G17 精细勾出外挑细长丹凤眼型",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/26_phoenix_upturned_S_after_crop.jpg",
+        "note": "锁定 edit_roi=[3, 4, 26, 21]，实测框外越界改动=0 格（共精修 16 格）。高难度 Bucket S（d_eye=5.42）微格眼型辨识度验证。"
+      },
+      {
+        "code": "15",
+        "sampleId": "27_small_round_glasses_S",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶S",
+          "圆框玳瑁眼镜",
+          "低格镜眼分离",
+          "正视"
+        ],
+        "title": "#27 · 玳瑁圆框眼镜女性 23×31 [27_small_round_glasses_S] · 23×31 极低格玳瑁圆框 · 打散黑条桥显瞳",
+        "tag": "Batch-2 · 桶S · d_eye=5.46",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_27_small_round_glasses_S.jpg",
+        "beforeLabel": "算法直出：眼镜糊成一条横贯鼻梁的 H7 黑砖，夹带 C18/B23/C12 杂点",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/27_small_round_glasses_S_before_crop.jpg",
+        "afterLabel": "精修后：r11 保持 F11/G8 玳瑁圆框与鼻梁桥，r12 鼻梁恢复亮肤分离并显出镜片后 H7 瞳+H11 眼白",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/27_small_round_glasses_S_after_crop.jpg",
+        "note": "锁定 edit_roi=[3, 3, 26, 20]，实测框外越界改动=0 格（共精修 29 格）。攻克 Bucket S（23×31）圆框眼镜不与眼鼻糊成黑块的难题。"
+      },
+      {
+        "code": "16",
+        "sampleId": "28_downturned_puppy_S",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶S",
+          "温和下垂眼",
+          "轻向右看",
+          "暖棕瞳"
+        ],
+        "title": "#28 · 微垂狗狗眼轻右瞥 23×31 [28_downturned_puppy_S] · 23×31 微垂狗狗眼 · 找回消失双瞳并轻右瞥",
+        "tag": "Batch-2 · 桶S · d_eye=5.29",
+        "refImg": "assets/v2.5.0-human-eye-dataset-b2/ref_28_downturned_puppy_S.jpg",
+        "beforeLabel": "算法直出：双眼直接溶解进 G7/G13 肤色中变成“无眼”人脸",
+        "beforeImg": "assets/v2.5.0-human-eye-dataset-b2/28_downturned_puppy_S_before_crop.jpg",
+        "afterLabel": "精修后：复原柔和微垂下垂眼（H11/H7 微右瞥+软褐下弧+明亮脸颊边缘），同步清零 C18 杂格",
+        "afterImg": "assets/v2.5.0-human-eye-dataset-b2/28_downturned_puppy_S_after_crop.jpg",
+        "note": "锁定 edit_roi=[2, 4, 25, 20]，实测框外越界改动=0 格（共精修 16 格）。针对算法直出把低对比低格狗狗眼完全抹平的极端退化进行彻底挽救。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "琥珀眸右看女性 61×82（桶L · d_eye=13.28）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_13_amber_look_right_L_inspect.png"
+      },
+      {
+        "code": "S02",
+        "title": "东亚幼童圆大眼 63×84（桶L · d_eye=13.14）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_14_child_round_front_L_inspect.png"
+      },
+      {
+        "code": "S03",
+        "title": "金丝圆框眼镜男性 58×78（桶L · d_eye=13.37）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_15_wire_glasses_man_L_inspect.png"
+      },
+      {
+        "code": "S04",
+        "title": "右闭左睁绿眸Wink 58×78（桶L · d_eye=14.49）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_16_wink_right_closed_L_inspect.png"
+      },
+      {
+        "code": "S05",
+        "title": "银须老人钢蓝深眼窝 58×78（桶L · d_eye=13.54）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_17_senior_warm_hooded_L_inspect.png"
+      },
+      {
+        "code": "S06",
+        "title": "深肤色女性正视 58×78（桶L · d_eye=14.51）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_18_dark_skin_woman_L_inspect.png"
+      },
+      {
+        "code": "S07",
+        "title": "蓝眸平头仰视上瞥 46×62（桶M · d_eye=8.98）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_19_look_up_sky_M_inspect.png"
+      },
+      {
+        "code": "S08",
+        "title": "偏分碎刘海遮眉角 42×56（桶M · d_eye=10.1）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_20_bangs_occlude_M_inspect.png"
+      },
+      {
+        "code": "S09",
+        "title": "爽朗大笑月牙眯眼 42×56（桶M · d_eye=9.72）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_21_laugh_crescent_M_inspect.png"
+      },
+      {
+        "code": "S10",
+        "title": "闭目男性负样本 42×56（桶M · d_eye=9.49）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_22_closed_peaceful_man_M_inspect.png"
+      },
+      {
+        "code": "S11",
+        "title": "左转3/4侧脸南亚女性 46×62（桶M · d_eye=8.97）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_23_left3q_indian_M_inspect.png"
+      },
+      {
+        "code": "S12",
+        "title": "伦勃朗侧光冰灰瞳 42×56（桶M · d_eye=9.02）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_24_side_shadow_M_inspect.png"
+      },
+      {
+        "code": "S13",
+        "title": "惊愕睁大眼榛褐瞳 42×56（桶M · d_eye=9.55）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_25_wide_surprised_M_inspect.png"
+      },
+      {
+        "code": "S14",
+        "title": "上挑丹凤眼女性 24×32（桶S · d_eye=5.42）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_26_phoenix_upturned_S_inspect.png"
+      },
+      {
+        "code": "S15",
+        "title": "玳瑁圆框眼镜女性 23×31（桶S · d_eye=5.46）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_27_small_round_glasses_S_inspect.png"
+      },
+      {
+        "code": "S16",
+        "title": "微垂狗狗眼轻右瞥 23×31（桶S · d_eye=5.29）4 联工作台",
+        "img": "assets/v2.5.0-human-eye-dataset-b2/S_28_downturned_puppy_S_inspect.png"
+      }
+    ],
+    "date": "2026-12-06 00:29"
+  },
+  {
     "id": "v2.4.10-human-eye-dataset-b1-r5",
     "version": "v2.4.10-human-eye-dataset-b1-r5",
     "build": "39-human-eye-dataset-b1-r5",

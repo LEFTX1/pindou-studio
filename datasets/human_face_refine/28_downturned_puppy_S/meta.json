@@ -1,0 +1,128 @@
+{
+  "sample_id": "28_downturned_puppy_S",
+  "person_id": "p28",
+  "label": "微垂狗狗眼轻右瞥 23×31",
+  "batch": "b2",
+  "dataset_status": "pending_review",
+  "source_type": "photoreal_synth",
+  "generator": "gemini_pro_web",
+  "width": 23,
+  "height": 31,
+  "scale_bucket": "S",
+  "d_eye_cells": 5.29,
+  "det_source": "yunet(0.92)",
+  "edit_roi": [
+    2,
+    4,
+    25,
+    20
+  ],
+  "edit_norm_box": [
+    0.1739,
+    0.0645,
+    0.8696,
+    0.8065
+  ],
+  "edit_roi_locked": true,
+  "eye_axes": {
+    "size": "downturned_puppy",
+    "gaze": "center_right",
+    "color": "warm_brown",
+    "state": "open_soft"
+  },
+  "eye_tags": [
+    "桶S",
+    "温和下垂眼",
+    "轻向右看",
+    "暖棕瞳"
+  ],
+  "inside_diff": 16,
+  "outside_diff": 0,
+  "hard_lock_blocked_test": true,
+  "edits": [
+    {
+      "r": 10,
+      "c": 8,
+      "code": "G8"
+    },
+    {
+      "r": 10,
+      "c": 11,
+      "code": "G21"
+    },
+    {
+      "r": 11,
+      "c": 9,
+      "code": "G14"
+    },
+    {
+      "r": 11,
+      "c": 10,
+      "code": "G17"
+    },
+    {
+      "r": 12,
+      "c": 9,
+      "code": "H11"
+    },
+    {
+      "r": 12,
+      "c": 10,
+      "code": "H7"
+    },
+    {
+      "r": 12,
+      "c": 11,
+      "code": "G8"
+    },
+    {
+      "r": 11,
+      "c": 14,
+      "code": "G14"
+    },
+    {
+      "r": 11,
+      "c": 15,
+      "code": "G17"
+    },
+    {
+      "r": 12,
+      "c": 14,
+      "code": "H11"
+    },
+    {
+      "r": 12,
+      "c": 15,
+      "code": "H7"
+    },
+    {
+      "r": 12,
+      "c": 16,
+      "code": "G4"
+    },
+    {
+      "r": 22,
+      "c": 16,
+      "code": "H6"
+    },
+    {
+      "r": 23,
+      "c": 15,
+      "code": "H6"
+    },
+    {
+      "r": 23,
+      "c": 16,
+      "code": "H6"
+    },
+    {
+      "r": 24,
+      "c": 15,
+      "code": "H6"
+    }
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": ""
+}
