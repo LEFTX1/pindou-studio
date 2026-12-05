@@ -3,7 +3,7 @@
   "person_id": "p05",
   "label": "爱因斯坦 56×68",
   "batch": "b1",
-  "dataset_status": "pending_review",
+  "dataset_status": "gold",
   "source_type": "real_photo",
   "width": 56,
   "height": 69,
@@ -161,10 +161,10 @@
       "code": "H4"
     }
   ],
-  "review_verdict": "",
+  "review_verdict": "after",
   "review_tags": [],
   "review_reason": "",
-  "reviewed_at": "2026-12-05 17:53",
+  "reviewed_at": "2026-12-05 18:54",
   "revision": 2,
   "r1_review_reason": "",
   "r1_review_tags": [

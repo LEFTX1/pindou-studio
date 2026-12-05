@@ -35,7 +35,7 @@
     "透视近大远小",
     "深肤色高光"
   ],
-  "inside_diff": 67,
+  "inside_diff": 64,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
@@ -142,7 +142,7 @@
     {
       "r": 19,
       "c": 25,
-      "code": "H16"
+      "code": "G14"
     },
     {
       "r": 19,
@@ -152,7 +152,7 @@
     {
       "r": 19,
       "c": 27,
-      "code": "G4"
+      "code": "H6"
     },
     {
       "r": 19,
@@ -172,12 +172,12 @@
     {
       "r": 19,
       "c": 33,
-      "code": "H7"
+      "code": "G21"
     },
     {
       "r": 19,
       "c": 34,
-      "code": "G21"
+      "code": "H7"
     },
     {
       "r": 19,
@@ -488,12 +488,16 @@
   "review_verdict": "",
   "review_tags": [],
   "review_reason": "",
-  "reviewed_at": "2026-12-05 17:55",
-  "revision": 3,
+  "reviewed_at": "2026-12-05 18:54",
+  "revision": 4,
   "r1_review_reason": "看不清眼睛没毛 嘴巴也不清楚 胡子和嘴巴分界不清晰 鼻子骨头线条不清晰",
   "r1_review_tags": [],
   "r2_review_reason": "",
   "r2_review_tags": [
+    "视线方向偏了"
+  ],
+  "r3_review_reason": "",
+  "r3_review_tags": [
     "视线方向偏了"
   ]
 }

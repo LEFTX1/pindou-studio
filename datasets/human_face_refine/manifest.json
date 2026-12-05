@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05 18:31:59",
+  "updated_at": "2026-12-05 19:00:40",
   "total_samples": 12,
   "counts_by_status": {
-    "gold": 2,
-    "pending_review": 10
+    "gold": 4,
+    "pending_review": 8
   },
   "counts_by_scale_bucket": {
     "M": 8,
@@ -146,7 +146,7 @@
         19,
         37
       ],
-      "inside_diff": 13,
+      "inside_diff": 22,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_round",
@@ -181,7 +181,7 @@
         26,
         34
       ],
-      "inside_diff": 34,
+      "inside_diff": 49,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium_small",
@@ -202,7 +202,7 @@
     {
       "sample_id": "05_einstein_real",
       "person_id": "p05",
-      "dataset_status": "pending_review",
+      "dataset_status": "gold",
       "source_type": "real_photo",
       "scale_bucket": "M",
       "d_eye_cells": 7.81,
@@ -231,7 +231,7 @@
         "黑白深瞳",
         "温和睁眼"
       ],
-      "review_verdict": "",
+      "review_verdict": "after",
       "review_reason": ""
     },
     {
@@ -305,7 +305,7 @@
     {
       "sample_id": "08_small_monolid",
       "person_id": "p08",
-      "dataset_status": "pending_review",
+      "dataset_status": "gold",
       "source_type": "photoreal_synth",
       "scale_bucket": "M",
       "d_eye_cells": 7.38,
@@ -333,7 +333,7 @@
         "正视镜头",
         "防撑大圆眼"
       ],
-      "review_verdict": "",
+      "review_verdict": "after",
       "review_reason": ""
     },
     {
@@ -353,7 +353,7 @@
         46,
         38
       ],
-      "inside_diff": 68,
+      "inside_diff": 71,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium",
@@ -421,7 +421,7 @@
         41,
         36
       ],
-      "inside_diff": 23,
+      "inside_diff": 57,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium",
@@ -455,7 +455,7 @@
         42,
         40
       ],
-      "inside_diff": 67,
+      "inside_diff": 64,
       "outside_diff": 0,
       "eye_axes": {
         "size": "perspective_asym",

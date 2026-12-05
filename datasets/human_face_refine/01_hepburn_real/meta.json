@@ -193,47 +193,47 @@
     {
       "r": 20,
       "c": 24,
-      "code": "F17"
+      "code": "F19"
     },
     {
       "r": 20,
       "c": 25,
-      "code": "M14"
+      "code": "F8"
     },
     {
       "r": 20,
       "c": 26,
-      "code": "M14"
+      "code": "F8"
     },
     {
       "r": 20,
       "c": 27,
-      "code": "F17"
+      "code": "F8"
     },
     {
       "r": 20,
       "c": 28,
-      "code": "F17"
-    },
-    {
-      "r": 21,
-      "c": 24,
       "code": "F19"
     },
     {
       "r": 21,
+      "c": 24,
+      "code": "F17"
+    },
+    {
+      "r": 21,
       "c": 25,
-      "code": "F8"
+      "code": "F19"
     },
     {
       "r": 21,
       "c": 26,
-      "code": "F8"
+      "code": "F15"
     },
     {
       "r": 21,
       "c": 27,
-      "code": "F8"
+      "code": "F19"
     },
     {
       "r": 21,
@@ -244,10 +244,12 @@
   "review_verdict": "",
   "review_tags": [],
   "review_reason": "",
-  "reviewed_at": "2026-12-05 17:52",
-  "revision": 3,
+  "reviewed_at": "2026-12-05 18:53",
+  "revision": 4,
   "r1_review_reason": "嘴从横的修成竖着的了",
   "r1_review_tags": [],
   "r2_review_reason": "眉毛看不清 鼻子形状不清楚",
-  "r2_review_tags": []
+  "r2_review_tags": [],
+  "r3_review_reason": "笑脸的嘴型呢 很明显是微笑的",
+  "r3_review_tags": []
 }

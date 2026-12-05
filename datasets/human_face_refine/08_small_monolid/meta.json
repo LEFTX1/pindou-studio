@@ -3,7 +3,7 @@
   "person_id": "p08",
   "label": "单眼皮男生 36×48",
   "batch": "b1",
-  "dataset_status": "pending_review",
+  "dataset_status": "gold",
   "source_type": "photoreal_synth",
   "width": 36,
   "height": 48,
@@ -165,10 +165,10 @@
       "code": "H4"
     }
   ],
-  "review_verdict": "",
+  "review_verdict": "after",
   "review_tags": [],
   "review_reason": "",
-  "reviewed_at": "2026-12-05 17:54",
+  "reviewed_at": "2026-12-05 18:55",
   "revision": 2,
   "r1_review_reason": "眼睛都不对称",
   "r1_review_tags": [],
