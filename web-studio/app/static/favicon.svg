@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="pegBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCF5E8"/>
+      <stop offset="100%" stop-color="#EFE2CC"/>
+    </linearGradient>
+    <clipPath id="faceMask">
+      <path d="M 15 11.5 L 25.5 18.5 Q 32 17.2 38.5 18.5 L 49 11.5 Q 52 10.5 52.5 14 L 51.5 27.5 Q 55.5 34.5 52.5 42.5 Q 48 51.5 32 53 Q 16 51.5 11.5 42.5 Q 8.5 34.5 12.5 27.5 L 11.5 14 Q 12 10.5 15 11.5 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- 暖米白拼豆底板 -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#pegBg)" stroke="#352B25" stroke-width="2.2"/>
+
+  <!-- 四角拼豆底板钉点 -->
+  <circle cx="9.5" cy="9.5" r="1.4" fill="#D3C1A5"/>
+  <circle cx="54.5" cy="9.5" r="1.4" fill="#D3C1A5"/>
+  <circle cx="9.5" cy="54.5" r="1.4" fill="#D3C1A5"/>
+  <circle cx="54.5" cy="54.5" r="1.4" fill="#D3C1A5"/>
+
+  <!-- 猫头与三花斑块（裁切至头型轮廓内） -->
+  <g clip-path="url(#faceMask)">
+    <!-- 米白底毛 -->
+    <rect x="8" y="8" width="48" height="48" fill="#FFFDF8"/>
+    <!-- 左耳/左额赤陶色三花斑块 -->
+    <path d="M 8 8 L 31.5 8 L 30.5 27.5 Q 24 34 11 33 L 8 28 Z" fill="#CE5B39"/>
+    <!-- 右耳/右额琥珀金三花斑块 -->
+    <path d="M 32.5 8 L 56 8 L 56 32 Q 42 33.5 35.5 26.5 Z" fill="#E49D38"/>
+    <!-- 左珊瑚粉内耳 -->
+    <polygon points="15.5,14.5 22.5,19 15.5,22.8" fill="#EE8A76"/>
+    <!-- 右珊瑚粉内耳 -->
+    <polygon points="48.5,14.5 41.5,19 48.5,22.8" fill="#EE8A76"/>
+    <!-- 脸颊微红 -->
+    <circle cx="16.5" cy="39.5" r="3.4" fill="#F08A78" fill-opacity="0.72"/>
+    <circle cx="47.5" cy="39.5" r="3.4" fill="#F08A78" fill-opacity="0.72"/>
+  </g>
+
+  <!-- 饱满深咖外轮廓 -->
+  <path d="M 15 11.5 L 25.5 18.5 Q 32 17.2 38.5 18.5 L 49 11.5 Q 52 10.5 52.5 14 L 51.5 27.5 Q 55.5 34.5 52.5 42.5 Q 48 51.5 32 53 Q 16 51.5 11.5 42.5 Q 8.5 34.5 12.5 27.5 L 11.5 14 Q 12 10.5 15 11.5 Z" fill="none" stroke="#2B231E" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- 拼豆风格大圆眼（带清晰米白豆孔） -->
+  <circle cx="22.8" cy="34.2" r="4.3" fill="#2B231E"/>
+  <circle cx="22.2" cy="33.4" r="1.45" fill="#FFFDF8"/>
+  <circle cx="41.2" cy="34.2" r="4.3" fill="#2B231E"/>
+  <circle cx="40.6" cy="33.4" r="1.45" fill="#FFFDF8"/>
+
+  <!-- 珊瑚粉小豆鼻 -->
+  <ellipse cx="32" cy="38.2" rx="3.1" ry="2.2" fill="#EB7A66"/>
+
+  <!-- 下巴鼠尾草绿带孔拼豆铃铛 -->
+  <circle cx="32" cy="52" r="5.5" fill="#488E67" stroke="#2B231E" stroke-width="2.2"/>
+  <circle cx="32" cy="52" r="1.95" fill="#FFFDF8"/>
+</svg>

@@ -31,7 +31,8 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         ".png": "image/png",
         ".jpg": "image/jpeg",
         ".pdf": "application/pdf",
-        ".svg": "image/svg+xml",
+        ".svg": "image/svg+xml; charset=utf-8",
+        ".ico": "image/x-icon",
     }
     reviews_path: Path = DEFAULT_REVIEWS_PATH
 

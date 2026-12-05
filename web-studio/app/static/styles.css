@@ -67,27 +67,16 @@ html, body {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: var(--bg-tray);
-  border: 1px solid var(--border-strong);
-  display: grid;
-  grid-template-columns: repeat(2, 10px);
-  grid-template-rows: repeat(2, 10px);
-  gap: 3px;
-  place-content: center;
+  overflow: hidden;
+  display: block;
   flex-shrink: 0;
 }
 
-.bead-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2.5px currentColor;
-  background: var(--bg-panel);
+.brand-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-.bead-dot.d1 { color: var(--accent); }
-.bead-dot.d2 { color: #E2A34C; }
-.bead-dot.d3 { color: var(--sage); }
-.bead-dot.d4 { color: #544D48; }
 
 .brand-text h1 {
   margin: 0;
