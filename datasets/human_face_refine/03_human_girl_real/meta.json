@@ -36,44 +36,91 @@
     "黑棕瞳",
     "睁大眼"
   ],
-  "inside_diff": 6,
+  "inside_diff": 12,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
     {
       "r": 6,
       "c": 28,
-      "code": "G21"
+      "code": "F17"
+    },
+    {
+      "r": 6,
+      "c": 29,
+      "code": "G14"
     },
     {
       "r": 7,
       "c": 28,
-      "code": "G21"
+      "code": "H10"
+    },
+    {
+      "r": 7,
+      "c": 29,
+      "code": "H7"
+    },
+    {
+      "r": 7,
+      "c": 30,
+      "code": "G17"
     },
     {
       "r": 8,
       "c": 28,
-      "code": "F20"
+      "code": "A23"
     },
     {
       "r": 8,
       "c": 29,
-      "code": "H6"
+      "code": "F17"
+    },
+    {
+      "r": 8,
+      "c": 30,
+      "code": "A23"
+    },
+    {
+      "r": 9,
+      "c": 32,
+      "code": "G21"
     },
     {
       "r": 10,
       "c": 32,
+      "code": "H10"
+    },
+    {
+      "r": 10,
+      "c": 33,
+      "code": "H7"
+    },
+    {
+      "r": 10,
+      "c": 34,
       "code": "H6"
     },
     {
       "r": 11,
       "c": 32,
-      "code": "F20"
+      "code": "A23"
     },
     {
       "r": 11,
       "c": 33,
       "code": "G21"
+    },
+    {
+      "r": 11,
+      "c": 34,
+      "code": "G21"
     }
-  ]
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": "2026-12-05 17:52",
+  "revision": 2,
+  "r1_review_reason": "不够好 眼睛",
+  "r1_review_tags": []
 }

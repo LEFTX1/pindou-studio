@@ -36,7 +36,7 @@
     "深棕瞳",
     "睁眼"
   ],
-  "inside_diff": 13,
+  "inside_diff": 14,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
@@ -53,12 +53,12 @@
     {
       "r": 14,
       "c": 23,
-      "code": "G21"
+      "code": "F16"
     },
     {
       "r": 14,
       "c": 27,
-      "code": "F17"
+      "code": "F16"
     },
     {
       "r": 14,
@@ -77,23 +77,33 @@
     },
     {
       "r": 20,
+      "c": 24,
+      "code": "F17"
+    },
+    {
+      "r": 20,
       "c": 25,
-      "code": "F8"
+      "code": "M14"
     },
     {
       "r": 20,
       "c": 26,
-      "code": "F8"
+      "code": "M14"
     },
     {
       "r": 20,
       "c": 27,
-      "code": "G20"
+      "code": "F17"
+    },
+    {
+      "r": 20,
+      "c": 28,
+      "code": "F17"
     },
     {
       "r": 21,
       "c": 24,
-      "code": "M14"
+      "code": "F19"
     },
     {
       "r": 21,
@@ -108,7 +118,19 @@
     {
       "r": 21,
       "c": 27,
-      "code": "M14"
+      "code": "F8"
+    },
+    {
+      "r": 21,
+      "c": 28,
+      "code": "F17"
     }
-  ]
+  ],
+  "review_verdict": "",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": "2026-12-05 17:52",
+  "revision": 2,
+  "r1_review_reason": "嘴从横的修成竖着的了",
+  "r1_review_tags": []
 }

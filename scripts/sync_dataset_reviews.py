@@ -22,10 +22,10 @@ _VALID_STATUSES = {"pending_review", "gold", "rework", "drop_source"}
 
 def _pick_preferred_review(entries: list[dict[str, Any]]) -> dict[str, Any]:
     """同一 sampleId 若在矩阵和对比卡都有评价，优先取已定案状态且时间戳较新的一条。"""
-    def _rank(item: dict[str, Any]) -> tuple[int, int, str]:
+    def _rank(item: dict[str, Any]) -> tuple[int, str, int]:
         has_ds = 1 if item.get("datasetStatus") in _VALID_STATUSES else 0
         has_verdict = 1 if item.get("verdict") else 0
-        return (has_ds, has_verdict, str(item.get("updatedAt") or ""))
+        return (has_ds, str(item.get("updatedAt") or ""), has_verdict)
 
     return max(entries, key=_rank)
 

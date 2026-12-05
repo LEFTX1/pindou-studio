@@ -3,7 +3,7 @@
   "person_id": "p06",
   "label": "闭眼女生 42×56",
   "batch": "b1",
-  "dataset_status": "pending_review",
+  "dataset_status": "gold",
   "source_type": "photoreal_synth",
   "width": 42,
   "height": 56,
@@ -94,5 +94,9 @@
       "c": 15,
       "code": "H6"
     }
-  ]
+  ],
+  "review_verdict": "after",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": "2026-12-05 17:53"
 }

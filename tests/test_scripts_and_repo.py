@@ -223,6 +223,15 @@ class TestRepoScriptsAndInvariants(unittest.TestCase):
                             "reason": "闭眼不能有黑瞳点",
                             "updatedAt": "2026-12-05 04:31",
                         },
+                        "v2.4.7::mat::M01::r1::c0": {
+                            "versionId": "v2.4.7",
+                            "sampleId": "02_test_rework",
+                            "verdict": "",
+                            "datasetStatus": "gold",
+                            "tags": [],
+                            "reason": "",
+                            "updatedAt": "2026-12-05 18:30",
+                        },
                     },
                     ensure_ascii=False,
                 ),
@@ -231,7 +240,7 @@ class TestRepoScriptsAndInvariants(unittest.TestCase):
 
             manifest = sync_dataset_reviews.sync_dataset_reviews(ds_dir, reviews_path)
             self.assertEqual(manifest["total_samples"], 2)
-            self.assertEqual(manifest["counts_by_status"], {"gold": 1, "rework": 1})
+            self.assertEqual(manifest["counts_by_status"], {"gold": 2})
             self.assertEqual(manifest["counts_by_scale_bucket"], {"M": 1, "S": 1})
             self.assertEqual(manifest["counts_by_source_type"], {"photoreal_synth": 1, "real_photo": 1})
 
@@ -239,8 +248,8 @@ class TestRepoScriptsAndInvariants(unittest.TestCase):
             self.assertEqual(m1["dataset_status"], "gold")
             self.assertEqual(m1["review_reason"], "瞳孔对齐精准")
             m2 = json.loads((s2 / "meta.json").read_text(encoding="utf-8"))
-            self.assertEqual(m2["dataset_status"], "rework")
-            self.assertEqual(m2["review_tags"], ["闭眼/眨眼误画"])
+            self.assertEqual(m2["dataset_status"], "gold")
+            self.assertEqual(m2["review_tags"], [])
             self.assertTrue((ds_dir / "manifest.json").is_file())
 
 

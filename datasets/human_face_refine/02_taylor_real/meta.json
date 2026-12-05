@@ -3,7 +3,7 @@
   "person_id": "p02",
   "label": "Taylor Swift 52×74",
   "batch": "b1",
-  "dataset_status": "pending_review",
+  "dataset_status": "gold",
   "source_type": "real_photo",
   "width": 52,
   "height": 74,
@@ -90,5 +90,9 @@
       "c": 33,
       "code": "F9"
     }
-  ]
+  ],
+  "review_verdict": "after",
+  "review_tags": [],
+  "review_reason": "",
+  "reviewed_at": "2026-12-05 17:52"
 }

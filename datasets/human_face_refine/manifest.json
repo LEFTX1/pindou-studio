@@ -1,9 +1,10 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05 04:33:16",
+  "updated_at": "2026-12-05 18:13:13",
   "total_samples": 12,
   "counts_by_status": {
-    "pending_review": 12
+    "gold": 2,
+    "pending_review": 10
   },
   "counts_by_scale_bucket": {
     "M": 8,
@@ -75,7 +76,7 @@
         28,
         33
       ],
-      "inside_diff": 13,
+      "inside_diff": 14,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_almond",
@@ -96,7 +97,7 @@
     {
       "sample_id": "02_taylor_real",
       "person_id": "p02",
-      "dataset_status": "pending_review",
+      "dataset_status": "gold",
       "source_type": "real_photo",
       "scale_bucket": "M",
       "d_eye_cells": 7.26,
@@ -125,7 +126,7 @@
         "冷灰蓝",
         "微眯眼"
       ],
-      "review_verdict": "",
+      "review_verdict": "after",
       "review_reason": ""
     },
     {
@@ -145,7 +146,7 @@
         19,
         37
       ],
-      "inside_diff": 6,
+      "inside_diff": 12,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_round",
@@ -180,7 +181,7 @@
         26,
         34
       ],
-      "inside_diff": 5,
+      "inside_diff": 28,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium_small",
@@ -215,7 +216,7 @@
         46,
         43
       ],
-      "inside_diff": 19,
+      "inside_diff": 22,
       "outside_diff": 0,
       "eye_axes": {
         "size": "deep_set",
@@ -236,7 +237,7 @@
     {
       "sample_id": "06_closed_eyes",
       "person_id": "p06",
-      "dataset_status": "pending_review",
+      "dataset_status": "gold",
       "source_type": "photoreal_synth",
       "scale_bucket": "M",
       "d_eye_cells": 8.22,
@@ -264,7 +265,7 @@
         "负样本",
         "禁画瞳孔"
       ],
-      "review_verdict": "",
+      "review_verdict": "after",
       "review_reason": ""
     },
     {
@@ -284,7 +285,7 @@
         47,
         38
       ],
-      "inside_diff": 7,
+      "inside_diff": 51,
       "outside_diff": 0,
       "eye_axes": {
         "size": "asymmetric",
@@ -318,7 +319,7 @@
         38,
         30
       ],
-      "inside_diff": 6,
+      "inside_diff": 18,
       "outside_diff": 0,
       "eye_axes": {
         "size": "small_monolid",
@@ -352,7 +353,7 @@
         46,
         38
       ],
-      "inside_diff": 16,
+      "inside_diff": 61,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium",
@@ -386,7 +387,7 @@
         50,
         39
       ],
-      "inside_diff": 10,
+      "inside_diff": 31,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_round",
@@ -420,7 +421,7 @@
         41,
         36
       ],
-      "inside_diff": 7,
+      "inside_diff": 19,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium",
@@ -454,7 +455,7 @@
         42,
         40
       ],
-      "inside_diff": 14,
+      "inside_diff": 66,
       "outside_diff": 0,
       "eye_axes": {
         "size": "perspective_asym",
