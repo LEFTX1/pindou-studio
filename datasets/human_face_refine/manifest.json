@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06 00:28:59",
+  "updated_at": "2026-12-06 00:57:44",
   "total_samples": 28,
   "counts_by_status": {
     "gold": 4,
@@ -8,8 +8,8 @@
   },
   "counts_by_scale_bucket": {
     "L": 6,
-    "M": 15,
-    "S": 7
+    "M": 16,
+    "S": 6
   },
   "counts_by_source_type": {
     "photoreal_synth": 23,
@@ -515,7 +515,7 @@
         65,
         51
       ],
-      "inside_diff": 34,
+      "inside_diff": 56,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_almond",
@@ -550,7 +550,7 @@
         67,
         53
       ],
-      "inside_diff": 14,
+      "inside_diff": 15,
       "outside_diff": 0,
       "eye_axes": {
         "size": "child_large_round",
@@ -584,7 +584,7 @@
         64,
         50
       ],
-      "inside_diff": 40,
+      "inside_diff": 55,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium_almond",
@@ -618,7 +618,7 @@
         66,
         51
       ],
-      "inside_diff": 30,
+      "inside_diff": 33,
       "outside_diff": 0,
       "eye_axes": {
         "size": "asymmetric",
@@ -652,7 +652,7 @@
         66,
         50
       ],
-      "inside_diff": 35,
+      "inside_diff": 42,
       "outside_diff": 0,
       "eye_axes": {
         "size": "hooded_senior",
@@ -686,7 +686,7 @@
         67,
         51
       ],
-      "inside_diff": 20,
+      "inside_diff": 18,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_almond",
@@ -720,7 +720,7 @@
         46,
         37
       ],
-      "inside_diff": 17,
+      "inside_diff": 32,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_round",
@@ -754,7 +754,7 @@
         44,
         37
       ],
-      "inside_diff": 9,
+      "inside_diff": 31,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium_almond",
@@ -788,7 +788,7 @@
         47,
         36
       ],
-      "inside_diff": 40,
+      "inside_diff": 57,
       "outside_diff": 0,
       "eye_axes": {
         "size": "crescent_squint",
@@ -822,7 +822,7 @@
         45,
         36
       ],
-      "inside_diff": 34,
+      "inside_diff": 72,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium",
@@ -856,7 +856,7 @@
         50,
         39
       ],
-      "inside_diff": 16,
+      "inside_diff": 32,
       "outside_diff": 0,
       "eye_axes": {
         "size": "perspective_asym",
@@ -890,7 +890,7 @@
         45,
         35
       ],
-      "inside_diff": 12,
+      "inside_diff": 22,
       "outside_diff": 0,
       "eye_axes": {
         "size": "deep_set",
@@ -924,7 +924,7 @@
         47,
         37
       ],
-      "inside_diff": 29,
+      "inside_diff": 35,
       "outside_diff": 0,
       "eye_axes": {
         "size": "wide_round",
@@ -947,18 +947,18 @@
       "dataset_status": "pending_review",
       "source_type": "photoreal_synth",
       "scale_bucket": "S",
-      "d_eye_cells": 5.42,
+      "d_eye_cells": 6.29,
       "grid_size": [
-        24,
-        32
+        28,
+        38
       ],
       "edit_roi": [
-        3,
         4,
-        26,
-        21
+        4,
+        31,
+        24
       ],
-      "inside_diff": 16,
+      "inside_diff": 31,
       "outside_diff": 0,
       "eye_axes": {
         "size": "upturned_phoenix",
@@ -970,7 +970,7 @@
         "桶S",
         "上挑丹凤眼",
         "正视镜头",
-        "低格防糊"
+        "升级防糊"
       ],
       "review_verdict": "",
       "review_reason": ""
@@ -980,19 +980,19 @@
       "person_id": "p27",
       "dataset_status": "pending_review",
       "source_type": "photoreal_synth",
-      "scale_bucket": "S",
-      "d_eye_cells": 5.46,
+      "scale_bucket": "M",
+      "d_eye_cells": 8.58,
       "grid_size": [
-        23,
-        31
+        36,
+        48
       ],
       "edit_roi": [
-        3,
-        3,
-        26,
-        20
+        5,
+        5,
+        40,
+        32
       ],
-      "inside_diff": 29,
+      "inside_diff": 75,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium",
@@ -1001,9 +1001,9 @@
         "state": "glasses"
       },
       "eye_tags": [
-        "桶S",
+        "桶M",
         "圆框玳瑁眼镜",
-        "低格镜眼分离",
+        "升格36×48保镜眼分离",
         "正视"
       ],
       "review_verdict": "",
@@ -1015,18 +1015,18 @@
       "dataset_status": "pending_review",
       "source_type": "photoreal_synth",
       "scale_bucket": "S",
-      "d_eye_cells": 5.29,
+      "d_eye_cells": 6.45,
       "grid_size": [
-        23,
-        31
+        28,
+        38
       ],
       "edit_roi": [
         2,
-        4,
-        25,
-        20
+        5,
+        30,
+        24
       ],
-      "inside_diff": 16,
+      "inside_diff": 31,
       "outside_diff": 0,
       "eye_axes": {
         "size": "downturned_puppy",

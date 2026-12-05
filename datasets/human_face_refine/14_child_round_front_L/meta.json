@@ -3,6 +3,7 @@
   "person_id": "p14",
   "label": "东亚幼童圆大眼 63×84",
   "batch": "b2",
+  "revision": 2,
   "dataset_status": "pending_review",
   "source_type": "photoreal_synth",
   "generator": "gemini_pro_web",
@@ -36,7 +37,7 @@
     "正视镜头",
     "深棕高光"
   ],
-  "inside_diff": 14,
+  "inside_diff": 15,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
@@ -53,12 +54,12 @@
     {
       "r": 33,
       "c": 26,
-      "code": "H2"
+      "code": "H7"
     },
     {
       "r": 33,
       "c": 27,
-      "code": "F11"
+      "code": "H16"
     },
     {
       "r": 34,
@@ -83,7 +84,7 @@
     {
       "r": 34,
       "c": 27,
-      "code": "H19"
+      "code": "H11"
     },
     {
       "r": 34,
@@ -98,27 +99,27 @@
     {
       "r": 33,
       "c": 38,
-      "code": "H7"
-    },
-    {
-      "r": 33,
-      "c": 39,
-      "code": "H2"
-    },
-    {
-      "r": 33,
-      "c": 40,
       "code": "H16"
     },
     {
       "r": 33,
+      "c": 39,
+      "code": "H7"
+    },
+    {
+      "r": 33,
+      "c": 40,
+      "code": "H7"
+    },
+    {
+      "r": 33,
       "c": 41,
-      "code": "F11"
+      "code": "H16"
     },
     {
       "r": 34,
       "c": 37,
-      "code": "H19"
+      "code": "H11"
     },
     {
       "r": 34,
@@ -151,6 +152,8 @@
       "code": "F17"
     }
   ],
+  "r1_review_tags": [],
+  "r1_review_reason": "低格子数下 强行加入眼睛高光会挤占眼睛的空间",
   "review_verdict": "",
   "review_tags": [],
   "review_reason": "",

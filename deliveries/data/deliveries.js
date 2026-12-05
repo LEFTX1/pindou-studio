@@ -1,5 +1,774 @@
 window.PINDOU_DELIVERIES = [
   {
+    "id": "v2.5.1-human-eye-dataset-b2-r2",
+    "version": "v2.5.1-human-eye-dataset-b2-r2",
+    "build": "41-human-eye-dataset-b2-r2",
+    "title": "Batch-2 第二轮全量精修返工（依 v2.5.0 全 16 条反馈逐一重塑 · 26/28 升格 28×38 + 27 升格 36×48 桶 M）",
+    "commit": "Rework all 16 Batch-2 samples per v2.5.0 manual feedback and upgrade under-sampled grids 26/27/28",
+    "apkInfo": "全面吸收你在 v2.5.0 对 16 例提出的每条反馈并参照已入库 Gold（02/06/08）的克制美学原则返工：(1) 去掉 14/18/25 眼内强插的白点高光 H1/H2，不再挤占低格瞳孔空间；(2) 大幅收敛 15/20/24 过白眼白并解除 20 内聚斗鸡眼，16/17 拉长水平眼角与压扁厚眼框；(3) 补全 21/22/23 缺失眉弓与胡须弧度，清除 19/23 鼻底鼻孔异常色块，全例嘴巴对齐真实嘴角宽度（13/15/20/21/22/24）；(4) 将极度欠采样的 26/28 从 23~24 宽升至 28×38（仍属桶 S）、将戴圆框眼镜的 27 升至 36×48（桶 M，对标 Gold 08），彻底解决眼镜与眼鼻糊成一团的问题。Batch-1（01~12，含 4 Gold）100% 零改动。",
+    "directions": [
+      "【克制美学：禁强插瞳内白点 + 收敛过白巩膜】低中网格下眼内硬加 1 格白点会吃掉虹膜、内角双白点易变斗鸡眼；本轮全部回归深邃饱满瞳孔与柔和肤灰过渡。",
+      "【全脸五官完整性：眉/须/鼻/全宽嘴】21/22 找回饱满浓眉与胡须弧度，23 贯通断眉并柔化鼻孔，19 清除鼻底红块，13/15/20/21/22/24/26/28 嘴巴全部拉齐 YuNet 真实嘴角 span。",
+      "【欠采样特写重定网格：26/28→28×38，27→36×48】正面回答你的疑问：23×31 全脸只有 13~14 格宽确实不够表达眼镜和细微斜视；适度扩格后 26/27/28 五官立即清晰立体，且通过全 16 张 4 联工作台视觉复验 + 0 越界校验。"
+    ],
+    "matrices": [
+      {
+        "code": "M01",
+        "title": "Batch-2 R2 终审总览矩阵（13~28 · 依 v2.5.0 批注全量精修 · S=6 / M=16 / L=6）",
+        "tag": "Batch-2 R2 终审",
+        "columns": [
+          "算法直出 vs R2 精修（右格点 🏆 入训练集 (Gold) / 🔧 退回重修）"
+        ],
+        "rows": [
+          {
+            "sampleId": "13_amber_look_right_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "大杏眼",
+              "明显右看",
+              "琥珀金棕",
+              "左露眼白"
+            ],
+            "label": "13. 琥珀眸右看女性 61×82",
+            "sublabel": "重塑对称自然玫瑰唇 · 保留琥珀远右瞥神采 · R1批注: 嘴巴 · R2改 56 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_13_amber_look_right_L.jpg",
+            "cells": [
+              {
+                "size": "61×82 · 桶L · R2(+56/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/13_amber_look_right_L_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/13_amber_look_right_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/13_amber_look_right_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/13_amber_look_right_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "14_child_round_front_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "幼童圆大眼",
+              "正视镜头",
+              "深棕高光"
+            ],
+            "label": "14. 东亚幼童圆大眼 63×84",
+            "sublabel": "移除强加白点高光 · 还原饱满圆润黑瞳 · R1批注: 低格子数下 强行加入眼睛高光会挤占眼睛的空间 · R2改 15 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_14_child_round_front_L.jpg",
+            "cells": [
+              {
+                "size": "63×84 · 桶L · R2(+15/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/14_child_round_front_L_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/14_child_round_front_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/14_child_round_front_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/14_child_round_front_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "15_wire_glasses_man_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "细金丝圆框",
+              "正视清晰",
+              "防镜框粘连"
+            ],
+            "label": "15. 金丝圆框眼镜男性 58×78",
+            "sublabel": "收敛白瞳还原神采 · 嘴角拉足至 c23..35 · R1批注: 眼白太多 嘴巴长度不还原 · R2改 55 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_15_wire_glasses_man_L.jpg",
+            "cells": [
+              {
+                "size": "58×78 · 桶L · R2(+55/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/15_wire_glasses_man_L_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/15_wire_glasses_man_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/15_wire_glasses_man_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/15_wire_glasses_man_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "16_wink_right_closed_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "镜像Wink",
+              "左绿瞳右闭线",
+              "不对称"
+            ],
+            "label": "16. 右闭左睁绿眸Wink 58×78",
+            "sublabel": "压扁拉长左杏眼 c18..25 · 同步延展右 Wink 眼角 · R1批注: 眼睛上下太宽不还原 左右太短不还原 眼角应该再拉长一点点 · R2改 33 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_16_wink_right_closed_L.jpg",
+            "cells": [
+              {
+                "size": "58×78 · 桶L · R2(+33/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/16_wink_right_closed_L_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/16_wink_right_closed_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/16_wink_right_closed_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/16_wink_right_closed_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "17_senior_warm_hooded_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "高龄褶皱眼皮",
+              "钢蓝瞳",
+              "银须皱纹"
+            ],
+            "label": "17. 银须老人钢蓝深眼窝 58×78",
+            "sublabel": "补齐左侧短眼角至 c19..25 · 左右眼长完全对等 · R1批注: 左眼眼角明显比右眼短多了 有问题 · R2改 42 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_17_senior_warm_hooded_L.jpg",
+            "cells": [
+              {
+                "size": "58×78 · 桶L · R2(+42/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/17_senior_warm_hooded_L_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/17_senior_warm_hooded_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/17_senior_warm_hooded_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/17_senior_warm_hooded_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "18_dark_skin_woman_L",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶L",
+              "深肤色对比",
+              "正视镜头",
+              "高光瞳孔"
+            ],
+            "label": "18. 深肤色女性正视 58×78",
+            "sublabel": "取消眼内强白高光 H2 · 保留深肤色大杏眼气质 · R1批注: 还不错 但是眼睛高光还是一样 低格子数强行加入就会奇怪 · R2改 18 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_18_dark_skin_woman_L.jpg",
+            "cells": [
+              {
+                "size": "58×78 · 桶L · R2(+18/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/18_dark_skin_woman_L_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/18_dark_skin_woman_L_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/18_dark_skin_woman_L_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/18_dark_skin_woman_L_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "19_look_up_sky_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "明显向上看",
+              "蓝宝石瞳",
+              "下露眼白"
+            ],
+            "label": "19. 蓝眸平头仰视上瞥 46×62",
+            "sublabel": "清零鼻下莫名红块(F10) · 精修对称玫瑰唇 · R1批注: 还不错 嘴巴可以精修一下 鼻子下莫名其妙的红色块 · R2改 32 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_19_look_up_sky_M.jpg",
+            "cells": [
+              {
+                "size": "46×62 · 桶M · R2(+32/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/19_look_up_sky_M_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/19_look_up_sky_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/19_look_up_sky_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/19_look_up_sky_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "20_bangs_occlude_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "发丝部分遮挡",
+              "保原生发丝",
+              "正视"
+            ],
+            "label": "20. 偏分碎刘海遮眉角 42×56",
+            "sublabel": "解除内聚斗鸡眼 · 精瘦还原 c18..25 二行自然唇 · R1批注: 变斗鸡眼了 眼睛和嘴巴太奇怪 · R2改 31 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_20_bangs_occlude_M.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M · R2(+31/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/20_bangs_occlude_M_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/20_bangs_occlude_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/20_bangs_occlude_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/20_bangs_occlude_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "21_laugh_crescent_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "月牙笑眼",
+              "露齿笑",
+              "禁止撑大圆眼"
+            ],
+            "label": "21. 爽朗大笑月牙眯眼 42×56",
+            "sublabel": "重现 r19 双弯眉 + 上弯月牙弧眼 + c17..26 大笑露齿 · R1批注: 嘴巴太小 眼睛没有弧度 眉毛也不在了 · R2改 57 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_21_laugh_crescent_M.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M · R2(+57/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/21_laugh_crescent_M_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/21_laugh_crescent_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/21_laugh_crescent_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/21_laugh_crescent_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "22_closed_peaceful_man_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "双目紧闭",
+              "负样本",
+              "禁画瞳孔"
+            ],
+            "label": "22. 闭目男性负样本 42×56",
+            "sublabel": "找回 r19 浓眉 + r30 胡须弧度 + 全宽 Slim 二行嘴 · R1批注: 眉毛不在了 胡子上弧度不明显 嘴巴过短过厚不还原 · R2改 72 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_22_closed_peaceful_man_M.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M · R2(+72/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/22_closed_peaceful_man_M_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/22_closed_peaceful_man_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/22_closed_peaceful_man_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/22_closed_peaceful_man_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "23_left3q_indian_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "3/4侧脸左看",
+              "透视近大远小",
+              "浓眉深瞳"
+            ],
+            "label": "23. 左转3/4侧脸南亚女性 46×62",
+            "sublabel": "连通 unbroken 右长眉弓 · 柔化 r30..31 鼻孔黑块 · R1批注: 眉毛被截断了 鼻孔阴影太奇怪 · R2改 32 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_23_left3q_indian_M.jpg",
+            "cells": [
+              {
+                "size": "46×62 · 桶M · R2(+32/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/23_left3q_indian_M_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/23_left3q_indian_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/23_left3q_indian_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/23_left3q_indian_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "24_side_shadow_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "半脸阴影光照",
+              "冰灰瞳",
+              "不均光防漂白"
+            ],
+            "label": "24. 伦勃朗侧光冰灰瞳 42×56",
+            "sublabel": "居中亮侧冰灰眼(不侧偏) · 暗侧克制微隐 · 拉长全幅嘴 · R1批注: 眼睛太奇怪 嘴巴太短 · R2改 22 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_24_side_shadow_M.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M · R2(+22/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/24_side_shadow_M_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/24_side_shadow_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/24_side_shadow_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/24_side_shadow_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "25_wide_surprised_M",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "惊愕睁大",
+              "四周露白",
+              "挑眉"
+            ],
+            "label": "25. 惊愕睁大眼榛褐瞳 42×56",
+            "sublabel": "拿掉眼内突兀 H1 白洞 · 还原干净惊愕圆瞳 · R1批注: 眼球太奇怪 · R2改 35 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_25_wide_surprised_M.jpg",
+            "cells": [
+              {
+                "size": "42×56 · 桶M · R2(+35/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/25_wide_surprised_M_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/25_wide_surprised_M_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/25_wide_surprised_M_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/25_wide_surprised_M_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "26_phoenix_upturned_S",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶S",
+              "上挑丹凤眼",
+              "正视镜头",
+              "升级防糊"
+            ],
+            "label": "26. 上挑丹凤眼女性 28×38",
+            "sublabel": "升格 28×38（仍桶 S）· 舒展丹凤眼神与宽眉唇 · R1批注: 什么眼神 眼睛太丑 嘴巴太短 眉毛看不清 · R2改 31 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_26_phoenix_upturned_S.jpg",
+            "cells": [
+              {
+                "size": "28×38 · 桶S · R2(+31/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/26_phoenix_upturned_S_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/26_phoenix_upturned_S_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/26_phoenix_upturned_S_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/26_phoenix_upturned_S_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "27_small_round_glasses_S",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶M",
+              "圆框玳瑁眼镜",
+              "升格36×48保镜眼分离",
+              "正视"
+            ],
+            "label": "27. 玳瑁圆框眼镜女性 36×48 [升格保镜眼分离]",
+            "sublabel": "升格 36×48（桶 M）· 彻底告别猪鼻糊团，清晰玳瑁圆框 · R1批注: 都变成猪了 眼镜和眼睛问题太大 五官都糊了 · R2改 75 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_27_small_round_glasses_S.jpg",
+            "cells": [
+              {
+                "size": "36×48 · 桶M · R2(+75/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/27_small_round_glasses_S_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/27_small_round_glasses_S_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/27_small_round_glasses_S_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/27_small_round_glasses_S_after_crop.jpg"
+              }
+            ]
+          },
+          {
+            "sampleId": "28_downturned_puppy_S",
+            "sourceBadge": "photoreal_synth",
+            "eyeTags": [
+              "桶S",
+              "温和下垂眼",
+              "轻向右看",
+              "暖棕瞳"
+            ],
+            "label": "28. 微垂狗狗眼轻右瞥 28×38",
+            "sublabel": "升格 28×38（仍桶 S）· 温润 M4 轻右瞥下垂眼 · R1批注: 视线方向 占比 是因为格子数太少了？ · R2改 31 格 / 框外 0",
+            "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_28_downturned_puppy_S.jpg",
+            "cells": [
+              {
+                "size": "28×38 · 桶S · R2(+31/外0)",
+                "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/28_downturned_puppy_S_before.jpg",
+                "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/28_downturned_puppy_S_after.jpg",
+                "beforeCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/28_downturned_puppy_S_before_crop.jpg",
+                "afterCropImg": "assets/v2.5.1-human-eye-dataset-b2-r2/28_downturned_puppy_S_after_crop.jpg"
+              }
+            ]
+          }
+        ],
+        "note": "全部 16 例均提供 #M01 算法直出→R2「脸部特写」对比，以及下方 #01~#16 独立「R1 → R2 返工直比卡」。请逐例过目点 🏆 Gold。"
+      }
+    ],
+    "comparisons": [
+      {
+        "code": "01",
+        "sampleId": "13_amber_look_right_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "大杏眼",
+          "明显右看",
+          "琥珀金棕",
+          "左露眼白"
+        ],
+        "title": "#13 · 琥珀眸右看女性 61×82 [13_amber_look_right_L] · 重塑对称自然玫瑰唇 · 保留琥珀远右瞥神采",
+        "tag": "R2 返工 · 桶L · d_eye=13.28",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_13_amber_look_right_L.jpg",
+        "beforeLabel": "R1：唇线左端过暗(F11)且下唇偏短，左右唇形略失衡",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/13_amber_look_right_L_r1_crop.jpg",
+        "afterLabel": "R2：按真实嘴角 c26..36 重建饱满对称玫瑰唇弓、柔和 r44 唇缝与干净下颏缘",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/13_amber_look_right_L_after_crop.jpg",
+        "note": "R1 人工批注：「嘴巴」。锁定 edit_roi=[5, 10, 65, 51]，实测框外越界改动=0 格（共精修 56 格）。针对 R1「嘴巴」：完全保留琥珀金瞳右看比例，全面对齐并柔化唇形与唇色。"
+      },
+      {
+        "code": "02",
+        "sampleId": "14_child_round_front_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "幼童圆大眼",
+          "正视镜头",
+          "深棕高光"
+        ],
+        "title": "#14 · 东亚幼童圆大眼 63×84 [14_child_round_front_L] · 移除强加白点高光 · 还原饱满圆润黑瞳",
+        "tag": "R2 返工 · 桶L · d_eye=13.14",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_14_child_round_front_L.jpg",
+        "beforeLabel": "R1：强行在有限格内嵌白点 H2 挤占了幼童黑瞳空间",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/14_child_round_front_L_r1_crop.jpg",
+        "afterLabel": "R2：撤回全部 H2 眼内白点，改为纯净 H7/H16 饱满深棕圆瞳+克制 H11 边角",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/14_child_round_front_L_after_crop.jpg",
+        "note": "R1 人工批注：「低格子数下 强行加入眼睛高光会挤占眼睛的空间」。锁定 edit_roi=[9, 11, 67, 53]，实测框外越界改动=0 格（共精修 15 格）。针对 R1「低格子数下 强行加入眼睛高光会挤占眼睛的空间」：黑瞳完整饱满了。"
+      },
+      {
+        "code": "03",
+        "sampleId": "15_wire_glasses_man_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "细金丝圆框",
+          "正视清晰",
+          "防镜框粘连"
+        ],
+        "title": "#15 · 金丝圆框眼镜男性 58×78 [15_wire_glasses_man_L] · 收敛白瞳还原神采 · 嘴角拉足至 c23..35",
+        "tag": "R2 返工 · 桶L · d_eye=13.37",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_15_wire_glasses_man_L.jpg",
+        "beforeLabel": "R1：过亮 H19/H11 显眼白过多，闭嘴笑容偏窄且左侧发暗",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/15_wire_glasses_man_L_r1_crop.jpg",
+        "afterLabel": "R2：改为 3 格深瞳主导（零白巩膜溢出）+ 拉足 c23..35 完整微扬嘴角与自然下唇",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/15_wire_glasses_man_L_after_crop.jpg",
+        "note": "R1 人工批注：「眼白太多 嘴巴长度不还原」。锁定 edit_roi=[8, 9, 64, 50]，实测框外越界改动=0 格（共精修 55 格）。针对 R1「眼白太多 嘴巴长度不还原」：眼神更像参考图 `08` 般克制，嘴宽精准还原。"
+      },
+      {
+        "code": "04",
+        "sampleId": "16_wink_right_closed_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "镜像Wink",
+          "左绿瞳右闭线",
+          "不对称"
+        ],
+        "title": "#16 · 右闭左睁绿眸Wink 58×78 [16_wink_right_closed_L] · 压扁拉长左杏眼 c18..25 · 同步延展右 Wink 眼角",
+        "tag": "R2 返工 · 桶L · d_eye=14.49",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_16_wink_right_closed_L.jpg",
+        "beforeLabel": "R1：上睑 r31+下睑 r33 使左眼垂直偏厚偏方，横向眼角偏短",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/16_wink_right_closed_L_r1_crop.jpg",
+        "afterLabel": "R2：还原 r31 上睑肤色并压薄 r33 下缘，左眼顺滑拉宽至 c18..25，右闭眼拉宽至 c34..40",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/16_wink_right_closed_L_after_crop.jpg",
+        "note": "R1 人工批注：「眼睛上下太宽不还原 左右太短不还原 眼角应该再拉长一点点」。锁定 edit_roi=[7, 7, 66, 51]，实测框外越界改动=0 格（共精修 33 格）。针对 R1「眼睛上下太宽不还原 左右太短不还原 眼角应该再拉长一点点」：修长杏眼感回归。"
+      },
+      {
+        "code": "05",
+        "sampleId": "17_senior_warm_hooded_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "高龄褶皱眼皮",
+          "钢蓝瞳",
+          "银须皱纹"
+        ],
+        "title": "#17 · 银须老人钢蓝深眼窝 58×78 [17_senior_warm_hooded_L] · 补齐左侧短眼角至 c19..25 · 左右眼长完全对等",
+        "tag": "R2 返工 · 桶L · d_eye=13.54",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_17_senior_warm_hooded_L.jpg",
+        "beforeLabel": "R1：受光亮面左眼最外角被 H19 肤色吞没，显得比右眼明显偏短",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/17_senior_warm_hooded_L_r1_crop.jpg",
+        "afterLabel": "R2：左眼外角延展 G14/G8/H15 眼框与深瞳至 c19..25，与右眼 c33..38 长度精准匹配",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/17_senior_warm_hooded_L_after_crop.jpg",
+        "note": "R1 人工批注：「左眼眼角明显比右眼短多了 有问题」。锁定 edit_roi=[6, 8, 66, 50]，实测框外越界改动=0 格（共精修 42 格）。针对 R1「左眼眼角明显比右眼短多了 有问题」：亮侧与暗侧双眼长度一致且自然。"
+      },
+      {
+        "code": "06",
+        "sampleId": "18_dark_skin_woman_L",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶L",
+          "深肤色对比",
+          "正视镜头",
+          "高光瞳孔"
+        ],
+        "title": "#18 · 深肤色女性正视 58×78 [18_dark_skin_woman_L] · 取消眼内强白高光 H2 · 保留深肤色大杏眼气质",
+        "tag": "R2 返工 · 桶L · d_eye=14.51",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_18_dark_skin_woman_L.jpg",
+        "beforeLabel": "R1：眼内强嵌入 H2 白点在小格密度下略显生硬",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/18_dark_skin_woman_L_r1_crop.jpg",
+        "afterLabel": "R2：将两眼 H2 回归沉稳 H7 黑瞳并微柔内角为 H11，眼神更深邃自然",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/18_dark_skin_woman_L_after_crop.jpg",
+        "note": "R1 人工批注：「还不错 但是眼睛高光还是一样 低格子数强行加入就会奇怪」。锁定 edit_roi=[5, 6, 67, 51]，实测框外越界改动=0 格（共精修 18 格）。针对 R1「还不错 但是眼睛高光还是一样 低格子数强行加入就会奇怪」：纯净深瞳更耐看。"
+      },
+      {
+        "code": "07",
+        "sampleId": "19_look_up_sky_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "明显向上看",
+          "蓝宝石瞳",
+          "下露眼白"
+        ],
+        "title": "#19 · 蓝眸平头仰视上瞥 46×62 [19_look_up_sky_M] · 清零鼻下莫名红块(F10) · 精修对称玫瑰唇",
+        "tag": "R2 返工 · 桶M · d_eye=8.98",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_19_look_up_sky_M.jpg",
+        "beforeLabel": "R1：鼻下 r30,c23 残留一块突兀暗红 F10，左嘴角 F11/F6 略重",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/19_look_up_sky_M_r1_crop.jpg",
+        "afterLabel": "R2：清零鼻底红块为自然肌影 G21/M13，顺滑均衡 c20..27 玫瑰唇形，蓝眸仰视不变",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/19_look_up_sky_M_after_crop.jpg",
+        "note": "R1 人工批注：「还不错 嘴巴可以精修一下 鼻子下莫名其妙的红色块」。锁定 edit_roi=[6, 9, 46, 37]，实测框外越界改动=0 格（共精修 32 格）。针对 R1「还不错 嘴巴可以精修一下 鼻子下莫名其妙的红色块」：鼻底干净，嘴部更秀气。"
+      },
+      {
+        "code": "08",
+        "sampleId": "20_bangs_occlude_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "发丝部分遮挡",
+          "保原生发丝",
+          "正视"
+        ],
+        "title": "#20 · 偏分碎刘海遮眉角 42×56 [20_bangs_occlude_M] · 解除内聚斗鸡眼 · 精瘦还原 c18..25 二行自然唇",
+        "tag": "R2 返工 · 桶M · d_eye=10.1",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_20_bangs_occlude_M.jpg",
+        "beforeLabel": "R1：鼻梁侧双眼内角误置 H11 造成斗鸡眼，三行厚嘴过于突兀",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/20_bangs_occlude_M_r1_crop.jpg",
+        "afterLabel": "R2：撤销眼内 H11 改顺直平视深瞳，清理 r31 赘肉并重塑 c18..25 轻薄两行自然微笑",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/20_bangs_occlude_M_after_crop.jpg",
+        "note": "R1 人工批注：「变斗鸡眼了 眼睛和嘴巴太奇怪」。锁定 edit_roi=[1, 5, 44, 37]，实测框外越界改动=0 格（共精修 31 格）。针对 R1「变斗鸡眼了 眼睛和嘴巴太奇怪」：神态平实不斜视，发丝仍 100% 零改动。"
+      },
+      {
+        "code": "09",
+        "sampleId": "21_laugh_crescent_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "月牙笑眼",
+          "露齿笑",
+          "禁止撑大圆眼"
+        ],
+        "title": "#21 · 爽朗大笑月牙眯眼 42×56 [21_laugh_crescent_M] · 重现 r19 双弯眉 + 上弯月牙弧眼 + c17..26 大笑露齿",
+        "tag": "R2 返工 · 桶M · d_eye=9.72",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_21_laugh_crescent_M.jpg",
+        "beforeLabel": "R1：眉毛偏淡缺失、笑眼缺下垂眼尾弧度，露齿笑偏窄",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/21_laugh_crescent_M_r1_crop.jpg",
+        "afterLabel": "R2：补全 r19 双弯眉、r22→r23 `⌒` 弯月牙笑眼弧，牙齿拉宽至 c17..26 全幅开怀大笑",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/21_laugh_crescent_M_after_crop.jpg",
+        "note": "R1 人工批注：「嘴巴太小 眼睛没有弧度 眉毛也不在了」。锁定 edit_roi=[5, 6, 47, 36]，实测框外越界改动=0 格（共精修 57 格）。针对 R1「嘴巴太小 眼睛没有弧度 眉毛也不在了」：眉毛、月牙弧与笑口全面到位。"
+      },
+      {
+        "code": "10",
+        "sampleId": "22_closed_peaceful_man_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "双目紧闭",
+          "负样本",
+          "禁画瞳孔"
+        ],
+        "title": "#22 · 闭目男性负样本 42×56 [22_closed_peaceful_man_M] · 找回 r19 浓眉 + r30 胡须弧度 + 全宽 Slim 二行嘴",
+        "tag": "R2 返工 · 桶M · d_eye=9.49",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_22_closed_peaceful_man_M.jpg",
+        "beforeLabel": "R1：眉毛发糊不在、胡须弧线偏弱、嘴巴过短且三行偏厚",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/22_closed_peaceful_man_M_r1_crop.jpg",
+        "afterLabel": "R2：勾勒 r19 清晰双眉与纯洁睑肤，强化 r30 胡须上弧，唇部扩至 c18..25 并收薄成两行",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/22_closed_peaceful_man_M_after_crop.jpg",
+        "note": "R1 人工批注：「眉毛不在了 胡子上弧度不明显 嘴巴过短过厚不还原」。锁定 edit_roi=[5, 6, 45, 36]，实测框外越界改动=0 格（共精修 72 格）。针对 R1「眉毛不在了 胡子上弧度不明显 嘴巴过短过厚不还原」：眉、须、唇全对齐。"
+      },
+      {
+        "code": "11",
+        "sampleId": "23_left3q_indian_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "3/4侧脸左看",
+          "透视近大远小",
+          "浓眉深瞳"
+        ],
+        "title": "#23 · 左转3/4侧脸南亚女性 46×62 [23_left3q_indian_M] · 连通 unbroken 右长眉弓 · 柔化 r30..31 鼻孔黑块",
+        "tag": "R2 返工 · 桶M · d_eye=8.97",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_23_left3q_indian_M.jpg",
+        "beforeLabel": "R1：近端右眉中段断截，鼻孔阴影偏黑块突兀",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/23_left3q_indian_M_r1_crop.jpg",
+        "afterLabel": "R2：沿 c17..26 一笔贯通浓黑眉弓并柔化 r30..31 鼻翼阴影为自然肤褐色阶",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/23_left3q_indian_M_after_crop.jpg",
+        "note": "R1 人工批注：「眉毛被截断了 鼻孔阴影太奇怪」。锁定 edit_roi=[5, 4, 50, 39]，实测框外越界改动=0 格（共精修 32 格）。针对 R1「眉毛被截断了 鼻孔阴影太奇怪」：眉弓一气呵成，鼻翼阴影柔和真实。"
+      },
+      {
+        "code": "12",
+        "sampleId": "24_side_shadow_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "半脸阴影光照",
+          "冰灰瞳",
+          "不均光防漂白"
+        ],
+        "title": "#24 · 伦勃朗侧光冰灰瞳 42×56 [24_side_shadow_M] · 居中亮侧冰灰眼(不侧偏) · 暗侧克制微隐 · 拉长全幅嘴",
+        "tag": "R2 返工 · 桶M · d_eye=9.02",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_24_side_shadow_M.jpg",
+        "beforeLabel": "R1：亮侧 H19 过大把视线推偏且暗侧亮灰点突兀，嘴巴明显偏短",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/24_side_shadow_M_r1_crop.jpg",
+        "afterLabel": "R2：亮侧改为自然居中直视冰灰眼(M4/H6/M3/M4)，暗侧融于阴影，嘴部延展至 c18..25",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/24_side_shadow_M_after_crop.jpg",
+        "note": "R1 人工批注：「眼睛太奇怪 嘴巴太短」。锁定 edit_roi=[7, 7, 45, 35]，实测框外越界改动=0 格（共精修 22 格）。针对 R1「眼睛太奇怪 嘴巴太短」：眼神稳定直视，明暗跨影长嘴完美贴合。"
+      },
+      {
+        "code": "13",
+        "sampleId": "25_wide_surprised_M",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "惊愕睁大",
+          "四周露白",
+          "挑眉"
+        ],
+        "title": "#25 · 惊愕睁大眼榛褐瞳 42×56 [25_wide_surprised_M] · 拿掉眼内突兀 H1 白洞 · 还原干净惊愕圆瞳",
+        "tag": "R2 返工 · 桶M · d_eye=9.55",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_25_wide_surprised_M.jpg",
+        "beforeLabel": "R1：虹膜中间强插 H1 白色格导致眼球空洞古怪",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/25_wide_surprised_M_r1_crop.jpg",
+        "afterLabel": "R2：改为饱满清晰的 G7/H7 榛褐虹膜居于四周 H19/H11 白眼眶内，上睫干净拱起",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/25_wide_surprised_M_after_crop.jpg",
+        "note": "R1 人工批注：「眼球太奇怪」。锁定 edit_roi=[3, 7, 47, 37]，实测框外越界改动=0 格（共精修 35 格）。针对 R1「眼球太奇怪」：惊愕睁大感仍在，但眼球饱满正常不怪异。"
+      },
+      {
+        "code": "14",
+        "sampleId": "26_phoenix_upturned_S",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶S",
+          "上挑丹凤眼",
+          "正视镜头",
+          "升级防糊"
+        ],
+        "title": "#26 · 上挑丹凤眼女性 28×38 [26_phoenix_upturned_S] · 升格 28×38（仍桶 S）· 舒展丹凤眼神与宽眉唇",
+        "tag": "R2 返工 · 桶S · d_eye=6.29",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_26_phoenix_upturned_S.jpg",
+        "beforeLabel": "R1 (24×32)：过低格数强塞对称白角导致斗鸡怪眼、短嘴与碎眉",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/26_phoenix_upturned_S_r1_crop.jpg",
+        "afterLabel": "R2 (28×38, d_eye=6.29)：扩大 +36% 像素空间，上挑凤眼(H16/H7/G21)细长传神、弯眉与 c12..17 微笑清晰",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/26_phoenix_upturned_S_after_crop.jpg",
+        "note": "R1 人工批注：「什么眼神 眼睛太丑 嘴巴太短 眉毛看不清」。锁定 edit_roi=[4, 4, 31, 24]，实测框外越界改动=0 格（共精修 31 格）。针对 R1「什么眼神 眼睛太丑 嘴巴太短 眉毛看不清」：适当加密至 28×38 后桶 S 下效果跃升。"
+      },
+      {
+        "code": "15",
+        "sampleId": "27_small_round_glasses_S",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶M",
+          "圆框玳瑁眼镜",
+          "升格36×48保镜眼分离",
+          "正视"
+        ],
+        "title": "#27 · 玳瑁圆框眼镜女性 36×48 [升格保镜眼分离] [27_small_round_glasses_S] · 升格 36×48（桶 M）· 彻底告别猪鼻糊团，清晰玳瑁圆框",
+        "tag": "R2 返工 · 桶M · d_eye=8.58",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_27_small_round_glasses_S.jpg",
+        "beforeLabel": "R1 (23×31)：全脸仅十几格宽，圆框、鼻桥与眼睛撞糊严重",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/27_small_round_glasses_S_r1_crop.jpg",
+        "afterLabel": "R2 (36×48, d_eye=8.58)：升至桶 M 对标 Gold `08`，F11/G8 圆框、皮肤鼻桥、平静深瞳与微笑分明还原",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/27_small_round_glasses_S_after_crop.jpg",
+        "note": "R1 人工批注：「都变成猪了 眼镜和眼睛问题太大 五官都糊了」。锁定 edit_roi=[5, 5, 40, 32]，实测框外越界改动=0 格（共精修 75 格）。针对 R1「都变成猪了 眼镜和眼睛问题太大 五官都糊了」：佩戴圆框眼镜属于高频结构样本，36×48 是最小可分界清晰网格。"
+      },
+      {
+        "code": "16",
+        "sampleId": "28_downturned_puppy_S",
+        "sourceBadge": "photoreal_synth",
+        "eyeTags": [
+          "桶S",
+          "温和下垂眼",
+          "轻向右看",
+          "暖棕瞳"
+        ],
+        "title": "#28 · 微垂狗狗眼轻右瞥 28×38 [28_downturned_puppy_S] · 升格 28×38（仍桶 S）· 温润 M4 轻右瞥下垂眼",
+        "tag": "R2 返工 · 桶S · d_eye=6.45",
+        "refImg": "assets/v2.5.1-human-eye-dataset-b2-r2/ref_28_downturned_puppy_S.jpg",
+        "beforeLabel": "R1 (23×31)：格数仅 23×31，眼白 H11 占比过高且右瞥神态生硬",
+        "beforeImg": "assets/v2.5.1-human-eye-dataset-b2-r2/28_downturned_puppy_S_r1_crop.jpg",
+        "afterLabel": "R2 (28×38, d_eye=6.45)：扩大网格并用柔和 M4 暖白配合外垂眼角与向右眸位，占比匀称自然",
+        "afterImg": "assets/v2.5.1-human-eye-dataset-b2-r2/28_downturned_puppy_S_after_crop.jpg",
+        "note": "R1 人工批注：「视线方向 占比 是因为格子数太少了？」。锁定 edit_roi=[2, 5, 30, 24]，实测框外越界改动=0 格（共精修 31 格）。针对 R1「视线方向 占比 是因为格子数太少了？」：确实是 23×31 太挤所致；升至 28×38 后比例与右瞥一次性到位。"
+      }
+    ],
+    "showcase": [
+      {
+        "code": "S01",
+        "title": "琥珀眸右看女性 61×82（R2 返工后 · 桶L · d_eye=13.28）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_13_amber_look_right_L_r2_inspect.png"
+      },
+      {
+        "code": "S02",
+        "title": "东亚幼童圆大眼 63×84（R2 返工后 · 桶L · d_eye=13.14）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_14_child_round_front_L_r2_inspect.png"
+      },
+      {
+        "code": "S03",
+        "title": "金丝圆框眼镜男性 58×78（R2 返工后 · 桶L · d_eye=13.37）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_15_wire_glasses_man_L_r2_inspect.png"
+      },
+      {
+        "code": "S04",
+        "title": "右闭左睁绿眸Wink 58×78（R2 返工后 · 桶L · d_eye=14.49）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_16_wink_right_closed_L_r2_inspect.png"
+      },
+      {
+        "code": "S05",
+        "title": "银须老人钢蓝深眼窝 58×78（R2 返工后 · 桶L · d_eye=13.54）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_17_senior_warm_hooded_L_r2_inspect.png"
+      },
+      {
+        "code": "S06",
+        "title": "深肤色女性正视 58×78（R2 返工后 · 桶L · d_eye=14.51）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_18_dark_skin_woman_L_r2_inspect.png"
+      },
+      {
+        "code": "S07",
+        "title": "蓝眸平头仰视上瞥 46×62（R2 返工后 · 桶M · d_eye=8.98）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_19_look_up_sky_M_r2_inspect.png"
+      },
+      {
+        "code": "S08",
+        "title": "偏分碎刘海遮眉角 42×56（R2 返工后 · 桶M · d_eye=10.1）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_20_bangs_occlude_M_r2_inspect.png"
+      },
+      {
+        "code": "S09",
+        "title": "爽朗大笑月牙眯眼 42×56（R2 返工后 · 桶M · d_eye=9.72）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_21_laugh_crescent_M_r2_inspect.png"
+      },
+      {
+        "code": "S10",
+        "title": "闭目男性负样本 42×56（R2 返工后 · 桶M · d_eye=9.49）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_22_closed_peaceful_man_M_r2_inspect.png"
+      },
+      {
+        "code": "S11",
+        "title": "左转3/4侧脸南亚女性 46×62（R2 返工后 · 桶M · d_eye=8.97）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_23_left3q_indian_M_r2_inspect.png"
+      },
+      {
+        "code": "S12",
+        "title": "伦勃朗侧光冰灰瞳 42×56（R2 返工后 · 桶M · d_eye=9.02）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_24_side_shadow_M_r2_inspect.png"
+      },
+      {
+        "code": "S13",
+        "title": "惊愕睁大眼榛褐瞳 42×56（R2 返工后 · 桶M · d_eye=9.55）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_25_wide_surprised_M_r2_inspect.png"
+      },
+      {
+        "code": "S14",
+        "title": "上挑丹凤眼女性 28×38（R2 返工后 · 桶S · d_eye=6.29）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_26_phoenix_upturned_S_r2_inspect.png"
+      },
+      {
+        "code": "S15",
+        "title": "玳瑁圆框眼镜女性 36×48 [升格保镜眼分离]（R2 返工后 · 桶M · d_eye=8.58）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_27_small_round_glasses_S_r2_inspect.png"
+      },
+      {
+        "code": "S16",
+        "title": "微垂狗狗眼轻右瞥 28×38（R2 返工后 · 桶S · d_eye=6.45）4 联工作台",
+        "img": "assets/v2.5.1-human-eye-dataset-b2-r2/S_28_downturned_puppy_S_r2_inspect.png"
+      }
+    ],
+    "date": "2026-12-06 00:58"
+  },
+  {
     "id": "v2.5.0-human-eye-dataset-b2",
     "version": "v2.5.0-human-eye-dataset-b2",
     "build": "40-human-eye-dataset-b2",

@@ -3,6 +3,7 @@
   "person_id": "p24",
   "label": "伦勃朗侧光冰灰瞳 42×56",
   "batch": "b2",
+  "revision": 2,
   "dataset_status": "pending_review",
   "source_type": "photoreal_synth",
   "generator": "gemini_pro_web",
@@ -36,7 +37,7 @@
     "冰灰瞳",
     "不均光防漂白"
   ],
-  "inside_diff": 12,
+  "inside_diff": 22,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
@@ -48,32 +49,37 @@
     {
       "r": 22,
       "c": 16,
-      "code": "H16"
+      "code": "H6"
     },
     {
       "r": 22,
       "c": 17,
-      "code": "H16"
+      "code": "H6"
+    },
+    {
+      "r": 22,
+      "c": 18,
+      "code": "G17"
     },
     {
       "r": 23,
       "c": 15,
-      "code": "H19"
+      "code": "M4"
     },
     {
       "r": 23,
       "c": 16,
-      "code": "H15"
+      "code": "H6"
     },
     {
       "r": 23,
       "c": 17,
-      "code": "H7"
+      "code": "M3"
     },
     {
       "r": 23,
       "c": 18,
-      "code": "G17"
+      "code": "M4"
     },
     {
       "r": 24,
@@ -83,17 +89,72 @@
     {
       "r": 23,
       "c": 24,
-      "code": "M15"
+      "code": "H5"
     },
     {
       "r": 23,
       "c": 25,
-      "code": "H6"
+      "code": "H16"
     },
     {
       "r": 23,
       "c": 26,
-      "code": "M15"
+      "code": "H5"
+    },
+    {
+      "r": 23,
+      "c": 27,
+      "code": "H16"
+    },
+    {
+      "r": 32,
+      "c": 18,
+      "code": "M13"
+    },
+    {
+      "r": 32,
+      "c": 19,
+      "code": "M14"
+    },
+    {
+      "r": 32,
+      "c": 20,
+      "code": "M14"
+    },
+    {
+      "r": 32,
+      "c": 21,
+      "code": "F19"
+    },
+    {
+      "r": 32,
+      "c": 22,
+      "code": "F11"
+    },
+    {
+      "r": 32,
+      "c": 23,
+      "code": "F11"
+    },
+    {
+      "r": 32,
+      "c": 24,
+      "code": "G8"
+    },
+    {
+      "r": 32,
+      "c": 25,
+      "code": "H16"
+    },
+    {
+      "r": 33,
+      "c": 18,
+      "code": "F20"
+    },
+    {
+      "r": 33,
+      "c": 19,
+      "code": "F20"
     },
     {
       "r": 33,
@@ -103,9 +164,26 @@
     {
       "r": 33,
       "c": 21,
-      "code": "F19"
+      "code": "M14"
+    },
+    {
+      "r": 33,
+      "c": 22,
+      "code": "G8"
+    },
+    {
+      "r": 33,
+      "c": 23,
+      "code": "G8"
+    },
+    {
+      "r": 33,
+      "c": 24,
+      "code": "F11"
     }
   ],
+  "r1_review_tags": [],
+  "r1_review_reason": "眼睛太奇怪 嘴巴太短",
   "review_verdict": "",
   "review_tags": [],
   "review_reason": "",

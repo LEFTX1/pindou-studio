@@ -3,6 +3,7 @@
   "person_id": "p25",
   "label": "惊愕睁大眼榛褐瞳 42×56",
   "batch": "b2",
+  "revision": 2,
   "dataset_status": "pending_review",
   "source_type": "photoreal_synth",
   "generator": "gemini_pro_web",
@@ -36,7 +37,7 @@
     "四周露白",
     "挑眉"
   ],
-  "inside_diff": 29,
+  "inside_diff": 35,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
@@ -97,13 +98,23 @@
     },
     {
       "r": 19,
-      "c": 16,
+      "c": 15,
       "code": "G17"
     },
     {
       "r": 19,
+      "c": 16,
+      "code": "H16"
+    },
+    {
+      "r": 19,
       "c": 17,
-      "code": "G21"
+      "code": "H16"
+    },
+    {
+      "r": 19,
+      "c": 18,
+      "code": "G17"
     },
     {
       "r": 20,
@@ -118,7 +129,7 @@
     {
       "r": 20,
       "c": 17,
-      "code": "H1"
+      "code": "H7"
     },
     {
       "r": 20,
@@ -133,7 +144,7 @@
     {
       "r": 21,
       "c": 16,
-      "code": "H7"
+      "code": "G13"
     },
     {
       "r": 21,
@@ -156,6 +167,26 @@
       "code": "M13"
     },
     {
+      "r": 19,
+      "c": 25,
+      "code": "G17"
+    },
+    {
+      "r": 19,
+      "c": 26,
+      "code": "H16"
+    },
+    {
+      "r": 19,
+      "c": 27,
+      "code": "H16"
+    },
+    {
+      "r": 19,
+      "c": 28,
+      "code": "G17"
+    },
+    {
       "r": 20,
       "c": 25,
       "code": "H19"
@@ -163,12 +194,12 @@
     {
       "r": 20,
       "c": 26,
-      "code": "G7"
+      "code": "H7"
     },
     {
       "r": 20,
       "c": 27,
-      "code": "H1"
+      "code": "G7"
     },
     {
       "r": 20,
@@ -183,12 +214,12 @@
     {
       "r": 21,
       "c": 26,
-      "code": "H7"
+      "code": "G7"
     },
     {
       "r": 21,
       "c": 27,
-      "code": "G7"
+      "code": "G13"
     },
     {
       "r": 21,
@@ -201,6 +232,8 @@
       "code": "F19"
     }
   ],
+  "r1_review_tags": [],
+  "r1_review_reason": "眼球太奇怪",
   "review_verdict": "",
   "review_tags": [],
   "review_reason": "",

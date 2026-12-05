@@ -3,6 +3,7 @@
   "person_id": "p17",
   "label": "银须老人钢蓝深眼窝 58×78",
   "batch": "b2",
+  "revision": 2,
   "dataset_status": "pending_review",
   "source_type": "photoreal_synth",
   "generator": "gemini_pro_web",
@@ -36,7 +37,7 @@
     "钢蓝瞳",
     "银须皱纹"
   ],
-  "inside_diff": 35,
+  "inside_diff": 42,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
@@ -72,8 +73,18 @@
     },
     {
       "r": 30,
-      "c": 21,
+      "c": 19,
+      "code": "G21"
+    },
+    {
+      "r": 30,
+      "c": 20,
       "code": "G14"
+    },
+    {
+      "r": 30,
+      "c": 21,
+      "code": "G8"
     },
     {
       "r": 30,
@@ -88,17 +99,27 @@
     {
       "r": 30,
       "c": 24,
-      "code": "G17"
+      "code": "G8"
+    },
+    {
+      "r": 30,
+      "c": 25,
+      "code": "G14"
+    },
+    {
+      "r": 31,
+      "c": 19,
+      "code": "G14"
     },
     {
       "r": 31,
       "c": 20,
-      "code": "G21"
+      "code": "G8"
     },
     {
       "r": 31,
       "c": 21,
-      "code": "H19"
+      "code": "H15"
     },
     {
       "r": 31,
@@ -114,6 +135,11 @@
       "r": 31,
       "c": 24,
       "code": "H15"
+    },
+    {
+      "r": 31,
+      "c": 25,
+      "code": "G14"
     },
     {
       "r": 32,
@@ -157,6 +183,11 @@
     },
     {
       "r": 30,
+      "c": 33,
+      "code": "G14"
+    },
+    {
+      "r": 30,
       "c": 34,
       "code": "G17"
     },
@@ -173,6 +204,11 @@
     {
       "r": 30,
       "c": 37,
+      "code": "G17"
+    },
+    {
+      "r": 31,
+      "c": 33,
       "code": "G17"
     },
     {
@@ -194,6 +230,11 @@
       "r": 31,
       "c": 37,
       "code": "H5"
+    },
+    {
+      "r": 31,
+      "c": 38,
+      "code": "G8"
     },
     {
       "r": 32,
@@ -231,6 +272,8 @@
       "code": "M14"
     }
   ],
+  "r1_review_tags": [],
+  "r1_review_reason": "左眼眼角明显比右眼短多了 有问题",
   "review_verdict": "",
   "review_tags": [],
   "review_reason": "",
