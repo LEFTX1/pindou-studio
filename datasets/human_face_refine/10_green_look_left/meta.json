@@ -35,10 +35,35 @@
     "绿/琥珀虹膜",
     "右露眼白"
   ],
-  "inside_diff": 31,
+  "inside_diff": 39,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
+    {
+      "r": 21,
+      "c": 16,
+      "code": "F16"
+    },
+    {
+      "r": 21,
+      "c": 17,
+      "code": "G14"
+    },
+    {
+      "r": 21,
+      "c": 18,
+      "code": "G7"
+    },
+    {
+      "r": 21,
+      "c": 19,
+      "code": "A23"
+    },
+    {
+      "r": 21,
+      "c": 20,
+      "code": "A23"
+    },
     {
       "r": 22,
       "c": 16,
@@ -47,22 +72,47 @@
     {
       "r": 22,
       "c": 17,
-      "code": "G7"
+      "code": "A23"
     },
     {
       "r": 22,
       "c": 18,
-      "code": "G7"
+      "code": "F16"
     },
     {
       "r": 22,
       "c": 19,
-      "code": "G8"
+      "code": "G7"
     },
     {
       "r": 22,
       "c": 20,
+      "code": "G14"
+    },
+    {
+      "r": 21,
+      "c": 27,
+      "code": "A23"
+    },
+    {
+      "r": 21,
+      "c": 28,
+      "code": "A23"
+    },
+    {
+      "r": 21,
+      "c": 29,
       "code": "G7"
+    },
+    {
+      "r": 21,
+      "c": 30,
+      "code": "G14"
+    },
+    {
+      "r": 21,
+      "c": 31,
+      "code": "F16"
     },
     {
       "r": 22,
@@ -72,22 +122,22 @@
     {
       "r": 22,
       "c": 27,
-      "code": "G7"
+      "code": "G14"
     },
     {
       "r": 22,
       "c": 28,
-      "code": "G8"
+      "code": "G7"
     },
     {
       "r": 22,
       "c": 29,
-      "code": "G7"
+      "code": "F16"
     },
     {
       "r": 22,
       "c": 30,
-      "code": "G7"
+      "code": "A23"
     },
     {
       "r": 22,
@@ -274,7 +324,9 @@
   "review_tags": [],
   "review_reason": "",
   "reviewed_at": "2026-12-05 17:55",
-  "revision": 2,
+  "revision": 3,
   "r1_review_reason": "精修一下没毛和嘴巴对称性",
-  "r1_review_tags": []
+  "r1_review_tags": [],
+  "r2_review_reason": "还不错 眉毛精修一下",
+  "r2_review_tags": []
 }

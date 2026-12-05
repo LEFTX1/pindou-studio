@@ -36,29 +36,39 @@
     "深棕瞳",
     "大笑眯眼"
   ],
-  "inside_diff": 28,
+  "inside_diff": 34,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
     {
       "r": 9,
-      "c": 22,
+      "c": 21,
       "code": "G14"
     },
     {
       "r": 9,
+      "c": 22,
+      "code": "G8"
+    },
+    {
+      "r": 9,
       "c": 23,
+      "code": "G8"
+    },
+    {
+      "r": 9,
+      "c": 24,
       "code": "G14"
     },
     {
       "r": 9,
       "c": 27,
-      "code": "G14"
+      "code": "G8"
     },
     {
       "r": 9,
       "c": 28,
-      "code": "G14"
+      "code": "G8"
     },
     {
       "r": 9,
@@ -68,62 +78,72 @@
     {
       "r": 10,
       "c": 21,
-      "code": "G8"
+      "code": "M13"
     },
     {
       "r": 10,
       "c": 22,
-      "code": "H6"
+      "code": "F17"
     },
     {
       "r": 10,
       "c": 23,
-      "code": "H16"
+      "code": "F17"
     },
     {
       "r": 10,
       "c": 24,
-      "code": "G14"
+      "code": "F17"
     },
     {
       "r": 10,
       "c": 27,
-      "code": "H6"
+      "code": "F17"
     },
     {
       "r": 10,
       "c": 28,
-      "code": "H16"
+      "code": "F17"
     },
     {
       "r": 10,
       "c": 29,
+      "code": "M13"
+    },
+    {
+      "r": 11,
+      "c": 21,
       "code": "G8"
     },
     {
       "r": 11,
       "c": 22,
-      "code": "G21"
+      "code": "H6"
     },
     {
       "r": 11,
       "c": 23,
-      "code": "G21"
+      "code": "H16"
+    },
+    {
+      "r": 11,
+      "c": 24,
+      "code": "G14"
     },
     {
       "r": 11,
       "c": 27,
-      "code": "G21"
+      "code": "H6"
     },
     {
       "r": 11,
       "c": 28,
-      "code": "G21"
+      "code": "H16"
     },
     {
       "r": 11,
       "c": 29,
-      "code": "G21"
+      "code": "G8"
     },
     {
       "r": 14,
@@ -210,7 +230,9 @@
   "review_tags": [],
   "review_reason": "",
   "reviewed_at": "2026-12-05 17:53",
-  "revision": 2,
+  "revision": 3,
   "r1_review_reason": "法令纹被你画成黑点了 牙齿不完整 眼睛是横的不够明显",
-  "r1_review_tags": []
+  "r1_review_tags": [],
+  "r2_review_reason": "眼睛和眉毛没区分开",
+  "r2_review_tags": []
 }

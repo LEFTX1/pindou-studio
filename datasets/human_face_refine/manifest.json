@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05 18:13:13",
+  "updated_at": "2026-12-05 18:31:59",
   "total_samples": 12,
   "counts_by_status": {
     "gold": 2,
@@ -76,7 +76,7 @@
         28,
         33
       ],
-      "inside_diff": 14,
+      "inside_diff": 33,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_almond",
@@ -146,7 +146,7 @@
         19,
         37
       ],
-      "inside_diff": 12,
+      "inside_diff": 13,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_round",
@@ -181,7 +181,7 @@
         26,
         34
       ],
-      "inside_diff": 28,
+      "inside_diff": 34,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium_small",
@@ -285,7 +285,7 @@
         47,
         38
       ],
-      "inside_diff": 51,
+      "inside_diff": 62,
       "outside_diff": 0,
       "eye_axes": {
         "size": "asymmetric",
@@ -353,7 +353,7 @@
         46,
         38
       ],
-      "inside_diff": 61,
+      "inside_diff": 68,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium",
@@ -387,7 +387,7 @@
         50,
         39
       ],
-      "inside_diff": 31,
+      "inside_diff": 39,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_round",
@@ -421,7 +421,7 @@
         41,
         36
       ],
-      "inside_diff": 19,
+      "inside_diff": 23,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium",
@@ -455,7 +455,7 @@
         42,
         40
       ],
-      "inside_diff": 66,
+      "inside_diff": 67,
       "outside_diff": 0,
       "eye_axes": {
         "size": "perspective_asym",
