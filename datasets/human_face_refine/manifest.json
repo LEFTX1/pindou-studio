@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05 19:00:40",
+  "updated_at": "2026-12-05 23:28:19",
   "total_samples": 12,
   "counts_by_status": {
     "gold": 4,
@@ -76,7 +76,7 @@
         28,
         33
       ],
-      "inside_diff": 33,
+      "inside_diff": 37,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_almond",
@@ -146,7 +146,7 @@
         19,
         37
       ],
-      "inside_diff": 22,
+      "inside_diff": 15,
       "outside_diff": 0,
       "eye_axes": {
         "size": "large_round",
@@ -181,7 +181,7 @@
         26,
         34
       ],
-      "inside_diff": 49,
+      "inside_diff": 57,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium_small",
@@ -285,7 +285,7 @@
         47,
         38
       ],
-      "inside_diff": 62,
+      "inside_diff": 63,
       "outside_diff": 0,
       "eye_axes": {
         "size": "asymmetric",
@@ -353,7 +353,7 @@
         46,
         38
       ],
-      "inside_diff": 71,
+      "inside_diff": 74,
       "outside_diff": 0,
       "eye_axes": {
         "size": "medium",

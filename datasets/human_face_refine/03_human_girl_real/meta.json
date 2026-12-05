@@ -36,39 +36,24 @@
     "黑棕瞳",
     "睁大眼"
   ],
-  "inside_diff": 22,
+  "inside_diff": 15,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
     {
       "r": 6,
       "c": 28,
-      "code": "A23"
-    },
-    {
-      "r": 6,
-      "c": 29,
-      "code": "G14"
-    },
-    {
-      "r": 6,
-      "c": 30,
-      "code": "G14"
+      "code": "G21"
     },
     {
       "r": 7,
       "c": 28,
-      "code": "A23"
+      "code": "G21"
     },
     {
       "r": 7,
       "c": 29,
       "code": "H7"
-    },
-    {
-      "r": 7,
-      "c": 30,
-      "code": "G21"
     },
     {
       "r": 8,
@@ -78,27 +63,12 @@
     {
       "r": 8,
       "c": 29,
-      "code": "F16"
-    },
-    {
-      "r": 8,
-      "c": 30,
-      "code": "A23"
-    },
-    {
-      "r": 9,
-      "c": 32,
-      "code": "A23"
-    },
-    {
-      "r": 9,
-      "c": 33,
       "code": "G14"
     },
     {
       "r": 10,
       "c": 32,
-      "code": "A23"
+      "code": "G21"
     },
     {
       "r": 10,
@@ -106,24 +76,9 @@
       "code": "H7"
     },
     {
-      "r": 10,
-      "c": 34,
-      "code": "G14"
-    },
-    {
       "r": 11,
       "c": 32,
       "code": "A23"
-    },
-    {
-      "r": 11,
-      "c": 33,
-      "code": "A23"
-    },
-    {
-      "r": 11,
-      "c": 34,
-      "code": "G21"
     },
     {
       "r": 10,
@@ -170,11 +125,13 @@
   "review_tags": [],
   "review_reason": "",
   "reviewed_at": "2026-12-05 18:53",
-  "revision": 4,
+  "revision": 5,
   "r1_review_reason": "不够好 眼睛",
   "r1_review_tags": [],
   "r2_review_reason": "眼白和眼黑一样大 逗我呢",
   "r2_review_tags": [],
   "r3_review_reason": "眼睛整体不好看    鼻子 嘴巴",
-  "r3_review_tags": []
+  "r3_review_tags": [],
+  "r4_review_reason": "头发不还原了 还没之前头发还原",
+  "r4_review_tags": []
 }

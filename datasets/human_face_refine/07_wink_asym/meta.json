@@ -35,7 +35,7 @@
     "左闭右睁",
     "Wink 眨眼"
   ],
-  "inside_diff": 62,
+  "inside_diff": 63,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
@@ -165,26 +165,6 @@
       "code": "F16"
     },
     {
-      "r": 26,
-      "c": 28,
-      "code": "G14"
-    },
-    {
-      "r": 26,
-      "c": 29,
-      "code": "H6"
-    },
-    {
-      "r": 26,
-      "c": 30,
-      "code": "G14"
-    },
-    {
-      "r": 26,
-      "c": 31,
-      "code": "F17"
-    },
-    {
       "r": 27,
       "c": 18,
       "code": "F16"
@@ -210,9 +190,34 @@
       "code": "F16"
     },
     {
+      "r": 26,
+      "c": 27,
+      "code": "G21"
+    },
+    {
+      "r": 26,
+      "c": 28,
+      "code": "G8"
+    },
+    {
+      "r": 26,
+      "c": 29,
+      "code": "H6"
+    },
+    {
+      "r": 26,
+      "c": 30,
+      "code": "H6"
+    },
+    {
+      "r": 26,
+      "c": 31,
+      "code": "G8"
+    },
+    {
       "r": 27,
       "c": 27,
-      "code": "F17"
+      "code": "G14"
     },
     {
       "r": 27,
@@ -227,12 +232,17 @@
     {
       "r": 27,
       "c": 30,
-      "code": "G1"
+      "code": "H6"
     },
     {
       "r": 27,
       "c": 31,
-      "code": "G21"
+      "code": "G1"
+    },
+    {
+      "r": 27,
+      "c": 32,
+      "code": "G14"
     },
     {
       "r": 28,
@@ -419,11 +429,13 @@
   "review_tags": [],
   "review_reason": "",
   "reviewed_at": "2026-12-05 18:54",
-  "revision": 4,
+  "revision": 5,
   "r1_review_reason": "两只眼睛高度不一致 左边闭眼应该是一条线 右边睁开 而且没毛也没勾勒 牙齿也不是笑的状态 法令纹不需要画进去",
   "r1_review_tags": [],
   "r2_review_reason": "眉毛弧线 睁开的眼睛不好看 嘴巴都不是对称的",
   "r2_review_tags": [],
   "r3_review_reason": "可以 但是眉毛短了",
-  "r3_review_tags": []
+  "r3_review_tags": [],
+  "r4_review_reason": "睁开的眼睛长度不够",
+  "r4_review_tags": []
 }

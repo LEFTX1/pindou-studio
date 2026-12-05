@@ -36,7 +36,7 @@
     "深棕瞳",
     "睁眼"
   ],
-  "inside_diff": 33,
+  "inside_diff": 37,
   "outside_diff": 0,
   "hard_lock_blocked_test": true,
   "edits": [
@@ -117,23 +117,38 @@
     },
     {
       "r": 14,
+      "c": 21,
+      "code": "H6"
+    },
+    {
+      "r": 14,
+      "c": 22,
+      "code": "H7"
+    },
+    {
+      "r": 14,
       "c": 23,
-      "code": "F16"
+      "code": "G14"
+    },
+    {
+      "r": 14,
+      "c": 24,
+      "code": "G7"
     },
     {
       "r": 14,
       "c": 27,
-      "code": "F16"
+      "code": "G21"
     },
     {
       "r": 14,
       "c": 28,
-      "code": "H16"
+      "code": "H7"
     },
     {
       "r": 14,
       "c": 29,
-      "code": "G8"
+      "code": "H6"
     },
     {
       "r": 14,
@@ -193,7 +208,7 @@
     {
       "r": 20,
       "c": 24,
-      "code": "F19"
+      "code": "M14"
     },
     {
       "r": 20,
@@ -213,7 +228,7 @@
     {
       "r": 20,
       "c": 28,
-      "code": "F19"
+      "code": "M14"
     },
     {
       "r": 21,
@@ -223,17 +238,17 @@
     {
       "r": 21,
       "c": 25,
-      "code": "F19"
+      "code": "M14"
     },
     {
       "r": 21,
       "c": 26,
-      "code": "F15"
+      "code": "F19"
     },
     {
       "r": 21,
       "c": 27,
-      "code": "F19"
+      "code": "M14"
     },
     {
       "r": 21,
@@ -245,11 +260,13 @@
   "review_tags": [],
   "review_reason": "",
   "reviewed_at": "2026-12-05 18:53",
-  "revision": 4,
+  "revision": 5,
   "r1_review_reason": "嘴从横的修成竖着的了",
   "r1_review_tags": [],
   "r2_review_reason": "眉毛看不清 鼻子形状不清楚",
   "r2_review_tags": [],
   "r3_review_reason": "笑脸的嘴型呢 很明显是微笑的",
-  "r3_review_tags": []
+  "r3_review_tags": [],
+  "r4_review_reason": "嘴太厚 眼睛黑白占比不对 原画里眼黑明显比眼白多",
+  "r4_review_tags": []
 }
